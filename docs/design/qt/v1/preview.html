@@ -17,14 +17,14 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
-  margin:0;display:grid;place-items:center;background:#dfe9f7;overflow:hidden;
+  margin:0;display:flex;align-items:center;justify-content:center;background:#dfe9f7;overflow:hidden;
   font:13px/1.45 "Microsoft YaHei UI","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
   color:var(--ink);overflow:auto;
 }
 button,input{font:inherit}
 button{cursor:pointer}
 .window{
-  position:absolute;left:50%;top:12px;
+  position:relative;
   width:1440px;height:900px;background:var(--white);position:relative;overflow:hidden;
   box-shadow:0 30px 80px rgba(22,55,100,.24);border-radius:2px;
   animation:window-in .5s cubic-bezier(.2,.8,.2,1) both;
@@ -412,9 +412,8 @@ body.mode-chat .agent-ctx{display:none}
   const stage = document.querySelector('.window');
   function fitStage() {
     const scale = Math.min(1, (innerWidth - 24) / 1440, (innerHeight - 24) / 900);
-    stage.style.top = Math.max(12, (innerHeight - 900 * scale) / 2) + 'px';
-    stage.style.transform = 'translateX(-50%) scale(' + String(Math.max(0.55, scale)) + ')';
-    stage.style.transformOrigin = 'top center';
+    stage.style.transform = 'scale(' + String(Math.max(0.55, scale)) + ')';
+    stage.style.transformOrigin = 'center center';
   }
   fitStage();
   addEventListener('resize', fitStage);
