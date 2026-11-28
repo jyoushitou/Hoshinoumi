@@ -24,7 +24,15 @@ L 生活   存钱 / 周计划 / 阅读 / 健康 / 日记
 S 系统   设置 / 信息 / 日志 / 插件 / 下载
 ```
 
-点击分组在侧边浮层展开子页；Agent / Shell 标注“预览”。默认 Chat。
+按 VS Code 三段式：
+
+```text
+顶部：文件 / 编辑 / 选择 / 查看 / 跳转 / 运行 / 终端 / 帮助
+左侧：活动栏 C / W / D / L / S
+子页：左侧栏顶部固定显示当前组子页，下面是会话列表
+```
+
+点击活动栏分组 -> 左侧栏切换子页列表；点击子页 -> 主区切换。Agent / Shell 标注“预览”。默认 Chat。
 账号头像放在标题栏右上角；schema 35 在标题栏和会话列表底部显示。
 Chat / Code / Agent / Shell 模式切换
 会话列表点击切换
@@ -37,7 +45,7 @@ Shell 审批 批准/拒绝
 约 5 秒跑完一次 Agent 演示
 `?mode=chat` 直接打开聊天态
 `?page=tasks` / `?page=memory` / `?page=files` / `?page=tools` / `?page=settings` 直达页面
-`?group=work` 直接展开分组子页浮层
+`?group=work` 直接切到工作组子页
 ```
 
 

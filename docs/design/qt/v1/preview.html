@@ -48,11 +48,16 @@ button{cursor:pointer}
 .win-ctrls button:hover{background:var(--pale)}
 .win-ctrls button:last-child:hover{background:#fee2e2;color:var(--red)}
 
+.menubar{height:28px;display:flex;align-items:center;gap:2px;padding:0 10px;background:#f8fbff;border-bottom:1px solid var(--line);position:relative;z-index:9}
+.menubar button{border:0;background:transparent;color:#526982;font-size:9px;padding:3px 7px;border-radius:4px;height:22px}
+.menubar button:hover{background:#e8f1ff;color:#2563eb}
+.menu-space{flex:1}
+.menu-workspace{font:7px Consolas,monospace;color:#a2b2c6;letter-spacing:.8px;padding-right:4px}
 /* app grid */
-.app{height:866px;display:grid;grid-template-columns:64px 292px minmax(0,1fr) 304px;overflow:hidden;background:var(--bg)}
-.rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:13px 0 11px;gap:8px;overflow:hidden}
-.logo{width:38px;height:38px;border-radius:12px;background:var(--pale);border:1px solid var(--line2);display:grid;place-items:center;color:var(--blue2);font-size:17px;font-weight:800;margin-bottom:8px}
-.rnav{width:40px;height:40px;border-radius:9px;border:0;background:transparent;color:#7d8ca3;position:relative;display:grid;place-items:center;font-size:11px;font-weight:800;transition:background .18s,color .18s,transform .18s}
+.app{height:838px;display:grid;grid-template-columns:56px 292px minmax(0,1fr) 304px;overflow:hidden;background:var(--bg)}
+.rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:13px 0 11px;gap:7px;overflow:hidden}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--pale);border:1px solid var(--line2);display:grid;place-items:center;color:var(--blue2);font-size:17px;font-weight:800;margin-bottom:8px}
+.rnav{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:#7d8ca3;position:relative;display:grid;place-items:center;font-size:11px;font-weight:800;transition:background .18s,color .18s,transform .18s}
 .rnav:hover{background:#f4f9ff;color:var(--blue)}
 .rnav.on{background:var(--pale);color:var(--blue2)}
 .rnav.on::before{content:"";position:absolute;left:-12px;width:3px;height:18px;border-radius:3px;background:var(--blue);animation:railbar .3s ease both}
@@ -198,7 +203,7 @@ button{cursor:pointer}
 .approval button{height:20px;border-radius:5px;border:1px solid var(--warn-line);background:#fff;color:#8a5a00;font-size:7px;padding:0 7px}
 .approval button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
 
-.app.page-mode{grid-template-columns:64px 292px minmax(0,1fr)}
+.app.page-mode{grid-template-columns:56px 292px minmax(0,1fr)}
 .app.page-mode .context{display:none}
 .app.page-mode .composer{display:none}
 .app.page-mode .view{inset:67px 0 0}
@@ -251,6 +256,18 @@ button{cursor:pointer}
 .gf-list button.on{background:var(--pale);color:var(--blue);font-weight:700}
 .gf-list button em{margin-left:auto;font-style:normal;font-size:6px;color:#b7791f;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:1px 3px}
 .gf-list button i{font-style:normal;width:18px;height:18px;border-radius:5px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font:8px Consolas,monospace;flex:none}
+.subnav{padding:0 8px 5px}
+.subnav-head{display:flex;align-items:center;padding:4px 6px 5px;color:#9aabc0;font-size:7px;letter-spacing:1px}
+.subnav-head span{color:#526982;font-weight:700}
+.subnav-head small{margin-left:auto;color:#a2b2c6;font-size:7px;letter-spacing:0}
+.subnav-list{display:grid;gap:1px}
+.subnav-list button{display:flex;align-items:center;gap:6px;height:24px;width:100%;border:0;background:transparent;border-radius:5px;color:#607795;font-size:8px;padding:0 6px;text-align:left}
+.subnav-list button:hover{background:#eef4ff;color:#2563eb}
+.subnav-list button.on{background:#eef4ff;color:#2563eb;font-weight:700}
+.subnav-list button i{width:17px;height:17px;border-radius:4px;background:#f4f9ff;color:#7d8ca3;display:grid;place-items:center;font:7px Consolas,monospace;font-style:normal;flex:none}
+.subnav-list button.on i{background:#dbeafe;color:#1d4ed8}
+.subnav-list button em{margin-left:auto;font-style:normal;font-size:6px;color:#b7791f;background:#fff8e6;border:1px solid #f2d491;border-radius:4px;padding:0 3px}
+.subnav-divider{height:1px;background:#eef3fb;margin:0 12px 8px}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -331,6 +348,11 @@ body.mode-chat .agent-ctx{display:none}
     <button class="tb-avatar" data-page="settings" title="账号 · 设置"><span>J</span><i></i></button>
     <div class="win-ctrls"><button title="最小化">-</button><button title="最大化">[]</button><button title="关闭">X</button></div>
   </div>
+  <nav class="menubar">
+    <button type="button">文件(F)</button><button type="button">编辑(E)</button><button type="button">选择(S)</button><button type="button">查看(V)</button><button type="button">跳转(G)</button><button type="button">运行(R)</button><button type="button">终端(T)</button><button type="button">帮助(H)</button>
+    <div class="menu-space"></div>
+    <span class="menu-workspace">WORKSPACE · LOCAL</span>
+  </nav>
   <div class="app">
     <aside class="rail">
       <div class="logo">H</div>
@@ -341,13 +363,15 @@ body.mode-chat .agent-ctx{display:none}
       <button class="rnav group" data-group="system" title="系统">S</button>
       <div class="flex"></div>
     </aside>
-      <div class="group-flyout" id="groupFlyout">
-        <div class="gf-head"><b id="gfTitle">对话</b><span id="gfCount"></span><button type="button" id="gfClose">×</button></div>
-        <div class="gf-list" id="gfList"></div>
-      </div>
+
 
     <aside class="side">
       <div class="side-head"><div><h1>HOSHINOUMI</h1><small>AGENT CONSOLE</small></div><span class="qt-pill">QT 0.1</span></div>
+      <div class="subnav">
+        <div class="subnav-head"><span id="subnavTitle">对话</span><small id="subnavCount">6 个页面</small></div>
+        <div class="subnav-list" id="subnavList"></div>
+      </div>
+      <div class="subnav-divider"></div>
       <div class="search"><span>?</span><span>搜索会话 / 运行 / 工具</span><kbd>Ctrl K</kbd></div>
       <div class="sec">运行中 <span class="count">1</span></div>
       <div class="run-card">
@@ -603,38 +627,33 @@ body.mode-chat .agent-ctx{display:none}
     plugins: { group: 'system', view: 'genericView', title: '插件', sub: '安装 / 审批 / 权限 / 错误', avatar: 'P', composer: false, section: '已安装', stats: [['已安装', '0', '—'], ['待审批', '0', '—'], ['错误', '0', '—']], rows: [['暂无插件', '安装 .hoshinoumi / .zip', '安装']] },
     downloads: { group: 'system', view: 'genericView', title: '下载', sub: 'Android / Windows / 版本', avatar: 'D', composer: false, section: '客户端', stats: [['平台', '2', 'Android / Windows'], ['Android', '35.9.31', '984 KB'], ['Windows', '35.9.34', '126 MB']], rows: [['Hoshinoumi Android', 'APK · SHA-256 已校验', '下载'], ['Hoshinoumi Desktop', 'Windows 便携包', '下载']] }
   };
-  const groupFlyout = document.getElementById('groupFlyout');
-  const gfTitle = document.getElementById('gfTitle');
-  const gfCount = document.getElementById('gfCount');
-  const gfList = document.getElementById('gfList');
-  let flyoutGroup = '';
-  function closeGroup() { groupFlyout.classList.remove('show'); flyoutGroup = ''; }
+  const subnavTitle = document.getElementById('subnavTitle');
+  const subnavCount = document.getElementById('subnavCount');
+  const subnavList = document.getElementById('subnavList');
+  let activeGroup = 'chat';
   function renderGroup(key) {
     const group = groups[key];
     if (!group) return;
-    gfTitle.textContent = group.label;
-    gfCount.textContent = group.children.length + ' 个页面';
-    gfList.innerHTML = '';
+    activeGroup = key;
+    subnavTitle.textContent = group.label;
+    subnavCount.textContent = group.children.length + ' 个页面';
+    subnavList.innerHTML = '';
     for (const [page, label, badge] of group.children) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.page = page;
       btn.className = currentMode === page ? 'on' : '';
       btn.innerHTML = '<i>' + (pageMeta[page]?.avatar || '·') + '</i><span>' + label + '</span>' + (badge ? '<em>' + badge + '</em>' : '');
-      btn.addEventListener('click', () => { setPage(page); closeGroup(); });
-      gfList.appendChild(btn);
+      btn.addEventListener('click', () => setPage(page));
+      subnavList.appendChild(btn);
     }
   }
-  function openGroup(key, button) {
-    if (flyoutGroup === key && groupFlyout.classList.contains('show')) { closeGroup(); return; }
-    flyoutGroup = key;
+  function openGroup(key) {
+    const group = groups[key];
+    if (!group) return;
     renderGroup(key);
-    const appRect = app.getBoundingClientRect();
-    const rect = button.getBoundingClientRect();
-    groupFlyout.style.top = Math.max(6, rect.top - appRect.top - 4) + 'px';
-    groupFlyout.classList.add('show');
-    if (!pageMeta[currentMode] || pageMeta[currentMode].group !== key) setPage(groups[key].children[0][0]);
-    renderGroup(key);
+    if (!pageMeta[currentMode] || pageMeta[currentMode].group !== key) setPage(group.children[0][0]);
+    else renderGroup(key);
   }
   function renderGeneric(meta) {
     document.getElementById('genericTitle').textContent = meta.title;
@@ -665,7 +684,7 @@ body.mode-chat .agent-ctx{display:none}
     headMode.style.display = isWorkPage ? 'none' : '';
     document.getElementById('draft').placeholder = page === 'agent' ? '给 Agent 下指令，或 @工具…' : page === 'code' ? '输入代码任务，或 @工具…' : page === 'shell' ? '输入命令，提交审批…' : '和奈绪说点什么…';
     if (page === 'agent' && !document.querySelector('#timeline .step.done')) playRun();
-    if (groupFlyout.classList.contains('show')) renderGroup(flyoutGroup);
+    renderGroup(meta.group);
   }
   function setMode(mode) { setPage(mode); }
   function updateTool(name, state, text) {
@@ -792,11 +811,7 @@ body.mode-chat .agent-ctx{display:none}
   }
 
   document.querySelectorAll('.rnav[data-group]').forEach(btn => {
-    btn.addEventListener('click', event => { event.stopPropagation(); openGroup(btn.dataset.group, btn); });
-  });
-  document.getElementById('gfClose').addEventListener('click', closeGroup);
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.group-flyout') && !event.target.closest('.rnav[data-group]')) closeGroup();
+    btn.addEventListener('click', () => openGroup(btn.dataset.group));
   });
   document.querySelectorAll('.conv[data-conv]').forEach(conv => {
     conv.addEventListener('click', () => {
@@ -833,10 +848,7 @@ body.mode-chat .agent-ctx{display:none}
   const initialPage = params.get('page') || (params.get('mode') === 'agent' ? 'agent' : 'chat');
   setPage(initialPage);
   const groupParam = params.get('group');
-  if (groupParam) {
-    const groupButton = document.querySelector('.rnav[data-group="' + groupParam + '"]');
-    if (groupButton) openGroup(groupParam, groupButton);
-  }
+  if (groupParam) openGroup(groupParam);
   if (initialPage === 'agent') playRun();
 })();
 </script>
