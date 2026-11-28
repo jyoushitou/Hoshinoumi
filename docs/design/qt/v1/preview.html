@@ -238,6 +238,19 @@ button{cursor:pointer}
 .switch{width:32px;height:18px;border-radius:9px;background:#cbd5e1;position:relative;flex:none}.switch.on{background:var(--blue)}.switch::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}.switch.on::after{left:16px}
 .page-empty{border:1px dashed var(--line2);background:var(--panel);border-radius:9px;padding:20px;text-align:center;color:#9aabc0;font-size:9px}
 
+.app{position:relative}
+.group-flyout{display:none;position:absolute;left:64px;width:174px;z-index:40;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 16px 36px rgba(15,35,70,.18);padding:6px;animation:gf-in .18s cubic-bezier(.2,.8,.2,1) both}
+.group-flyout.show{display:block}
+@keyframes gf-in{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.gf-head{display:flex;align-items:center;gap:4px;padding:4px 5px 6px;border-bottom:1px solid #f1f5fb;margin-bottom:3px}
+.gf-head b{font-size:9px;color:var(--ink)}
+.gf-head span{margin-left:auto;font-size:7px;color:#a2b2c6}
+.gf-head button{border:0;background:none;color:#a2b2c6;font-size:13px;line-height:1;padding:0 2px}
+.gf-list button{display:flex;align-items:center;width:100%;gap:6px;border:0;background:none;border-radius:6px;padding:7px 6px;text-align:left;color:#526982;font-size:8px}
+.gf-list button:hover{background:var(--pale);color:var(--blue)}
+.gf-list button.on{background:var(--pale);color:var(--blue);font-weight:700}
+.gf-list button em{margin-left:auto;font-style:normal;font-size:6px;color:#b7791f;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:1px 3px}
+.gf-list button i{font-style:normal;width:18px;height:18px;border-radius:5px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font:8px Consolas,monospace;flex:none}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -320,17 +333,20 @@ body.mode-chat .agent-ctx{display:none}
   <div class="app">
     <aside class="rail">
       <div class="logo">H</div>
-      <button class="rnav" data-page="chat" title="会话">C</button>
-      <button class="rnav on" data-page="agent" title="Agent">A</button>
-      <button class="rnav" data-page="tasks" title="任务">T</button>
-      <button class="rnav" data-page="memory" title="记忆">M</button>
-      <button class="rnav" data-page="files" title="文件">F</button>
-      <button class="rnav" data-page="tools" title="工具">G</button>
+      <button class="rnav group on" data-group="chat" title="对话">C</button>
+      <button class="rnav group" data-group="work" title="工作">W</button>
+      <button class="rnav group" data-group="data" title="数据">D</button>
+      <button class="rnav group" data-group="life" title="生活">L</button>
+      <button class="rnav group" data-group="system" title="系统">S</button>
       <div class="flex"></div>
       <button class="rail-avatar" data-page="settings" title="账号 · 设置">
         <span>J</span><i class="avatar-dot"></i>
       </button>
       <div class="schema"><i class="dot"></i>35</div>
+      <div class="group-flyout" id="groupFlyout">
+        <div class="gf-head"><b id="gfTitle">对话</b><span id="gfCount"></span><button type="button" id="gfClose">×</button></div>
+        <div class="gf-list" id="gfList"></div>
+      </div>
     </aside>
 
     <aside class="side">
@@ -408,6 +424,12 @@ body.mode-chat .agent-ctx{display:none}
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="view page-view" id="genericView">
+        <div class="page-head"><div><h2 id="genericTitle">命令</h2><p id="genericSub">按分组浏览 / 搜索 / 直接执行</p></div><button class="action" id="genericAction">打开</button></div>
+        <div class="page-grid" id="genericStats"></div>
+        <div class="page-section"><div class="page-section-head" id="genericSection">最近<span>全部</span></div><div id="genericRows"></div></div>
       </section>
 
       <section class="view page-view" id="tasksView">
@@ -552,17 +574,77 @@ body.mode-chat .agent-ctx{display:none}
   function setText(id, text) { const e = document.getElementById(id); if (e) e.textContent = text; }
 
   const app = document.querySelector('.app');
-  const pageMeta = {
-    chat: { view: 'chatView', title: '友利奈绪', sub: '私聊 · 记忆同步 <span class="online">在线</span>', avatar: '友', composer: true },
-    code: { view: 'chatView', title: '代码模式', sub: '独立会话 · 记忆共享 <span class="online">在线</span>', avatar: 'A', composer: true },
-    agent: { view: 'agentView', title: 'Agent 运行 #128', sub: '设计预览 · Agent Runtime 未接入', avatar: 'A', composer: true },
-    shell: { view: 'agentView', title: 'Shell 模式', sub: '设计预览 · 仅审批状态，不执行命令', avatar: '!', composer: true },
-    tasks: { view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
-    memory: { view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
-    files: { view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
-    tools: { view: 'toolsView', title: '工具', sub: '本机运行时 / 权限 / 调用状态', avatar: 'G', composer: false },
-    settings: { view: 'settingsView', title: '设置', sub: '连接 / 外观 / 运行时', avatar: 'S', composer: false }
+  const groups = {
+    chat: { label: '对话', children: [['chat', 'Chat', ''], ['code', 'Code', ''], ['agent', 'Agent', '预览'], ['shell', 'Shell', '预览']] },
+    work: { label: '工作', children: [['tasks', '任务', ''], ['tools', '工具', ''], ['commands', '命令', ''], ['cron', '定时任务', '']] },
+    data: { label: '数据', children: [['memory', '记忆', ''], ['files', '文件', ''], ['relation', '关系', '']] },
+    life: { label: '生活', children: [['savings', '存钱', ''], ['weekly', '周计划', ''], ['books', '阅读', ''], ['health', '健康', '']] },
+    system: { label: '系统', children: [['settings', '设置', ''], ['info', '信息', ''], ['logs', '运行日志', ''], ['plugins', '插件', ''], ['downloads', '下载', '']] }
   };
+  const pageMeta = {
+    chat: { group: 'chat', view: 'chatView', title: '友利奈绪', sub: '私聊 · 记忆同步 <span class="online">在线</span>', avatar: '友', composer: true },
+    code: { group: 'chat', view: 'chatView', title: '代码模式', sub: '独立会话 · 记忆共享 <span class="online">在线</span>', avatar: 'A', composer: true },
+    agent: { group: 'chat', view: 'agentView', title: 'Agent 运行 #128', sub: '设计预览 · Agent Runtime 未接入', avatar: 'A', composer: true },
+    shell: { group: 'chat', view: 'agentView', title: 'Shell 模式', sub: '设计预览 · 仅审批状态，不执行命令', avatar: '!', composer: true },
+    tasks: { group: 'work', view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
+    tools: { group: 'work', view: 'toolsView', title: '工具', sub: '本机运行时 / 权限 / 调用状态', avatar: 'G', composer: false },
+    memory: { group: 'data', view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
+    files: { group: 'data', view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
+    settings: { group: 'system', view: 'settingsView', title: '设置', sub: '连接 / 外观 / 运行时', avatar: 'S', composer: false },
+    commands: { group: 'work', view: 'genericView', title: '命令', sub: '按分组浏览 / 搜索 / 直接执行', avatar: 'K', composer: false, section: '命令目录', stats: [['已注册', '51', '16 个分组'], ['可执行', '48', '发送类禁止 Web'], ['最近刷新', '16:08', '真实命令表']], rows: [['!help', '基础 / 帮助', '51 个命令'], ['!status', '运行状态 / uptime', '只读'], ['!memory', '记忆检索 / 统计', '只读']] },
+    cron: { group: 'work', view: 'genericView', title: '定时任务', sub: '新增 / 编辑 / 启停 / 删除', avatar: 'C', composer: false, section: '任务列表', stats: [['任务', '7', '7 个启用'], ['下次触发', '18:30', '每日总结'], ['失败', '0', '最近 24h']], rows: [['每日总结', '每天 23:00 · 启用', '编辑'], ['周计划提醒', '周一 08:00 · 启用', '编辑'], ['备份快照', '每 6 小时 · 启用', '编辑']] },
+    relation: { group: 'data', view: 'genericView', title: '关系', sub: '档位 / 最近变化 / 可见范围', avatar: 'R', composer: false, section: '关系事件', stats: [['档位', '熟', '不显示数值'], ['最近变化', '一起改方案', '今天'], ['可见范围', '仅 owner', '全量']], rows: [['一起改方案', '关系变化', '今天'], ['聊了会话菜单', '关系变化', '昨天']] },
+    savings: { group: 'life', view: 'genericView', title: '存钱', sub: '总余额 / 账户 / 流水', avatar: '¥', composer: false, section: '账户', stats: [['总余额', '¥ 0.00', '可用'], ['账户', '2', '银行卡 / 现金'], ['本月流水', '0 笔', '收入 / 支出']], rows: [['银行卡', '主账户 · 可用', '¥ 0.00'], ['现金', '零钱', '¥ 0.00']] },
+    weekly: { group: 'life', view: 'genericView', title: '周计划', sub: '按周配置节次与时间', avatar: 'W', composer: false, section: '本周课程', stats: [['当前周', '第 48 周', 'ISO 年周'], ['课程', '0 节', '本周'], ['编辑', '按周节次', '已保存']], rows: [['周一', '暂无课程', '+ 添加'], ['周二', '暂无课程', '+ 添加']] },
+    books: { group: 'life', view: 'genericView', title: '阅读', sub: '书架 / 本地 TXT / EPUB', avatar: 'B', composer: false, section: '书架', stats: [['本地书', '0', 'data/books'], ['格式', 'TXT / EPUB', '只读'], ['进度', '—', '暂无阅读']], rows: [['书架为空', '把书放进 data/books 后扫描', '扫描']] },
+    health: { group: 'life', view: 'genericView', title: '健康 / 热量', sub: '摄入 / 目标 / 运动 / 体重', avatar: 'H', composer: false, section: '今日', stats: [['体重', '110 kg', '目标 70'], ['目标', '1,900 kcal', 'BMR - 缺口'], ['剩余', '1,900 kcal', '无运动']], rows: [['早餐', '暂无记录', '+ 记录'], ['运动', '暂无记录', '+ 记录']] },
+    info: { group: 'system', view: 'genericView', title: '信息', sub: '运行 / 配置 / 备份 / 账号', avatar: 'I', composer: false, section: '运行状态', stats: [['后端', 'running', 'v35.2.24.11'], ['schema', '35', 'SQLite'], ['延迟', '24ms', '本地']], rows: [['存储', 'SQLite · 35 表', '查看'], ['备份', '最近 1 份', '查看']] },
+    logs: { group: 'system', view: 'genericView', title: '运行日志', sub: '一行一条 / 筛选 / 搜索', avatar: 'L', composer: false, section: '最近日志', stats: [['日志', '3,686', '本页 100'], ['INFO', '99%', '正常'], ['ERROR', '0', '最近 24h']], rows: [['18:20:11', 'run.start #128', 'INFO'], ['18:20:13', 'tool.call read_file', 'INFO']] },
+    plugins: { group: 'system', view: 'genericView', title: '插件', sub: '安装 / 审批 / 权限 / 错误', avatar: 'P', composer: false, section: '已安装', stats: [['已安装', '0', '—'], ['待审批', '0', '—'], ['错误', '0', '—']], rows: [['暂无插件', '安装 .hoshinoumi / .zip', '安装']] },
+    downloads: { group: 'system', view: 'genericView', title: '下载', sub: 'Android / Windows / 版本', avatar: 'D', composer: false, section: '客户端', stats: [['平台', '2', 'Android / Windows'], ['Android', '35.9.31', '984 KB'], ['Windows', '35.9.34', '126 MB']], rows: [['Hoshinoumi Android', 'APK · SHA-256 已校验', '下载'], ['Hoshinoumi Desktop', 'Windows 便携包', '下载']] }
+  };
+  const groupFlyout = document.getElementById('groupFlyout');
+  const gfTitle = document.getElementById('gfTitle');
+  const gfCount = document.getElementById('gfCount');
+  const gfList = document.getElementById('gfList');
+  let flyoutGroup = '';
+  function closeGroup() { groupFlyout.classList.remove('show'); flyoutGroup = ''; }
+  function renderGroup(key) {
+    const group = groups[key];
+    if (!group) return;
+    gfTitle.textContent = group.label;
+    gfCount.textContent = group.children.length + ' 个页面';
+    gfList.innerHTML = '';
+    for (const [page, label, badge] of group.children) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.page = page;
+      btn.className = currentMode === page ? 'on' : '';
+      btn.innerHTML = '<i>' + (pageMeta[page]?.avatar || '·') + '</i><span>' + label + '</span>' + (badge ? '<em>' + badge + '</em>' : '');
+      btn.addEventListener('click', () => { setPage(page); closeGroup(); });
+      gfList.appendChild(btn);
+    }
+  }
+  function openGroup(key, button) {
+    if (flyoutGroup === key && groupFlyout.classList.contains('show')) { closeGroup(); return; }
+    flyoutGroup = key;
+    renderGroup(key);
+    const appRect = app.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    groupFlyout.style.top = Math.max(6, rect.top - appRect.top - 4) + 'px';
+    groupFlyout.classList.add('show');
+    if (!pageMeta[currentMode] || pageMeta[currentMode].group !== key) setPage(groups[key].children[0][0]);
+    renderGroup(key);
+  }
+  function renderGeneric(meta) {
+    document.getElementById('genericTitle').textContent = meta.title;
+    document.getElementById('genericSub').textContent = meta.sub;
+    document.getElementById('genericSection').firstChild.textContent = meta.section || '最近';
+    document.getElementById('genericStats').innerHTML = (meta.stats || []).map(([label, value, desc]) =>
+      '<div class="page-card"><small>' + label + '</small><b>' + value + '</b><p>' + desc + '</p></div>').join('');
+    document.getElementById('genericRows').innerHTML = (meta.rows || []).map(([title, desc, right]) =>
+      '<div class="task-row"><span class="state">' + (right || '·') + '</span><div class="copy"><b>' + title + '</b><small>' + desc + '</small></div><span class="time">›</span></div>').join('');
+  }
   function setPage(page) {
     if (!pageMeta[page]) page = 'chat';
     currentMode = page;
@@ -574,7 +656,8 @@ body.mode-chat .agent-ctx{display:none}
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     const view = document.getElementById(meta.view);
     if (view) view.classList.remove('hidden');
-    document.querySelectorAll('.rnav[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === page));
+    if (meta.view === 'genericView') renderGeneric(meta);
+    document.querySelectorAll('.rnav[data-group]').forEach(b => b.classList.toggle('on', b.dataset.group === meta.group));
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === page));
     headAvatar.textContent = meta.avatar;
     headTitle.textContent = meta.title;
@@ -582,6 +665,7 @@ body.mode-chat .agent-ctx{display:none}
     headMode.style.display = isWorkPage ? 'none' : '';
     document.getElementById('draft').placeholder = page === 'agent' ? '给 Agent 下指令，或 @工具…' : page === 'code' ? '输入代码任务，或 @工具…' : page === 'shell' ? '输入命令，提交审批…' : '和奈绪说点什么…';
     if (page === 'agent' && !document.querySelector('#timeline .step.done')) playRun();
+    if (groupFlyout.classList.contains('show')) renderGroup(flyoutGroup);
   }
   function setMode(mode) { setPage(mode); }
   function updateTool(name, state, text) {
@@ -707,8 +791,12 @@ body.mode-chat .agent-ctx{display:none}
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  document.querySelectorAll('.rnav[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => setPage(btn.dataset.page));
+  document.querySelectorAll('.rnav[data-group]').forEach(btn => {
+    btn.addEventListener('click', event => { event.stopPropagation(); openGroup(btn.dataset.group, btn); });
+  });
+  document.getElementById('gfClose').addEventListener('click', closeGroup);
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.group-flyout') && !event.target.closest('.rnav[data-group]')) closeGroup();
   });
   document.querySelectorAll('.conv[data-conv]').forEach(conv => {
     conv.addEventListener('click', () => {
@@ -744,6 +832,11 @@ body.mode-chat .agent-ctx{display:none}
   const params = new URLSearchParams(location.search);
   const initialPage = params.get('page') || (params.get('mode') === 'agent' ? 'agent' : 'chat');
   setPage(initialPage);
+  const groupParam = params.get('group');
+  if (groupParam) {
+    const groupButton = document.querySelector('.rnav[data-group="' + groupParam + '"]');
+    if (groupButton) openGroup(groupParam, groupButton);
+  }
   if (initialPage === 'agent') playRun();
 })();
 </script>

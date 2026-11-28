@@ -14,7 +14,9 @@ docs/design/qt/v1/preview.html?mode=chat
 这是可交互的 HTML 模拟稿，不是静态截图。默认打开 Chat；Agent 是**未来 Agent Runtime 的设计预览**，当前后端并未实现多步执行器。
 
 ```text
-默认 Chat；左侧 C / A / T / M / F / G / S 页面切换
+左侧 5 个分组：C 对话 / W 工作 / D 数据 / L 生活 / S 系统
+点击分组在侧边浮层展开子页
+默认 Chat
 Chat / Code / Agent / Shell 模式切换
 会话列表点击切换
 Agent 执行时间线自动播放
@@ -26,6 +28,7 @@ Shell 审批 批准/拒绝
 约 5 秒跑完一次 Agent 演示
 `?mode=chat` 直接打开聊天态
 `?page=tasks` / `?page=memory` / `?page=files` / `?page=tools` / `?page=settings` 直达页面
+`?group=work` 直接展开分组子页浮层
 ```
 
 
