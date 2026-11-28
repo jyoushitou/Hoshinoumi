@@ -58,7 +58,9 @@ button{cursor:pointer}
 .rnav.on::before{content:"";position:absolute;left:-12px;width:3px;height:18px;border-radius:3px;background:var(--blue);animation:railbar .3s ease both}
 @keyframes railbar{from{height:0;opacity:0}to{height:18px;opacity:1}}
 .rail .flex{flex:1}
-.rail .small{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;display:grid;place-items:center}
+.rail-avatar{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 11px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff,0 3px 10px rgba(37,99,235,.14);cursor:pointer;margin-bottom:2px;transition:transform .18s,box-shadow .18s}
+.rail-avatar:hover{transform:translateY(-1px);box-shadow:0 0 0 1px #93b7fa,0 6px 14px rgba(37,99,235,.2)}
+.rail-avatar .avatar-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:#1f9d6b;border:2px solid #fff}
 .schema{height:22px;min-width:31px;border-radius:6px;background:var(--green-bg);color:var(--green);font:8px Consolas,monospace;display:flex;align-items:center;gap:3px;padding:0 5px}
 
 /* conversation */
@@ -325,7 +327,9 @@ body.mode-chat .agent-ctx{display:none}
       <button class="rnav" data-page="files" title="文件">F</button>
       <button class="rnav" data-page="tools" title="工具">G</button>
       <div class="flex"></div>
-      <button class="small" data-page="settings" title="设置">S</button>
+      <button class="rail-avatar" data-page="settings" title="账号 · 设置">
+        <span>J</span><i class="avatar-dot"></i>
+      </button>
       <div class="schema"><i class="dot"></i>35</div>
     </aside>
 

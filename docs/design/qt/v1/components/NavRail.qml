@@ -59,8 +59,15 @@ Rectangle {
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            width: 30; height: 30; radius: 8; color: "#f8fbff"; border.color: "#e3ebf7"
-            Text { anchors.centerIn: parent; text: "S"; color: "#8a9bb0"; font.pixelSize: 10; font.bold: true }
+            width: 32; height: 32; radius: 16
+            color: "#dbeafe"; border.color: "#ffffff"; border.width: 2
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#dbeafe" }
+                GradientStop { position: 1; color: "#93c5fd" }
+            }
+            Text { anchors.centerIn: parent; text: "J"; color: "#1e3a5f"; font.pixelSize: 11; font.bold: true }
+            Rectangle { width: 8; height: 8; radius: 4; color: "#1f9d6b"; border.color: "#ffffff"; border.width: 2
+                anchors.right: parent.right; anchors.rightMargin: -1; anchors.bottom: parent.bottom; anchors.bottomMargin: -1 }
             Layout.bottomMargin: 5
         }
         Rectangle {
