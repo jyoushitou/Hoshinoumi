@@ -575,10 +575,10 @@ body.mode-chat .agent-ctx{display:none}
 
   const app = document.querySelector('.app');
   const groups = {
-    chat: { label: '对话', children: [['chat', 'Chat', ''], ['code', 'Code', ''], ['agent', 'Agent', '预览'], ['shell', 'Shell', '预览']] },
+    chat: { label: '对话', children: [['home', '主页', ''], ['chat', 'Chat', ''], ['code', 'Code', ''], ['agent', 'Agent', '预览'], ['shell', 'Shell', '预览'], ['persona', '人设', '']] },
     work: { label: '工作', children: [['tasks', '任务', ''], ['tools', '工具', ''], ['commands', '命令', ''], ['cron', '定时任务', '']] },
     data: { label: '数据', children: [['memory', '记忆', ''], ['files', '文件', ''], ['relation', '关系', '']] },
-    life: { label: '生活', children: [['savings', '存钱', ''], ['weekly', '周计划', ''], ['books', '阅读', ''], ['health', '健康', '']] },
+    life: { label: '生活', children: [['savings', '存钱', ''], ['weekly', '周计划', ''], ['books', '阅读', ''], ['health', '健康', ''], ['diary', '日记', '']] },
     system: { label: '系统', children: [['settings', '设置', ''], ['info', '信息', ''], ['logs', '运行日志', ''], ['plugins', '插件', ''], ['downloads', '下载', '']] }
   };
   const pageMeta = {
@@ -586,6 +586,8 @@ body.mode-chat .agent-ctx{display:none}
     code: { group: 'chat', view: 'chatView', title: '代码模式', sub: '独立会话 · 记忆共享 <span class="online">在线</span>', avatar: 'A', composer: true },
     agent: { group: 'chat', view: 'agentView', title: 'Agent 运行 #128', sub: '设计预览 · Agent Runtime 未接入', avatar: 'A', composer: true },
     shell: { group: 'chat', view: 'agentView', title: 'Shell 模式', sub: '设计预览 · 仅审批状态，不执行命令', avatar: '!', composer: true },
+    home: { group: 'chat', view: 'genericView', title: '主页', sub: '今日 / 快捷入口 / 运行状态', avatar: 'H', composer: false, section: '今日', stats: [['后端', 'running', '本地'], ['会话', '4', 'QQ / Web'], ['待办', '1', 'Agent #128']], rows: [['Agent 运行 #128', '第 4/8 步 · 已完成', '查看'], ['最近会话', '友利奈绪 / 星之海学园', '打开']] },
+    persona: { group: 'chat', view: 'genericView', title: '人设', sub: '人设卡 / 导入 / 激活', avatar: 'P', composer: false, section: '人设卡', stats: [['当前', 'nao', '激活'], ['文件', '4', 'prompt / life'], ['关系', '熟', '记忆同步']], rows: [['nao', '当前激活 · 友利奈绪', '查看'], ['导入人设卡', 'JSON / PNG / 酒馆卡', '导入']] },
     tasks: { group: 'work', view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
     tools: { group: 'work', view: 'toolsView', title: '工具', sub: '本机运行时 / 权限 / 调用状态', avatar: 'G', composer: false },
     memory: { group: 'data', view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
@@ -597,6 +599,7 @@ body.mode-chat .agent-ctx{display:none}
     savings: { group: 'life', view: 'genericView', title: '存钱', sub: '总余额 / 账户 / 流水', avatar: '¥', composer: false, section: '账户', stats: [['总余额', '¥ 0.00', '可用'], ['账户', '2', '银行卡 / 现金'], ['本月流水', '0 笔', '收入 / 支出']], rows: [['银行卡', '主账户 · 可用', '¥ 0.00'], ['现金', '零钱', '¥ 0.00']] },
     weekly: { group: 'life', view: 'genericView', title: '周计划', sub: '按周配置节次与时间', avatar: 'W', composer: false, section: '本周课程', stats: [['当前周', '第 48 周', 'ISO 年周'], ['课程', '0 节', '本周'], ['编辑', '按周节次', '已保存']], rows: [['周一', '暂无课程', '+ 添加'], ['周二', '暂无课程', '+ 添加']] },
     books: { group: 'life', view: 'genericView', title: '阅读', sub: '书架 / 本地 TXT / EPUB', avatar: 'B', composer: false, section: '书架', stats: [['本地书', '0', 'data/books'], ['格式', 'TXT / EPUB', '只读'], ['进度', '—', '暂无阅读']], rows: [['书架为空', '把书放进 data/books 后扫描', '扫描']] },
+    diary: { group: 'life', view: 'genericView', title: '日记', sub: '按月 / 前 50 字概览 / 详情', avatar: 'D', composer: false, section: '最近日记', stats: [['本月', '0', '篇'], ['最近', '—', '暂无'], ['可见', 'owner', '私密']], rows: [['今天', '暂无日记', '写一篇']] },
     health: { group: 'life', view: 'genericView', title: '健康 / 热量', sub: '摄入 / 目标 / 运动 / 体重', avatar: 'H', composer: false, section: '今日', stats: [['体重', '110 kg', '目标 70'], ['目标', '1,900 kcal', 'BMR - 缺口'], ['剩余', '1,900 kcal', '无运动']], rows: [['早餐', '暂无记录', '+ 记录'], ['运动', '暂无记录', '+ 记录']] },
     info: { group: 'system', view: 'genericView', title: '信息', sub: '运行 / 配置 / 备份 / 账号', avatar: 'I', composer: false, section: '运行状态', stats: [['后端', 'running', 'v35.2.24.11'], ['schema', '35', 'SQLite'], ['延迟', '24ms', '本地']], rows: [['存储', 'SQLite · 35 表', '查看'], ['备份', '最近 1 份', '查看']] },
     logs: { group: 'system', view: 'genericView', title: '运行日志', sub: '一行一条 / 筛选 / 搜索', avatar: 'L', composer: false, section: '最近日志', stats: [['日志', '3,686', '本页 100'], ['INFO', '99%', '正常'], ['ERROR', '0', '最近 24h']], rows: [['18:20:11', 'run.start #128', 'INFO'], ['18:20:13', 'tool.call read_file', 'INFO']] },
