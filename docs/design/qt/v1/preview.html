@@ -275,7 +275,7 @@ button{cursor:pointer}
 .menu-pop button b{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6;font-weight:400}
 .menu-pop .sep{height:1px;background:#f1f5fb;margin:3px}
 .menu-pop .label{padding:4px 7px 3px;color:#9aabc0;font-size:7px;letter-spacing:.8px}
-.app.no-side{grid-template-columns:56px 0 minmax(0,1fr) 304px}
+.app.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr) 304px}.app.rail-collapsed .rail{display:none}.app.page-mode.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr)}.app.no-side.rail-collapsed{grid-template-columns:0 0 minmax(0,1fr) 304px}.app.no-side{grid-template-columns:56px 0 minmax(0,1fr) 304px}
 .app.no-side .side{display:none}
 .app.no-context{grid-template-columns:56px 292px minmax(0,1fr) 0}
 .app.no-context .context{display:none}
@@ -309,6 +309,112 @@ body.resizing{cursor:ns-resize;user-select:none}
 .cmd-row p{flex:1;margin:1px 0 0;font-size:8px;line-height:1.45;color:#7b8ca3}
 .cmd-row em{font-style:normal;font-size:6px;color:#b7791f;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:1px 3px;flex:none}
 .cmd-empty{grid-column:1/-1;border:1px dashed var(--line2);border-radius:9px;padding:24px;text-align:center;color:#9aabc0;font-size:9px}
+#genericBody{display:flex;flex-direction:column;gap:11px}
+.stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat-card{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px}
+.stat-card small{display:block;font-size:7px;color:#9aabc0;letter-spacing:.4px}
+.stat-card b{display:block;font-size:15px;color:var(--ink);margin-top:2px;letter-spacing:-.02em}
+.stat-card p{margin:2px 0 0;font-size:7px;color:#8a9bb0}
+.split2{display:grid;grid-template-columns:1.45fr 1fr;gap:9px;align-items:start}
+.split3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+.panel-box{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px}
+.panel-box h3{margin:0 0 6px;font-size:8px;letter-spacing:.7px;color:#9aabc0;display:flex;align-items:center}
+.panel-box h3 span{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6;letter-spacing:0}
+.list-row{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px solid #f2f6fc}
+.list-row:last-child{border-bottom:0}
+.list-row .dot{width:5px;height:5px;border-radius:50%;background:var(--blue);margin-top:4px;flex:none}
+.list-row b{display:block;font-size:8.5px;color:var(--ink2)}
+.list-row small{display:block;font-size:7px;color:#95a6bb;margin-top:1px;line-height:1.5}
+.list-row .right{margin-left:auto;font-size:7px;color:#a2b2c6;white-space:nowrap}
+.mem-card{border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:6px;background:#fff}
+.mem-card b{font-size:9px;color:var(--ink2)}
+.mem-card .date{float:right;font-size:7px;color:#a2b2c6}
+.mem-card p{margin:4px 0 5px;font-size:8px;line-height:1.6;color:#60758e}
+.mem-tags{display:flex;gap:4px;flex-wrap:wrap}
+.mem-tags span{font-size:6.5px;color:var(--blue);background:var(--pale);border:1px solid var(--line2);border-radius:4px;padding:1px 4px}
+.rel-tier{border:1px solid var(--line2);background:linear-gradient(135deg,#f6faff,#eef5ff);border-radius:10px;padding:12px}
+.rel-tier small{font-size:7px;color:#8a9bb0;letter-spacing:.9px}.rel-tier b{display:block;font-size:26px;color:var(--blue);margin:2px 0 6px}.rel-tier p{margin:5px 0 0;font-size:8px;color:#7b8ca3;line-height:1.6}
+.dim{display:flex;align-items:center;gap:7px;font-size:8px;color:#60758e;padding:4px 0}
+.dim b{width:28px;text-align:right;font:8px Consolas,monospace;color:var(--ink2)}.dim .bar{flex:1;margin:0}
+.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.goal{border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}
+.goal b{font-size:9px;color:var(--ink2)}.goal small{float:right;font-size:7px;color:#a2b2c6}
+.goal .money{font-size:14px;color:var(--blue);margin:4px 0 3px}.goal .bar{margin:4px 0 3px}
+.goal p{margin:0;font-size:7px;color:#8a9bb0}
+.table-head{display:flex;font-size:7px;color:#9aabc0;border-bottom:1px solid #f1f5fb;padding:3px 0}
+.table-row{display:flex;align-items:center;font-size:8px;color:#526982;border-bottom:1px solid #f6f9fe;padding:6px 0}
+.table-row:last-child{border-bottom:0}.table-row b{font-weight:600;color:var(--ink2)}
+.table-row .grow{flex:1}.table-row .num{font:7.5px Consolas,monospace;color:#60758e}
+.week-grid{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:3px}
+.week-grid .h{font-size:7px;color:#9aabc0;text-align:center;padding:3px 0}
+.week-grid .p{font-size:6.5px;color:#a2b2c6;text-align:right;padding-top:7px}
+.week-cell{min-height:38px;border:1px solid #eef4fb;border-radius:5px;background:#fbfdff;padding:3px}
+.course{background:#eaf2ff;border:1px solid #d3e4ff;border-radius:4px;padding:3px 4px;font-size:6.5px;color:#1d4ed8;line-height:1.4;height:100%}
+.course b{display:block;font-size:7px}.course small{display:block;color:#5f7ca5;font-size:6px}
+.filterbar{display:flex;gap:5px;align-items:center;margin-bottom:6px}
+.filterbar input,.filterbar select{height:26px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:7.5px;color:#526982;padding:0 7px;outline:none}
+.filterbar input{flex:1}
+.log-line{display:flex;gap:8px;border-bottom:1px solid #f4f8fd;padding:4px 0;font:7.5px Consolas,monospace;color:#60758e;align-items:baseline}
+.log-line time{color:#a2b2c6;flex:none}.log-line .lv{flex:none;width:34px;color:var(--blue)}.log-line .lv.warn{color:var(--warn)}.log-line .lv.err{color:var(--red)}.log-line .src{flex:none;width:82px;color:#7b8ca3}.log-line .msg{flex:1}
+.diary-months{display:flex;gap:5px;margin-bottom:7px}.diary-months button{border:1px solid var(--line2);background:#fff;border-radius:5px;font-size:7px;padding:3px 7px;color:#60758e}.diary-months button.on{background:var(--pale);color:var(--blue);border-color:#c7dcff}
+.diary-card{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 10px;margin-bottom:6px}
+.diary-card h4{margin:0 0 3px;font-size:9px;color:var(--ink2)}.diary-card small{font-size:6.5px;color:#a2b2c6}.diary-card p{margin:4px 0 0;font-size:7.5px;color:#7b8ca3;line-height:1.55}
+.diary-detail{border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px;max-width:760px}
+.diary-detail h3{margin:0 0 3px;font-size:14px;color:var(--ink)}.diary-detail .meta{font-size:7px;color:#a2b2c6}.diary-detail .content{margin-top:12px;font-size:9px;line-height:1.9;color:#526982;white-space:pre-wrap}
+.plugin-card{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:5px;background:#fff}
+.plugin-card .pi{width:26px;height:26px;border-radius:7px;background:var(--pale);display:grid;place-items:center;color:var(--blue);font-size:11px}
+.plugin-card b{display:block;font-size:8.5px;color:var(--ink2)}.plugin-card small{display:block;font-size:6.5px;color:#95a6bb;margin-top:1px}
+.plugin-card .acts{margin-left:auto;display:flex;gap:4px}
+.mini-btn{height:22px;border:1px solid var(--line2);background:#fff;border-radius:5px;color:#60758e;font-size:6.5px;padding:0 6px}
+.mini-btn:hover{background:var(--pale);color:var(--blue)}
+.mini-btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.mini-btn.danger{color:var(--red);border-color:var(--red-line);background:var(--red-bg)}
+.download-card{border:1px solid var(--line);border-radius:9px;background:#fff;padding:11px}
+.download-card h3{margin:0 0 3px;font-size:11px;color:var(--ink2)}.download-card p{margin:0 0 7px;font-size:7px;color:#8a9bb0}
+.download-card .sha{font:6.5px Consolas,monospace;color:#a2b2c6;margin-top:5px;word-break:break-all}
+.home-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.home-card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px;text-align:left;transition:.18s}
+.home-card:hover{border-color:#bcd4f7;transform:translateY(-1px)}
+.home-card i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--pale);color:var(--blue);font-style:normal;font-size:10px;margin-bottom:6px}
+.home-card b{display:block;font-size:8.5px;color:var(--ink2)}.home-card small{display:block;font-size:6.5px;color:#95a6bb;margin-top:2px;line-height:1.4}
+@media(max-width:900px){.stat4{grid-template-columns:repeat(2,1fr)}.split2,.split3{grid-template-columns:1fr}.home-grid{grid-template-columns:repeat(2,1fr)}}
+.feature-mask{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(15,35,70,.26);backdrop-filter:blur(2px)}
+.feature-mask.on{display:flex}
+.feature-dialog{width:340px;max-width:calc(100% - 36px);max-height:80%;overflow:auto;background:#fff;border:1px solid var(--line2);border-radius:11px;box-shadow:0 22px 60px rgba(15,35,70,.25);animation:rise .18s ease both}
+.fd-head{display:flex;align-items:center;padding:11px 13px 8px;border-bottom:1px solid #f1f5fb}.fd-head h3{margin:0;font-size:11px;color:var(--ink)}.fd-head button{margin-left:auto;border:0;background:none;font-size:16px;color:#a2b2c6}
+.fd-body{padding:11px 13px;font-size:8px;color:#526982;line-height:1.7}
+.fd-body label{display:block;font-size:7px;color:#8a9bb0;margin:8px 0 3px}.fd-body input,.fd-body select,.fd-body textarea{width:100%;height:28px;border:1px solid var(--line2);border-radius:6px;padding:0 8px;font-size:8px;color:var(--ink2);background:#fff;outline:none}.fd-body textarea{height:64px;padding:7px 8px;resize:vertical}.fd-body input:focus,.fd-body textarea:focus{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.fd-acts{display:flex;justify-content:flex-end;gap:6px;padding:9px 13px 12px}.fd-acts button{height:26px;border:1px solid var(--line2);background:#fff;border-radius:5px;color:#60758e;font-size:7.5px;padding:0 10px}.fd-acts .pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.sec-add{width:18px;height:18px;border:1px solid var(--line2);background:#fff;color:var(--blue);border-radius:5px;font-size:11px;line-height:1;margin-left:4px}
+.chat-menu,.msg-ctx{display:none;position:fixed;z-index:90;min-width:126px;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 12px 28px rgba(15,35,70,.18);padding:4px}
+.chat-menu.on,.msg-ctx.on{display:block}
+.chat-menu button,.msg-ctx button{display:block;width:100%;border:0;background:none;text-align:left;font-size:8px;color:#526982;border-radius:4px;padding:6px 7px}
+.chat-menu button:hover,.msg-ctx button:hover{background:var(--pale);color:var(--blue)}
+.chat-menu .sep{height:1px;background:#f1f5fb;margin:3px}.msg-ctx .danger{color:var(--red)}
+.multi-bar{display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:95;background:#fff;border:1px solid var(--line2);box-shadow:0 10px 28px rgba(15,35,70,.18);border-radius:9px;padding:6px 8px;align-items:center;gap:6px;font-size:8px;color:#526982}
+body.multi-mode .multi-bar{display:flex}
+.multi-bar button{height:24px;border:1px solid var(--line2);background:#fff;border-radius:5px;font-size:7px;padding:0 8px;color:#526982}.multi-bar .danger{color:var(--red);border-color:var(--red-line);background:var(--red-bg)}.multi-bar .ghost{border:0;background:none}
+body.multi-mode .msg{cursor:pointer;border-radius:8px;padding:3px;margin:2px -3px}
+body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{background:#eaf2ff;box-shadow:inset 0 0 0 1px #c7dcff}
+.search-overlay{display:none;position:fixed;inset:0;z-index:110;background:rgba(15,35,70,.22);backdrop-filter:blur(2px);align-items:flex-start;justify-content:center;padding:70px 16px}
+.search-overlay.on{display:flex}
+.so-card{width:520px;max-width:100%;max-height:70vh;background:#fff;border:1px solid var(--line2);border-radius:11px;box-shadow:0 22px 60px rgba(15,35,70,.25);overflow:hidden;display:flex;flex-direction:column}
+.so-head{display:flex;align-items:center;gap:6px;padding:9px 11px;border-bottom:1px solid #f1f5fb}.so-head input{flex:1;border:0;outline:0;font-size:10px;color:var(--ink2);background:#fff}.so-head button{border:0;background:none;color:#a2b2c6;font-size:16px}
+.so-body{overflow:auto;padding:5px 7px 9px}.so-empty{padding:18px;text-align:center;color:#9aabc0;font-size:8px}.so-hit{display:flex;align-items:center;gap:7px;padding:7px;border-radius:6px;font-size:8px;color:#526982}.so-hit:hover{background:var(--pale);color:var(--blue)}.so-hit .kind{font-size:6px;color:#a2b2c6;background:#f5f9ff;border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:auto}
+.cmd-runbar{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#f8fbff;border-radius:8px;padding:4px 5px 4px 9px;margin-bottom:5px}
+.cmd-runbar .prompt{font:10px Consolas,monospace;color:var(--blue)}
+.cmd-runbar input{flex:1;height:25px;border:0;background:transparent;outline:0;font-size:8.5px;color:var(--ink2)}
+.cmd-runbar button{height:25px;border:0;border-radius:5px;background:var(--blue);color:#fff;font-size:7.5px;padding:0 12px}
+.cmd-hint{font-size:7px;color:#9aabc0;margin-bottom:7px}
+.cmd-result{border:1px solid var(--line);background:#fff;border-radius:9px;margin-top:9px;overflow:hidden}
+.cmd-result-head{display:flex;align-items:center;padding:7px 9px;background:#f8fbff;border-bottom:1px solid #eef3fb;font-size:8px;color:var(--ink2)}
+.cmd-result-head span{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6}
+.cmd-result pre{margin:0;padding:9px;min-height:90px;max-height:180px;overflow:auto;font:7.5px/1.7 Consolas,monospace;color:#526982;white-space:pre-wrap}
+.chart{display:flex;align-items:flex-end;gap:5px;height:100px;padding:8px 2px 0;border-bottom:1px solid #eef3fb}
+.chart .col{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:1px;height:100%}
+.chart .col i{display:block;width:42%;border-radius:2px 2px 0 0;background:#bfdbfe}.chart .col i.out{background:#fecdd3}
+.chart-labels{display:flex;gap:5px;font:6px Consolas,monospace;color:#a2b2c6;margin-top:3px}.chart-labels span{flex:1;text-align:center}
+.week-grid{grid-template-columns:34px repeat(7,minmax(0,1fr))}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -340,7 +446,7 @@ body.resizing{cursor:ns-resize;user-select:none}
 .approve-box button{height:18px;border:1px solid var(--warn-line);background:#fff;border-radius:5px;color:#8a5a00;font-size:7px;padding:0 7px}
 .approve-box button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
 .quick-row{display:flex;gap:5px}
-.quick{flex:1;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px}
+.quick{flex:1;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px;text-align:left}.quick:hover{border-color:#bcd4f7;background:var(--pale)}
 .quick small{display:block;font-size:7px;color:#8a9bb0}
 .quick b{display:block;font-size:9px;color:var(--ink2);margin-top:1px}
 .ctx-flex{flex:1}
@@ -441,10 +547,11 @@ body.mode-chat .agent-ctx{display:none}
         <div><b>Agent 预览 #128</b><small>第 <span id="sideStep">3</span> / 8 步 · <span id="sidePhase">检索工具</span></small></div>
         <div class="run-state" id="runState">运行</div>
       </div>
-      <div class="sec">最近会话 <button class="replay" id="replaySide" type="button">重播</button></div>
+      <div class="sec">最近会话 <button class="replay" id="replaySide" type="button">重播</button><button class="sec-add" id="newChatBtn" type="button" title="新建会话">＋</button></div>
       <div class="conv active" data-conv="友利奈绪" data-conv-type="chat"><div class="av">友</div><div class="copy"><div class="nm">友利奈绪</div><div class="last">先把 v35.9.35 的会话菜单接上</div></div><div class="meta"><span class="time">18:20</span><span class="unread">2</span></div></div>
       <div class="conv" data-conv="代码模式" data-conv-type="code"><div class="av">A</div><div class="copy"><div class="nm">代码模式</div><div class="last">独立会话 · 记忆共享</div></div><div class="meta"><span class="time">17:54</span></div></div>
       <div class="conv" data-conv="星之海学园" data-conv-type="chat"><div class="av">星</div><div class="copy"><div class="nm">星之海学园</div><div class="last">[图片] 晚上的教室</div></div><div class="meta"><span class="time">昨天</span><span class="unread">5</span></div></div>
+      <div class="conv" data-conv="学生会室" data-conv-type="chat"><div class="av">学</div><div class="copy"><div class="nm">学生会室</div><div class="last">明天放学后开个短会</div></div><div class="meta"><span class="time">19:58</span><span class="unread">5</span></div></div>
       <div class="conv" data-conv="摄影部" data-conv-type="chat"><div class="av">摄</div><div class="copy"><div class="nm">摄影部</div><div class="last">周末去海边拍吗</div></div><div class="meta"><span class="time">昨天</span></div></div>
       <div class="conv" data-conv="NapCat 测试群" data-conv-type="chat"><div class="av">测</div><div class="copy"><div class="nm">NapCat 测试群</div><div class="last">消息同步测试</div></div><div class="meta"><span class="time">11/25</span></div></div>
       </div>
@@ -458,7 +565,7 @@ body.mode-chat .agent-ctx{display:none}
         <div class="header-space"></div>
         <div class="mode-pill" id="headMode"><b>Agent</b> · Chat</div>
         <button class="tbtn" id="searchBtn" type="button">? 搜索当前</button>
-        <button class="more">...</button>
+        <button class="more" id="chatMoreBtn">...</button>
       </header>
 
       <section class="view chat-view" id="chatView">
@@ -511,15 +618,19 @@ body.mode-chat .agent-ctx{display:none}
       </section>
 
       <section class="view page-view" id="commandsView">
-        <div class="page-head"><div><h2>命令</h2><p>51 个命令 / 按分组浏览 / 搜索 / 直接执行</p></div><button class="action">执行命令</button></div>
+        <div class="page-head"><div><h2>命令</h2><p>51 个命令 / 按分组浏览 / 搜索 / 直接执行</p></div><button class="action" id="commandRunTop">执行命令</button></div>
+        <div class="cmd-runbar"><span class="prompt">&gt;</span><input id="cmdInput" placeholder="输入命令，例如 !persona activate nao" autocomplete="off"><button id="cmdRun" type="button">执行</button></div>
+        <div class="cmd-hint" id="cmdHint">无参命令直接执行；带参命令先填参数；二级命令点上方命令后按提示输入。</div>
         <div class="cmd-toolbar"><input id="cmdSearch" type="search" placeholder="搜索命令名 / 说明 / 分组" autocomplete="off"><span id="cmdCount">51 个命令</span></div>
         <div class="cmd-groups" id="cmdGroups"></div>
+        <div class="cmd-result"><div class="cmd-result-head"><b>执行结果</b><span id="cmdState">选择上方命令运行</span></div><pre id="cmdOutput">点击任意命令，结果显示在这里。
+
+提示：最终版通过 POST /api/command 执行。</pre></div>
       </section>
 
       <section class="view page-view" id="genericView">
-        <div class="page-head"><div><h2 id="genericTitle">命令</h2><p id="genericSub">按分组浏览 / 搜索 / 直接执行</p></div><button class="action" id="genericAction">打开</button></div>
-        <div class="page-grid" id="genericStats"></div>
-        <div class="page-section"><div class="page-section-head" id="genericSection">最近<span>全部</span></div><div id="genericRows"></div></div>
+        <div class="page-head"><div><h2 id="genericTitle">主页</h2><p id="genericSub">今日 / 快捷入口 / 运行状态</p></div><button class="action" id="genericAction">打开</button></div>
+        <div id="genericBody"></div>
       </section>
 
       <section class="view page-view" id="tasksView">
@@ -568,8 +679,9 @@ body.mode-chat .agent-ctx{display:none}
       </section>
 
       <section class="view page-view" id="settingsView">
-        <div class="page-head"><div><h2>设置</h2><p>连接 / 外观 / 运行时</p></div><button class="action">保存</button></div>
+        <div class="page-head"><div><h2>设置</h2><p>登录 / 连接 / 外观 / 运行时</p></div><button class="action" id="settingsSave">保存</button></div>
         <div class="settings-grid">
+          <div class="page-card"><div class="page-section-head">登录配置</div><div class="setting-row"><span>后端</span><small>file:// · 同源</small></div><div class="setting-row"><span>访问 token</span><small>未配置</small></div><div class="setting-row"><span>主人 QQ</span><small>10001</small></div><button class="mini-btn" id="loginConfigBtn" style="margin-top:7px">登录 / 重新配置</button></div>
           <div class="page-card"><div class="page-section-head">连接</div><div class="setting-row"><span>本地后端</span><b style="color:var(--green);font-size:8px">已连接</b></div><div class="setting-row"><span>127.0.0.1:27005</span><small>schema 35</small></div><div class="setting-row"><span>自动重连</span><span class="switch on"></span></div></div>
           <div class="page-card"><div class="page-section-head">外观</div><div class="setting-row"><span>浅色主题</span><span class="switch on"></span></div><div class="setting-row"><span>动画</span><span class="switch on"></span></div><div class="setting-row"><span>紧凑模式</span><span class="switch"></span></div></div>
           <div class="page-card"><div class="page-section-head">运行时</div><div class="setting-row"><span>工具审批</span><span class="switch on"></span></div><div class="setting-row"><span>自动更新</span><span class="switch on"></span></div><div class="setting-row"><span>本地日志</span><span class="switch on"></span></div></div>
@@ -608,7 +720,7 @@ body.mode-chat .agent-ctx{display:none}
       <div class="chat-ctx" id="chatCtx">
         <div class="ctx-card persona-card"><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
-        <div class="quick-row"><div class="quick"><small>存钱</small><b>¥ 0.00</b></div><div class="quick"><small>记忆</small><b>最近 7 天</b></div></div>
+        <div class="quick-row"><button class="quick" data-page="savings"><small>存钱</small><b>¥ 3,300</b></button><button class="quick" data-page="memory"><small>记忆</small><b>最近 7 天</b></button><button class="quick" data-page="weekly"><small>周计划</small><b>第 48 周</b></button><button class="quick" data-page="persona"><small>人设</small><b>nao</b></button></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">最近记忆</div><div class="status-line"><span>方案汇报</span><b>11/19</b></div><div class="status-line"><span>会话菜单</span><b>今天</b></div><div class="status-line"><span>v35.9.35</span><b>偏好 API</b></div></div>
         <div class="ctx-flex"></div>
@@ -618,6 +730,36 @@ body.mode-chat .agent-ctx{display:none}
   </div>
 </div>
 
+<div class="msg-ctx" id="convCtx">
+  <button type="button" data-conv-act="read">标为已读</button>
+  <button type="button" data-conv-act="pin">置顶会话</button>
+  <button type="button" data-conv-act="mute">免打扰</button>
+  <button type="button" class="danger" data-conv-act="delete">删除会话</button>
+</div>
+<div class="chat-menu" id="chatMenu">
+  <button type="button" data-chat-act="info">会话信息</button>
+  <button type="button" data-chat-act="pin">置顶会话</button>
+  <button type="button" data-chat-act="mute">免打扰</button>
+  <div class="sep"></div>
+  <button type="button" data-chat-act="search">聊天内搜索</button>
+  <button type="button" data-chat-act="multi">多选消息</button>
+</div>
+<div class="msg-ctx" id="msgCtx">
+  <button type="button" data-msg-act="copy">复制</button>
+  <button type="button" data-msg-act="quote">引用</button>
+  <button type="button" data-msg-act="forward">转发</button>
+  <button type="button" data-msg-act="recall">撤回</button>
+  <button type="button" class="danger" data-msg-act="delete">删除</button>
+</div>
+<div class="multi-bar" id="multiBar"><span>已选 <b id="multiCount">0</b> 条</span><button type="button" id="multiForward">转发</button><button type="button" class="danger" id="multiDelete">删除</button><button type="button" class="ghost" id="multiExit">取消</button></div>
+<div class="search-overlay" id="searchOverlay"><div class="so-card"><div class="so-head"><input id="searchInput" placeholder="搜索会话 / 消息 / 命令" autocomplete="off"><button type="button" id="searchClose">×</button></div><div class="so-body" id="searchResults"><div class="so-empty">输入关键词搜索会话、消息或命令</div></div></div></div>
+<div class="feature-mask" id="featureMask">
+  <div class="feature-dialog" role="dialog" aria-modal="true">
+    <div class="fd-head"><h3 id="fdTitle">操作</h3><button type="button" id="fdClose">×</button></div>
+    <div class="fd-body" id="fdBody"></div>
+    <div class="fd-acts"><button type="button" id="fdCancel">取消</button><button type="button" class="pri" id="fdOk">确认</button></div>
+  </div>
+</div>
 <script>
 (() => {
   const body = document.body;
@@ -651,6 +793,42 @@ body.mode-chat .agent-ctx{display:none}
   const headMode = document.getElementById('headMode');
   const msgs = document.getElementById('msgs');
   const typing = document.getElementById('typing');
+  const chatData = {
+    '友利奈绪': { type: 'chat', sub: '私聊 · 记忆同步', avatar: '友', msgs: [
+      { r: 'bot', t: '你回来啦。今天外面有点冷，先喝点热的吧。', m: '20:58 · 已读' },
+      { r: 'me', t: '刚到家。今天那个方案终于过了。', m: '21:00 · 已读' },
+      { r: 'bot', t: '那很好啊。你上次说怕过不了，我还记着呢。要不要把这件事记进“今天值得高兴的事”？', m: '21:01 · 记忆已更新', mem: '关联记忆 · 方案汇报 · 11 月 19 日' },
+      { r: 'me', t: '好。顺便帮我看下这个月还剩多少。', m: '21:03 · 已读' },
+      { r: 'bot', t: '本月收入 ¥8,000，支出 ¥3,200，存钱 ¥1,500，结余 ¥3,300。旅行目标已经 60% 了。', m: '21:03 · 财务摘要（仅主人私聊）' },
+      { r: 'bot', t: '不过我想先听你说说方案过的时候，是什么感觉。', m: '21:04 · 已读' }
+    ] },
+    '代码模式': { type: 'code', sub: '独立会话 · 代码优先 · 记忆共享', avatar: 'A', msgs: [
+      { r: 'bot', t: '代码模式窗口已打开。这里的回答优先保证技术正确性，但记忆和普通聊天是通的。', m: '13:02' },
+      { r: 'me', t: '帮我看看备份脚本为什么一直卡住。', m: '13:03 · 已读' },
+      { r: 'bot', t: '先定位阻塞点。上次的备份任务是 20:12 开始的，先看文件句柄和数据库锁。', m: '13:04', mem: '记忆共享 · 上周在写备份脚本' }
+    ] },
+    '星之海学园': { type: 'chat', sub: 'QQ 群 · 12 人 · 已同步', avatar: '星', msgs: [
+      { r: 'bot', a: '星', t: '晚上的教室灯又没关。谁最后走的？', m: '20:41 · 星之海学园' },
+      { r: 'me', t: '我走的时候关了，可能后来又有人进去。', m: '20:43 · 已读' },
+      { r: 'bot', a: '奈', t: '我去看看吧。你们先回去，别在楼下等。', m: '20:44 · 已读' }
+    ] },
+    '学生会室': { type: 'chat', sub: 'QQ 群 · 8 人 · 已同步', avatar: '学', msgs: [
+      { r: 'bot', a: '学', t: '明天放学后开个短会，十分钟。', m: '19:58 · 学生会室' },
+      { r: 'me', t: '收到，我会到。', m: '19:59 · 已读' },
+      { r: 'bot', a: '奈', t: '那我把上次的活动记录带过去。', m: '20:00 · 已读' }
+    ] },
+    '摄影部': { type: 'chat', sub: 'QQ 群 · 6 人 · 已同步', avatar: '摄', msgs: [
+      { r: 'bot', a: '摄', t: '周末去海边拍吗？天气看起来不错。', m: '昨天 · 摄影部' },
+      { r: 'me', t: '可以，早上几点？', m: '昨天 · 已读' },
+      { r: 'bot', a: '摄', t: '七点校门口，带长焦。', m: '昨天 · 已读' }
+    ] },
+    'NapCat 测试群': { type: 'chat', sub: 'QQ 群 · 3 人 · 已同步', avatar: '测', msgs: [
+      { r: 'bot', a: '测', t: '消息同步测试：收到请回复。', m: '昨天 · NapCat 测试群' },
+      { r: 'me', t: '收到。', m: '昨天 · 已读' },
+      { r: 'bot', a: '奈', t: '收到。同步正常。', m: '昨天 · 已读' }
+    ] }
+  };
+  let activeChat = '友利奈绪';
   let timers = [];
   let currentMode = 'agent';
   let step = 0;
@@ -680,7 +858,7 @@ body.mode-chat .agent-ctx{display:none}
     persona: { group: 'chat', view: 'genericView', title: '人设', sub: '人设卡 / 导入 / 激活', avatar: 'P', composer: false, section: '人设卡', stats: [['当前', 'nao', '激活'], ['文件', '4', 'prompt / life'], ['关系', '熟', '记忆同步']], rows: [['nao', '当前激活 · 友利奈绪', '查看'], ['导入人设卡', 'JSON / PNG / 酒馆卡', '导入']] },
     tasks: { group: 'work', view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
     tools: { group: 'work', view: 'toolsView', title: '工具', sub: '本机运行时 / 权限 / 调用状态', avatar: 'G', composer: false },
-    memory: { group: 'data', view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
+    memory: { group: 'data', view: 'genericView', title: '记忆', sub: '记忆本 / 事件 / 关键词 / 画像', avatar: 'M', composer: false },
     files: { group: 'data', view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
     settings: { group: 'system', view: 'settingsView', title: '设置', sub: '连接 / 外观 / 运行时', avatar: 'S', composer: false },
     commands: { group: 'work', view: 'commandsView', title: '命令', sub: '51 个命令 / 分组 / 搜索 / 直接执行', avatar: 'K', composer: false },
@@ -778,21 +956,405 @@ body.mode-chat .agent-ctx{display:none}
       if (!list.length) continue;
       chunks.push('<div class="cmd-group"><h3>' + group + '<span>' + list.length + ' 个</span></h3>' + list.map(row => {
         const desc = (row.desc || '').split(' - ').slice(1).join(' - ') || row.desc;
-        return '<div class="cmd-row"><code>' + escHtml(row.name) + '</code><p>' + escHtml(desc || '无说明') + '</p>' + (row.owner ? '<em>主人</em>' : '') + '</div>';
+        return '<div class="cmd-row" data-cmd="' + escHtml(row.name) + '"><code>' + escHtml(row.name) + '</code><p>' + escHtml(desc || '无说明') + '</p>' + (row.owner ? '<em>主人</em>' : '') + '</div>';
       }).join('') + '</div>');
     }
     cmdGroupsEl.innerHTML = chunks.length ? chunks.join('') : '<div class="cmd-empty">没有匹配的命令</div>';
     cmdCount.textContent = filtered.length + ' / ' + commandData.length + ' 个命令';
   }
   cmdSearch.addEventListener('input', renderCommands);
-  function renderGeneric(meta) {
+  function executeCommand() {
+    const input = document.getElementById('cmdInput');
+    const value = input.value.trim();
+    if (!value) { toast('先输入命令'); input.focus(); return; }
+    const cmd = commandData.find(row => value === row.name || value.startsWith(row.name + ' '));
+    const name = cmd ? cmd.name : value.split(/\s+/)[0];
+    const state = document.getElementById('cmdState');
+    const output = document.getElementById('cmdOutput');
+    state.textContent = '完成 · 设计稿';
+    if (name === '!ping') output.textContent = 'pong · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    else if (name === '!status') output.textContent = '运行状态：running\nschema：35\n后端：127.0.0.1:27005\n延迟：24ms';
+    else if (name === '!version') output.textContent = 'Hoshinoumi\nversion: v35.2.24.11\ncommit: c4b081de\nuptime: 3d 04h';
+    else if (name === '!help') output.textContent = '可用命令 51 个，按 8 组展示。\n查看命令页上方目录，或输入 !help all。';
+    else if (name === '!memory') output.textContent = '记忆检索：4 条长期记忆，7 个事件。\n筛选：owner 私聊。';
+    else output.textContent = '命令已接收：' + value + '\n\n设计稿不连接真实后端；最终版由 POST /api/command 执行。';
+    toast('命令已执行（设计稿）');
+  }
+  document.getElementById('cmdRun').addEventListener('click', executeCommand);
+  document.getElementById('commandRunTop').addEventListener('click', executeCommand);
+  document.getElementById('cmdInput').addEventListener('keydown', event => { if (event.key === 'Enter') executeCommand(); });
+  document.getElementById('cmdGroups').addEventListener('click', event => {
+    const row = event.target.closest('.cmd-row'); if (!row) return;
+    document.getElementById('cmdInput').value = row.dataset.cmd;
+    document.getElementById('cmdInput').focus();
+  });
+  const featurePages = {
+    home: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>运行状态</small><b>running</b><p>schema 35 · 本地后端</p></div>
+        <div class="stat-card"><small>记忆账号</small><b>2</b><p>owner / 普通用户</p></div>
+        <div class="stat-card"><small>本周课程</small><b>3</b><p>第 48 周</p></div>
+        <div class="stat-card"><small>Agent</small><b>1</b><p>运行中 · 第 4/8 步</p></div>
+      </div>
+      <div class="home-grid">
+        ${[['chat','C','Chat','会话 / 消息 / 模式'],['memory','M','记忆','记忆本 / 事件 / 关键词'],['relation','R','关系','档位 / 维度 / 变化'],['savings','$','存钱','目标 / 账户 / 流水'],['weekly','W','周计划','节次 / 课程'],['info','I','信息','实例 / 存储 / 备份'],['persona','P','人设','导入 / 激活 / 导出'],['commands','K','命令','51 个命令'],['cron','T','定时任务','新增 / 启停 / 删除'],['logs','L','运行日志','筛选 / 搜索'],['diary','D','日记','按月 / 详情'],['plugins','G','插件','安装 / 审批 / 权限'],['downloads','D','下载','Android / Windows'],['settings','S','设置','连接 / 登录 / 外观']].map(([page,icon,title,desc]) => '<button class="home-card" data-page="' + page + '"><i>' + icon + '</i><b>' + title + '</b><small>' + desc + '</small></button>').join('')}
+      </div>
+      <div class="split2">
+        <div class="panel-box"><h3>最近活动<span>今天</span></h3>
+          <div class="list-row"><i class="dot"></i><div><b>方案汇报通过</b><small>已写入长期记忆 · 关联 11/19</small></div><span class="right">21:01</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>Agent 预览 #128</b><small>整理会话菜单实现 · 第 4/8 步</small></div><span class="right">18:20</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>本地后端已连接</b><small>127.0.0.1:27005 · schema 35</small></div><span class="right">24ms</span></div>
+        </div>
+        <div class="panel-box"><h3>快捷入口</h3>
+          <div class="list-row"><i class="dot"></i><div><b>存钱</b><small>旅行目标 60% · 还差 ¥2,200</small></div><span class="right">查看</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>记忆</b><small>最近 7 天新增 4 条</small></div><span class="right">查看</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>周计划</b><small>本周 3 门课</small></div><span class="right">查看</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>人设</b><small>nao · 当前激活</small></div><span class="right">查看</span></div>
+        </div>
+      </div>`,
+    memory: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>记忆总数</small><b>18</b><p>最近 7 天</p></div>
+        <div class="stat-card"><small>长期记忆</small><b>4</b><p>已写入</p></div>
+        <div class="stat-card"><small>事件</small><b>7</b><p>已归档</p></div>
+        <div class="stat-card"><small>会话</small><b>2</b><p>记忆 target</p></div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><h3>最近记忆<span>最近 7 天</span></h3>
+          <div class="mem-card"><span class="date">11/19</span><b>方案汇报通过</b><p>v35 方案已经过了，记得先喝热的。</p><div class="mem-tags"><span>重要</span><span>长期记忆</span></div></div>
+          <div class="mem-card"><span class="date">今天</span><b>会话菜单偏好</b><p>桌面右键和手机左滑共用 conversation_preferences。</p><div class="mem-tags"><span>实现</span><span>偏好</span></div></div>
+          <div class="mem-card"><span class="date">今天</span><b>管理员撤回</b><p>群主 / 管理员可以撤回任意消息，提示可自定义。</p><div class="mem-tags"><span>群管理</span><span>设计</span></div></div>
+          <div class="mem-card"><span class="date">昨天</span><b>文件分片</b><p>4MB 分片，断点续传，断点位置由后端记录。</p><div class="mem-tags"><span>文件库</span><span>实现</span></div></div>
+          <div class="mem-card"><span class="date">11/18</span><b>本月财务摘要</b><p>本月结余 ¥3,300，旅行目标 60%。房租每月 5 日缴，金额 ¥1,800。</p><div class="mem-tags"><span>财务</span><span>owner</span><span>长期</span></div></div>
+        </div>
+        <div class="split3" style="grid-template-columns:1fr">
+          <div class="panel-box"><h3>最近事件</h3>
+            <div class="list-row"><i class="dot"></i><div><b>一起改方案</b><small>关系变化 · 今天</small></div></div>
+            <div class="list-row"><i class="dot"></i><div><b>聊了会话菜单</b><small>关系变化 · 昨天</small></div></div>
+            <div class="list-row"><i class="dot"></i><div><b>方案汇报通过</b><small>情绪事件 · 11/19</small></div></div>
+          </div>
+          <div class="panel-box"><h3>关键词</h3><div class="mem-tags"><span>会话菜单</span><span>偏好 API</span><span>桌面右键</span><span>文件分片</span><span>旅行目标</span></div>
+            <h3 style="margin-top:10px">画像</h3><div class="list-row"><div><b>偏好安静</b><small>来自对话 · 长期</small></div></div><div class="list-row"><div><b>正在读《十日终焉》</b><small>窗边 · 阅读进度</small></div></div>
+          </div>
+        </div>
+      </div>`,
+    relation: () => `
+      <div class="split2">
+        <div>
+          <div class="rel-tier"><small>关系档位</small><b>熟</b><div class="bar"><i style="width:45%"></i></div><p>算是熟人：可以开玩笑，但别太热络。仅 owner 可见数值与维度。</p></div>
+          <div class="panel-box" style="margin-top:8px"><h3>维度<span>最近 7 天</span></h3>
+            <div class="dim"><span>亲近</span><div class="bar"><i style="width:52%"></i></div><b>0.52</b></div>
+            <div class="dim"><span>信任</span><div class="bar"><i style="width:61%"></i></div><b>0.61</b></div>
+            <div class="dim"><span>依赖</span><div class="bar"><i style="width:38%"></i></div><b>0.38</b></div>
+            <div class="dim"><span>边界</span><div class="bar"><i style="width:72%"></i></div><b>0.72</b></div>
+          </div>
+        </div>
+        <div class="panel-box"><h3>关系事件<span>全部</span></h3>
+          <div class="list-row"><i class="dot"></i><div><b>一起改方案</b><small>关系变化 · 今天</small></div><span class="right">+</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>聊了会话菜单</b><small>关系变化 · 昨天</small></div><span class="right">+</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>方案汇报通过</b><small>共同经历 · 11/19</small></div><span class="right">+</span></div>
+          <div class="list-row"><i class="dot"></i><div><b>修复状态</b><small>无待修复事件</small></div><span class="right">正常</span></div>
+        </div>
+      </div>`,
+    savings: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>可用余额</small><b>¥ 2,700</b><p>活期 + 现金</p></div>
+        <div class="stat-card"><small>冻结 / 预留</small><b>¥ 4,100</b><p>待缴 / 冻结</p></div>
+        <div class="stat-card"><small>定期存款</small><b>¥ 3,000</b><p>2 笔</p></div>
+        <div class="stat-card"><small>总资产</small><b>¥ 12,100</b><p>含所有账户</p></div>
+      </div>
+      <div class="panel-box"><h3>每月流水<span>近 12 个月</span></h3>
+        <div class="chart">${[42,55,38,48,32,58,66,52,61,45,54,62].map((h,i)=>'<div class="col"><i style="height:'+h+'%"></i><i class="out" style="height:'+(h-14)+'%"></i></div>').join('')}</div>
+        <div class="chart-labels">${['12','01','02','03','04','05','06','07','08','09','10','11'].map(m=>'<span>'+m+'</span>').join('')}</div>
+        <div style="display:flex;gap:10px;margin-top:6px;font-size:7px;color:#8a9bb0"><span>本月收入 ¥8,200</span><span>本月支出 ¥5,430</span><span>结余 +¥2,770</span></div>
+      </div>
+      <div class="panel-box"><h3>存钱目标<span>3 个</span></h3>
+        <div class="goal-grid">
+          <div class="goal"><small>旅行</small><b>旅行基金</b><div class="money">¥1,800 / ¥5,000</div><div class="bar"><i style="width:36%"></i></div><p>36% · 截止 2027-03</p></div>
+          <div class="goal"><small>数码</small><b>新电脑</b><div class="money">¥900 / ¥6,000</div><div class="bar"><i style="width:15%"></i></div><p>15% · 截止 2027-06</p></div>
+          <div class="goal"><small>应急</small><b>应急金</b><div class="money">¥1,200 / ¥10,000</div><div class="bar"><i style="width:12%"></i></div><p>12% · 长期</p></div>
+          <button class="goal" data-feature="savingsAdd" style="border-style:dashed;display:grid;place-items:center;color:var(--blue);font-size:8px">＋ 新目标</button>
+        </div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><h3>定期存款<span>2 笔</span></h3>
+          <div class="list-row"><div><b>12 个月定期 · 锁定</b><small>利率 1.65% · 到期 2027-06-01 · 利息 ¥33</small></div><span class="right">¥2,000</span></div>
+          <div class="list-row"><div><b>3 个月定期 · 锁定</b><small>利率 1.15% · 到期 2027-02-01 · 利息 ¥2.88</small></div><span class="right">¥1,000</span></div>
+          <button class="mini-btn" data-feature="savingsFreeze" style="margin-top:5px">＋ 存定期</button>
+        </div>
+        <div class="panel-box"><h3>资金位置</h3><div class="table-row"><b class="grow">银行卡</b><span class="num">¥2,200</span></div><div class="table-row"><b class="grow">现金</b><span class="num">¥500</span></div><div class="table-row"><b class="grow">冻结 / 待缴</b><span class="num">¥4,100</span></div><div class="table-row"><b class="grow">定期</b><span class="num">¥3,000</span></div></div>
+      </div>
+      <div class="panel-box"><h3>本月流水<span>最近 3 条</span></h3><div class="table-head"><span class="grow">说明</span><span>分类</span><span style="width:80px;text-align:right">金额</span></div><div class="table-row"><b class="grow">工资</b><span>收入</span><span class="num">+¥8,200</span></div><div class="table-row"><b class="grow">房租</b><span>固定支出</span><span class="num">-¥2,000</span></div><div class="table-row"><b class="grow">超市</b><span>日常</span><span class="num">-¥320</span></div></div>`,
+    weekly: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>当前周</small><b>第 48 周</b><p>ISO 年周</p></div>
+        <div class="stat-card"><small>课程</small><b>3</b><p>本周</p></div>
+        <div class="stat-card"><small>节次</small><b>6</b><p>每天 1-6 节</p></div>
+        <div class="stat-card"><small>导入</small><b>HTML</b><p>课表导入</p></div>
+      </div>
+      <div class="panel-box"><h3>本周课表<span>第 48 周 · 点击格子添加</span></h3>
+        <div class="week-grid">
+          <div></div><div class="h">周一</div><div class="h">周二</div><div class="h">周三</div><div class="h">周四</div><div class="h">周五</div><div class="h">周六</div><div class="h">周日</div>
+          <div class="p">1</div><div class="week-cell"><div class="course"><b>高等数学</b><small>教三 201</small></div></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div>
+          <div class="p">2</div><div class="week-cell"></div><div class="week-cell"><div class="course" style="background:#f3edff;border-color:#e2d5ff;color:#6d28d9"><b>大学英语</b><small>文科楼 104</small></div></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div>
+          <div class="p">3</div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"><div class="course" style="background:#e9fbf3;border-color:#c9f0df;color:#047857"><b>数据结构</b><small>实验楼 302</small></div></div><div class="week-cell"></div><div class="week-cell"></div>
+          <div class="p">4</div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div>
+          <div class="p">5</div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div>
+          <div class="p">6</div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div><div class="week-cell"></div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:8px"><button class="mini-btn pri" data-feature="weeklyAdd">＋ 添加课程</button><button class="mini-btn" data-feature="weeklyImport">导入 HTML</button></div>
+      </div>`,
+    info: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>版本</small><b>v35.5</b><p>Qt 设计稿</p></div>
+        <div class="stat-card"><small>schema</small><b>35</b><p>SQLite</p></div>
+        <div class="stat-card"><small>数据表</small><b>42</b><p>已连接</p></div>
+        <div class="stat-card"><small>命令</small><b>51</b><p>已注册</p></div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><h3>实例<span>本机</span></h3>
+          <div class="table-row"><b class="grow">后端版本</b><span class="num">v35.2.25.0</span></div><div class="table-row"><b class="grow">前端版本</b><span class="num">v35.5 · Web</span></div><div class="table-row"><b class="grow">schema</b><span class="num">35</span></div><div class="table-row"><b class="grow">主人 QQ</b><span class="num">10001</span></div><div class="table-row"><b class="grow">运行时长</b><span class="num">6 天 4 小时</span></div>
+        </div>
+        <div class="panel-box"><h3>存储<span>MySQL 8</span></h3>
+          <div class="table-row"><b class="grow">数据库</b><span class="num">MySQL 8 · 128 MB</span></div><div class="table-row"><b class="grow">附件</b><span class="num">1.2 GB</span></div><div class="table-row"><b class="grow">缓存</b><span class="num">128 MB</span></div><div class="table-row"><b class="grow">日志</b><span class="num">保留 7 天</span></div>
+        </div>
+      </div>
+      <div class="split3">
+        <div class="panel-box"><h3>备份</h3><div class="list-row"><div><b>最近成功</b><small>11-24 03:00 · 84 MB</small></div></div><div class="list-row"><div><b>保留</b><small>7 份 · 校验通过</small></div></div></div>
+        <div class="panel-box"><h3>运行</h3><div class="list-row"><div><b>WebSocket</b><small>已连接 · 0 重连</small></div></div><div class="list-row"><div><b>延迟</b><small>42ms · API 余额 ¥126.40</small></div></div></div>
+        <div class="panel-box"><h3>数据库</h3><div class="list-row"><div><b>引擎</b><small>MySQL 8</small></div></div><div class="list-row"><div><b>表 / 记忆 / 事件</b><small>42 / 4 / 7</small></div></div></div>
+      </div>
+      <div class="split3">
+        <div class="panel-box"><h3>计划</h3><div class="list-row"><div><b>本周课程</b><small>3 门 · 3 小时</small></div></div><div class="list-row"><div><b>下一项</b><small>复盘 · 周日</small></div></div></div>
+        <div class="panel-box"><h3>阅读</h3><div class="list-row"><div><b>正在读</b><small>《十日终焉》 · 62%</small></div></div><div class="list-row"><div><b>读完</b><small>12 本</small></div></div></div>
+        <div class="panel-box"><h3>多端</h3><div class="list-row"><div><b>Web / VS Code</b><small>当前 / 已连接</small></div></div><div class="list-row"><div><b>DSH / NapCat</b><small>已连接 / 已连接</small></div></div></div>
+      </div>`,
+    persona: () => `
+      <div class="filterbar"><button class="mini-btn pri" data-feature="personaImport">导入人设卡 JSON</button><span style="margin-left:auto;font-size:7px;color:#9aabc0">只读预览 · 仅 owner 可激活 / 导入</span></div>
+      <div class="split2">
+        <div class="panel-box"><h3>人设卡<span>2 个</span></h3>
+          <div class="plugin-card"><div class="pi">友</div><div><b>友利奈绪 · nao</b><small>口语、简短、带行动；优先记住对话里的情绪末节。</small></div><div class="acts"><button class="mini-btn" data-feature="personaPreview">预览</button><button class="mini-btn" data-feature="personaExport">导出</button></div></div>
+          <div class="plugin-card"><div class="pi">学</div><div><b>学生会长 · student</b><small>更正式、更克制的学生会语气，适合公开群。</small></div><div class="acts"><button class="mini-btn" data-feature="personaActivate">激活</button><button class="mini-btn" data-feature="personaExport">导出</button></div></div>
+          <div style="display:flex;gap:4px;margin-top:7px"><button class="mini-btn" data-feature="personaNew">新建人设卡</button><button class="mini-btn" data-feature="personaImport">导入</button></div>
+        </div>
+        <div class="panel-box"><h3>当前人设详情<span>nao</span></h3>
+          <div class="list-row"><div><b>风格</b><small>口语 · 简短 · 行动回复</small></div></div>
+          <div class="list-row"><div><b>文件</b><small>prompt / life / supplement / state / voice</small></div></div>
+          <div class="list-row"><div><b>数据源</b><small>/api/persona · schema 35 · 当前激活 nao</small></div></div>
+          <div class="list-row"><div><b>可见性</b><small>只读预览 · 仅 owner 可激活 / 导入</small></div></div>
+        </div>
+      </div>`,
+    cron: () => `
+      <div class="stat4">
+        <div class="stat-card"><small>任务</small><b>7</b><p>7 个启用</p></div>
+        <div class="stat-card"><small>下次触发</small><b>18:30</b><p>每日总结</p></div>
+        <div class="stat-card"><small>失败</small><b>0</b><p>最近 24h</p></div>
+        <div class="stat-card"><small>执行器</small><b>本地</b><p>cron · Asia/Shanghai</p></div>
+      </div>
+      <div class="panel-box"><h3>任务列表<span>新增 / 编辑 / 启停 / 删除</span></h3>
+        <div id="cronList">
+          <div class="plugin-card"><div class="pi">C</div><div><b>每日总结</b><small>每天 23:00 · 启用 · 上次成功</small></div><div class="acts"><button class="mini-btn" data-feature="cronRun">运行</button><button class="mini-btn" data-feature="cronToggle">停用</button><button class="mini-btn danger" data-feature="cronDelete">删除</button></div></div>
+          <div class="plugin-card"><div class="pi">C</div><div><b>周计划提醒</b><small>周一 08:00 · 启用</small></div><div class="acts"><button class="mini-btn" data-feature="cronRun">运行</button><button class="mini-btn" data-feature="cronToggle">停用</button><button class="mini-btn danger" data-feature="cronDelete">删除</button></div></div>
+          <div class="plugin-card"><div class="pi">C</div><div><b>备份快照</b><small>每 6 小时 · 启用</small></div><div class="acts"><button class="mini-btn" data-feature="cronRun">运行</button><button class="mini-btn" data-feature="cronToggle">停用</button><button class="mini-btn danger" data-feature="cronDelete">删除</button></div></div>
+        </div>
+        <button class="mini-btn pri" data-feature="cronAdd" style="margin-top:6px">＋ 新增任务</button>
+      </div>`,
+    logs: () => `
+      <div class="filterbar"><select id="logLevel"><option>全部级别</option><option>INFO</option><option>WARN</option><option>ERROR</option></select><input id="logFilter" placeholder="搜索日志 / 模块 / 关键词"><button class="mini-btn" data-feature="logRefresh">刷新</button><button class="mini-btn" data-feature="logClear">清空</button><span style="margin-left:auto;font-size:7px;color:#a2b2c6">20 条</span></div>
+      <div class="stat4"><div class="stat-card"><small>日志</small><b>3,686</b><p>本页 20</p></div><div class="stat-card"><small>INFO</small><b>17</b><p>正常</p></div><div class="stat-card"><small>WARN</small><b>2</b><p>最近 24h</p></div><div class="stat-card"><small>ERROR</small><b>1</b><p>需关注</p></div></div>
+      <div class="panel-box"><h3>最近日志<span>live</span></h3>
+        <div class="log-line"><time>09:13</time><span class="lv">INFO</span><span class="src">chat</span><span class="msg">len=18 target=10001</span></div>
+        <div class="log-line"><time>09:12</time><span class="lv">INFO</span><span class="src">command</span><span class="msg">command status</span></div>
+        <div class="log-line"><time>09:11</time><span class="lv">INFO</span><span class="src">memory</span><span class="msg">memory append 2 条</span></div>
+        <div class="log-line"><time>09:08</time><span class="lv">INFO</span><span class="src">relation</span><span class="msg">relation affinity +0.020</span></div>
+        <div class="log-line"><time>09:04</time><span class="lv">WARN</span><span class="src">search_images</span><span class="msg">timeout after 5000ms</span></div>
+        <div class="log-line"><time>08:58</time><span class="lv">INFO</span><span class="src">memory</span><span class="msg">memory append 1 条</span></div>
+        <div class="log-line"><time>08:55</time><span class="lv">INFO</span><span class="src">chat</span><span class="msg">chat reply len=32</span></div>
+        <div class="log-line"><time>08:42</time><span class="lv">INFO</span><span class="src">cron</span><span class="msg">cron 每日早报 已触发</span></div>
+        <div class="log-line"><time>08:31</time><span class="lv">INFO</span><span class="src">gateway</span><span class="msg">client connected 127.0.0.1</span></div>
+        <div class="log-line"><time>08:22</time><span class="lv">INFO</span><span class="src">chat</span><span class="msg">chat reply len=21</span></div>
+        <div class="log-line"><time>08:10</time><span class="lv">WARN</span><span class="src">vision</span><span class="msg">OCR slow 3210ms</span></div>
+        <div class="log-line"><time>08:02</time><span class="lv">INFO</span><span class="src">savings</span><span class="msg">savings entry +500.00 saving</span></div>
+        <div class="log-line"><time>07:58</time><span class="lv">INFO</span><span class="src">persona</span><span class="msg">persona active nao</span></div>
+        <div class="log-line"><time>07:45</time><span class="lv">INFO</span><span class="src">chat</span><span class="msg">chat reply len=16</span></div>
+        <div class="log-line"><time>07:31</time><span class="lv">INFO</span><span class="src">db</span><span class="msg">db schema 35 · 42 tables</span></div>
+        <div class="log-line"><time>07:20</time><span class="lv">INFO</span><span class="src">gateway</span><span class="msg">ws tcp frame 27004 ok</span></div>
+        <div class="log-line"><time>07:02</time><span class="lv">INFO</span><span class="src">cron</span><span class="msg">cron 日记提醒 已触发</span></div>
+        <div class="log-line"><time>06:58</time><span class="lv">INFO</span><span class="src">chat</span><span class="msg">chat reply len=24</span></div>
+        <div class="log-line"><time>06:40</time><span class="lv err">ERROR</span><span class="src">search_images</span><span class="msg">connection reset</span></div>
+        <div class="log-line"><time>06:31</time><span class="lv">INFO</span><span class="src">memory</span><span class="msg">memory recall 3 条</span></div>
+      </div>`,
+    diary: () => `
+      <div class="diary-months"><button class="on">2026-11</button><button>2026-10</button><button>2026-09</button><button>全部</button><button class="mini-btn" data-feature="diaryWrite" style="margin-left:auto">＋ 写日记</button></div>
+      <div class="split2">
+        <div><div class="diary-card"><h4>方案通过的那天</h4><small>11/19 · 心情 平静 · 来源 !diary</small><p>今天方案终于过了。回家路上风有点冷，但心里是暖的。先记下来，等明年再看到会是什么感觉呢。</p><button class="mini-btn" data-feature="diaryOpen" data-title="方案通过的那天" data-date="2026-11-19 · 平静" data-content="今天方案终于过了。回家路上风有点冷，但心里是暖的。先记下来，等明年再看到会是什么感觉呢。">查看</button></div>
+          <div class="diary-card"><h4>会话菜单和桌面右键</h4><small>11/18 · 心情 专注 · 来源 Web</small><p>把桌面右键、手机左滑和群管理撤回都接到同一套 conversation_preferences 上，终于不用三份逻辑。</p><button class="mini-btn" data-feature="diaryOpen" data-title="会话菜单和桌面右键" data-date="2026-11-18 · 专注" data-content="把桌面右键、手机左滑和群管理撤回都接到同一套 conversation_preferences 上，终于不用三份逻辑。">查看</button></div>
+          <div class="diary-card"><h4>周末去海边</h4><small>11/16 · 心情 期待</small><p>摄影部约了周日早上七点校门口，带长焦。希望天气别变。</p><button class="mini-btn" data-feature="diaryOpen" data-title="周末去海边" data-date="2026-11-16 · 期待" data-content="摄影部约了周日早上七点校门口，带长焦。希望天气别变。">查看</button></div>
+        </div>
+        <div class="panel-box"><h3>本月概览</h3><div class="list-row"><div><b>3 篇</b><small>2026-11</small></div></div><div class="list-row"><div><b>最常见心情</b><small>平静 · 期待</small></div></div><div class="list-row"><div><b>最近更新</b><small>11/19 · 方案通过的那天</small></div></div><div class="list-row"><div><b>可见范围</b><small>owner / 私密</small></div></div></div>
+      </div>`,
+    plugins: () => `
+      <div class="stat4"><div class="stat-card"><small>已安装</small><b>6</b><p>启用 1 / 停用 5</p></div><div class="stat-card"><small>待审批</small><b>1</b><p>需 owner</p></div><div class="stat-card"><small>权限</small><b>4</b><p>network / fs / finance / notify</p></div><div class="stat-card"><small>错误</small><b>2</b><p>最近 24h</p></div></div>
+      <div class="split2">
+        <div class="panel-box"><h3>已安装<span>6 个</span></h3>
+          <div class="plugin-card"><div class="pi">W</div><div><b>天气 · weather</b><small>读天气 · network · v1.2.0 · 停用</small></div><div class="acts"><button class="mini-btn" data-feature="pluginToggle">启用</button></div></div>
+          <div class="plugin-card"><div class="pi">R</div><div><b>读书摘要 · reader</b><small>读写书架 · filesystem / db · v1.0.3 · 停用</small></div><div class="acts"><button class="mini-btn" data-feature="pluginToggle">启用</button></div></div>
+          <div class="plugin-card"><div class="pi">M</div><div><b>音乐 · music</b><small>播放 / 搜索 · network · v0.9.1 · 启用</small></div><div class="acts"><button class="mini-btn" data-feature="pluginToggle">停用</button></div></div>
+          <div class="plugin-card"><div class="pi">D</div><div><b>面板 · dashboard</b><small>前端 slot · read-only · v1.0.0 · 停用</small></div><div class="acts"><button class="mini-btn" data-feature="pluginToggle">启用</button></div></div>
+          <div class="plugin-card"><div class="pi">R</div><div><b>提醒 · reminder</b><small>定时提醒 · notifications · v1.0.2 · 停用</small></div><div class="acts"><button class="mini-btn" data-feature="pluginToggle">启用</button></div></div>
+          <button class="mini-btn pri" data-feature="pluginInstall" style="margin-top:6px">＋ 安装插件</button>
+        </div>
+        <div class="split3" style="grid-template-columns:1fr">
+          <div class="panel-box"><h3>待审批<span>1 个</span></h3><div class="plugin-card"><div class="pi">L</div><div><b>记账助手 · ledger</b><small>读写财务 · finance · 仅 owner</small></div><div class="acts"><button class="mini-btn pri" data-feature="pluginApprove">批准</button><button class="mini-btn danger" data-feature="pluginReject">拒绝</button></div></div></div>
+          <div class="panel-box"><h3>权限</h3><div class="list-row"><div><b>network</b><small>2 个插件</small></div><span class="right">读取</span></div><div class="list-row"><div><b>filesystem</b><small>1 个</small></div><span class="right">只读</span></div><div class="list-row"><div><b>finance</b><small>需 owner</small></div><span class="right">敏感</span></div><div class="list-row"><div><b>notify</b><small>0 个</small></div><span class="right">允许</span></div></div>
+          <div class="panel-box"><h3>错误<span>2 条</span></h3><div class="list-row"><div><b>music 播放失败</b><small>20:12 · network timeout</small></div></div><div class="list-row"><div><b>weather 请求超时</b><small>18:03 · API 503</small></div></div></div>
+        </div>
+      </div>`,
+    downloads: () => `
+      <div class="split2">
+        <div class="download-card"><h3>Hoshinoumi Android</h3><p>APK · v35.9.31 · 984 KB · 最低 Android 8</p><button class="mini-btn pri" data-feature="downloadAndroid">下载 APK</button><div class="sha">SHA-256 · 4f9a…c21e</div></div>
+        <div class="download-card"><h3>Hoshinoumi Desktop</h3><p>Windows 便携包 · v35.9.34 · 126 MB</p><button class="mini-btn pri" data-feature="downloadDesktop">下载 ZIP</button><div class="sha">SHA-256 · 8b3d…a907</div></div>
+      </div>
+      <div class="panel-box"><h3>版本说明<span>设计样张</span></h3><div class="list-row"><i class="dot"></i><div><b>Android 35.9.31</b><small>会话菜单 / 返回栈 / 文件分享</small></div><span class="right">稳定</span></div><div class="list-row"><i class="dot"></i><div><b>Desktop 35.9.34</b><small>Qt 设计稿配套 / Windows 便携包</small></div><span class="right">最新</span></div></div>`
+  };
+  function renderGeneric(meta, page) {
     document.getElementById('genericTitle').textContent = meta.title;
     document.getElementById('genericSub').textContent = meta.sub;
-    document.getElementById('genericSection').firstChild.textContent = meta.section || '最近';
-    document.getElementById('genericStats').innerHTML = (meta.stats || []).map(([label, value, desc]) =>
-      '<div class="page-card"><small>' + label + '</small><b>' + value + '</b><p>' + desc + '</p></div>').join('');
-    document.getElementById('genericRows').innerHTML = (meta.rows || []).map(([title, desc, right]) =>
-      '<div class="task-row"><span class="state">' + (right || '·') + '</span><div class="copy"><b>' + title + '</b><small>' + desc + '</small></div><span class="time">›</span></div>').join('');
+    document.getElementById('genericBody').innerHTML = featurePages[page] ? featurePages[page]() : '<div class="cmd-empty">该页面为设计占位</div>';
+    const labels = { home: '刷新', memory: '新增', relation: '查看详情', savings: '记一笔', weekly: '添加课程', info: '刷新', persona: '导入', cron: '新增任务', logs: '刷新', diary: '写日记', plugins: '安装插件', downloads: '检查更新' };
+    const genericAction = document.getElementById('genericAction');
+    genericAction.textContent = labels[page] || '打开';
+    genericAction.style.display = featurePages[page] ? '' : 'none';
+    genericAction.dataset.featurePage = page;
+    if (page === 'logs') bindLogFilter();
+  }
+  const featureMask = document.getElementById('featureMask');
+  const fdTitle = document.getElementById('fdTitle');
+  const fdBody = document.getElementById('fdBody');
+  let fdOnOk = null;
+  function closeFeatureDialog() { featureMask.classList.remove('on'); fdOnOk = null; }
+  function openFeatureDialog(title, body, onOk) {
+    fdTitle.textContent = title;
+    fdBody.innerHTML = body;
+    fdOnOk = onOk;
+    featureMask.classList.add('on');
+  }
+  document.getElementById('fdClose').addEventListener('click', closeFeatureDialog);
+  document.getElementById('fdCancel').addEventListener('click', closeFeatureDialog);
+  document.getElementById('fdOk').addEventListener('click', () => {
+    if (fdOnOk) fdOnOk();
+    closeFeatureDialog();
+  });
+  featureMask.addEventListener('click', event => { if (event.target === featureMask) closeFeatureDialog(); });
+
+  function handleFeature(action, el) {
+    const card = el ? el.closest('.plugin-card, .goal, .diary-card') : null;
+    if (action === 'cronToggle') {
+      if (!card) return;
+      const btn = card.querySelector('[data-feature="cronToggle"]');
+      const off = btn.textContent === '停用';
+      btn.textContent = off ? '启用' : '停用';
+      card.querySelector('small').textContent = card.querySelector('small').textContent.replace(off ? '启用' : '停用', off ? '停用' : '启用');
+      toast(off ? '任务已停用（设计稿）' : '任务已启用（设计稿）');
+      return;
+    }
+    if (action === 'cronDelete') { card?.remove(); toast('任务已删除（设计稿）'); return; }
+    if (action === 'cronRun') { toast('任务已触发（设计稿）'); return; }
+    if (action === 'cronAdd') {
+      openFeatureDialog('新增定时任务',
+        '<label>名称</label><input id="fnName" value="每日总结"><label>表达式</label><input id="fnExpr" value="0 23 * * *"><label>说明</label><input id="fnDesc" value="每天生成总结">',
+        () => {
+          const name = document.getElementById('fnName').value.trim() || '未命名任务';
+          const expr = document.getElementById('fnExpr').value.trim() || '0 23 * * *';
+          const list = document.getElementById('cronList');
+          if (list) list.insertAdjacentHTML('beforeend', '<div class="plugin-card"><div class="pi">C</div><div><b>' + escHtml(name) + '</b><small>' + escHtml(expr) + ' · 启用 · 新任务</small></div><div class="acts"><button class="mini-btn" data-feature="cronRun">运行</button><button class="mini-btn" data-feature="cronToggle">停用</button><button class="mini-btn danger" data-feature="cronDelete">删除</button></div></div>');
+          toast('任务已添加（设计稿）');
+        });
+      return;
+    }
+    if (action === 'savingsAdd') {
+      openFeatureDialog('新增存钱目标',
+        '<label>目标名称</label><input id="fsName" value="旅行基金"><label>目标金额</label><input id="fsTarget" value="5500"><label>当前金额</label><input id="fsCurrent" value="3300">',
+        () => {
+          const name = document.getElementById('fsName').value.trim() || '新目标';
+          const target = Number(document.getElementById('fsTarget').value || 0);
+          const current = Number(document.getElementById('fsCurrent').value || 0);
+          const pct = target > 0 ? Math.min(100, Math.round(current / target * 100)) : 0;
+          const box = document.querySelector('.goal-grid');
+          if (box) box.insertAdjacentHTML('beforeend', '<div class="goal"><small>新目标</small><b>' + escHtml(name) + '</b><div class="money">¥' + current + ' / ¥' + target + '</div><div class="bar"><i style="width:' + pct + '%"></i></div><p>目标日待设置</p></div>');
+          toast('存钱目标已添加（设计稿）');
+        });
+      return;
+    }
+    if (action === 'savingsFreeze') {
+      openFeatureDialog('冻结 / 待缴', '<label>说明</label><input id="ffName" value="下月房租"><label>金额</label><input id="ffAmount" value="2000">', () => toast('已新增冻结项（设计稿）'));
+      return;
+    }
+    if (action === 'weeklyAdd') {
+      openFeatureDialog('添加课程', '<label>课程</label><input id="fwCourse" value="新课程"><label>教室</label><input id="fwRoom" value="待定"><label>星期</label><select id="fwDay"><option>周一</option><option>周二</option><option>周三</option><option>周四</option><option>周五</option></select>', () => toast('课程已添加（设计稿）'));
+      return;
+    }
+    if (action === 'weeklyImport') { toast('课表 HTML 导入（设计稿）'); return; }
+    if (action === 'personaPreview') { toast('预览 nao · prompt/life/state/voice（设计稿）'); return; }
+    if (action === 'personaExport') { toast('已导出 nao.json（设计稿）'); return; }
+    if (action === 'personaActivate') { toast('已激活空白人设（设计稿）'); return; }
+    if (action === 'personaImport') { toast('导引人设卡 JSON / PNG（设计稿）'); return; }
+    if (action === 'personaNew') { toast('新建人设卡（设计稿）'); return; }
+    if (action === 'pluginToggle') { if (el) el.textContent = el.textContent === '启用' ? '停用' : '启用'; toast('插件状态已切换（设计稿）'); return; }
+    if (action === 'pluginApprove' || action === 'pluginReject') { card?.remove(); toast(action === 'pluginApprove' ? '已批准 ledger（设计稿）' : '已拒绝 ledger（设计稿）'); return; }
+    if (action === 'pluginInstall') {
+      openFeatureDialog('安装插件', '<label>插件包 / 网址</label><input id="fpUrl" placeholder="https://… 或选择 .hoshinoumi / .zip"><p style="font-size:7px;color:#8a9bb0;margin:7px 0 0">最大 20 MB，安装前需确认权限。</p>', () => toast('插件安装已提交（设计稿）'));
+      return;
+    }
+    if (action === 'logRefresh') { toast('日志已刷新（设计稿）'); return; }
+    if (action === 'logClear') { document.querySelectorAll('#genericBody .log-line').forEach(el => el.remove()); toast('日志已清空（设计稿）'); return; }
+    if (action === 'diaryOpen') {
+      const title = el?.dataset.title || '日记';
+      const date = el?.dataset.date || '';
+      const content = el?.dataset.content || '';
+      document.getElementById('genericBody').innerHTML = '<div class="page-head" style="margin-bottom:2px"><div><h2>' + escHtml(title) + '</h2><p>' + escHtml(date) + '</p></div><button class="mini-btn" data-feature="diaryBack">← 返回日记</button></div><div class="diary-detail"><h3>' + escHtml(title) + '</h3><div class="meta">' + escHtml(date) + ' · 来源 !diary · 私密</div><div class="content">' + escHtml(content) + '</div></div>';
+      return;
+    }
+    if (action === 'diaryBack') { renderGeneric(pageMeta.diary, 'diary'); return; }
+    if (action === 'diaryWrite') {
+      openFeatureDialog('写日记', '<label>标题</label><input id="fdDiaryTitle" value="今天"><label>内容</label><textarea id="fdDiaryContent" placeholder="记录今天…"></textarea>', () => {
+        const title = document.getElementById('fdDiaryTitle').value.trim() || '无标题';
+        const text = document.getElementById('fdDiaryContent').value.trim();
+        const host = document.querySelector('#genericBody .split2 > div');
+        if (host) host.insertAdjacentHTML('afterbegin', '<div class="diary-card"><h4>' + escHtml(title) + '</h4><small>刚刚 · 心情 未知 · 来源 Qt</small><p>' + escHtml(text || '（空白）') + '</p></div>');
+        toast('日记已写入（设计稿）');
+      });
+      return;
+    }
+    if (action === 'downloadAndroid' || action === 'downloadDesktop') { toast('下载已开始（设计稿）'); return; }
+    if (action === 'refresh') { toast('已刷新（设计稿）'); return; }
+    toast('功能演示');
+  }
+  const featureActionByPage = { home: 'refresh', savings: 'savingsAdd', weekly: 'weeklyAdd', persona: 'personaImport', cron: 'cronAdd', logs: 'logRefresh', diary: 'diaryWrite', plugins: 'pluginInstall', downloads: 'downloadAndroid' };
+  document.getElementById('genericAction').addEventListener('click', event => {
+    const action = featureActionByPage[event.currentTarget.dataset.featurePage];
+    if (action) handleFeature(action);
+  });
+  document.addEventListener('click', event => {
+    const pageEl = event.target.closest('#genericBody [data-page]');
+    if (pageEl) { event.preventDefault(); setPage(pageEl.dataset.page); return; }
+    const feat = event.target.closest('#genericBody [data-feature]');
+    if (feat) { event.preventDefault(); handleFeature(feat.dataset.feature, feat); }
+  });
+  function bindLogFilter() {
+    const input = document.getElementById('logFilter');
+    const level = document.getElementById('logLevel');
+    if (!input || !level) return;
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      const lv = level.value;
+      document.querySelectorAll('#genericBody .log-line').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = (!q || text.includes(q)) && (lv === '全部级别' || row.querySelector('.lv')?.textContent === lv) ? '' : 'none';
+      });
+    };
+    input.addEventListener('input', apply);
+    level.addEventListener('change', apply);
   }
   function setPage(page) {
     if (!pageMeta[page]) page = 'chat';
@@ -805,7 +1367,7 @@ body.mode-chat .agent-ctx{display:none}
     document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
     const view = document.getElementById(meta.view);
     if (view) view.classList.remove('hidden');
-    if (meta.view === 'genericView') renderGeneric(meta);
+    if (meta.view === 'genericView') renderGeneric(meta, page);
     if (page === 'commands') renderCommands();
     document.querySelectorAll('.rnav[data-group]').forEach(b => b.classList.toggle('on', b.dataset.group === meta.group));
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === page));
@@ -813,6 +1375,9 @@ body.mode-chat .agent-ctx{display:none}
     headTitle.textContent = meta.title;
     headSub.innerHTML = meta.sub;
     headMode.style.display = isWorkPage ? 'none' : '';
+    if (page === 'code') activeChat = '代码模式';
+    else if (page === 'chat' && activeChat === '代码模式') activeChat = '友利奈绪';
+    if ((page === 'chat' || page === 'code') && chatData[activeChat]) renderChat(activeChat);
     document.getElementById('draft').placeholder = page === 'agent' ? '给 Agent 下指令，或 @工具…' : page === 'code' ? '输入代码任务，或 @工具…' : page === 'shell' ? '输入命令，提交审批…' : '和奈绪说点什么…';
     if (page === 'agent' && !document.querySelector('#timeline .step.done')) playRun();
     renderGroup(meta.group);
@@ -941,6 +1506,72 @@ body.mode-chat .agent-ctx{display:none}
     msgs.scrollTop = msgs.scrollHeight;
   }
 
+  function renderChat(key) {
+    const data = chatData[key];
+    if (!data) return;
+    activeChat = key;
+    const html = ['<div class="day">今天 · ' + (data.type === 'code' ? '代码模式' : '记忆同步') + '</div>'];
+    for (const m of data.msgs) {
+      const av = m.r === 'me' ? '你' : (m.a || '友');
+      html.push('<div class="msg ' + (m.r === 'me' ? 'me' : '') + '" data-msg><div class="mini">' + av + '</div><div class="stack"><div class="bubble">' + escHtml(m.t) + '</div>' + (m.mem ? '<div class="mem">+ ' + escHtml(m.mem) + '</div>' : '') + '<div class="time">' + escHtml(m.m || '') + '</div></div></div>');
+    }
+    msgs.innerHTML = html.join('');
+    msgs.scrollTop = msgs.scrollHeight;
+    headTitle.textContent = key;
+    headAvatar.textContent = data.avatar;
+    headSub.innerHTML = data.sub + ' <span class="online">在线</span>';
+    headMode.innerHTML = '<b>' + (data.type === 'code' ? 'Code' : 'Chat') + '</b> · Agent';
+  }
+  function openChat(key) {
+    const data = chatData[key];
+    if (!data) return;
+    setPage(data.type === 'code' ? 'code' : 'chat');
+    renderChat(key);
+    document.querySelectorAll('.conv[data-conv]').forEach(c => c.classList.toggle('active', c.dataset.conv === key));
+    const unread = document.querySelector('.conv[data-conv="' + key + '"] .unread'); unread?.remove();
+  }
+  function toggleChatMenu(show) {
+    const menu = document.getElementById('chatMenu');
+    const btn = document.getElementById('chatMoreBtn');
+    const r = btn.getBoundingClientRect();
+    menu.style.left = (r.right - 126) + 'px'; menu.style.top = (r.bottom + 4) + 'px';
+    menu.classList.toggle('on', show);
+  }
+  function openSearchOverlay() {
+    document.getElementById('searchOverlay').classList.add('on');
+    document.getElementById('searchInput').focus();
+  }
+  function closeSearchOverlay() { document.getElementById('searchOverlay').classList.remove('on'); }
+  function runSearchOverlay() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const host = document.getElementById('searchResults');
+    if (!q) { host.innerHTML = '<div class="so-empty">输入关键词搜索会话、消息或命令</div>'; return; }
+    const hits = [];
+    for (const [name, data] of Object.entries(chatData)) {
+      if (name.toLowerCase().includes(q)) hits.push(['conv', name, data.sub]);
+      for (const m of data.msgs) if (m.t.toLowerCase().includes(q)) hits.push(['msg', name, m.t.slice(0, 60)]);
+    }
+    for (const c of commandData) if (c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)) hits.push(['cmd', c.name, c.desc.replace(/^!\S+\s*-\s*/, '')]);
+    host.innerHTML = hits.length ? hits.slice(0, 30).map(([kind, title, text]) => '<div class="so-hit" data-hit-kind="' + kind + '" data-hit-title="' + escHtml(title) + '"><span>' + escHtml(title) + '</span><span class="kind">' + (kind === 'conv' ? '会话' : kind === 'msg' ? '消息' : '命令') + '</span><small style="font-size:7px;color:#95a6bb">' + escHtml(text) + '</small></div>').join('') : '<div class="so-empty">没有匹配结果</div>';
+    host.querySelectorAll('.so-hit').forEach(el => el.addEventListener('click', () => {
+      closeSearchOverlay();
+      if (el.dataset.hitKind === 'cmd') setPage('commands');
+      else openChat(el.dataset.hitTitle);
+    }));
+  }
+  function openForwardDialog() {
+    const rows = [...document.querySelectorAll('.conv[data-conv]')].filter(c => c.dataset.conv !== activeChat).map(c => '<label style="display:flex;align-items:center;gap:6px;padding:5px 0;font-size:8px;border-bottom:1px solid #f4f8fd"><input type="checkbox" value="' + escHtml(c.dataset.conv) + '">' + escHtml(c.dataset.conv) + '</label>').join('');
+    openFeatureDialog('转发消息', '<p style="margin:0 0 6px;color:#8a9bb0">选择要转发到的会话，可多选。</p>' + rows, () => toast('已转发（设计稿）'));
+  }
+  function toggleMulti(force) {
+    const on = force === undefined ? !document.body.classList.contains('multi-mode') : force;
+    document.body.classList.toggle('multi-mode', on);
+    document.querySelectorAll('#msgs .msg').forEach(m => m.classList.remove('selected'));
+    document.getElementById('multiCount').textContent = '0';
+    toggleChatMenu(false);
+  }
+  function updateMultiCount() { document.getElementById('multiCount').textContent = String(document.querySelectorAll('#msgs .msg.selected').length); }
+  function exitMulti() { toggleMulti(false); }
   const menuPop = document.getElementById('menuPop');
   const menuDefs = {
     session: { label: '会话', items: [
@@ -948,6 +1579,7 @@ body.mode-chat .agent-ctx{display:none}
       { label: '全部标为已读', action: 'readAll' }, { sep: true }, { label: '搜索会话', action: 'search' }
     ] },
     view: { label: '查看', items: [
+      { label: '显示 / 隐藏导航栏', action: 'toggleRail' },
       { label: '显示 / 隐藏会话栏', action: 'toggleSide' },
       { label: '显示 / 隐藏上下文', action: 'toggleContext' },
       { label: '切换动画', action: 'toggleMotion' }
@@ -1021,16 +1653,97 @@ body.mode-chat .agent-ctx{display:none}
     btn.addEventListener('click', () => openGroup(btn.dataset.group));
   });
   document.querySelectorAll('.conv[data-conv]').forEach(conv => {
-    conv.addEventListener('click', () => {
-      document.querySelectorAll('.conv[data-conv]').forEach(c => c.classList.remove('active'));
-      conv.classList.add('active');
-      setPage(conv.dataset.convType === 'code' ? 'code' : 'chat');
-      headTitle.textContent = conv.dataset.conv;
-      headAvatar.textContent = (conv.dataset.conv || '友').slice(0, 1);
-      if (conv.dataset.convType === 'code') { headSub.innerHTML = '独立会话 · 记忆共享 <span class="online">在线</span>'; headMode.innerHTML = '<b>Code</b> · Agent'; }
-      else { headSub.innerHTML = '私聊 · 记忆同步 <span class="online">在线</span>'; headMode.innerHTML = '<b>Chat</b> · Agent'; }
-    });
+    conv.addEventListener('click', () => openChat(conv.dataset.conv));
   });
+  let ctxConv = null;
+  document.querySelector('.chat-side').addEventListener('contextmenu', event => {
+    const conv = event.target.closest('.conv'); if (!conv) return;
+    event.preventDefault(); ctxConv = conv;
+    const menu = document.getElementById('convCtx');
+    menu.style.left = Math.min(event.clientX, innerWidth - 140) + 'px';
+    menu.style.top = Math.min(event.clientY, innerHeight - 160) + 'px';
+    menu.classList.add('on');
+  });
+  document.getElementById('convCtx').addEventListener('click', event => {
+    const btn = event.target.closest('[data-conv-act]'); if (!btn || !ctxConv) return;
+    const act = btn.dataset.convAct;
+    document.getElementById('convCtx').classList.remove('on');
+    if (act === 'read') { ctxConv.querySelector('.unread')?.remove(); toast('已标为已读'); }
+    else if (act === 'pin') { toast('已置顶会话（设计稿）'); }
+    else if (act === 'mute') { toast('已开启免打扰（设计稿）'); }
+    else if (act === 'delete') { const name = ctxConv.dataset.conv; ctxConv.remove(); toast('已删除 ' + name + '（设计稿）'); }
+  });
+  document.getElementById('newChatBtn').addEventListener('click', () => {
+    openFeatureDialog('新建会话',
+      '<label>名称</label><input id="ncName" placeholder="例如：学生会室"><label>类型</label><select id="ncType"><option value="chat">私聊 / 群聊</option><option value="code">代码模式</option></select>',
+      () => {
+        const name = document.getElementById('ncName').value.trim();
+        if (!name) { toast('请输入会话名称'); return; }
+        const type = document.getElementById('ncType').value;
+        chatData[name] = { type, sub: type === 'code' ? '独立会话 · 记忆共享' : '新会话 · 本地', avatar: name.slice(0, 1), msgs: [] };
+        const host = document.querySelector('.chat-side');
+        const foot = host.querySelector('.side-foot');
+        const div = document.createElement('div');
+        div.className = 'conv'; div.dataset.conv = name; div.dataset.convType = type;
+        div.innerHTML = '<div class="av">' + escHtml(name.slice(0, 1)) + '</div><div class="copy"><div class="nm">' + escHtml(name) + '</div><div class="last">新会话 · 暂无消息</div></div><div class="meta"><span class="time">刚刚</span></div>';
+        div.addEventListener('click', () => openChat(name));
+        host.insertBefore(div, foot);
+        openChat(name); toast('会话已创建（设计稿）');
+      });
+  });
+  document.getElementById('loginConfigBtn').addEventListener('click', () => {
+    openFeatureDialog('连接 Hoshinoumi',
+      '<label>访问 token</label><input id="lgToken" placeholder="Bearer token"><label>主人 QQ</label><input id="lgQQ" value="10001">',
+      () => toast('登录配置已保存（设计稿）'));
+  });
+  document.getElementById('settingsSave').addEventListener('click', () => toast('设置已保存（设计稿）'));
+  document.getElementById('searchBtn').addEventListener('click', openSearchOverlay);
+  document.getElementById('searchClose').addEventListener('click', closeSearchOverlay);
+  document.getElementById('searchInput').addEventListener('input', runSearchOverlay);
+  document.getElementById('searchOverlay').addEventListener('click', event => { if (event.target.id === 'searchOverlay') closeSearchOverlay(); });
+  document.getElementById('chatMoreBtn').addEventListener('click', event => { event.stopPropagation(); toggleChatMenu(!document.getElementById('chatMenu').classList.contains('on')); });
+  document.getElementById('chatMenu').addEventListener('click', event => {
+    const btn = event.target.closest('[data-chat-act]'); if (!btn) return;
+    const act = btn.dataset.chatAct; toggleChatMenu(false);
+    if (act === 'search') openSearchOverlay();
+    else if (act === 'multi') toggleMulti(true);
+    else if (act === 'info') toast('会话信息（设计稿）');
+    else if (act === 'pin') toast('已置顶会话（设计稿）');
+    else if (act === 'mute') toast('免打扰已开启（设计稿）');
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#chatMenu') && !event.target.closest('#chatMoreBtn')) toggleChatMenu(false);
+    if (!event.target.closest('#msgCtx')) document.getElementById('msgCtx').classList.remove('on');
+    if (!event.target.closest('#convCtx')) document.getElementById('convCtx').classList.remove('on');
+  });
+  let ctxMsg = null;
+  msgs.addEventListener('contextmenu', event => {
+    const msg = event.target.closest('.msg'); if (!msg || document.body.classList.contains('multi-mode')) return;
+    event.preventDefault(); ctxMsg = msg;
+    const menu = document.getElementById('msgCtx');
+    menu.style.left = Math.min(event.clientX, innerWidth - 140) + 'px';
+    menu.style.top = Math.min(event.clientY, innerHeight - 160) + 'px';
+    menu.classList.add('on');
+  });
+  document.getElementById('msgCtx').addEventListener('click', event => {
+    const btn = event.target.closest('[data-msg-act]'); if (!btn || !ctxMsg) return;
+    const act = btn.dataset.msgAct;
+    document.getElementById('msgCtx').classList.remove('on');
+    if (act === 'copy') { navigator.clipboard?.writeText(ctxMsg.querySelector('.bubble').textContent); toast('已复制'); }
+    else if (act === 'quote') { document.getElementById('draft').value = '> ' + ctxMsg.querySelector('.bubble').textContent.slice(0, 40) + '\n'; document.getElementById('draft').focus(); }
+    else if (act === 'forward') openForwardDialog();
+    else if (act === 'recall') { if (ctxMsg.classList.contains('me')) { ctxMsg.remove(); toast('已撤回（设计稿）'); } else toast('只能撤回自己的消息'); }
+    else if (act === 'delete') { ctxMsg.remove(); toast('已删除（设计稿）'); }
+  });
+  msgs.addEventListener('click', event => {
+    if (!document.body.classList.contains('multi-mode')) return;
+    const msg = event.target.closest('.msg'); if (!msg) return;
+    msg.classList.toggle('selected'); updateMultiCount();
+  });
+  document.getElementById('multiExit').addEventListener('click', exitMulti);
+  document.getElementById('multiForward').addEventListener('click', () => { openForwardDialog(); exitMulti(); });
+  document.getElementById('multiDelete').addEventListener('click', () => { document.querySelectorAll('#msgs .msg.selected').forEach(m => m.remove()); exitMulti(); toast('已删除所选消息（设计稿）'); });
+
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => setPage(btn.dataset.mode));
   });
@@ -1039,6 +1752,7 @@ body.mode-chat .agent-ctx{display:none}
     el.addEventListener('click', () => setPage(el.dataset.page));
   });
   document.getElementById('replaySide').addEventListener('click', playRun);
+  document.querySelectorAll('.composer .tools span:not(.draft)').forEach(el => el.addEventListener('click', () => toast(el.textContent + '（设计稿）')));
   document.getElementById('sendBtn').addEventListener('click', sendChat);
   document.getElementById('draft').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
   document.querySelectorAll('[data-approve]').forEach(btn => {
