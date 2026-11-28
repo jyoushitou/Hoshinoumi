@@ -196,6 +196,46 @@ button{cursor:pointer}
 .approval button{height:20px;border-radius:5px;border:1px solid var(--warn-line);background:#fff;color:#8a5a00;font-size:7px;padding:0 7px}
 .approval button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
 
+.app.page-mode{grid-template-columns:64px 292px minmax(0,1fr)}
+.app.page-mode .context{display:none}
+.app.page-mode .composer{display:none}
+.app.page-mode .view{inset:67px 0 0}
+.page-view{padding:20px 22px 26px;background:#fff;overflow:auto;display:flex!important;flex-direction:column}.page-view.hidden{display:none!important}
+.page-head{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+.page-head h2{margin:0;font-size:22px;letter-spacing:-.04em;color:var(--ink)}
+.page-head p{margin:4px 0 0;font-size:9px;color:var(--muted)}
+.page-head .action{margin-left:auto;height:28px;border:1px solid var(--line2);background:#fff;color:var(--blue);border-radius:7px;font-size:8px;padding:0 9px}
+.page-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.page-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px;transition:border-color .18s,transform .18s}
+.page-card:hover{border-color:#bcd4f7;transform:translateY(-1px)}
+.page-card small{display:block;font-size:7px;color:#9aabc0;letter-spacing:.7px}
+.page-card b{display:block;font-size:13px;color:var(--ink);margin-top:3px}
+.page-card p{margin:5px 0 0;font-size:8px;line-height:1.6;color:#8a9bb0}
+.page-section{margin-top:14px}
+.page-section-head{display:flex;align-items:center;margin-bottom:6px;font-size:8px;letter-spacing:1px;color:#9aabc0}
+.page-section-head span{margin-left:auto;color:var(--blue);font-size:8px}
+.task-row,.file-row,.tool-row,.memory-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px;margin-bottom:5px;animation:rise .3s ease both}
+.task-row .state,.tool-row .state{min-width:38px;text-align:center;border-radius:5px;padding:2px 5px;font-size:7px;background:var(--green-bg);border:1px solid var(--green-line);color:var(--green)}
+.task-row .state.run,.tool-row .state.run{background:var(--pale);border-color:var(--line2);color:var(--blue)}
+.task-row .state.wait{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.task-row .copy,.file-row .copy,.tool-row .copy,.memory-row .copy{flex:1;min-width:0}
+.task-row b,.file-row b,.tool-row b,.memory-row b{display:block;font-size:9px;color:var(--ink2)}
+.task-row small,.file-row small,.tool-row small,.memory-row small{display:block;font-size:7.5px;color:#9aabc0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-row .time,.file-row .size,.tool-row .meta{font-size:7px;color:#a2b2c6;flex:none}
+.file-icon{width:30px;height:34px;border-radius:6px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font:8px Consolas,monospace;flex:none}
+.memory-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.memory-row{display:block;padding:9px 10px}
+.memory-row p{margin:4px 0 0;font-size:8.5px;line-height:1.55;color:#526982}
+.memory-row .tags{margin-top:6px;display:flex;gap:3px;flex-wrap:wrap}
+.memory-row .tags span{font-size:7px;color:var(--violet);background:var(--violet-bg);border:1px solid var(--violet-line);border-radius:5px;padding:1px 4px}
+.tool-row .mark{width:28px;height:28px;border-radius:8px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font:9px Consolas,monospace;flex:none}
+.quota-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px;margin-bottom:9px;font-size:8px;color:#8a9bb0}
+.quota-row b{font-size:10px;color:var(--ink2)}.quota-row .bar{flex:1;margin:0}.quota-row .pct{color:var(--blue);font-size:8px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5fb;padding:8px 0;font-size:8.5px;color:#526982}.setting-row:last-child{border-bottom:0}
+.switch{width:32px;height:18px;border-radius:9px;background:#cbd5e1;position:relative;flex:none}.switch.on{background:var(--blue)}.switch::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}.switch.on::after{left:16px}
+.page-empty{border:1px dashed var(--line2);background:var(--panel);border-radius:9px;padding:20px;text-align:center;color:#9aabc0;font-size:9px}
+
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -277,14 +317,14 @@ body.mode-chat .agent-ctx{display:none}
   <div class="app">
     <aside class="rail">
       <div class="logo">H</div>
-      <button class="rnav" data-mode="chat" title="会话">C</button>
-      <button class="rnav on" data-mode="agent" title="Agent">A</button>
-      <button class="rnav" title="任务">T</button>
-      <button class="rnav" title="记忆">M</button>
-      <button class="rnav" title="文件">F</button>
-      <button class="rnav" title="工具">G</button>
+      <button class="rnav" data-page="chat" title="会话">C</button>
+      <button class="rnav on" data-page="agent" title="Agent">A</button>
+      <button class="rnav" data-page="tasks" title="任务">T</button>
+      <button class="rnav" data-page="memory" title="记忆">M</button>
+      <button class="rnav" data-page="files" title="文件">F</button>
+      <button class="rnav" data-page="tools" title="工具">G</button>
       <div class="flex"></div>
-      <button class="small" title="设置">S</button>
+      <button class="small" data-page="settings" title="设置">S</button>
       <div class="schema"><i class="dot"></i>35</div>
     </aside>
 
@@ -298,11 +338,11 @@ body.mode-chat .agent-ctx{display:none}
         <div class="run-state" id="runState">运行</div>
       </div>
       <div class="sec">最近会话 <button class="replay" id="replaySide" type="button">重播</button></div>
-      <div class="conv active"><div class="av">友</div><div class="copy"><div class="nm">友利奈绪</div><div class="last">先把 v35.9.35 的会话菜单接上</div></div><div class="meta"><span class="time">18:20</span><span class="unread">2</span></div></div>
-      <div class="conv"><div class="av">A</div><div class="copy"><div class="nm">代码模式</div><div class="last">独立会话 · 记忆共享</div></div><div class="meta"><span class="time">17:54</span></div></div>
-      <div class="conv"><div class="av">星</div><div class="copy"><div class="nm">星之海学园</div><div class="last">[图片] 晚上的教室</div></div><div class="meta"><span class="time">昨天</span><span class="unread">5</span></div></div>
-      <div class="conv"><div class="av">摄</div><div class="copy"><div class="nm">摄影部</div><div class="last">周末去海边拍吗</div></div><div class="meta"><span class="time">昨天</span></div></div>
-      <div class="conv"><div class="av">测</div><div class="copy"><div class="nm">NapCat 测试群</div><div class="last">消息同步测试</div></div><div class="meta"><span class="time">11/25</span></div></div>
+      <div class="conv active" data-conv="友利奈绪" data-conv-type="chat"><div class="av">友</div><div class="copy"><div class="nm">友利奈绪</div><div class="last">先把 v35.9.35 的会话菜单接上</div></div><div class="meta"><span class="time">18:20</span><span class="unread">2</span></div></div>
+      <div class="conv" data-conv="代码模式" data-conv-type="code"><div class="av">A</div><div class="copy"><div class="nm">代码模式</div><div class="last">独立会话 · 记忆共享</div></div><div class="meta"><span class="time">17:54</span></div></div>
+      <div class="conv" data-conv="星之海学园" data-conv-type="chat"><div class="av">星</div><div class="copy"><div class="nm">星之海学园</div><div class="last">[图片] 晚上的教室</div></div><div class="meta"><span class="time">昨天</span><span class="unread">5</span></div></div>
+      <div class="conv" data-conv="摄影部" data-conv-type="chat"><div class="av">摄</div><div class="copy"><div class="nm">摄影部</div><div class="last">周末去海边拍吗</div></div><div class="meta"><span class="time">昨天</span></div></div>
+      <div class="conv" data-conv="NapCat 测试群" data-conv-type="chat"><div class="av">测</div><div class="copy"><div class="nm">NapCat 测试群</div><div class="last">消息同步测试</div></div><div class="meta"><span class="time">11/25</span></div></div>
       <div class="side-foot"><div class="line"><i class="dot"></i>本地后端已连接<span class="right">24ms</span></div><div class="host">127.0.0.1:27005 · schema 35</div></div>
     </aside>
 
@@ -362,6 +402,61 @@ body.mode-chat .agent-ctx{display:none}
               <div class="warn"><i>18:20:18</i> <b>approval.wait</b> shell rm -rf build/</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="view page-view" id="tasksView">
+        <div class="page-head"><div><h2>任务</h2><p>运行队列 / Agent 历史</p></div><button class="action" data-page="agent">查看 Agent</button></div>
+        <div class="page-grid"><div class="page-card"><small>运行中</small><b>1</b><p>Agent #128 · 第 4/8 步</p></div><div class="page-card"><small>今日完成</small><b>12</b><p>成功率 100%</p></div><div class="page-card"><small>排队</small><b>0</b><p>没有等待任务</p></div></div>
+        <div class="page-section"><div class="page-section-head">运行队列<span>查看全部</span></div>
+          <div class="task-row"><span class="state run">运行</span><div class="copy"><b>Agent 运行 #128</b><small>整理 v35.9.35 会话菜单实现</small></div><span class="time">18:20</span></div>
+          <div class="task-row"><span class="state">完成</span><div class="copy"><b>Agent 运行 #127</b><small>检查文件库分片上传边界</small></div><span class="time">17:42</span></div>
+          <div class="task-row"><span class="state wait">等待</span><div class="copy"><b>Shell 审批 · rm -rf build/</b><small>需人工确认，不会自动执行</small></div><span class="time">18:20</span></div>
+        </div>
+      </section>
+
+      <section class="view page-view" id="memoryView">
+        <div class="page-head"><div><h2>记忆</h2><p>记忆本 / 关键词 / 关系</p></div><button class="action" data-page="agent">检索记忆</button></div>
+        <div class="page-grid"><div class="page-card"><small>记忆条目</small><b>26</b><p>最近 7 天新增 4 条</p></div><div class="page-card"><small>关系档位</small><b>熟</b><p>最近变化：一起改方案</p></div><div class="page-card"><small>上下文</small><b>14.8k</b><p>本次 Agent 运行已加载</p></div></div>
+        <div class="page-section"><div class="page-section-head">关键词<span>编辑</span></div><div class="tags" style="display:flex;gap:5px;flex-wrap:wrap"><span style="font-size:7px;color:var(--violet);background:var(--violet-bg);border:1px solid var(--violet-line);border-radius:5px;padding:2px 6px">会话菜单</span><span style="font-size:7px;color:var(--violet);background:var(--violet-bg);border:1px solid var(--violet-line);border-radius:5px;padding:2px 6px">偏好 API</span><span style="font-size:7px;color:var(--violet);background:var(--violet-bg);border:1px solid var(--violet-line);border-radius:5px;padding:2px 6px">桌面右键</span></div></div>
+        <div class="page-section"><div class="page-section-head">最近记忆<span>全部</span></div>
+          <div class="memory-list">
+            <div class="memory-row"><b>方案汇报通过</b><p>v35 方案已经过了，记得先喝热的。</p><div class="tags"><span>11/19</span><span>重要</span></div></div>
+            <div class="memory-row"><b>会话菜单偏好</b><p>桌面右键和手机左滑共用 conversation_preferences。</p><div class="tags"><span>今天</span><span>实现</span></div></div>
+            <div class="memory-row"><b>管理员撤回</b><p>群主/管理员可以撤回任意消息，提示可自定义。</p><div class="tags"><span>今天</span><span>群管理</span></div></div>
+            <div class="memory-row"><b>文件分片</b><p>4MB 分片，断点续传，断点位置由后端记录。</p><div class="tags"><span>昨天</span><span>文件库</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view page-view" id="filesView">
+        <div class="page-head"><div><h2>文件</h2><p>单层文件库 / 分片上传 / 分享</p></div><button class="action">+ 上传文件</button></div>
+        <div class="quota-row"><b>空间用量</b><span>1.2 MB / 2 GB</span><div class="bar"><i style="width:8%"></i></div><span class="pct">8%</span></div>
+        <div class="page-section"><div class="page-section-head">最近文件<span>全部</span></div>
+          <div class="file-row"><span class="file-icon">APK</span><div class="copy"><b>hoshinoumi-35.9.31.0.apk</b><small>application/vnd.android.package-archive · 2026-11-26</small></div><span class="size">984 KB</span></div>
+          <div class="file-row"><span class="file-icon" style="background:var(--violet-bg);color:var(--violet)">ZIP</span><div class="copy"><b>Hoshinoumi-35.9.34-win.zip</b><small>Windows 便携包 · SHA-256 已校验</small></div><span class="size">126 MB</span></div>
+          <div class="file-row"><span class="file-icon" style="background:var(--green-bg);color:var(--green)">TXT</span><div class="copy"><b>设计说明.txt</b><small>text/plain · 只读分享</small></div><span class="size">2 KB</span></div>
+        </div>
+      </section>
+
+      <section class="view page-view" id="toolsView">
+        <div class="page-head"><div><h2>工具</h2><p>本机运行时 / 权限 / 调用状态</p></div><button class="action" data-page="agent">查看运行</button></div>
+        <div class="page-grid"><div class="page-card"><small>已注册</small><b>4</b><p>read_file / search_memory / shell / echo</p></div><div class="page-card"><small>需审批</small><b>1</b><p>shell 受保护</p></div><div class="page-card"><small>只读</small><b>3</b><p>不会修改文件系统</p></div></div>
+        <div class="page-section"><div class="page-section-head">工具列表<span>权限</span></div>
+          <div class="tool-row"><span class="mark">R</span><div class="copy"><b>read_file</b><small>读取文件内容 · 只读</small></div><span class="state">允许</span><span class="meta">4 次</span></div>
+          <div class="tool-row"><span class="mark">S</span><div class="copy"><b>search_memory</b><small>检索记忆库 · 只读</small></div><span class="state">允许</span><span class="meta">3 条</span></div>
+          <div class="tool-row"><span class="mark">!</span><div class="copy"><b>shell</b><small>执行本机命令 · 危险</small></div><span class="state wait">审批</span><span class="meta">1 条</span></div>
+          <div class="tool-row"><span class="mark">E</span><div class="copy"><b>echo</b><small>回显测试工具</small></div><span class="state">允许</span><span class="meta">0 次</span></div>
+        </div>
+      </section>
+
+      <section class="view page-view" id="settingsView">
+        <div class="page-head"><div><h2>设置</h2><p>连接 / 外观 / 运行时</p></div><button class="action">保存</button></div>
+        <div class="settings-grid">
+          <div class="page-card"><div class="page-section-head">连接</div><div class="setting-row"><span>本地后端</span><b style="color:var(--green);font-size:8px">已连接</b></div><div class="setting-row"><span>127.0.0.1:27005</span><small>schema 35</small></div><div class="setting-row"><span>自动重连</span><span class="switch on"></span></div></div>
+          <div class="page-card"><div class="page-section-head">外观</div><div class="setting-row"><span>浅色主题</span><span class="switch on"></span></div><div class="setting-row"><span>动画</span><span class="switch on"></span></div><div class="setting-row"><span>紧凑模式</span><span class="switch"></span></div></div>
+          <div class="page-card"><div class="page-section-head">运行时</div><div class="setting-row"><span>工具审批</span><span class="switch on"></span></div><div class="setting-row"><span>自动更新</span><span class="switch on"></span></div><div class="setting-row"><span>本地日志</span><span class="switch on"></span></div></div>
+          <div class="page-card"><div class="page-section-head">版本</div><div class="setting-row"><span>Qt UI</span><b>0.1 draft</b></div><div class="setting-row"><span>后端</span><b>v35.2.24.11</b></div><div class="setting-row"><span>schema</span><b>35</b></div></div>
         </div>
       </section>
 
@@ -451,27 +546,39 @@ body.mode-chat .agent-ctx{display:none}
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function setText(id, text) { const e = document.getElementById(id); if (e) e.textContent = text; }
 
-  function setMode(mode) {
-    currentMode = mode;
-    body.classList.toggle('mode-chat', mode === 'chat');
-    body.classList.toggle('mode-agent', mode === 'agent');
-    document.querySelectorAll('.rnav[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-    chatView.classList.toggle('hidden', mode !== 'chat');
-    agentView.classList.toggle('hidden', mode !== 'agent');
-    if (mode === 'chat') {
-      headAvatar.textContent = '友'; headTitle.textContent = '友利奈绪';
-      headSub.innerHTML = '私聊 · 记忆同步 <span class="online">在线</span>';
-      headMode.innerHTML = '<b>Chat</b> · Agent';
-      document.getElementById('draft').placeholder = '和奈绪说点什么…';
-    } else {
-      headAvatar.textContent = 'A'; headTitle.textContent = 'Agent 运行 #128';
-      headSub.innerHTML = '本地执行器 · 8 步上限 <span class="online">在线</span>';
-      headMode.innerHTML = 'Chat · <b>Agent</b>';
-      document.getElementById('draft').placeholder = '给 Agent 下指令，或 @工具…';
-    }
+  const app = document.querySelector('.app');
+  const pageMeta = {
+    chat: { view: 'chatView', title: '友利奈绪', sub: '私聊 · 记忆同步 <span class="online">在线</span>', avatar: '友', composer: true },
+    code: { view: 'chatView', title: '代码模式', sub: '独立会话 · 记忆共享 <span class="online">在线</span>', avatar: 'A', composer: true },
+    agent: { view: 'agentView', title: 'Agent 运行 #128', sub: '本地执行器 · 8 步上限 <span class="online">在线</span>', avatar: 'A', composer: true },
+    shell: { view: 'agentView', title: 'Shell 模式', sub: '危险命令审批 · 不自动执行', avatar: '!', composer: true },
+    tasks: { view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
+    memory: { view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
+    files: { view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
+    tools: { view: 'toolsView', title: '工具', sub: '本机运行时 / 权限 / 调用状态', avatar: 'G', composer: false },
+    settings: { view: 'settingsView', title: '设置', sub: '连接 / 外观 / 运行时', avatar: 'S', composer: false }
+  };
+  function setPage(page) {
+    if (!pageMeta[page]) page = 'chat';
+    currentMode = page;
+    const meta = pageMeta[page];
+    const isWorkPage = !meta.composer;
+    app.classList.toggle('page-mode', isWorkPage);
+    body.classList.toggle('mode-chat', page === 'chat' || page === 'code');
+    body.classList.toggle('mode-agent', page === 'agent' || page === 'shell' || isWorkPage);
+    document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+    const view = document.getElementById(meta.view);
+    if (view) view.classList.remove('hidden');
+    document.querySelectorAll('.rnav[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === page));
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === page));
+    headAvatar.textContent = meta.avatar;
+    headTitle.textContent = meta.title;
+    headSub.innerHTML = meta.sub;
+    headMode.style.display = isWorkPage ? 'none' : '';
+    document.getElementById('draft').placeholder = page === 'agent' ? '给 Agent 下指令，或 @工具…' : page === 'code' ? '输入代码任务，或 @工具…' : page === 'shell' ? '输入命令，提交审批…' : '和奈绪说点什么…';
+    if (page === 'agent' && !document.querySelector('#timeline .step.done')) playRun();
   }
-
+  function setMode(mode) { setPage(mode); }
   function updateTool(name, state, text) {
     const tool = document.querySelector('.tool[data-tool="' + name + '"]');
     if (!tool) return;
@@ -595,14 +702,26 @@ body.mode-chat .agent-ctx{display:none}
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  document.querySelectorAll('.rnav[data-mode]').forEach(btn => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  document.querySelectorAll('.rnav[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => setPage(btn.dataset.page));
+  });
+  document.querySelectorAll('.conv[data-conv]').forEach(conv => {
+    conv.addEventListener('click', () => {
+      document.querySelectorAll('.conv[data-conv]').forEach(c => c.classList.remove('active'));
+      conv.classList.add('active');
+      setPage(conv.dataset.convType === 'code' ? 'code' : 'chat');
+      headTitle.textContent = conv.dataset.conv;
+      headAvatar.textContent = (conv.dataset.conv || '友').slice(0, 1);
+      if (conv.dataset.convType === 'code') { headSub.innerHTML = '独立会话 · 记忆共享 <span class="online">在线</span>'; headMode.innerHTML = '<b>Code</b> · Agent'; }
+      else { headSub.innerHTML = '私聊 · 记忆同步 <span class="online">在线</span>'; headMode.innerHTML = '<b>Chat</b> · Agent'; }
+    });
   });
   document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.mode === 'chat' || btn.dataset.mode === 'agent') setMode(btn.dataset.mode);
-      else setMode('agent');
-    });
+    btn.addEventListener('click', () => setPage(btn.dataset.mode));
+  });
+  document.querySelectorAll('[data-page]').forEach(el => {
+    if (el.classList.contains('rnav')) return;
+    el.addEventListener('click', () => setPage(el.dataset.page));
   });
   document.getElementById('replaySide').addEventListener('click', playRun);
   document.getElementById('sendBtn').addEventListener('click', sendChat);
@@ -617,9 +736,10 @@ body.mode-chat .agent-ctx{display:none}
     }
   });
 
-  const initialMode = new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'agent';
-  setMode(initialMode);
-  if (initialMode === 'agent') playRun();
+  const params = new URLSearchParams(location.search);
+  const initialPage = params.get('page') || (params.get('mode') === 'chat' ? 'chat' : 'agent');
+  setPage(initialPage);
+  if (initialPage === 'agent') playRun();
 })();
 </script>
 </body>
