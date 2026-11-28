@@ -11,10 +11,10 @@ docs/design/qt/v1/preview.html
 docs/design/qt/v1/preview.html?mode=chat
 ```
 
-这是可交互的 HTML 模拟稿，不是静态截图：
+这是可交互的 HTML 模拟稿，不是静态截图。默认打开 Chat；Agent 是**未来 Agent Runtime 的设计预览**，当前后端并未实现多步执行器。
 
 ```text
-左侧 C / A / T / M / F / G / S 页面切换
+默认 Chat；左侧 C / A / T / M / F / G / S 页面切换
 Chat / Code / Agent / Shell 模式切换
 会话列表点击切换
 Agent 执行时间线自动播放
