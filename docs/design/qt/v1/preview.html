@@ -295,6 +295,20 @@ body.resizing{cursor:ns-resize;user-select:none}
 .chat-side{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
 .side.non-chat .subnav{flex:1;max-height:none}
 .side.non-chat .side-splitter{display:none}
+.cmd-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.cmd-toolbar input{flex:1;height:30px;border:1px solid var(--line2);background:#fff;border-radius:7px;padding:0 10px;font-size:8px;color:var(--ink2);outline:none}
+.cmd-toolbar input:focus{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.cmd-toolbar span{font:7px Consolas,monospace;color:#9aabc0;white-space:nowrap}
+.cmd-groups{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.cmd-group{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 9px 4px;break-inside:avoid}
+.cmd-group h3{display:flex;align-items:center;margin:0 0 5px;font-size:8px;color:#526982;letter-spacing:.4px}
+.cmd-group h3 span{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6}
+.cmd-row{display:flex;align-items:flex-start;gap:7px;padding:5px 2px;border-top:1px solid #f4f8fd}
+.cmd-row:first-of-type{border-top:0}
+.cmd-row code{min-width:86px;font:8.5px Consolas,monospace;color:#1d4ed8;background:#f4f9ff;border:1px solid #e6f0fd;border-radius:4px;padding:2px 4px}
+.cmd-row p{flex:1;margin:1px 0 0;font-size:8px;line-height:1.45;color:#7b8ca3}
+.cmd-row em{font-style:normal;font-size:6px;color:#b7791f;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:1px 3px;flex:none}
+.cmd-empty{grid-column:1/-1;border:1px dashed var(--line2);border-radius:9px;padding:24px;text-align:center;color:#9aabc0;font-size:9px}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -496,6 +510,12 @@ body.mode-chat .agent-ctx{display:none}
         </div>
       </section>
 
+      <section class="view page-view" id="commandsView">
+        <div class="page-head"><div><h2>命令</h2><p>51 个命令 / 按分组浏览 / 搜索 / 直接执行</p></div><button class="action">执行命令</button></div>
+        <div class="cmd-toolbar"><input id="cmdSearch" type="search" placeholder="搜索命令名 / 说明 / 分组" autocomplete="off"><span id="cmdCount">51 个命令</span></div>
+        <div class="cmd-groups" id="cmdGroups"></div>
+      </section>
+
       <section class="view page-view" id="genericView">
         <div class="page-head"><div><h2 id="genericTitle">命令</h2><p id="genericSub">按分组浏览 / 搜索 / 直接执行</p></div><button class="action" id="genericAction">打开</button></div>
         <div class="page-grid" id="genericStats"></div>
@@ -663,7 +683,7 @@ body.mode-chat .agent-ctx{display:none}
     memory: { group: 'data', view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
     files: { group: 'data', view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
     settings: { group: 'system', view: 'settingsView', title: '设置', sub: '连接 / 外观 / 运行时', avatar: 'S', composer: false },
-    commands: { group: 'work', view: 'genericView', title: '命令', sub: '按分组浏览 / 搜索 / 直接执行', avatar: 'K', composer: false, section: '命令目录', stats: [['已注册', '51', '16 个分组'], ['可执行', '48', '发送类禁止 Web'], ['最近刷新', '16:08', '真实命令表']], rows: [['!help', '基础 / 帮助', '51 个命令'], ['!status', '运行状态 / uptime', '只读'], ['!memory', '记忆检索 / 统计', '只读']] },
+    commands: { group: 'work', view: 'commandsView', title: '命令', sub: '51 个命令 / 分组 / 搜索 / 直接执行', avatar: 'K', composer: false },
     cron: { group: 'work', view: 'genericView', title: '定时任务', sub: '新增 / 编辑 / 启停 / 删除', avatar: 'C', composer: false, section: '任务列表', stats: [['任务', '7', '7 个启用'], ['下次触发', '18:30', '每日总结'], ['失败', '0', '最近 24h']], rows: [['每日总结', '每天 23:00 · 启用', '编辑'], ['周计划提醒', '周一 08:00 · 启用', '编辑'], ['备份快照', '每 6 小时 · 启用', '编辑']] },
     relation: { group: 'data', view: 'genericView', title: '关系', sub: '档位 / 最近变化 / 可见范围', avatar: 'R', composer: false, section: '关系事件', stats: [['档位', '熟', '不显示数值'], ['最近变化', '一起改方案', '今天'], ['可见范围', '仅 owner', '全量']], rows: [['一起改方案', '关系变化', '今天'], ['聊了会话菜单', '关系变化', '昨天']] },
     savings: { group: 'life', view: 'genericView', title: '存钱', sub: '总余额 / 账户 / 流水', avatar: '¥', composer: false, section: '账户', stats: [['总余额', '¥ 0.00', '可用'], ['账户', '2', '银行卡 / 现金'], ['本月流水', '0 笔', '收入 / 支出']], rows: [['银行卡', '主账户 · 可用', '¥ 0.00'], ['现金', '零钱', '¥ 0.00']] },
@@ -743,6 +763,28 @@ body.mode-chat .agent-ctx{display:none}
     if (!pageMeta[currentMode] || pageMeta[currentMode].group !== key) setPage(group.children[0][0]);
     else renderGroup(key);
   }
+  const commandData = [{"name":"!acg","group":"媒体","desc":"!acg - 拉一张二次元图","owner":false},{"name":"!adduser","group":"配置","desc":"!adduser <QQ> - 预建客户端账号，生成一次性 setup code","owner":true},{"name":"!apikeys","group":"配置","desc":"!apikeys - API 密钥状态","owner":true},{"name":"!backup","group":"日常","desc":"!backup [run|list] - 备份清单 / 立即备份","owner":true},{"name":"!book","group":"阅读","desc":"!book read <文件名> [章节] / next / progress","owner":false},{"name":"!books","group":"阅读","desc":"!books - 列出 data/books/ 本地书","owner":false},{"name":"!clear","group":"记忆","desc":"!clear [uid] - 清除对话记忆与事件","owner":true},{"name":"!clip","group":"媒体","desc":"!clip - CLIP 状态","owner":false},{"name":"!code","group":"基础","desc":"!code / !code off - 代码模式开关","owner":true},{"name":"!config","group":"日常","desc":"!config - 查看可调参数；!config <参数> <值> 修改","owner":true},{"name":"!cron","group":"日常","desc":"!cron - 定时消息管理","owner":false},{"name":"!db","group":"基础","desc":"!db - 数据库统计","owner":false},{"name":"!diary","group":"日常","desc":"!diary [日期|list|raw ...] - 日记","owner":false},{"name":"!doing","group":"其他","desc":"","owner":false},{"name":"!event","group":"记忆","desc":"!event [uid] - 查看事件记忆","owner":false},{"name":"!exit","group":"基础","desc":"!exit / !quit - 安全退出","owner":true},{"name":"!growth","group":"记忆","desc":"!growth - 成长轨迹：认识多久、关系、口头禅、一起经历过多少事","owner":false},{"name":"!gw","group":"配置","desc":"","owner":true},{"name":"!help","group":"基础","desc":"!help [命令|all] - 显示动态帮助","owner":false},{"name":"!history","group":"配置","desc":"!history [n] - 当前会话最近 n 条对话（默认 100，最多 100）","owner":false},{"name":"!hooks","group":"日常","desc":"!hooks - 定时/主动/空闲/日程钩子一眼可见","owner":false},{"name":"!img","group":"媒体","desc":"!img <关键词...> - 手动搜图并发送","owner":false},{"name":"!keywords","group":"记忆","desc":"!keywords - 全局关键词","owner":false},{"name":"!log","group":"基础","desc":"!log [行数] - 最近日志","owner":false},{"name":"!memory","group":"记忆","desc":"!memory [uid] - 对话记忆","owner":false},{"name":"!memorybook","group":"记忆","desc":"!memorybook [uid] - 记忆本：认识多久、关系、口头禅、最近记得的事","owner":false},{"name":"!meta","group":"基础","desc":"!meta - 元数据与运行时长视图","owner":false},{"name":"!persona","group":"配置","desc":"!persona - 看当前角色卡；!persona <名字> 切换（v14-A3）","owner":false},{"name":"!ping","group":"基础","desc":"!ping - 在线测试","owner":false},{"name":"!plan","group":"其他","desc":"","owner":false},{"name":"!plugin","group":"插件","desc":"","owner":true},{"name":"!presence","group":"其他","desc":"","owner":false},{"name":"!profile","group":"记忆","desc":"!profile [uid] 查看画像；!profile set <uid> <字段> <值> 写入","owner":false},{"name":"!quit","group":"基础","desc":"!quit - 同 !exit","owner":true},{"name":"!relation","group":"记忆","desc":"!relation [uid] - 亲密度、档位、最近变化、修复状态","owner":false},{"name":"!reload","group":"基础","desc":"!reload - 重新加载密钥与记忆","owner":true},{"name":"!route","group":"其他","desc":"","owner":false},{"name":"!say","group":"媒体","desc":"!say <内容> - 让奈绪回一句话","owner":true},{"name":"!sayg","group":"媒体","desc":"!sayg <群号> <内容> - 在指定群说话","owner":true},{"name":"!set","group":"基础","desc":"!set <键> <值> - 修改运行时配置","owner":true},{"name":"!stats","group":"基础","desc":"!stats - 今日统计（回复/配图/语音/群聊接话率）","owner":false},{"name":"!status","group":"基础","desc":"!status / !status all - 运行状态","owner":false},{"name":"!sticker","group":"媒体","desc":"!sticker - 表情包存档统计","owner":false},{"name":"!task","group":"日常","desc":"!task - 已移除，指向 !cron / !hooks","owner":false},{"name":"!todo","group":"日常","desc":"!todo 看日程；!todo <文字> 添加；!todo done <id> 划掉","owner":false},{"name":"!update","group":"配置","desc":"!update - 查看最近一次热更新/拒绝结果","owner":false},{"name":"!uptime","group":"基础","desc":"!uptime - 运行时长","owner":false},{"name":"!usage","group":"基础","desc":"!usage - token 用量","owner":false},{"name":"!version","group":"基础","desc":"!version - 当前版本、提交、运行时长","owner":false},{"name":"!vision","group":"媒体","desc":"!vision [test] - 查看视觉配置；test 才跑自检","owner":false},{"name":"!voice","group":"媒体","desc":"!voice - 声线：查看 / 试听 / 调参 / 合成一条语音","owner":false}];
+  const cmdGroupsEl = document.getElementById('cmdGroups');
+  const cmdSearch = document.getElementById('cmdSearch');
+  const cmdCount = document.getElementById('cmdCount');
+  const CMD_GROUPS = ['基础','记忆','媒体','日常','阅读','配置','插件','其他'];
+  function escHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function renderCommands() {
+    const query = (cmdSearch.value || '').trim().toLowerCase();
+    const filtered = commandData.filter(row => !query || (row.name + ' ' + row.group + ' ' + row.desc).toLowerCase().includes(query));
+    const chunks = [];
+    for (const group of CMD_GROUPS) {
+      const list = filtered.filter(row => row.group === group);
+      if (!list.length) continue;
+      chunks.push('<div class="cmd-group"><h3>' + group + '<span>' + list.length + ' 个</span></h3>' + list.map(row => {
+        const desc = (row.desc || '').split(' - ').slice(1).join(' - ') || row.desc;
+        return '<div class="cmd-row"><code>' + escHtml(row.name) + '</code><p>' + escHtml(desc || '无说明') + '</p>' + (row.owner ? '<em>主人</em>' : '') + '</div>';
+      }).join('') + '</div>');
+    }
+    cmdGroupsEl.innerHTML = chunks.length ? chunks.join('') : '<div class="cmd-empty">没有匹配的命令</div>';
+    cmdCount.textContent = filtered.length + ' / ' + commandData.length + ' 个命令';
+  }
+  cmdSearch.addEventListener('input', renderCommands);
   function renderGeneric(meta) {
     document.getElementById('genericTitle').textContent = meta.title;
     document.getElementById('genericSub').textContent = meta.sub;
@@ -764,6 +806,7 @@ body.mode-chat .agent-ctx{display:none}
     const view = document.getElementById(meta.view);
     if (view) view.classList.remove('hidden');
     if (meta.view === 'genericView') renderGeneric(meta);
+    if (page === 'commands') renderCommands();
     document.querySelectorAll('.rnav[data-group]').forEach(b => b.classList.toggle('on', b.dataset.group === meta.group));
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === page));
     headAvatar.textContent = meta.avatar;
