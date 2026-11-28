@@ -74,7 +74,7 @@ button{cursor:pointer}
 .side-head h1{margin:0;font-size:11px;letter-spacing:1.8px}
 .side-head small{display:block;color:var(--muted);font-size:7px;letter-spacing:1.2px;margin-top:1px}
 .qt-pill{margin-left:auto;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:2px 8px;color:#526982;font-size:7px}
-.search{margin:0 12px 12px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;gap:7px;padding:0 9px;color:var(--dim);font-size:9px}
+.search{margin:0 12px 12px;transition:box-shadow .18s,border-color .18s}.search.focus{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.09)}.search{margin:0 12px 12px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;display:flex;align-items:center;gap:7px;padding:0 9px;color:var(--dim);font-size:9px}
 .search span:first-child{font-size:11px;color:#9aabc0}
 .search kbd{margin-left:auto;font:7px Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:#9aabc0}
 .sec{padding:0 16px;margin-bottom:5px;display:flex;align-items:center;color:#9aabc0;font-size:8px;letter-spacing:1.2px}
@@ -268,6 +268,19 @@ button{cursor:pointer}
 .subnav-list button.on i{background:#dbeafe;color:#1d4ed8}
 .subnav-list button em{margin-left:auto;font-style:normal;font-size:6px;color:#b7791f;background:#fff8e6;border:1px solid #f2d491;border-radius:4px;padding:0 3px}
 .subnav-divider{height:1px;background:#eef3fb;margin:0 12px 8px}
+.menu-pop{display:none;position:absolute;top:27px;left:0;z-index:60;min-width:176px;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 14px 34px rgba(15,35,70,.18);padding:5px}
+.menu-pop.show{display:block;animation:gf-in .14s ease both}
+.menu-pop button{display:flex;width:100%;align-items:center;gap:6px;height:26px;border:0;background:none;border-radius:5px;padding:0 7px;text-align:left;font-size:8.5px;color:#405872}
+.menu-pop button:hover{background:var(--pale);color:var(--blue)}
+.menu-pop button b{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6;font-weight:400}
+.menu-pop .sep{height:1px;background:#f1f5fb;margin:3px}
+.menu-pop .label{padding:4px 7px 3px;color:#9aabc0;font-size:7px;letter-spacing:.8px}
+.app.no-side{grid-template-columns:56px 0 minmax(0,1fr) 304px}
+.app.no-side .side{display:none}
+.app.no-context{grid-template-columns:56px 292px minmax(0,1fr) 0}
+.app.no-context .context{display:none}
+body.no-motion *{animation:none!important;transition:none!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1e3a5f;color:#fff;border-radius:8px;padding:8px 14px;font-size:9px;z-index:99;box-shadow:0 8px 24px rgba(15,35,70,.24);animation:rise .2s ease both}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -349,9 +362,15 @@ body.mode-chat .agent-ctx{display:none}
     <div class="win-ctrls"><button title="最小化">-</button><button title="最大化">[]</button><button title="关闭">X</button></div>
   </div>
   <nav class="menubar">
-    <button type="button">文件(F)</button><button type="button">编辑(E)</button><button type="button">选择(S)</button><button type="button">查看(V)</button><button type="button">跳转(G)</button><button type="button">运行(R)</button><button type="button">终端(T)</button><button type="button">帮助(H)</button>
+    <button type="button" data-menu="session">会话(C)</button>
+    <button type="button" data-menu="view">查看(V)</button>
+    <button type="button" data-menu="run">运行(R)</button>
+    <button type="button" data-menu="tools">工具(T)</button>
+    <button type="button" data-menu="data">数据(D)</button>
+    <button type="button" data-menu="help">帮助(H)</button>
     <div class="menu-space"></div>
-    <span class="menu-workspace">WORKSPACE · LOCAL</span>
+    <span class="menu-workspace">LOCAL WORKSPACE</span>
+    <div class="menu-pop" id="menuPop"></div>
   </nav>
   <div class="app">
     <aside class="rail">
@@ -809,6 +828,82 @@ body.mode-chat .agent-ctx{display:none}
     msgs.appendChild(reply);
     msgs.scrollTop = msgs.scrollHeight;
   }
+
+  const menuPop = document.getElementById('menuPop');
+  const menuDefs = {
+    session: { label: '会话', items: [
+      { label: '打开 Chat', page: 'chat' }, { label: '新建群聊', action: 'newGroup' },
+      { label: '全部标为已读', action: 'readAll' }, { sep: true }, { label: '搜索会话', action: 'search' }
+    ] },
+    view: { label: '查看', items: [
+      { label: '显示 / 隐藏会话栏', action: 'toggleSide' },
+      { label: '显示 / 隐藏上下文', action: 'toggleContext' },
+      { label: '切换动画', action: 'toggleMotion' }
+    ] },
+    run: { label: '运行', items: [
+      { label: 'Agent 运行（预览）', page: 'agent' }, { label: '重播 Agent', action: 'replay' },
+      { label: '停止运行', action: 'stopRun' }
+    ] },
+    tools: { label: '工具', items: [
+      { label: '任务', page: 'tasks' }, { label: '工具', page: 'tools' },
+      { label: '命令', page: 'commands' }, { label: '定时任务', page: 'cron' }, { label: '插件', page: 'plugins' }
+    ] },
+    data: { label: '数据', items: [
+      { label: '记忆', page: 'memory' }, { label: '文件', page: 'files' }, { label: '关系', page: 'relation' },
+      { label: '存钱', page: 'savings' }, { label: '阅读', page: 'books' }, { label: '健康', page: 'health' }
+    ] },
+    help: { label: '帮助', items: [
+      { label: '设计说明', action: 'design' }, { label: '关于 Hoshinoumi', action: 'about' },
+      { label: '检查更新', page: 'downloads' }
+    ] }
+  };
+  let menuKey = '';
+  function toast(message) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+  function clearUnread() {
+    document.querySelectorAll('.unread').forEach(el => el.remove());
+    document.querySelectorAll('.sec .count').forEach(el => el.textContent = '0');
+    toast('全部会话已标为已读');
+  }
+  function runMenuAction(action) {
+    if (action === 'readAll') clearUnread();
+    else if (action === 'newGroup') toast('设计稿：新建群聊入口');
+    else if (action === 'search') { const el = document.querySelector('.search'); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 900); toast('搜索会话 / 运行 / 工具'); }
+    else if (action === 'toggleSide') { app.classList.toggle('no-side'); toast(app.classList.contains('no-side') ? '会话栏已隐藏' : '会话栏已显示'); }
+    else if (action === 'toggleContext') { app.classList.toggle('no-context'); toast(app.classList.contains('no-context') ? '上下文已隐藏' : '上下文已显示'); }
+    else if (action === 'toggleMotion') { body.classList.toggle('no-motion'); toast(body.classList.contains('no-motion') ? '动画已关闭' : '动画已开启'); }
+    else if (action === 'replay') { setPage('agent'); playRun(); }
+    else if (action === 'stopRun') { clearTimers(); agentState.textContent = '已停止'; runState.textContent = '停止'; toast('Agent 运行已停止'); }
+    else if (action === 'design') toast('Qt/QML Design Draft · docs/design/qt/v1');
+    else if (action === 'about') toast('Hoshinoumi · Qt Design Preview v0.1');
+  }
+  function renderMenu(key, button) {
+    const def = menuDefs[key];
+    if (!def) return;
+    menuPop.innerHTML = '<div class="label">' + def.label + '</div>';
+    for (const item of def.items) {
+      if (item.sep) { const sep = document.createElement('div'); sep.className = 'sep'; menuPop.appendChild(sep); continue; }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = item.label + (item.page ? '<b>›</b>' : '');
+      btn.addEventListener('click', () => { if (item.page) setPage(item.page); if (item.action) runMenuAction(item.action); menuPop.classList.remove('show'); menuKey = ''; });
+      menuPop.appendChild(btn);
+    }
+    menuPop.style.left = button.offsetLeft + 'px';
+    menuPop.classList.add('show'); menuKey = key;
+  }
+  document.querySelectorAll('.menubar [data-menu]').forEach(btn => {
+    btn.addEventListener('click', event => {
+      event.stopPropagation();
+      if (menuKey === btn.dataset.menu) { menuPop.classList.remove('show'); menuKey = ''; return; }
+      renderMenu(btn.dataset.menu, btn);
+    });
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.menubar')) { menuPop.classList.remove('show'); menuKey = ''; } });
 
   document.querySelectorAll('.rnav[data-group]').forEach(btn => {
     btn.addEventListener('click', () => openGroup(btn.dataset.group));
