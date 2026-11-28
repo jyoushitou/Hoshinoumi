@@ -281,6 +281,16 @@ button{cursor:pointer}
 .app.no-context .context{display:none}
 body.no-motion *{animation:none!important;transition:none!important}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1e3a5f;color:#fff;border-radius:8px;padding:8px 14px;font-size:9px;z-index:99;box-shadow:0 8px 24px rgba(15,35,70,.24);animation:rise .2s ease both}
+.side-plugin{display:none;padding:0 12px 10px}
+.side.non-chat .side-plugin{display:block}
+.side.non-chat .chat-side{display:none}
+.sp-top{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1px solid var(--line2);background:var(--pale);border-radius:8px}
+.sp-top span{font-size:9px;font-weight:700;color:var(--blue2)}
+.sp-top i{margin-left:auto;font:6px Consolas,monospace;letter-spacing:.8px;color:#7d8ca3;background:#fff;border:1px solid var(--line2);border-radius:4px;padding:1px 4px}
+.side-plugin p{margin:6px 2px;font-size:7.5px;line-height:1.6;color:#8a9bb0}
+.sp-actions{display:flex;gap:4px}
+.sp-actions button{flex:1;height:24px;border:1px solid var(--line2);background:#fff;border-radius:5px;color:#607795;font-size:7px}
+.sp-actions button:hover{background:var(--pale);color:var(--blue)}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -391,6 +401,12 @@ body.mode-chat .agent-ctx{display:none}
         <div class="subnav-list" id="subnavList"></div>
       </div>
       <div class="subnav-divider"></div>
+      <div class="side-plugin" id="sidePlugin">
+        <div class="sp-top"><span id="spLabel">工作插件</span><i>PLUGIN</i></div>
+        <p id="spDesc">任务、工具、命令、定时</p>
+        <div class="sp-actions"><button type="button">插件设置</button><button type="button">管理子页</button></div>
+      </div>
+      <div class="chat-side" id="chatSide">
       <div class="search"><span>?</span><span>搜索会话 / 运行 / 工具</span><kbd>Ctrl K</kbd></div>
       <div class="sec">运行中 <span class="count">1</span></div>
       <div class="run-card">
@@ -404,6 +420,7 @@ body.mode-chat .agent-ctx{display:none}
       <div class="conv" data-conv="星之海学园" data-conv-type="chat"><div class="av">星</div><div class="copy"><div class="nm">星之海学园</div><div class="last">[图片] 晚上的教室</div></div><div class="meta"><span class="time">昨天</span><span class="unread">5</span></div></div>
       <div class="conv" data-conv="摄影部" data-conv-type="chat"><div class="av">摄</div><div class="copy"><div class="nm">摄影部</div><div class="last">周末去海边拍吗</div></div><div class="meta"><span class="time">昨天</span></div></div>
       <div class="conv" data-conv="NapCat 测试群" data-conv-type="chat"><div class="av">测</div><div class="copy"><div class="nm">NapCat 测试群</div><div class="last">消息同步测试</div></div><div class="meta"><span class="time">11/25</span></div></div>
+      </div>
       <div class="side-foot"><div class="line"><i class="dot"></i>本地后端已连接<span class="right">24ms</span></div><div class="host">127.0.0.1:27005 · schema 35</div></div>
     </aside>
 
@@ -615,11 +632,11 @@ body.mode-chat .agent-ctx{display:none}
 
   const app = document.querySelector('.app');
   const groups = {
-    chat: { label: '对话', children: [['home', '主页', ''], ['chat', 'Chat', ''], ['code', 'Code', ''], ['agent', 'Agent', '预览'], ['shell', 'Shell', '预览'], ['persona', '人设', '']] },
-    work: { label: '工作', children: [['tasks', '任务', ''], ['tools', '工具', ''], ['commands', '命令', ''], ['cron', '定时任务', '']] },
-    data: { label: '数据', children: [['memory', '记忆', ''], ['files', '文件', ''], ['relation', '关系', '']] },
-    life: { label: '生活', children: [['savings', '存钱', ''], ['weekly', '周计划', ''], ['books', '阅读', ''], ['health', '健康', ''], ['diary', '日记', '']] },
-    system: { label: '系统', children: [['settings', '设置', ''], ['info', '信息', ''], ['logs', '运行日志', ''], ['plugins', '插件', ''], ['downloads', '下载', '']] }
+    chat: { label: '对话', desc: '会话、模式、人设', children: [['home', '主页', ''], ['chat', 'Chat', ''], ['code', 'Code', ''], ['agent', 'Agent', '预览'], ['shell', 'Shell', '预览'], ['persona', '人设', '']] },
+    work: { label: '工作', desc: '任务、工具、命令、定时', children: [['tasks', '任务', ''], ['tools', '工具', ''], ['commands', '命令', ''], ['cron', '定时任务', '']] },
+    data: { label: '数据', desc: '记忆、文件、关系', children: [['memory', '记忆', ''], ['files', '文件', ''], ['relation', '关系', '']] },
+    life: { label: '生活', desc: '存钱、周计划、阅读、健康、日记', children: [['savings', '存钱', ''], ['weekly', '周计划', ''], ['books', '阅读', ''], ['health', '健康', ''], ['diary', '日记', '']] },
+    system: { label: '系统', desc: '设置、信息、日志、插件、下载', children: [['settings', '设置', ''], ['info', '信息', ''], ['logs', '运行日志', ''], ['plugins', '插件', ''], ['downloads', '下载', '']] }
   };
   const pageMeta = {
     chat: { group: 'chat', view: 'chatView', title: '友利奈绪', sub: '私聊 · 记忆同步 <span class="online">在线</span>', avatar: '友', composer: true },
@@ -649,11 +666,17 @@ body.mode-chat .agent-ctx{display:none}
   const subnavTitle = document.getElementById('subnavTitle');
   const subnavCount = document.getElementById('subnavCount');
   const subnavList = document.getElementById('subnavList');
+  const sideEl = document.querySelector('.side');
+  const spLabel = document.getElementById('spLabel');
+  const spDesc = document.getElementById('spDesc');
   let activeGroup = 'chat';
   function renderGroup(key) {
     const group = groups[key];
     if (!group) return;
     activeGroup = key;
+    sideEl.classList.toggle('non-chat', key !== 'chat');
+    spLabel.textContent = group.label + '插件';
+    spDesc.textContent = group.desc || '';
     subnavTitle.textContent = group.label;
     subnavCount.textContent = group.children.length + ' 个页面';
     subnavList.innerHTML = '';
