@@ -42,7 +42,7 @@ button{cursor:pointer}
 .dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:none}
 .pulse{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,107,.22)}50%{box-shadow:0 0 0 4px rgba(31,157,107,0)}}
-.tb-host{font:8px Consolas,monospace;color:var(--dim)}
+.tb-host{font:8px Consolas,monospace;color:var(--dim)}.tb-preview{border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:2px 6px;font:7px Consolas,monospace;letter-spacing:.6px}
 .win-ctrls{display:flex;height:34px;margin-left:8px}
 .win-ctrls button{width:30px;border:0;background:transparent;color:#6b7c95;font-size:11px}
 .win-ctrls button:hover{background:var(--pale)}
@@ -310,6 +310,7 @@ body.mode-chat .agent-ctx{display:none}
     <div class="tb-logo">H</div><div class="tb-word">HOSHINOUMI</div>
     <div class="tb-sep"></div><div class="tb-sub">AGENT DESKTOP</div>
     <div class="tb-space"></div>
+    <div class="tb-preview">DESIGN PREVIEW</div>
     <div class="tb-live"><i class="dot pulse"></i>本地后端 · 24ms</div>
     <div class="tb-host">127.0.0.1:27005</div>
     <div class="win-ctrls"><button title="最小化">-</button><button title="最大化">[]</button><button title="关闭">X</button></div>
@@ -334,7 +335,7 @@ body.mode-chat .agent-ctx{display:none}
       <div class="sec">运行中 <span class="count">1</span></div>
       <div class="run-card">
         <div class="avatar">A</div>
-        <div><b>Agent 运行 #128</b><small>第 <span id="sideStep">3</span> / 8 步 · <span id="sidePhase">检索工具</span></small></div>
+        <div><b>Agent 预览 #128</b><small>第 <span id="sideStep">3</span> / 8 步 · <span id="sidePhase">检索工具</span></small></div>
         <div class="run-state" id="runState">运行</div>
       </div>
       <div class="sec">最近会话 <button class="replay" id="replaySide" type="button">重播</button></div>
@@ -475,7 +476,7 @@ body.mode-chat .agent-ctx{display:none}
 
     <aside class="context">
       <div class="agent-ctx" id="agentCtx">
-        <div class="ctx-card"><div class="ctx-head"><i class="dot pulse"></i>AGENT 运行中<span class="right" id="ctxStep">3 / 8</span></div><div class="ctx-title">整理会话菜单实现</div><div class="ctx-sub">本机工具 · 记忆已加载</div></div>
+        <div class="ctx-card"><div class="ctx-head"><i class="dot pulse"></i>AGENT 预览<span class="right" id="ctxStep">3 / 8</span></div><div class="ctx-title">整理会话菜单实现</div><div class="ctx-sub">本机工具 · 记忆已加载</div></div>
         <div class="meter-row"><span>上下文占用</span><span id="ctxToken">12.4k / 32k</span></div><div class="bar"><i id="ctxBar" style="width:39%"></i></div>
         <div class="label">工具</div>
         <div class="tool done" data-tool="read"><span class="mark">OK</span><div class="copy"><b>read_file</b><small>只读 · 已调用 4 次</small></div></div>
@@ -550,8 +551,8 @@ body.mode-chat .agent-ctx{display:none}
   const pageMeta = {
     chat: { view: 'chatView', title: '友利奈绪', sub: '私聊 · 记忆同步 <span class="online">在线</span>', avatar: '友', composer: true },
     code: { view: 'chatView', title: '代码模式', sub: '独立会话 · 记忆共享 <span class="online">在线</span>', avatar: 'A', composer: true },
-    agent: { view: 'agentView', title: 'Agent 运行 #128', sub: '本地执行器 · 8 步上限 <span class="online">在线</span>', avatar: 'A', composer: true },
-    shell: { view: 'agentView', title: 'Shell 模式', sub: '危险命令审批 · 不自动执行', avatar: '!', composer: true },
+    agent: { view: 'agentView', title: 'Agent 运行 #128', sub: '设计预览 · Agent Runtime 未接入', avatar: 'A', composer: true },
+    shell: { view: 'agentView', title: 'Shell 模式', sub: '设计预览 · 仅审批状态，不执行命令', avatar: '!', composer: true },
     tasks: { view: 'tasksView', title: '任务', sub: '运行队列 / Agent 历史', avatar: 'T', composer: false },
     memory: { view: 'memoryView', title: '记忆', sub: '记忆本 / 关键词 / 关系', avatar: 'M', composer: false },
     files: { view: 'filesView', title: '文件', sub: '单层文件库 / 分片上传 / 分享', avatar: 'F', composer: false },
@@ -737,7 +738,7 @@ body.mode-chat .agent-ctx{display:none}
   });
 
   const params = new URLSearchParams(location.search);
-  const initialPage = params.get('page') || (params.get('mode') === 'chat' ? 'chat' : 'agent');
+  const initialPage = params.get('page') || (params.get('mode') === 'agent' ? 'agent' : 'chat');
   setPage(initialPage);
   if (initialPage === 'agent') playRun();
 })();
