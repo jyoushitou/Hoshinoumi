@@ -42,7 +42,7 @@ button{cursor:pointer}
 .dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex:none}
 .pulse{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,107,.22)}50%{box-shadow:0 0 0 4px rgba(31,157,107,0)}}
-.tb-host{font:8px Consolas,monospace;color:var(--dim)}.tb-preview{border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:2px 6px;font:7px Consolas,monospace;letter-spacing:.6px}
+.tb-host{font:8px Consolas,monospace;color:var(--dim)}.tb-avatar{position:relative;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 8px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff;cursor:pointer;margin:0 2px}.tb-avatar i{position:absolute;right:-1px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:#1f9d6b;border:1px solid #fff}.tb-preview{border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn);border-radius:9px;padding:2px 6px;font:7px Consolas,monospace;letter-spacing:.6px}
 .win-ctrls{display:flex;height:34px;margin-left:8px}
 .win-ctrls button{width:30px;border:0;background:transparent;color:#6b7c95;font-size:11px}
 .win-ctrls button:hover{background:var(--pale)}
@@ -58,8 +58,8 @@ button{cursor:pointer}
 .rnav.on::before{content:"";position:absolute;left:-12px;width:3px;height:18px;border-radius:3px;background:var(--blue);animation:railbar .3s ease both}
 @keyframes railbar{from{height:0;opacity:0}to{height:18px;opacity:1}}
 .rail .flex{flex:1}
-.rail-avatar{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 11px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff,0 3px 10px rgba(37,99,235,.14);cursor:pointer;margin-bottom:2px;transition:transform .18s,box-shadow .18s}
-.rail-avatar:hover{transform:translateY(-1px);box-shadow:0 0 0 1px #93b7fa,0 6px 14px rgba(37,99,235,.2)}
+.rail-divider{width:24px;height:1px;background:#eef3fb;margin:3px 0 5px}.rail-avatar{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 11px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff,0 3px 10px rgba(37,99,235,.14);cursor:pointer;margin-bottom:2px;transition:transform .18s,box-shadow .18s}
+.rail-avatar{margin-top:1px}.rail-avatar:hover{transform:translateY(-1px);box-shadow:0 0 0 1px #93b7fa,0 6px 14px rgba(37,99,235,.2)}
 .rail-avatar .avatar-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:#1f9d6b;border:2px solid #fff}
 .schema{height:22px;min-width:31px;border-radius:6px;background:var(--green-bg);color:var(--green);font:8px Consolas,monospace;display:flex;align-items:center;gap:3px;padding:0 5px}
 
@@ -327,7 +327,8 @@ body.mode-chat .agent-ctx{display:none}
     <div class="tb-space"></div>
     <div class="tb-preview">DESIGN PREVIEW</div>
     <div class="tb-live"><i class="dot pulse"></i>本地后端 · 24ms</div>
-    <div class="tb-host">127.0.0.1:27005</div>
+    <div class="tb-host">127.0.0.1:27005 · schema 35</div>
+    <button class="tb-avatar" data-page="settings" title="账号 · 设置"><span>J</span><i></i></button>
     <div class="win-ctrls"><button title="最小化">-</button><button title="最大化">[]</button><button title="关闭">X</button></div>
   </div>
   <div class="app">
@@ -339,15 +340,11 @@ body.mode-chat .agent-ctx{display:none}
       <button class="rnav group" data-group="life" title="生活">L</button>
       <button class="rnav group" data-group="system" title="系统">S</button>
       <div class="flex"></div>
-      <button class="rail-avatar" data-page="settings" title="账号 · 设置">
-        <span>J</span><i class="avatar-dot"></i>
-      </button>
-      <div class="schema"><i class="dot"></i>35</div>
+    </aside>
       <div class="group-flyout" id="groupFlyout">
         <div class="gf-head"><b id="gfTitle">对话</b><span id="gfCount"></span><button type="button" id="gfClose">×</button></div>
         <div class="gf-list" id="gfList"></div>
       </div>
-    </aside>
 
     <aside class="side">
       <div class="side-head"><div><h1>HOSHINOUMI</h1><small>AGENT CONSOLE</small></div><span class="qt-pill">QT 0.1</span></div>
