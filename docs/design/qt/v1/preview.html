@@ -162,7 +162,7 @@ button{cursor:pointer}
 .agent-stats{text-align:right;flex:none}
 .agent-stats b{display:block;color:var(--blue);font:8px Consolas,monospace}
 .agent-stats small{display:block;color:#9aabc0;font:7px Consolas,monospace;margin-top:2px}
-.agent-body{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px;flex:none}
+.agent-body{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
 .label{color:#9aabc0;font-size:7px;letter-spacing:1.1px;margin-bottom:6px}
 .command{height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--pale);color:var(--ink2);font-size:9px;display:flex;align-items:center;padding:0 8px;margin-bottom:12px}
 .timeline{position:relative;padding-left:2px}
@@ -245,6 +245,15 @@ body.mode-chat .agent-ctx{display:none}
 .persona-card small{display:block;font-size:7px;color:#8a9bb0}
 .status-line{display:flex;justify-content:space-between;font-size:8px;color:#8a9bb0;margin-top:3px}
 .status-line b{color:#526982;font-weight:500}
+
+.run-log{margin-top:8px;border:1px solid var(--line);background:#f8fbff;border-radius:8px;padding:8px;flex:1;min-height:100px;display:flex;flex-direction:column;overflow:hidden}
+.log-head{display:flex;align-items:center;gap:5px;color:#9aabc0;font-size:7px;letter-spacing:1px;margin-bottom:5px}
+.log-head span{margin-left:auto;color:var(--green);font:7px Consolas,monospace}
+.log-lines{flex:1;overflow:auto;font:7px/1.75 Consolas,monospace;color:#526982;background:#fff;border:1px solid #eef3fb;border-radius:5px;padding:6px 7px}
+.log-lines b{color:#2563eb;font-weight:400}
+.log-lines em{color:var(--green);font-style:normal}
+.log-lines i{color:#9aabc0;font-style:normal}
+.log-lines .warn{color:#b7791f}
 
 /* animation helpers */
 .replay{border:1px solid var(--line2);background:#fff;color:var(--blue);font-size:7px;border-radius:5px;padding:2px 6px;margin-left:auto}
@@ -340,6 +349,19 @@ body.mode-chat .agent-ctx{display:none}
           </div>
           <div class="plan-box" id="planBox"><b>下一步计划</b><p>1. 复用 conversation_preferences，补桌面右键与手机左滑<br>2. 管理员/撤回提示走 group_admin_roles + group_settings<br>3. 最后补 API 回归与三端截图</p></div>
           <div class="approval" id="approval"><div class="icon">!</div><div class="copy"><b>Shell 待审批</b><code>rm -rf build/</code></div><button data-approve="no">拒绝</button><button class="ok" data-approve="yes">批准</button></div>
+          <div class="run-log">
+            <div class="log-head">RUN LOG <span>live</span></div>
+            <div class="log-lines">
+              <div><i>18:20:11</i> <b>run.start</b> <em>#128</em> budget step=8</div>
+              <div><i>18:20:12</i> <b>step.done</b> 理解目标</div>
+              <div><i>18:20:13</i> <b>tool.call</b> read_file routes_chat.py</div>
+              <div><i>18:20:14</i> <b>tool.result</b> 412 lines, 3 routes</div>
+              <div><i>18:20:15</i> <b>tool.call</b> search_memory 会话菜单设计</div>
+              <div><i>18:20:16</i> <b>tool.result</b> 3 memories, 1 file</div>
+              <div><i>18:20:17</i> <b>plan</b> desktop context menu / mobile swipe</div>
+              <div class="warn"><i>18:20:18</i> <b>approval.wait</b> shell rm -rf build/</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -366,6 +388,7 @@ body.mode-chat .agent-ctx{display:none}
         <div class="tool warn" data-tool="shell"><span class="mark">!</span><div class="copy"><b>shell</b><small>需审批 · 1 条待批</small></div></div>
         <div class="approve-box" id="ctxApprove"><div class="top">! Shell 待审批<span>高风险</span></div><code>rm -rf build/</code><div class="buttons"><button data-approve="no">拒绝</button><button class="ok" data-approve="yes">批准</button></div></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
+        <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">运行摘要<span class="right" style="color:var(--green)">完成</span></div><div class="status-line"><span>步数</span><b>4 / 8</b></div><div class="status-line"><span>工具</span><b>3 / 3</b></div><div class="status-line"><span>上下文</span><b>46%</b></div></div>
         <div class="ctx-flex"></div>
         <div class="runtime"><b>LOCAL RUNTIME</b><span>Python worker · 4 工具 · 无远程</span><code>Ctrl+Shift+H 回到主窗口</code></div>
       </div>
@@ -375,6 +398,7 @@ body.mode-chat .agent-ctx{display:none}
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
         <div class="quick-row"><div class="quick"><small>存钱</small><b>¥ 0.00</b></div><div class="quick"><small>记忆</small><b>最近 7 天</b></div></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
+        <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">最近记忆</div><div class="status-line"><span>方案汇报</span><b>11/19</b></div><div class="status-line"><span>会话菜单</span><b>今天</b></div><div class="status-line"><span>v35.9.35</span><b>偏好 API</b></div></div>
         <div class="ctx-flex"></div>
         <div class="runtime"><b>LOCAL RUNTIME</b><span>Python worker · 记忆已加载</span><code>Ctrl+Shift+H 回到主窗口</code></div>
       </div>
@@ -594,8 +618,9 @@ body.mode-chat .agent-ctx{display:none}
     }
   });
 
-  setMode('agent');
-  playRun();
+  const initialMode = new URLSearchParams(location.search).get('mode') === 'chat' ? 'chat' : 'agent';
+  setMode(initialMode);
+  if (initialMode === 'agent') playRun();
 })();
 </script>
 </body>

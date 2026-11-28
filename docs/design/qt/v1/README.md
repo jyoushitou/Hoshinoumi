@@ -8,6 +8,7 @@
 
 ```text
 docs/design/qt/v1/preview.html
+docs/design/qt/v1/preview.html?mode=chat
 ```
 
 这是可交互的 HTML 模拟稿，不是静态截图：
@@ -20,6 +21,8 @@ Shell 审批 批准/拒绝
 重播 Agent 运行
 聊天输入 + 输入中 + 模拟回复
 窗口按屏幕大小自动缩放
+约 5 秒跑完一次 Agent 演示
+`?mode=chat` 直接打开聊天态
 ```
 
 
