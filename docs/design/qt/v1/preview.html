@@ -63,7 +63,7 @@ button{cursor:pointer}
 .rnav.on::before{content:"";position:absolute;left:-12px;width:3px;height:18px;border-radius:3px;background:var(--blue);animation:railbar .3s ease both}
 @keyframes railbar{from{height:0;opacity:0}to{height:18px;opacity:1}}
 .rail .flex{flex:1}
-.rail-divider{width:24px;height:1px;background:#eef3fb;margin:3px 0 5px}.rail-avatar{position:relative;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 11px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff,0 3px 10px rgba(37,99,235,.14);cursor:pointer;margin-bottom:2px;transition:transform .18s,box-shadow .18s}
+.rail-sep{width:24px;height:1px;background:#eef3fb;margin:3px 0 5px}.rail-bottom{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px}.rail-settings{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#f8fbff;color:#7d8ca3;font-size:12px;display:grid;place-items:center}.rail-settings:hover{background:var(--pale);color:var(--blue)}.rnav.quick{width:30px;height:30px;color:#8a9bb0}.rnav.quick svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.rail-settings svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.rnav.quick:hover{color:var(--blue)}.logo{cursor:pointer}.rail-avatar{position:relative;margin-bottom:2px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a5f;font:800 11px "Microsoft YaHei UI";display:grid;place-items:center;box-shadow:0 0 0 1px #dbe8ff,0 3px 10px rgba(37,99,235,.14);cursor:pointer;margin-bottom:2px;transition:transform .18s,box-shadow .18s}
 .rail-avatar{margin-top:1px}.rail-avatar:hover{transform:translateY(-1px);box-shadow:0 0 0 1px #93b7fa,0 6px 14px rgba(37,99,235,.2)}
 .rail-avatar .avatar-dot{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:#1f9d6b;border:2px solid #fff}
 .schema{height:22px;min-width:31px;border-radius:6px;background:var(--green-bg);color:var(--green);font:8px Consolas,monospace;display:flex;align-items:center;gap:3px;padding:0 5px}
@@ -368,7 +368,6 @@ body.mode-chat .agent-ctx{display:none}
     <div class="tb-preview">DESIGN PREVIEW</div>
     <div class="tb-live"><i class="dot pulse"></i>本地后端 · 24ms</div>
     <div class="tb-host">127.0.0.1:27005 · schema 35</div>
-    <button class="tb-avatar" data-page="settings" title="账号 · 设置"><span>J</span><i></i></button>
     <div class="win-ctrls"><button title="最小化">-</button><button title="最大化">[]</button><button title="关闭">X</button></div>
   </div>
   <nav class="menubar">
@@ -384,13 +383,18 @@ body.mode-chat .agent-ctx{display:none}
   </nav>
   <div class="app">
     <aside class="rail">
-      <div class="logo">H</div>
-      <button class="rnav group on" data-group="chat" title="对话">C</button>
-      <button class="rnav group" data-group="work" title="工作">W</button>
-      <button class="rnav group" data-group="data" title="数据">D</button>
-      <button class="rnav group" data-group="life" title="生活">L</button>
-      <button class="rnav group" data-group="system" title="系统">S</button>
+      <button class="logo" data-page="home" title="主页">H</button>
+      <button class="rnav group on" data-group="chat" title="Chat 插件">C</button>
+      <button class="rnav group" data-group="work" title="工作插件">W</button>
+      <button class="rnav group" data-group="data" title="数据插件">D</button>
+      <button class="rnav group" data-group="life" title="生活插件">L</button>
+      <button class="rnav group" data-group="system" title="系统插件">S</button>
       <div class="flex"></div>
+      <div class="rail-bottom">
+        <div class="schema"><i class="dot"></i>35</div>
+        <button class="rail-settings" data-page="settings" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <button class="rail-avatar" data-page="settings" title="账号 · 设置"><span>J</span><i class="avatar-dot"></i></button>
+      </div>
     </aside>
 
 
@@ -855,7 +859,7 @@ body.mode-chat .agent-ctx{display:none}
   const menuPop = document.getElementById('menuPop');
   const menuDefs = {
     session: { label: '会话', items: [
-      { label: '打开 Chat', page: 'chat' }, { label: '新建群聊', action: 'newGroup' },
+      { label: '主页', page: 'home' }, { label: '打开 Chat', page: 'chat' }, { label: '新建群聊', action: 'newGroup' },
       { label: '全部标为已读', action: 'readAll' }, { sep: true }, { label: '搜索会话', action: 'search' }
     ] },
     view: { label: '查看', items: [
