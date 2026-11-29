@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { http } from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
 import NewGroupModal from '@/components/NewGroupModal.vue'
@@ -30,6 +30,13 @@ const admins = ref<string[]>([])
 const recallNotice = ref('消息已撤回')
 async function loadPrefs() {
   try { const r = await http.get<{ data?: Record<string, ConvPref> }>('/api/conversations/preferences'); prefs.value = r.data || {} } catch { prefs.value = {} }
+}
+async function loadCommands() {
+  try { const r = await http.get<{ data?: Array<{ name?: string; help?: string; group?: string }> }>('/api/commands'); commands.value = Array.isArray(r.data) ? r.data : [] } catch { commands.value = [] }
+}
+async function loadSideData() {
+  if (!auth.token) return
+  await Promise.all([loadPrefs(), loadCommands()])
 }
 function isGone(c: any) { const p = prefs.value[c.target_id]; return Boolean(p?.hidden || p?.deleted_at) }
 function isMuted(c: any) { return Boolean(prefs.value[c.target_id]?.muted) }
@@ -99,13 +106,13 @@ function gotoMemory() { closeSearch(); router.push('/memory') }
 function gotoCommand() { closeSearch(); router.push('/commands') }
 function logout() { auth.logout(); session.connected = false; session.error = '已退出登录'; closeSearch(); router.push('/chat') }
 function onShortcut(e: KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchOpen.value = true; searchInput.value?.focus() } }
-onMounted(async () => {
+onMounted(() => {
   window.addEventListener('keydown', onShortcut)
   window.addEventListener('click', closeMenu)
   document.addEventListener('keydown', onEscapeMenu)
-  void loadPrefs()
-  try { const r = await http.get<{ data?: Array<{ name?: string; help?: string; group?: string }> }>('/api/commands'); commands.value = Array.isArray(r.data) ? r.data : [] } catch { commands.value = [] }
+  if (auth.token) void loadSideData()
 })
+watch(() => auth.token, token => { if (token) void loadSideData() })
 function onEscapeMenu(e: KeyboardEvent) { if (e.key === 'Escape') { closeMenu(); adminModal.value = null } }
 onBeforeUnmount(() => { window.removeEventListener('keydown', onShortcut); window.removeEventListener('click', closeMenu); document.removeEventListener('keydown', onEscapeMenu) })
 </script>

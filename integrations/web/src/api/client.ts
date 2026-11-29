@@ -28,6 +28,13 @@ export class HttpClient {
     if (!res.ok) throw new ApiError(res.status, (data as { message?: string })?.message ?? `HTTP ${res.status}`, data)
     return data as T
   }
+  async blob(path: string): Promise<Blob> {
+    const headers: Record<string, string> = {}
+    if (this.token) headers.authorization = `Bearer ${this.token}`
+    const res = await fetch(this.url(path), { headers })
+    if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`)
+    return res.blob()
+  }
   get<T>(path: string, token?: string, signal?: AbortSignal) { return this.request<T>(path, { token, signal }) }
   post<T>(path: string, body: unknown, token?: string) { return this.request<T>(path, { method: 'POST', body, token }) }
   delete<T>(path: string, body?: unknown, token?: string) { return this.request<T>(path, { method: 'DELETE', body, token }) }
