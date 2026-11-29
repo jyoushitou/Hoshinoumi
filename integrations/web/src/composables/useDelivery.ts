@@ -17,6 +17,7 @@ let running = false
 let polling = false
 let source: EventSource | null = null
 let sourceEndpointId = 0
+let sseConnected = false
 let afterId = 0
 let endpoint: { id: number; token: string } | null = null
 let clearTimer: ReturnType<typeof setTimeout> | null = null
@@ -124,6 +125,7 @@ async function poll() {
 }
 
 function nextDelay() {
+  if (sseConnected) return 60000
   return document.visibilityState === 'visible' ? 3000 : 15000
 }
 function schedule(delay = nextDelay()) {
@@ -137,16 +139,18 @@ function connectEvents() {
   if (source) source.close()
   sourceEndpointId = endpoint.id
   source = new EventSource(`/events?endpoint_id=${endpoint.id}&endpoint_token=${encodeURIComponent(endpoint.token)}`)
+  source.onopen = () => { sseConnected = true }
   source.addEventListener('messages', () => {
     if (timer) clearTimeout(timer)
     void poll()
   })
-  source.onerror = () => { /* EventSource 自动重连；轮询兜底 */ }
+  source.onerror = () => { sseConnected = false; /* EventSource 自动重连；轮询兜底 */ }
 }
 function closeEvents() {
   source?.close()
   source = null
   sourceEndpointId = 0
+  sseConnected = false
 }
 
 function onVisibility() {
