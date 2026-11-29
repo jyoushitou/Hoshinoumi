@@ -39,6 +39,7 @@ async function save() {
     if (mode.value === 'token') {
       if (!nextToken) throw new Error('token 不能为空')
     } else if (mode.value === 'login') {
+      if (password.value.length < 8) { status.value = '密码至少 8 位，请检查是否被自动填充成旧密码'; return }
       nextToken = await loginReal(qq.value.trim(), password.value)
     } else {
       if (password.value.length < 8) throw new Error('密码至少 8 位')
@@ -57,6 +58,10 @@ async function save() {
       return
     }
     if (errorCode(e) === 'password_too_short') { status.value = '密码至少 8 位'; return }
+    if (e instanceof ApiError && e.status === 401) {
+      status.value = mode.value === 'token' ? 'Token 无效或已过期' : 'QQ 或密码不正确'
+      return
+    }
     status.value = '连接失败：' + (e instanceof Error ? e.message : String(e))
   }
   finally { saving.value = false }
