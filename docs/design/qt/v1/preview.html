@@ -752,10 +752,10 @@ body.mode-chat .agent-ctx{display:none}
       </div>
 
       <div class="chat-ctx" id="chatCtx">
-        <div class="ctx-card persona-card" id="personaCard" title="按住卡片拖出窗口，松手成为独立状态窗"><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
-        <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
-        <div class="quick-row"><button class="quick" data-page="savings"><small>存钱</small><b>¥ 3,300</b></button><button class="quick" data-page="memory"><small>记忆</small><b>最近 7 天</b></button><button class="quick" data-page="weekly"><small>周计划</small><b>第 48 周</b></button><button class="quick" data-page="persona"><small>人设</small><b>nao</b></button></div>
-        <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
+        <div class="ctx-card persona-card" id="personaCard" data-status-part title="按住卡片拖出窗口，松手成为独立状态窗"><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
+        <div class="ctx-card" data-status-part><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
+        <div class="quick-row" data-status-part><button class="quick" data-page="savings"><small>存钱</small><b>¥ 3,300</b></button><button class="quick" data-page="memory"><small>记忆</small><b>最近 7 天</b></button><button class="quick" data-page="weekly"><small>周计划</small><b>第 48 周</b></button><button class="quick" data-page="persona"><small>人设</small><b>nao</b></button></div>
+        <div class="ctx-card" data-status-part><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">最近记忆</div><div class="status-line"><span>方案汇报</span><b>11/19</b></div><div class="status-line"><span>会话菜单</span><b>今天</b></div><div class="status-line"><span>v35.9.35</span><b>偏好 API</b></div></div>
         <div class="ctx-flex"></div>
         <div class="runtime"><b>LOCAL RUNTIME</b><span>Python worker · 记忆已加载</span><code>Ctrl+Shift+H 回到主窗口</code></div>
@@ -1066,9 +1066,11 @@ body.mode-chat .agent-ctx{display:none}
   });
 
   let statusWin = null;
+  function setPersonaDetached(hidden) {
+    document.querySelectorAll('#chatCtx [data-status-part]').forEach(el => { el.style.display = hidden ? 'none' : '' });
+  }
   function restorePersonaCard() {
-    const card = document.getElementById('personaCard');
-    if (card) card.style.display = '';
+    setPersonaDetached(false);
   }
   function closeStatusWindow() {
     if (!statusWin) return;
@@ -1160,7 +1162,7 @@ body.mode-chat .agent-ctx{display:none}
     const shouldDetach = cardDragged && outside;
     cardDrag = null;
     removeCardGhost();
-    if (shouldDetach && openStatusWindow(event.clientX, event.clientY)) personaCard.style.display = 'none';
+    if (shouldDetach && openStatusWindow(event.clientX, event.clientY)) setPersonaDetached(true);
     cardDragged = false;
   }
   personaCard?.addEventListener('pointerup', finishCardDrag);
