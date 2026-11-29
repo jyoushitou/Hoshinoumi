@@ -6,10 +6,10 @@ import { useSessionStore } from '@/stores/session'
 const auth = useAuthStore(); const session = useSessionStore()
 const qq = ref(auth.qq); const token = ref(''); const password = ref(''); const setupCode = ref(''); const status = ref(auth.authError || ''); const saving = ref(false); const mode = ref<'login' | 'setup' | 'token'>('login')
 async function loginReal(qqValue: string, passwordValue: string, setupCodeValue = '') {
-  const result = await http.post<{ ok?: boolean; token?: string; tokens?: { access?: string }; message?: string }>('/api/login', {
+  const result = await http.post<{ ok?: boolean; data?: { access?: string }; token?: string; tokens?: { access?: string }; message?: string }>('/api/login', {
     user_id: qqValue, password: passwordValue, setup_code: setupCodeValue,
   })
-  const token = result.tokens?.access || result.token
+  const token = result.data?.access || result.tokens?.access || result.token
   if (!token) throw new Error(result.message || '登录失败')
   return token
 }
