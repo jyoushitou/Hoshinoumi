@@ -423,6 +423,11 @@ body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{back
 .ctx-tear{position:absolute;right:6px;top:6px;width:20px;height:20px;border:1px solid var(--line2);background:#fff;color:#8a9bb0;border-radius:5px;display:grid;place-items:center;z-index:6;cursor:pointer}
 .ctx-tear:hover{color:var(--blue);border-color:#bcd4f7;background:var(--pale)}
 .ctx-tear svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.rail-toggle-row{display:flex;align-items:flex-start;gap:6px;padding:6px 1px;border-bottom:1px solid #f4f8fd;cursor:pointer}
+.rail-toggle-row:last-of-type{border-bottom:0}
+.rail-toggle-row input{margin:2px 0 0;accent-color:var(--blue);width:12px;height:12px}
+.rail-toggle-row span{min-width:0}.rail-toggle-row b{display:block;font-size:8px;color:var(--ink2);font-weight:600}.rail-toggle-row small{display:block;font-size:6.5px;color:#9aabc0;margin-top:1px;line-height:1.5}
+.rnav.group.rail-off{display:none}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -690,6 +695,14 @@ body.mode-chat .agent-ctx{display:none}
         <div class="page-head"><div><h2>设置</h2><p>登录 / 连接 / 外观 / 运行时</p></div><button class="action" id="settingsSave">保存</button></div>
         <div class="settings-grid">
           <div class="page-card"><div class="page-section-head">登录配置</div><div class="setting-row"><span>后端</span><small>file:// · 同源</small></div><div class="setting-row"><span>访问 token</span><small>未配置</small></div><div class="setting-row"><span>主人 QQ</span><small>10001</small></div><button class="mini-btn" id="loginConfigBtn" style="margin-top:7px">登录 / 重新配置</button></div>
+          <div class="page-card"><div class="page-section-head">左侧快捷入口<span>立即生效</span></div>
+            <label class="rail-toggle-row"><input type="checkbox" data-rail-group="chat" checked><span><b>对话</b><small>主页 / Chat / Code / Agent / 人设</small></span></label>
+            <label class="rail-toggle-row"><input type="checkbox" data-rail-group="work" checked><span><b>工作</b><small>任务 / 工具 / 命令 / 定时</small></span></label>
+            <label class="rail-toggle-row"><input type="checkbox" data-rail-group="data" checked><span><b>数据</b><small>记忆 / 文件 / 关系</small></span></label>
+            <label class="rail-toggle-row"><input type="checkbox" data-rail-group="life" checked><span><b>生活</b><small>存钱 / 周计划 / 阅读 / 健康 / 日记</small></span></label>
+            <label class="rail-toggle-row"><input type="checkbox" data-rail-group="system" checked><span><b>系统</b><small>信息 / 日志 / 插件 / 下载</small></span></label>
+            <button type="button" class="mini-btn" id="railReset" style="margin-top:6px">恢复默认</button>
+          </div>
           <div class="page-card"><div class="page-section-head">连接</div><div class="setting-row"><span>本地后端</span><b style="color:var(--green);font-size:8px">已连接</b></div><div class="setting-row"><span>127.0.0.1:27005</span><small>schema 35</small></div><div class="setting-row"><span>自动重连</span><span class="switch on"></span></div></div>
           <div class="page-card"><div class="page-section-head">外观</div><div class="setting-row"><span>浅色主题</span><span class="switch on"></span></div><div class="setting-row"><span>动画</span><span class="switch on"></span></div><div class="setting-row"><span>紧凑模式</span><span class="switch"></span></div></div>
           <div class="page-card"><div class="page-section-head">运行时</div><div class="setting-row"><span>工具审批</span><span class="switch on"></span></div><div class="setting-row"><span>自动更新</span><span class="switch on"></span></div><div class="setting-row"><span>本地日志</span><span class="switch on"></span></div></div>
@@ -1787,6 +1800,50 @@ body.mode-chat .agent-ctx{display:none}
       () => toast('登录配置已保存（设计稿）'));
   });
   document.getElementById('settingsSave').addEventListener('click', () => toast('设置已保存（设计稿）'));
+
+  const RAIL_KEY = 'hoshinoumi.qt.railHidden';
+  const RAIL_GROUPS = ['chat', 'work', 'data', 'life', 'system'];
+  let hiddenRailGroups = [];
+  try { hiddenRailGroups = JSON.parse(localStorage.getItem(RAIL_KEY) || '[]'); } catch { hiddenRailGroups = []; }
+  if (!Array.isArray(hiddenRailGroups)) hiddenRailGroups = [];
+  function applyRailVisibility() {
+    document.querySelectorAll('.rnav.group[data-group]').forEach(btn => {
+      btn.classList.toggle('rail-off', hiddenRailGroups.includes(btn.dataset.group));
+    });
+    document.querySelectorAll('[data-rail-group]').forEach(cb => {
+      cb.checked = !hiddenRailGroups.includes(cb.dataset.railGroup);
+    });
+    try { localStorage.setItem(RAIL_KEY, JSON.stringify(hiddenRailGroups)); } catch { /* ignore */ }
+    const currentGroup = pageMeta[currentMode]?.group;
+    if (currentGroup && hiddenRailGroups.includes(currentGroup)) {
+      const next = RAIL_GROUPS.find(g => !hiddenRailGroups.includes(g));
+      if (next) openGroup(next);
+    }
+  }
+  document.querySelectorAll('[data-rail-group]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const group = cb.dataset.railGroup;
+      if (!cb.checked) {
+        if (RAIL_GROUPS.every(g => g === group || hiddenRailGroups.includes(g))) {
+          cb.checked = true;
+          toast('至少保留一个快捷入口');
+          return;
+        }
+        if (!hiddenRailGroups.includes(group)) hiddenRailGroups.push(group);
+      } else {
+        hiddenRailGroups = hiddenRailGroups.filter(g => g !== group);
+      }
+      applyRailVisibility();
+      toast(cb.checked ? '快捷入口已显示' : '快捷入口已隐藏');
+    });
+  });
+  document.getElementById('railReset').addEventListener('click', () => {
+    hiddenRailGroups = [];
+    applyRailVisibility();
+    toast('已恢复全部快捷入口');
+  });
+  applyRailVisibility();
+
   document.getElementById('searchBtn').addEventListener('click', openSearchOverlay);
   document.getElementById('searchClose').addEventListener('click', closeSearchOverlay);
   document.getElementById('searchInput').addEventListener('input', runSearchOverlay);
@@ -1860,6 +1917,7 @@ body.mode-chat .agent-ctx{display:none}
   setPage(initialPage);
   const groupParam = params.get('group');
   if (groupParam) openGroup(groupParam);
+  applyRailVisibility();
   if (initialPage === 'agent') playRun();
 })();
 </script>

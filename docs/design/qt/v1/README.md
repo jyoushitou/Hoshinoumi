@@ -57,6 +57,8 @@ Chat      多会话切换、新建会话、聊天内搜索、会话菜单、消�
 
 顶部菜单已接应用功能：全部已读、隐藏导航栏 / 会话栏 / 上下文、切换动画、重播 / 停止 Agent、页面跳转。
 
+设置页可勾选左侧活动栏显示哪些快捷入口（对话 / 工作 / 数据 / 生活 / 系统），立即生效并记住；至少保留一个，可一键恢复默认。
+
 右侧上下文支持拖动左边界缩放（220–480px），宽度会记住。奈绪状态卡右上角可拉出独立状态窗，包含关系、心情、精力、孤独和四个快捷入口。
 
 ## 说明
@@ -95,4 +97,6 @@ shots/preview-savings.png
 shots/preview-commands.png
 shots/preview-groups.png
 shots/preview-agent.png
+shots/preview-settings.png
+shots/preview-nao-status.png
 ```
