@@ -428,6 +428,7 @@ body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{back
 .rail-toggle-row input{margin:2px 0 0;accent-color:var(--blue);width:12px;height:12px}
 .rail-toggle-row span{min-width:0}.rail-toggle-row b{display:block;font-size:8px;color:var(--ink2);font-weight:600}.rail-toggle-row small{display:block;font-size:6.5px;color:#9aabc0;margin-top:1px;line-height:1.5}
 .rnav.group.rail-off{display:none}
+.nc-mask{position:fixed;inset:0;z-index:115;display:none;align-items:center;justify-content:center;background:rgba(15,35,70,.28);backdrop-filter:blur(2px);padding:18px}.nc-mask.on{display:flex}.nc-card{width:420px;max-width:100%;max-height:80vh;overflow:auto;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 22px 60px rgba(15,35,70,.25);padding:14px}.nc-head{display:flex;align-items:center}.nc-head h3{margin:0;font-size:14px;color:var(--ink)}.nc-head button{margin-left:auto;border:0;background:none;color:#a2b2c6;font-size:17px;line-height:1}.nc-sub{margin:4px 0 10px;font-size:8px;color:#8a9bb0}.nc-tabs{display:flex;gap:6px;margin-bottom:11px}.nc-tabs button{flex:1;height:31px;border:1px solid var(--line2);border-radius:7px;background:#fff;color:var(--blue);font-size:8px}.nc-tabs button.on{background:var(--pale);border-color:#93b7fa;font-weight:700}.nc-contact{display:flex;align-items:center;width:100%;gap:8px;border:0;border-bottom:1px solid #f2f6fc;background:#fff;padding:7px 2px;text-align:left}.nc-contact:hover{background:#f8fbff}.nc-contact .av{width:30px;height:30px;border-radius:9px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}.nc-contact b{display:block;font-size:9px;color:var(--ink2)}.nc-contact small{display:block;font-size:7px;color:#9aabc0;margin-top:1px}.nc-contact .pick{margin-left:auto;color:var(--blue);font-size:7px}.nc-field{display:block;font-size:7px;color:#8a9bb0;margin:7px 0 3px}.nc-field input{display:block;width:100%;height:29px;border:1px solid var(--line2);border-radius:6px;background:#f8fbff;padding:0 8px;font-size:8px;color:var(--ink2);outline:none;margin-top:2px}.nc-member-box{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:38px;border:1px solid var(--line2);border-radius:7px;background:#f8fbff;padding:4px 6px}.nc-member-box:focus-within{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}.nc-member-chip{display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 3px 0 6px;border-radius:5px;background:#eef4ff;border:1px solid #c7dcff;color:#1d4ed8;font-size:8px}.nc-member-chip button{border:0;background:none;color:#5f83b5;font-size:12px;padding:0 1px}.nc-member-box input{flex:1;min-width:110px;border:0;outline:0;background:none;box-shadow:none;margin:0;padding:3px 2px;height:24px}.nc-member-count{margin-left:auto;font-size:7px;color:#a2b2c6;white-space:nowrap}.nc-recommend{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:5px 0 8px;font-size:7px;color:#9aabc0}.nc-recommend button{border:1px solid var(--line2);background:#fff;color:#60758e;border-radius:5px;font-size:7px;padding:3px 5px}.nc-recommend button:hover{background:var(--pale);color:var(--blue)}.nc-primary{width:100%;height:30px;border:0;border-radius:7px;background:var(--blue);color:#fff;font-size:8px;font-weight:700;margin-top:7px}.nc-cancel{display:block;margin:7px auto 0;border:0;background:none;color:#8a9bb0;font-size:8px}.nc-empty{padding:18px;text-align:center;font-size:8px;color:#9aabc0}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -775,6 +776,15 @@ body.mode-chat .agent-ctx{display:none}
 </div>
 <div class="multi-bar" id="multiBar"><span>已选 <b id="multiCount">0</b> 条</span><button type="button" id="multiForward">转发</button><button type="button" class="danger" id="multiDelete">删除</button><button type="button" class="ghost" id="multiExit">取消</button></div>
 <div class="search-overlay" id="searchOverlay"><div class="so-card"><div class="so-head"><input id="searchInput" placeholder="搜索会话 / 消息 / 命令" autocomplete="off"><button type="button" id="searchClose">×</button></div><div class="so-body" id="searchResults"><div class="so-empty">输入关键词搜索会话、消息或命令</div></div></div></div>
+<div class="nc-mask" id="newChatMask">
+  <div class="nc-card">
+    <div class="nc-head"><h3 id="ncTitle">发起私聊</h3><button type="button" id="ncClose">×</button></div>
+    <p class="nc-sub">选择私聊联系人或创建自有客户端群聊。</p>
+    <div class="nc-tabs"><button type="button" data-nc-mode="private">发起私聊</button><button type="button" data-nc-mode="group">创建群聊</button></div>
+    <div id="ncBody"></div>
+    <button class="nc-cancel" type="button" id="ncCancel">取消</button>
+  </div>
+</div>
 <div class="feature-mask" id="featureMask">
   <div class="feature-dialog" role="dialog" aria-modal="true">
     <div class="fd-head"><h3 id="fdTitle">操作</h3><button type="button" id="fdClose">×</button></div>
@@ -1717,7 +1727,7 @@ body.mode-chat .agent-ctx{display:none}
   }
   function runMenuAction(action) {
     if (action === 'readAll') clearUnread();
-    else if (action === 'newGroup') toast('设计稿：新建群聊入口');
+    else if (action === 'newGroup') openNewChat('group');
     else if (action === 'search') { const el = document.querySelector('.search'); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 900); toast('搜索会话 / 运行 / 工具'); }
     else if (action === 'toggleSide') { app.classList.toggle('no-side'); toast(app.classList.contains('no-side') ? '会话栏已隐藏' : '会话栏已显示'); }
     else if (action === 'tearStatus') { openStatusWindow(); }
@@ -1776,24 +1786,70 @@ body.mode-chat .agent-ctx{display:none}
     else if (act === 'mute') { toast('已开启免打扰（设计稿）'); }
     else if (act === 'delete') { const name = ctxConv.dataset.conv; ctxConv.remove(); toast('已删除 ' + name + '（设计稿）'); }
   });
-  document.getElementById('newChatBtn').addEventListener('click', () => {
-    openFeatureDialog('新建会话',
-      '<label>名称</label><input id="ncName" placeholder="例如：学生会室"><label>类型</label><select id="ncType"><option value="chat">私聊 / 群聊</option><option value="code">代码模式</option></select>',
-      () => {
-        const name = document.getElementById('ncName').value.trim();
-        if (!name) { toast('请输入会话名称'); return; }
-        const type = document.getElementById('ncType').value;
-        chatData[name] = { type, sub: type === 'code' ? '独立会话 · 记忆共享' : '新会话 · 本地', avatar: name.slice(0, 1), msgs: [] };
-        const host = document.querySelector('.chat-side');
-        const foot = host.querySelector('.side-foot');
-        const div = document.createElement('div');
-        div.className = 'conv'; div.dataset.conv = name; div.dataset.convType = type;
-        div.innerHTML = '<div class="av">' + escHtml(name.slice(0, 1)) + '</div><div class="copy"><div class="nm">' + escHtml(name) + '</div><div class="last">新会话 · 暂无消息</div></div><div class="meta"><span class="time">刚刚</span></div>';
-        div.addEventListener('click', () => openChat(name));
-        host.insertBefore(div, foot);
-        openChat(name); toast('会话已创建（设计稿）');
+  let ncMode = 'private';
+  let ncMembers = [];
+  const ncMask = document.getElementById('newChatMask');
+  const ncBody = document.getElementById('ncBody');
+  function closeNewChat() { ncMask.classList.remove('on'); }
+  function addNewChatConversation(name, type) {
+    chatData[name] = { type, sub: type === 'code' ? '独立会话 · 记忆共享' : '群聊 · 客户端会话', avatar: name.slice(0, 1), msgs: [] };
+    const host = document.querySelector('.chat-side');
+    const foot = host.querySelector('.side-foot');
+    const div = document.createElement('div');
+    div.className = 'conv'; div.dataset.conv = name; div.dataset.convType = type;
+    div.innerHTML = '<div class="av">' + escHtml(name.slice(0, 1)) + '</div><div class="copy"><div class="nm">' + escHtml(name) + '</div><div class="last">新会话 · 暂无消息</div></div><div class="meta"><span class="time">刚刚</span></div>';
+    div.addEventListener('click', () => openChat(name));
+    host.insertBefore(div, foot);
+    openChat(name);
+  }
+  function renderNcMembers() {
+    const chips = document.getElementById('ncChips');
+    if (!chips) return;
+    chips.innerHTML = ncMembers.map((m, i) => '<span class="nc-member-chip">' + escHtml(m) + '<button type="button" data-nc-remove="' + i + '">×</button></span>').join('');
+    chips.querySelectorAll('[data-nc-remove]').forEach(b => b.addEventListener('click', () => { ncMembers.splice(Number(b.dataset.ncRemove), 1); renderNcMembers(); }));
+    const count = document.getElementById('ncMemberCount');
+    if (count) count.textContent = '还可以添加 ' + Math.max(0, 50 - ncMembers.length) + ' 个';
+  }
+  function addNcMember(raw) {
+    String(raw || '').split(/[,，\s]+/).filter(Boolean).forEach(m => {
+      if (ncMembers.includes(m) || ncMembers.length >= 50) return;
+      ncMembers.push(m);
+    });
+    const input = document.getElementById('ncMemberInput');
+    if (input) input.value = '';
+    renderNcMembers();
+  }
+  function renderNewChat() {
+    document.getElementById('ncTitle').textContent = ncMode === 'group' ? '新建群聊' : '发起私聊';
+    document.querySelectorAll('[data-nc-mode]').forEach(b => b.classList.toggle('on', b.dataset.ncMode === ncMode));
+    if (ncMode === 'private') {
+      const names = Object.keys(chatData).filter(n => n !== '代码模式');
+      ncBody.innerHTML = '<div class="nc-field" style="margin-bottom:4px">选择联系人</div>' + (names.length ? names.map(n => '<button type="button" class="nc-contact" data-nc-pick="' + escHtml(n) + '"><span class="av">' + escHtml(n.slice(0, 1)) + '</span><span><b>' + escHtml(n) + '</b><small>私聊 · 记忆同步</small></span><span class="pick">选择</span></button>').join('') : '<div class="nc-empty">暂无实例用户</div>');
+      ncBody.querySelectorAll('[data-nc-pick]').forEach(b => b.addEventListener('click', () => { const n = b.dataset.ncPick; closeNewChat(); openChat(n); }));
+    } else {
+      ncBody.innerHTML = '<label class="nc-field">群名<input id="ncGroupName" placeholder="例如：周末计划"></label><label class="nc-field">成员</label><div class="nc-member-box"><span id="ncChips"></span><input id="ncMemberInput" placeholder="输入 QQ，回车添加"><span class="nc-member-count" id="ncMemberCount">还可以添加 50 个</span></div><div class="nc-recommend"><span>推荐成员：</span>' + Object.keys(chatData).filter(n => n !== '代码模式').slice(0, 4).map(n => '<button type="button" data-nc-add="' + escHtml(n) + '">' + escHtml(n) + '</button>').join('') + '</div><button class="nc-primary" type="button" id="ncCreate">创建群聊</button>';
+      document.getElementById('ncMemberInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addNcMember(e.currentTarget.value); } });
+      document.getElementById('ncMemberInput').addEventListener('paste', e => { const text = e.clipboardData?.getData('text'); if (!text) return; e.preventDefault(); addNcMember(text); });
+      ncBody.querySelectorAll('[data-nc-add]').forEach(b => b.addEventListener('click', () => addNcMember(b.dataset.ncAdd)));
+      renderNcMembers();
+      document.getElementById('ncCreate').addEventListener('click', () => {
+        const name = (document.getElementById('ncGroupName').value || '').trim();
+        if (!name) { toast('请输入群名'); return; }
+        if (chatData[name]) { toast('同名会话已存在'); return; }
+        closeNewChat();
+        addNewChatConversation(name, 'chat');
+        toast('群聊已创建（设计稿）');
       });
-  });
+    }
+  }
+  function openNewChat(mode = 'private') {
+    ncMode = mode; ncMembers = []; renderNewChat(); ncMask.classList.add('on');
+  }
+  document.getElementById('newChatBtn').addEventListener('click', () => openNewChat('private'));
+  document.getElementById('ncClose').addEventListener('click', closeNewChat);
+  document.getElementById('ncCancel').addEventListener('click', closeNewChat);
+  ncMask.addEventListener('click', e => { if (e.target === ncMask) closeNewChat(); });
+  document.querySelectorAll('[data-nc-mode]').forEach(b => b.addEventListener('click', () => { ncMode = b.dataset.ncMode; ncMembers = []; renderNewChat(); }));
   document.getElementById('loginConfigBtn').addEventListener('click', () => {
     openFeatureDialog('连接 Hoshinoumi',
       '<label>访问 token</label><input id="lgToken" placeholder="Bearer token"><label>主人 QQ</label><input id="lgQQ" value="10001">',
