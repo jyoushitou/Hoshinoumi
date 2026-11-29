@@ -37,7 +37,7 @@ namespace Gateway
         if (Starts(path, "/api/diary") || Starts(path, "/api/shelf") || Starts(path, "/api/books") || Starts(path, "/api/files") ||
             path == "/api/commands" || path == "/api/conversations" ||
             path == "/api/logs" || path == "/api/memory" || path == "/api/usage" ||
-            path == "/api/status" || path == "/api/avatar" || path == "/api/token" ||
+            path == "/api/status" || path == "/api/users" || path == "/api/avatar" || path == "/api/token" ||
             path == "/api/relation" || path == "/api/reminders")
         {
             return nao::v1::API_QUERY;

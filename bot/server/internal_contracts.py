@@ -111,6 +111,7 @@ _CONTRACTS = [
     # 网关内部管理调用，不暴露 public /api
     (r"/internal/auth/verify", {"POST"}),
     (r"/internal/auth/owner", {"GET"}),
+    (r"/internal/users", {"GET"}),
     (r"/internal/auth/register", {"POST"}),
     (r"/internal/audit", {"POST"}),
 ]

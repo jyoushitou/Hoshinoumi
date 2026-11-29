@@ -29,6 +29,7 @@ from .routes_balance import handle_balance
 from .routes_health import handle_summary as handle_health_summary, handle_add_meal as handle_health_add_meal, handle_delete_meal as handle_health_delete_meal, handle_recognize as handle_health_recognize, handle_init_get as handle_health_init_get, handle_init_post as handle_health_init_post, handle_add_exercise as handle_health_add_exercise, handle_delete_exercise as handle_health_delete_exercise
 from .routes_memory import handle_item_update as handle_memory_item_update, handle_item_delete as handle_memory_item_delete
 from .routes_groups import handle_list as handle_groups_list, handle_create as handle_groups_create
+from .routes_users import handle_list as handle_users_list
 from .routes_push import handle_devices as handle_push_devices, handle_register as handle_push_register, handle_delete as handle_push_delete, handle_preferences as handle_push_preferences, handle_test as handle_push_test, handle_outbox as handle_push_outbox
 from .routes_plugins import handle_list as handle_plugins_list, handle_install as handle_plugins_install, handle_toggle as handle_plugins_toggle, handle_approve as handle_plugins_approve, handle_reject as handle_plugins_reject
 from .routes_cron import handle_list as handle_cron_list, handle_create as handle_cron_create, handle_update as handle_cron_update, handle_delete as handle_cron_delete, handle_run as handle_cron_run
@@ -470,6 +471,7 @@ async def start_api_server():
     app.router.add_post("/api/messages/{id}/recall", handle_recall)
     app.router.add_post("/api/topic", handle_topic)
     app.router.add_get("/api/commands", handle_commands)
+    app.router.add_get("/api/users", handle_users_list)
     app.router.add_get("/api/groups", handle_groups_list)
     app.router.add_post("/api/groups", handle_groups_create)
     app.router.add_get("/api/endpoints", handle_endpoints_list)

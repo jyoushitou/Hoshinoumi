@@ -5,6 +5,9 @@ import { useSessionStore } from '@/stores/session'
 const props = defineProps<{ open: boolean; initialMode?: 'private' | 'group' }>()
 const emit = defineEmits<{ (e: 'close'): void; (e: 'created', id: string): void; (e: 'select', target: string): void }>()
 const session = useSessionStore()
+interface InstanceUser { id: string; name: string; nickname?: string; role?: string; status?: string }
+const instanceUsers = ref<InstanceUser[]>([])
+let usersLoaded = false
 const mode = ref<'private' | 'group'>('private')
 const name = ref('')
 const memberList = ref<string[]>([])
@@ -13,8 +16,25 @@ const memberInputEl = ref<HTMLInputElement | null>(null)
 const busy = ref(false)
 const error = ref('')
 const MAX_MEMBERS = 50
-const contacts = computed(() => session.conversations.filter(c => c.type === 'private' && !String(c.target_id).startsWith('mode:')))
+const contacts = computed(() => {
+  const conv = new Map(session.conversations.filter(c => c.type === 'private').map(c => [String(c.target_id), c]))
+  const users = instanceUsers.value.filter(u => u.status !== 'banned').map(u => ({
+    target_id: String(u.id),
+    name: u.nickname || u.name || String(u.id),
+    last_message: `QQ ${u.id} · ${conv.get(String(u.id))?.last_message || (u.role === 'owner' ? 'owner' : '实例用户')}`,
+  }))
+  if (users.length) return users
+  return session.conversations.filter(c => c.type === 'private' && !String(c.target_id).startsWith('mode:')).map(c => ({ target_id: String(c.target_id), name: String(c.name || c.target_id), last_message: `QQ ${c.target_id} · ${String(c.last_message || '私聊 · 记忆同步')}` }))
+})
 const recommended = computed(() => contacts.value.filter(c => /^\d{5,12}$/.test(String(c.target_id))).slice(0, 6))
+async function loadUsers() {
+  if (usersLoaded) return
+  usersLoaded = true
+  try {
+    const r = await http.get<{ data?: InstanceUser[] }>('/api/users')
+    instanceUsers.value = Array.isArray(r.data) ? r.data : []
+  } catch { instanceUsers.value = [] }
+}
 function addMember(raw = memberInput.value) {
   const parts = raw.split(/[,，\s]+/).map(x => x.trim()).filter(Boolean)
   for (const qq of parts) {
@@ -67,6 +87,7 @@ async function create() {
 watch(() => props.open, value => {
   if (!value) return
   mode.value = props.initialMode || 'private'
+  void loadUsers()
   name.value = ''
   memberList.value = []
   memberInput.value = ''
@@ -93,7 +114,7 @@ watch(() => props.open, value => {
             <span class="pick">选择</span>
           </button>
         </div>
-        <div v-else class="empty">暂无可选私聊联系人</div>
+        <div v-else class="empty">暂无实例用户</div>
       </template>
 
       <template v-else>
