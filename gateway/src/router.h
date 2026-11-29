@@ -51,8 +51,25 @@ namespace Gateway
                       const Net::Server::HttpServer::Url& url);
         void Refresh(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,
                      const Net::Server::HttpServer::Url& url);
+        void Logout(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,
+                    const Net::Server::HttpServer::Url& url);
         void StartProbe(bool fullCycle);
         bool Authenticate(const Net::Server::HttpServer::Url& url, Claims& claims);
+        struct DeviceSession
+        {
+            std::string sid;
+            std::string user;
+        };
+        struct BindResult
+        {
+            std::string sid;
+            bool conflict = false;
+        };
+        BindResult BindDevice(const std::string& device, const std::string& user);
+        bool SessionActive(const std::string& device, const std::string& sid);
+        void RevokeDevice(const std::string& device, const std::string& sid);
+        void LoadDeviceSessions();
+        void SaveDeviceSessionsLocked();
         void Proxy(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,
                    const Net::Server::HttpServer::Url& url,
                    const std::string& backendPath, const std::string& method,
@@ -77,6 +94,8 @@ namespace Gateway
         };
         std::mutex loginMutex_;
         std::unordered_map<std::string, LoginState> loginStates_;
+        std::mutex sessionMutex_;
+        std::unordered_map<std::string, DeviceSession> deviceSessions_;
 
         static std::atomic<unsigned long long> requestSeq_;
     };

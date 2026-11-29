@@ -58,6 +58,7 @@ async function save() {
       return
     }
     if (errorCode(e) === 'password_too_short') { status.value = '密码至少 8 位'; return }
+    if (errorCode(e) === 'device_in_use') { status.value = '该设备已登录其他账号，请先退出当前账号'; return }
     if (e instanceof ApiError && e.status === 401) {
       status.value = mode.value === 'token' ? 'Token 无效或已过期' : 'QQ 或密码不正确'
       return

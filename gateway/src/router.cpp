@@ -15,6 +15,8 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <random>
+#include <sstream>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -32,6 +34,47 @@ namespace Gateway
             std::transform(value.begin(), value.end(), value.begin(),
                            [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
             return value;
+        }
+
+        std::string Trim(std::string value)
+        {
+            const auto first = value.find_first_not_of(" \t\r\n");
+            if (first == std::string::npos) return {};
+            const auto last = value.find_last_not_of(" \t\r\n");
+            return value.substr(first, last - first + 1);
+        }
+
+        std::string HeaderValue(const std::string& headers, const std::string& name)
+        {
+            const std::string key = LowerCopy(name) + ":";
+            const std::string lower = LowerCopy(headers);
+            auto pos = lower.find(key);
+            while (pos != std::string::npos)
+            {
+                auto end = headers.find("\r\n", pos);
+                std::string line = headers.substr(pos + key.size(),
+                                                  end == std::string::npos ? std::string::npos
+                                                                           : end - pos - key.size());
+                return Trim(line);
+            }
+            return {};
+        }
+
+        std::string RandomId()
+        {
+            static std::atomic<unsigned long long> seq{0};
+            std::random_device rd;
+            std::ostringstream out;
+            out << std::hex << static_cast<unsigned long long>(std::time(nullptr)) << '-'
+                << static_cast<unsigned long long>(rd()) << '-'
+                << static_cast<unsigned long long>(rd()) << '-'
+                << (++seq);
+            return out.str();
+        }
+
+        std::filesystem::path DeviceSessionFile()
+        {
+            return std::filesystem::current_path() / "data" / "device_sessions.json";
         }
 
         std::filesystem::path RepositoryRoot()
@@ -178,7 +221,7 @@ namespace Gateway
                 {"X-Request-Id", requestId},
                 {"X-Gateway", "hoshinoumi-gateway/26.4.0"},
                 {"Access-Control-Allow-Origin", "*"},
-                {"Access-Control-Allow-Headers", "authorization, content-type, accept"},
+                {"Access-Control-Allow-Headers", "authorization, content-type, accept, x-device-id"},
                 {"Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS"},
             };
         }
@@ -286,9 +329,98 @@ namespace Gateway
         : cfg_(std::move(cfg)), auth_(cfg_), backend_(cfg_), probe_(std::make_shared<ProbeState>()),
           limiter_(cfg_.rateLimitCapacity, static_cast<double>(cfg_.rateLimitRefillPerSec))
     {
+        LoadDeviceSessions();
         if (cfg_.startupWait)
         {
             StartProbe(true);  // 立即第 1 次；失败后 30s × 5
+        }
+    }
+
+    void Router::LoadDeviceSessions()
+    {
+        try
+        {
+            std::ifstream in(DeviceSessionFile());
+            if (!in) return;
+            std::stringstream buffer;
+            buffer << in.rdbuf();
+            const auto parsed = boost::json::parse(buffer.str());
+            if (!parsed.is_object()) return;
+            const auto& root = parsed.as_object();
+            if (!root.contains("devices") || !root.at("devices").is_object()) return;
+            std::lock_guard<std::mutex> lock(sessionMutex_);
+            for (const auto& item : root.at("devices").as_object())
+            {
+                const auto& value = item.value().as_object();
+                DeviceSession row;
+                row.sid = std::string(value.at("sid").as_string());
+                row.user = std::string(value.at("user").as_string());
+                if (!row.sid.empty() && !row.user.empty())
+                    deviceSessions_[std::string(item.key())] = row;
+            }
+        }
+        catch (const std::exception& e)
+        {
+            Utils::Out::outErr(std::string("[网关] 读设备会话失败: ") + e.what());
+        }
+    }
+
+    void Router::SaveDeviceSessionsLocked()
+    {
+        try
+        {
+            std::filesystem::create_directories(DeviceSessionFile().parent_path());
+            boost::json::object devices;
+            for (const auto& [device, row] : deviceSessions_)
+            {
+                boost::json::object value;
+                value["sid"] = row.sid;
+                value["user"] = row.user;
+                devices[device] = value;
+            }
+            boost::json::object root;
+            root["devices"] = devices;
+            std::ofstream out(DeviceSessionFile(), std::ios::trunc);
+            out << boost::json::serialize(root);
+        }
+        catch (const std::exception& e)
+        {
+            Utils::Out::outErr(std::string("[网关] 写设备会话失败: ") + e.what());
+        }
+    }
+
+    Router::BindResult Router::BindDevice(const std::string& device, const std::string& user)
+    {
+        std::lock_guard<std::mutex> lock(sessionMutex_);
+        const auto it = deviceSessions_.find(device);
+        if (it != deviceSessions_.end())
+        {
+            if (it->second.user != user)
+                return {"", true};
+            return {it->second.sid, false};
+        }
+        const std::string sid = RandomId();
+        deviceSessions_[device] = {sid, user};
+        SaveDeviceSessionsLocked();
+        return {sid, false};
+    }
+
+    bool Router::SessionActive(const std::string& device, const std::string& sid)
+    {
+        if (device.empty() || sid.empty()) return false;
+        std::lock_guard<std::mutex> lock(sessionMutex_);
+        const auto it = deviceSessions_.find(device);
+        return it != deviceSessions_.end() && it->second.sid == sid;
+    }
+
+    void Router::RevokeDevice(const std::string& device, const std::string& sid)
+    {
+        std::lock_guard<std::mutex> lock(sessionMutex_);
+        const auto it = deviceSessions_.find(device);
+        if (it != deviceSessions_.end() && it->second.sid == sid)
+        {
+            deviceSessions_.erase(it);
+            SaveDeviceSessionsLocked();
         }
     }
 
@@ -353,6 +485,11 @@ namespace Gateway
         if (url.target == "/api/refresh")
         {
             Refresh(session, url);
+            return;
+        }
+        if (url.target == "/api/logout")
+        {
+            Logout(session, url);
             return;
         }
 
@@ -687,6 +824,7 @@ namespace Gateway
         std::string userId;
         std::string password;
         std::string setupCode;
+        std::string device = HeaderValue(url.headers, "x-device-id");
         try
         {
             const auto parsed = boost::json::parse(url.body);
@@ -711,10 +849,23 @@ namespace Gateway
             {
                 setupCode = std::string(obj.at("setup_code").as_string());
             }
+            if (device.empty() && obj.contains("device_id"))
+            {
+                device = std::string(obj.at("device_id").as_string());
+            }
         }
         catch (const std::exception&)
         {
             session->httpReplay("{\"ok\":false,\"error\":\"invalid_json\"}",
+                                boost::beast::http::status::bad_request,
+                                JsonHeaders(NextRequestId()));
+            return;
+        }
+
+        device = Trim(device);
+        if (device.size() < 8 || device.size() > 128)
+        {
+            session->httpReplay("{\"ok\":false,\"error\":\"device_required\"}",
                                 boost::beast::http::status::bad_request,
                                 JsonHeaders(NextRequestId()));
             return;
@@ -746,9 +897,18 @@ namespace Gateway
                 const auto& data = parsed.as_object().at("data").as_object();
                 const std::string sub = std::string(data.at("user_id").as_string());
                 const std::string role = std::string(data.at("role").as_string());
+                const auto bind = BindDevice(device, sub);
+                if (bind.conflict)
+                {
+                    Audit(sub, url.target, 409, 0, ip, NextRequestId());
+                    session->httpReplay("{\"ok\":false,\"error\":\"device_in_use\"}",
+                                        boost::beast::http::status::conflict,
+                                        JsonHeaders(NextRequestId()));
+                    return;
+                }
                 boost::json::object tokens;
-                tokens["access"] = auth_.IssueAccess(sub, role);
-                tokens["refresh"] = auth_.IssueRefresh(sub, role);
+                tokens["access"] = auth_.IssueAccess(sub, role, bind.sid, device);
+                tokens["refresh"] = auth_.IssueRefresh(sub, role, bind.sid, device);
                 tokens["token_type"] = "Bearer";
                 tokens["expires_in"] = auth_.AccessTtl();
                 tokens["user_id"] = sub;
@@ -817,9 +977,18 @@ namespace Gateway
             catch (const std::exception&)
             {
             }
+            const auto bind = BindDevice(device, ownerSub);
+            if (bind.conflict)
+            {
+                Audit(ownerSub, url.target, 409, 0, ip, NextRequestId());
+                session->httpReplay("{\"ok\":false,\"error\":\"device_in_use\"}",
+                                    boost::beast::http::status::conflict,
+                                    JsonHeaders(NextRequestId()));
+                return;
+            }
             boost::json::object data;
-            data["access"] = auth_.IssueAccess(ownerSub, "owner");
-            data["refresh"] = auth_.IssueRefresh(ownerSub, "owner");
+            data["access"] = auth_.IssueAccess(ownerSub, "owner", bind.sid, device);
+            data["refresh"] = auth_.IssueRefresh(ownerSub, "owner", bind.sid, device);
             data["token_type"] = "Bearer";
             data["expires_in"] = auth_.AccessTtl();
             data["user_id"] = ownerSub;
@@ -879,11 +1048,19 @@ namespace Gateway
             return;
         }
 
+        if (!SessionActive(claims.device, claims.sid))
+        {
+            session->httpReplay("{\"ok\":false,\"error\":\"device_session_required\"}",
+                                boost::beast::http::status::unauthorized,
+                                JsonHeaders(NextRequestId()));
+            return;
+        }
+
         try
         {
             boost::json::object data;
-            data["access"] = auth_.IssueAccess(claims.sub, claims.role);
-            data["refresh"] = auth_.IssueRefresh(claims.sub, claims.role);
+            data["access"] = auth_.IssueAccess(claims.sub, claims.role, claims.sid, claims.device);
+            data["refresh"] = auth_.IssueRefresh(claims.sub, claims.role, claims.sid, claims.device);
             data["token_type"] = "Bearer";
             data["expires_in"] = auth_.AccessTtl();
             data["user_id"] = claims.sub;
@@ -906,10 +1083,38 @@ namespace Gateway
         }
     }
 
+    void Router::Logout(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,
+                        const Net::Server::HttpServer::Url& url)
+    {
+        if (url.method != "POST")
+        {
+            session->httpReplay("{\"ok\":false,\"error\":\"method_not_allowed\"}",
+                                boost::beast::http::status::method_not_allowed,
+                                JsonHeaders(NextRequestId()));
+            return;
+        }
+        Claims claims;
+        const std::string token = Auth::Bearer(url.headers);
+        if (!auth_.Verify(token, "access", claims) || claims.sid.empty() || claims.device.empty())
+        {
+            session->httpReplay("{\"ok\":false,\"error\":\"unauthorized\"}",
+                                boost::beast::http::status::unauthorized,
+                                JsonHeaders(NextRequestId()));
+            return;
+        }
+        RevokeDevice(claims.device, claims.sid);
+        session->httpReplay("{\"ok\":true}", boost::beast::http::status::ok,
+                            JsonHeaders(NextRequestId()));
+    }
+
     bool Router::Authenticate(const Net::Server::HttpServer::Url& url, Claims& claims)
     {
         const std::string token = Auth::Bearer(url.headers);
-        return auth_.Verify(token, "access", claims);
+        if (!auth_.Verify(token, "access", claims)) return false;
+        if (claims.sid.empty() || claims.device.empty()) return false;
+        const std::string headerDevice = HeaderValue(url.headers, "x-device-id");
+        if (!headerDevice.empty() && headerDevice != claims.device) return false;
+        return SessionActive(claims.device, claims.sid);
     }
 
     void Router::Proxy(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,

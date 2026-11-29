@@ -18,6 +18,8 @@ namespace Gateway
         std::string sub;    ///< user_id；owner 为 "__owner__"
         std::string role;   ///< owner / admin / user
         std::string type;   ///< access / refresh
+        std::string sid;    ///< 设备会话 id
+        std::string device; ///< 设备 id
         std::int64_t exp = 0;
     };
 
@@ -33,11 +35,15 @@ namespace Gateway
 
         /// @brief 签发 access token（v23：sub=user_id, role）
         std::string IssueAccess(const std::string& sub = "__owner__",
-                                const std::string& role = "owner") const;
+                                const std::string& role = "owner",
+                                const std::string& sid = "",
+                                const std::string& device = "") const;
 
         /// @brief 签发 refresh token
         std::string IssueRefresh(const std::string& sub = "__owner__",
-                                 const std::string& role = "owner") const;
+                                 const std::string& role = "owner",
+                                 const std::string& sid = "",
+                                 const std::string& device = "") const;
 
         /// @brief 校验 token 签名/过期/类型
         bool Verify(const std::string& token, const std::string& type, Claims& claims) const;
@@ -49,7 +55,8 @@ namespace Gateway
 
     private:
         std::string Issue(const std::string& type, int ttlSec,
-                          const std::string& sub, const std::string& role) const;
+                          const std::string& sub, const std::string& role,
+                          const std::string& sid, const std::string& device) const;
 
         Config cfg_;
     };

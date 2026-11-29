@@ -15,7 +15,7 @@ namespace Gateway
     nao::v1::ApiMethod ApiMethodFor(const std::string& httpMethod, const std::string& path)
     {
         if (Starts(path, "/api/auth") || path == "/api/login" || path == "/api/register" ||
-            path == "/api/refresh")
+            path == "/api/refresh" || path == "/api/logout")
         {
             return nao::v1::API_AUTH;
         }

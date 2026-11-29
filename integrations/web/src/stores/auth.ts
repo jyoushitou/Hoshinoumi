@@ -13,7 +13,12 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = nextToken.trim(); qq.value = nextQQ.trim()
     localStorage.setItem(TOKEN_KEY, token.value); localStorage.setItem(QQ_KEY, qq.value)
   }
-  function logout() { token.value = ''; qq.value = ''; validated.value = true; authError.value = ''; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(QQ_KEY) }
+  function logout() {
+    if (token.value) { http.post('/api/logout', {}).catch(() => { /* ignore */ }) }
+    http.setToken('')
+    token.value = ''; qq.value = ''; validated.value = true; authError.value = ''
+    localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(QQ_KEY)
+  }
   async function validate() {
     if (!token.value || !qq.value) { validated.value = true; return }
     try {

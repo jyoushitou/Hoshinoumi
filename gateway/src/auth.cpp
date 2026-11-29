@@ -116,7 +116,8 @@ namespace Gateway
     }
 
     std::string Auth::Issue(const std::string& type, int ttlSec,
-                            const std::string& sub, const std::string& role) const
+                            const std::string& sub, const std::string& role,
+                            const std::string& sid, const std::string& device) const
     {
         if (cfg_.ownerSecret.empty())
         {
@@ -126,6 +127,8 @@ namespace Gateway
         payload["sub"] = sub;
         payload["role"] = role;
         payload["type"] = type;
+        if (!sid.empty()) payload["sid"] = sid;
+        if (!device.empty()) payload["device"] = device;
         payload["iat"] = static_cast<std::int64_t>(std::time(nullptr));
         payload["exp"] = static_cast<std::int64_t>(std::time(nullptr)) + ttlSec;
 
@@ -136,14 +139,16 @@ namespace Gateway
         return signing + "." + sig;
     }
 
-    std::string Auth::IssueAccess(const std::string& sub, const std::string& role) const
+    std::string Auth::IssueAccess(const std::string& sub, const std::string& role,
+                                  const std::string& sid, const std::string& device) const
     {
-        return Issue("access", cfg_.accessTtlSec, sub, role);
+        return Issue("access", cfg_.accessTtlSec, sub, role, sid, device);
     }
 
-    std::string Auth::IssueRefresh(const std::string& sub, const std::string& role) const
+    std::string Auth::IssueRefresh(const std::string& sub, const std::string& role,
+                                   const std::string& sid, const std::string& device) const
     {
-        return Issue("refresh", cfg_.refreshTtlSec, sub, role);
+        return Issue("refresh", cfg_.refreshTtlSec, sub, role, sid, device);
     }
 
     bool Auth::Verify(const std::string& token, const std::string& type, Claims& claims) const
@@ -180,6 +185,8 @@ namespace Gateway
             claims.sub = std::string(obj.at("sub").as_string());
             claims.role = std::string(obj.at("role").as_string());
             claims.type = std::string(obj.at("type").as_string());
+            if (obj.contains("sid")) claims.sid = std::string(obj.at("sid").as_string());
+            if (obj.contains("device")) claims.device = std::string(obj.at("device").as_string());
             claims.exp = obj.at("exp").as_int64();
         }
         catch (const std::exception&)

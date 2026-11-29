@@ -94,3 +94,5 @@ data/*.log
 pip-*/
 jieba.cache
 data/chat_mode.json
+
+data/device_sessions.json
