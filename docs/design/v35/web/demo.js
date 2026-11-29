@@ -224,7 +224,7 @@
     .login-mask{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.35);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:80px 16px;overflow:auto}
     .login-mask.on{display:flex}
     .login-card{width:100%;max-width:420px;background:#fff;border:1px solid #dbe8ff;border-radius:14px;padding:18px;box-shadow:0 18px 45px rgba(37,99,235,.16)}
-    .login-card h2{font-size:15px;margin:0 0 5px;color:#17263b}.login-card .sub{font-size:10px;color:#6b7c95;line-height:1.6;margin-bottom:13px}
+    .login-card h2{font-size:15px;margin:0 0 5px;color:#17263b}.login-card .sub{font-size:10px;color:#6b7c95;line-height:1.6;margin-bottom:13px}.login-head{display:flex;align-items:center}.login-head button{margin-left:auto;border:0;background:none;color:#8a9bb0;font-size:18px;cursor:pointer}.login-tabs{display:flex;gap:6px;margin-bottom:11px}.login-tabs button{flex:1;height:30px;border:1px solid #dbe8ff;border-radius:7px;background:#fff;color:#7d8ca3;font:10px inherit;cursor:pointer}.login-tabs button.on{background:#eef4ff;border-color:#93b7fa;color:#2563eb;font-weight:700}.login-tabs button:hover{background:#f4f9ff}.owner-note{color:#b7791f}
     .login-field{margin-bottom:9px}.login-field label{display:block;font-size:9px;color:#8a9bb0;margin-bottom:3px}
     .login-field input{width:100%;border:1px solid #dbe8ff;border-radius:7px;background:#f8fbff;color:#243b55;font:10.5px inherit;outline:0;padding:7px 8px}
     .login-field input:focus{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
@@ -232,7 +232,7 @@
     .login-actions{display:flex;gap:6px;margin-top:10px}.login-actions button{flex:1;border:1px solid #dbe8ff;border-radius:7px;background:#fff;color:#2563eb;font-size:10px;padding:7px;cursor:pointer}
     .login-actions button.primary{background:#2563eb;border-color:#2563eb;color:#fff}.login-actions button:hover{filter:brightness(.97)}
     .login-status{font-size:9px;color:#8a9bb0;margin-top:8px;min-height:14px}
-    .login-skip{display:block;margin:9px auto 0;font-size:9px;color:#8a9bb0;background:none;border:0;cursor:pointer}.login-skip:hover{color:#2563eb}
+    .login-skip{display:block;margin:9px auto 0;font-size:9px;color:#8a9bb0;background:none;border:0;cursor:pointer}.login-skip:hover{color:#2563eb}.member-label{display:block;font-size:9px;color:#8a9bb0;margin-bottom:3px}.member-box{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:38px;border:1px solid #dbe8ff;border-radius:8px;background:#f8fbff;padding:5px 7px;margin-bottom:5px}.member-box:focus-within{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}.member-box > span{display:flex;flex-wrap:wrap;gap:4px}.member-box input{flex:1;min-width:120px;border:0;outline:0;background:none;padding:3px 2px;margin:0;box-shadow:none}.member-chip{display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 4px 0 7px;border-radius:6px;background:#eef4ff;border:1px solid #c7dcff;color:#1d4ed8;font-size:9.5px}.member-chip button{border:0;background:none;color:#5f83b5;font-size:12px;line-height:1;padding:0 2px;cursor:pointer}.member-chip button:hover{color:#b91c1c}.member-count{margin-left:auto;font-size:8px;color:#a2b2c6;white-space:nowrap}.recommend{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:4px 0 9px;font-size:8px;color:#9aabc0}.recommend button{border:1px solid #e3ebf7;background:#fff;color:#5f7189;border-radius:6px;font-size:8px;padding:4px 7px;cursor:pointer}.recommend button:hover{background:#eef4ff;border-color:#c7dcff;color:#1d4ed8}
 
 
 
@@ -331,70 +331,78 @@
     clearTimeout(window.__toast); window.__toast = setTimeout(() => t.classList.remove('on'), 1400);
   }
 
-  // 首次登录
+  // 首次登录（设计稿同步：密码登录 / 首次设置 / Token）
   let loginMask = null;
-  function openLogin() {
+  let loginMode = 'login';
+  function loginFields(mode) {
+    if (mode === 'setup') {
+      return '<div class="login-field"><label>QQ 号</label><input id="loginQQ" inputmode="numeric" placeholder="输入账号 QQ"></div>' +
+        '<div class="login-field"><label>一次性 setup code</label><input id="loginSetupCode" placeholder="邀请你的朋友给你的 setup code"></div>' +
+        '<div class="login-field"><label>新密码（至少 8 位）</label><input id="loginPassword" type="password" placeholder="设置登录密码"></div>' +
+        '<div class="login-field"><label>确认密码</label><input id="loginPassword2" type="password" placeholder="再输入一次"></div>';
+    }
+    if (mode === 'token') {
+      return '<div class="login-field"><label>QQ</label><input id="loginQQ" inputmode="numeric" placeholder="输入账号 QQ"></div>' +
+        '<div class="login-field"><label>访问 token</label><input id="loginToken" type="password" placeholder="Bearer token"></div>';
+    }
+    return '<div class="login-field"><label>QQ</label><input id="loginQQ" inputmode="numeric" placeholder="输入账号 QQ"></div>' +
+      '<div class="login-field"><label>密码</label><input id="loginPassword" type="password" placeholder="登录密码（至少 8 位）"></div>';
+  }
+  function renderLoginFields() {
+    if (!loginMask) return;
+    loginMask.querySelectorAll('.login-tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === loginMode));
+    const body = loginMask.querySelector('#loginFields');
+    body.innerHTML = loginFields(loginMode);
+    const saved = (() => { try { return JSON.parse(localStorage.getItem('hsh_web_login') || '{}'); } catch { return {}; } })();
+    const qq = loginMask.querySelector('#loginQQ');
+    if (qq && saved.qq) qq.value = saved.qq;
+    const status = loginMask.querySelector('#loginStatus');
+    if (status) status.textContent = '';
+    setTimeout(() => loginMask.querySelector('#loginQQ')?.focus(), 30);
+  }
+  function closeLogin() { loginMask?.classList.remove('on'); }
+  function submitLogin() {
+    if (!loginMask) return;
+    const qq = (loginMask.querySelector('#loginQQ')?.value || '').trim();
+    const password = loginMask.querySelector('#loginPassword')?.value || '';
+    const token = loginMask.querySelector('#loginToken')?.value || '';
+    const setupCode = loginMask.querySelector('#loginSetupCode')?.value || '';
+    const password2 = loginMask.querySelector('#loginPassword2')?.value || '';
+    const st = loginMask.querySelector('#loginStatus');
+    if (!qq) { st.textContent = '请输入账号 QQ'; return; }
+    if (loginMode === 'token') {
+      if (!token.trim()) { st.textContent = '请输入访问 token'; return; }
+    } else if (loginMode === 'setup') {
+      if (!setupCode.trim() || password.length < 8) { st.textContent = 'setup code 和至少 8 位密码都要填'; return; }
+      if (password !== password2) { st.textContent = '两次密码不一致'; return; }
+    } else if (password.length < 8) {
+      st.textContent = '密码至少 8 位，请检查是否被自动填充成旧密码';
+      return;
+    }
+    localStorage.setItem('hsh_web_login', JSON.stringify({ qq, mode: loginMode, token: 'design-preview-token' }));
+    closeLogin();
+    toast(loginMode === 'setup' ? '密码已设置，已登录（MOCK）' : '已保存登录配置（MOCK）');
+    updateConn('当前 Web 站点', qq);
+  }
+  function openLogin(mode = 'login') {
+    loginMode = mode;
     if (!loginMask) {
-      const saved = (() => { try { return JSON.parse(localStorage.getItem('hsh_web_login') || '{}'); } catch { return {}; } })();
       loginMask = document.createElement('div');
       loginMask.className = 'login-mask';
-      loginMask.innerHTML = '<div class="login-card"><h2>连接 Hoshinoumi</h2><div class="sub">你已经在 Web 上，后端地址直接使用当前站点。<br>只填写访问 token 和主人 QQ。</div>' +
-        '<div class="login-field"><label>后端</label><div class="login-url">当前 Web 站点 · 同源（无需填写 URL）</div></div>' +
-        '<div class="login-field"><label>访问 token</label><input id="loginToken" type="password" value="' + esc(saved.token || '') + '" placeholder="Bearer token"></div>' +
-        '<div class="login-field"><label>主人 QQ</label><input id="loginQQ" value="' + esc(saved.qq || '') + '" placeholder="请输入主人 QQ"></div>' +
-        '<div class="login-actions"><button id="loginTest">测试连接</button><button class="primary" id="loginSave">保存并进入</button></div>' +
-        '<div class="login-status" id="loginStatus"></div><button class="login-skip" id="loginSetup">首次登录？设置密码</button></div>';
+      loginMask.innerHTML = '<div class="login-card"><div class="login-head"><h2>连接 Hoshinoumi</h2><button class="login-close" type="button">×</button></div>' +
+        '<div class="sub">owner 添加 QQ 后会生成 setup code；首次用 setup code 设置密码。<br>已有密码直接登录，后端地址使用当前站点。<br><span class="owner-note">同一设备同时只能登录一个账号，切换账号请先退出。</span></div>' +
+        '<div class="login-tabs"><button type="button" data-mode="login">密码登录</button><button type="button" data-mode="setup">首次设置</button><button type="button" data-mode="token">Token</button></div>' +
+        '<div id="loginFields"></div><div class="login-status" id="loginStatus"></div>' +
+        '<div class="login-actions"><button class="primary" id="loginSubmit" type="button">保存并进入</button></div></div>';
       document.body.appendChild(loginMask);
-      document.getElementById('loginSetup').addEventListener('click', openSetup);
-      document.getElementById('loginTest').addEventListener('click', () => {
-        const token = document.getElementById('loginToken').value.trim();
-        const qq = document.getElementById('loginQQ').value.trim();
-        const st = document.getElementById('loginStatus');
-        st.textContent = token && qq ? '连接成功（MOCK）· 42ms' : 'token 和 QQ 都要填';
-      });
-      document.getElementById('loginSave').addEventListener('click', () => {
-        const token = document.getElementById('loginToken').value.trim();
-        const qq = document.getElementById('loginQQ').value.trim();
-        const st = document.getElementById('loginStatus');
-        if (!token || !qq) { st.textContent = 'token 和 QQ 都要填'; return; }
-        localStorage.setItem('hsh_web_login', JSON.stringify({ token, qq }));
-        loginMask.classList.remove('on');
-        toast('已保存登录配置（MOCK）');
-        updateConn('当前 Web 站点', qq);
-      });
+      loginMask.querySelector('.login-close').addEventListener('click', closeLogin);
+      loginMask.querySelectorAll('.login-tabs button').forEach(b => b.addEventListener('click', () => { loginMode = b.dataset.mode; renderLoginFields(); }));
+      loginMask.querySelector('#loginSubmit').addEventListener('click', submitLogin);
     }
+    renderLoginFields();
     loginMask.classList.add('on');
   }
-  function openSetup() {
-    let setupMask = document.querySelector('.setup-mask');
-    if (!setupMask) {
-      setupMask = document.createElement('div');
-      setupMask.className = 'login-mask setup-mask on';
-      setupMask.innerHTML = '<div class="login-card"><h2>首次登录 · 设置密码</h2><div class="sub">账号已由邀请人创建，不需要重新注册。<br>填写 QQ、setup code 和新密码。</div>' +
-        '<div class="login-field"><label>QQ 号</label><input id="setupQQ" inputmode="numeric" placeholder="输入账号 QQ"></div>' +
-        '<div class="login-field"><label>一次性 setup code</label><input id="setupCode" placeholder="邀请你的朋友给你的 setup code"></div>' +
-        '<div class="login-field"><label>新密码（至少 8 位）</label><input id="setupPassword" type="password" placeholder="设置登录密码"></div>' +
-        '<div class="login-field"><label>确认密码</label><input id="setupPassword2" type="password" placeholder="再输入一次"></div>' +
-        '<div class="login-actions"><button id="setupCancel">返回登录</button><button class="primary" id="setupSave">设置密码并登录</button></div>' +
-        '<div class="login-status" id="setupStatus"></div></div>';
-      document.body.appendChild(setupMask);
-      const close = () => setupMask.remove();
-      setupMask.querySelector('#setupCancel').addEventListener('click', close);
-      setupMask.querySelector('#setupSave').addEventListener('click', () => {
-        const qq = setupMask.querySelector('#setupQQ').value.trim();
-        const code = setupMask.querySelector('#setupCode').value.trim();
-        const password = setupMask.querySelector('#setupPassword').value;
-        const password2 = setupMask.querySelector('#setupPassword2').value;
-        const st = setupMask.querySelector('#setupStatus');
-        if (!qq) { st.textContent = '请输入账号 QQ'; return; }
-        if (!code || password.length < 8) { st.textContent = 'setup code 和至少 8 位密码都要填'; return; }
-        if (password !== password2) { st.textContent = '两次密码不一致'; return; }
-        localStorage.setItem('hsh_web_login', JSON.stringify({ token: 'setup-token', qq }));
-        close(); loginMask?.classList.remove('on'); toast('密码已设置，已登录（MOCK）'); updateConn('当前 Web 站点', qq);
-      });
-    }
-    setupMask.classList.add('on');
-  }
+  function openSetup() { openLogin('setup'); }
   function openNewWebChat() {
     let mask = document.querySelector('.new-conv-mask');
     if (!mask) {
@@ -407,12 +415,38 @@
       const body = mask.querySelector('#newWebBody');
       mask.querySelector('#newWebCancel').addEventListener('click', () => mask.classList.remove('on'));
       mask.querySelector('#newWebPrivate').addEventListener('click', () => {
+        mask.querySelector('.login-card h2').textContent = '发起私聊';
         body.innerHTML = '<div class="login-field"><label>选择联系人</label></div>' +
           [['友利','友'],['摄影部','摄']].map(([n,a]) => '<button class="new-contact-web" data-name="'+n+'" data-avatar="'+a+'" style="display:flex;width:100%;align-items:center;gap:8px;border:0;border-bottom:1px solid #eef3fb;background:#fff;padding:8px 2px;cursor:pointer"><span style="width:26px;height:26px;border-radius:8px;background:#eef4ff;display:grid;place-items:center;color:#2563eb;font-size:10px">'+a+'</span><b style="font-size:10px;color:#314a65">'+n+'</b><span style="margin-left:auto;color:#2563eb;font-size:9px">选择</span></button>').join('');
         body.querySelectorAll('.new-contact-web').forEach(b => b.addEventListener('click', () => createWebConversation(b.dataset.name, b.dataset.avatar, '私聊')));
       });
       mask.querySelector('#newWebGroup').addEventListener('click', () => {
-        body.innerHTML = '<div class="login-field"><label>群聊名称</label><input id="newWebGroupName" placeholder="例如：周末计划"></div><div class="login-field"><label>成员</label><input value="奈绪、友利" readonly></div><div class="login-actions"><button id="newWebGroupCreate" class="primary">创建群聊</button></div>';
+        mask.querySelector('.login-card h2').textContent = '新建群聊';
+        const selected = [];
+        body.innerHTML = '<div class="login-field"><label>群聊名称</label><input id="newWebGroupName" placeholder="例如：周末计划"></div>' +
+          '<label class="member-label">成员</label><div class="member-box"><span id="newWebMemberChips"></span><input id="newWebMemberInput" placeholder="输入 QQ，回车添加"><span class="member-count" id="newWebMemberCount">还可以添加 50 个</span></div>' +
+          '<div class="recommend"><span>推荐成员：</span><button type="button" data-member="奈绪">奈绪</button><button type="button" data-member="友利">友利</button><button type="button" data-member="摄影部">摄影部</button></div>' +
+          '<div class="login-actions"><button id="newWebGroupCreate" class="primary">创建群聊</button></div>';
+        const chips = body.querySelector('#newWebMemberChips');
+        const memberCount = body.querySelector('#newWebMemberCount');
+        const input = body.querySelector('#newWebMemberInput');
+        const renderMembers = () => {
+          chips.innerHTML = selected.map((m, i) => '<span class="member-chip">' + esc(m) + '<button type="button" data-remove="' + i + '">×</button></span>').join('');
+          chips.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => { selected.splice(Number(b.dataset.remove), 1); renderMembers(); }));
+          memberCount.textContent = '还可以添加 ' + Math.max(0, 50 - selected.length) + ' 个';
+        };
+        const addMember = (raw) => {
+          String(raw || '').split(/[,，\s]+/).filter(Boolean).forEach(m => {
+            if (selected.includes(m) || selected.length >= 50) return;
+            selected.push(m);
+          });
+          input.value = '';
+          renderMembers();
+        };
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMember(input.value); } });
+        input.addEventListener('paste', (e) => { const text = e.clipboardData?.getData('text'); if (!text) return; e.preventDefault(); addMember(text); });
+        body.querySelectorAll('[data-member]').forEach(b => b.addEventListener('click', () => addMember(b.dataset.member)));
+        renderMembers();
         body.querySelector('#newWebGroupCreate').addEventListener('click', () => {
           const name = (body.querySelector('#newWebGroupName').value || '').trim();
           if (!name) { body.querySelector('#newWebGroupName').focus(); return; }
@@ -420,6 +454,7 @@
         });
       });
     }
+    mask.querySelector('.login-card h2').textContent = '新建会话';
     mask.classList.add('on');
   }
   function createWebConversation(name, avatar, type) {
