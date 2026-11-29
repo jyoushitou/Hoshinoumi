@@ -1065,10 +1065,24 @@ body.mode-chat .agent-ctx{display:none}
   });
 
   let statusWin = null;
+  let statusWatch = null;
+  function restorePersonaCard() {
+    if (statusWatch) { clearInterval(statusWatch); statusWatch = null; }
+    const card = document.getElementById('personaCard');
+    if (card) card.style.display = '';
+  }
   function openStatusWindow() {
-    if (statusWin && !statusWin.closed) { statusWin.focus(); return; }
+    if (statusWin && !statusWin.closed) { statusWin.focus(); return true; }
     statusWin = window.open('', 'naoStatus', 'popup=yes,width=316,height=520,resizable=yes,scrollbars=yes');
-    if (!statusWin) { toast('浏览器拦截了独立窗口，请允许弹窗'); return; }
+    if (!statusWin) { toast('浏览器拦截了独立窗口，请允许弹窗'); return false; }
+    statusWin.addEventListener('beforeunload', restorePersonaCard, { once: true });
+    if (statusWatch) clearInterval(statusWatch);
+    statusWatch = setInterval(() => {
+      if (!statusWin || statusWin.closed) {
+        statusWin = null;
+        restorePersonaCard();
+      }
+    }, 400);
     statusWin.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>奈绪 · 状态</title><style>
       *{box-sizing:border-box}body{margin:0;background:#f2f7fd;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#17263b;padding:12px}
       .card{background:#fff;border:1px solid #dbe8ff;border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 4px 14px rgba(37,99,235,.04)}
@@ -1090,6 +1104,7 @@ body.mode-chat .agent-ctx{display:none}
       <div class="foot">HOSHINOUMI · STATUS WINDOW · LOCAL</div>
     </body></html>`);
     statusWin.document.close();
+    return true;
   }
   const personaCard = document.getElementById('personaCard');
   let cardDrag = null, cardGhost = null, cardDragged = false;
@@ -1129,7 +1144,7 @@ body.mode-chat .agent-ctx{display:none}
     const shouldDetach = cardDragged && outside;
     cardDrag = null;
     removeCardGhost();
-    if (shouldDetach) openStatusWindow();
+    if (shouldDetach && openStatusWindow()) personaCard.style.display = 'none';
     cardDragged = false;
   }
   personaCard?.addEventListener('pointerup', finishCardDrag);
