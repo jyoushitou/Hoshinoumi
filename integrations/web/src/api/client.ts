@@ -5,7 +5,7 @@ export class ApiError extends Error {
   }
 }
 export interface RequestOptions { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; token?: string; signal?: AbortSignal }
-function getDeviceId(): string {
+export function getDeviceId(): string {
   const key = 'hsh_device_id'
   try {
     const saved = localStorage.getItem(key)

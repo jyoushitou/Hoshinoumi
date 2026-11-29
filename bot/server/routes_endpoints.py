@@ -13,7 +13,11 @@ def _owner():
 
 
 def _endpoint_token(request):
-    return (request.headers.get("X-Endpoint-Token") or "").strip()
+    # Web/SSE 客户端不方便设置自定义 header 时允许 query 传入；
+    # 原生客户端仍优先使用 X-Endpoint-Token。
+    return (request.headers.get("X-Endpoint-Token")
+            or request.query.get("endpoint_token")
+            or "").strip()
 
 
 async def handle_list(request):
@@ -45,11 +49,11 @@ async def handle_disable(request):
     return json_response({"ok": ok}, 200 if ok else 404)
 
 
-def _valid_endpoint(request, endpoint_id):
+def _valid_endpoint(request, endpoint_id, token_override=None):
     row = repo_delivery.endpoint_by_id(_owner(), endpoint_id)
     if not row or not row.get("enabled"):
         return None
-    token = _endpoint_token(request)
+    token = (token_override or _endpoint_token(request)).strip()
     if not token:
         return None
     if not hmac.compare_digest(row.get("token_hash", ""), hub.hash_token(token)):
@@ -75,12 +79,13 @@ async def handle_ack(request):
         endpoint_id = int(request.match_info.get("id") or 0)
     except ValueError:
         return json_response({"ok": False, "error": "bad_id"}, 400)
-    if not _valid_endpoint(request, endpoint_id):
-        return json_response({"ok": False, "error": "endpoint_auth_failed"}, 403)
     try:
         body = await request.json()
     except Exception:
-        return json_response({"ok": False, "error": "invalid_json"}, 400)
+        body = {}
+    token = str((body or {}).get("endpoint_token") or "").strip()
+    if not _valid_endpoint(request, endpoint_id, token):
+        return json_response({"ok": False, "error": "endpoint_auth_failed"}, 403)
     message_id = str((body or {}).get("message_id") or "").strip()
     if not message_id:
         return json_response({"ok": False, "error": "missing_message_id"}, 400)

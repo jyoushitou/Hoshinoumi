@@ -1,13 +1,16 @@
 ﻿<script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppShell from '@/layouts/AppShell.vue'
 import MobileShell from '@/layouts/MobileShell.vue'
 import LoginModal from '@/components/LoginModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute } from 'vue-router'
 import FileShareView from '@/views/FileShareView.vue'
+import DeliveryToast from '@/components/DeliveryToast.vue'
+import { startDelivery, stopDelivery } from '@/composables/useDelivery'
 import { cleanupStickerCache } from '@/lib/stickerCache'
 const auth = useAuthStore()
+watch(() => auth.loggedIn, logged => { if (logged) startDelivery(); else stopDelivery() }, { immediate: true })
 function onDesktopPush() {
   const bridge = (window as any).desktopShell
   if (bridge?.notify) bridge.notify('Hoshinoumi', '有新消息')
@@ -53,6 +56,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('orientationchange', syncViewport)
   cancelAnimationFrame(viewportRaf)
   if (stickerCleanupTimer) clearInterval(stickerCleanupTimer)
+  stopDelivery()
 })
 </script>
 <template>
@@ -62,4 +66,5 @@ onBeforeUnmount(() => {
     <MobileShell v-if="isMobile" />
     <AppShell v-else />
   </template>
+  <DeliveryToast />
 </template>
