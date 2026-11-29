@@ -54,7 +54,7 @@ button{cursor:pointer}
 .menu-space{flex:1}
 .menu-workspace{font:7px Consolas,monospace;color:#a2b2c6;letter-spacing:.8px;padding-right:4px}
 /* app grid */
-.app{height:838px;display:grid;grid-template-columns:56px 292px minmax(0,1fr) 304px;overflow:hidden;background:var(--bg)}
+.app{height:838px;display:grid;grid-template-columns:56px 292px minmax(0,1fr) var(--ctx-w,304px);overflow:hidden;background:var(--bg)}
 .rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:13px 0 11px;gap:7px;overflow:hidden}
 .logo{width:34px;height:34px;border-radius:11px;background:var(--pale);border:1px solid var(--line2);display:grid;place-items:center;color:var(--blue2);font-size:17px;font-weight:800;margin-bottom:8px}
 .rnav{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:#7d8ca3;position:relative;display:grid;place-items:center;font-size:11px;font-weight:800;transition:background .18s,color .18s,transform .18s}
@@ -275,7 +275,7 @@ button{cursor:pointer}
 .menu-pop button b{margin-left:auto;font:7px Consolas,monospace;color:#a2b2c6;font-weight:400}
 .menu-pop .sep{height:1px;background:#f1f5fb;margin:3px}
 .menu-pop .label{padding:4px 7px 3px;color:#9aabc0;font-size:7px;letter-spacing:.8px}
-.app.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr) 304px}.app.rail-collapsed .rail{display:none}.app.page-mode.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr)}.app.no-side.rail-collapsed{grid-template-columns:0 0 minmax(0,1fr) 304px}.app.no-side{grid-template-columns:56px 0 minmax(0,1fr) 304px}
+.app.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr) var(--ctx-w,304px)}.app.rail-collapsed .rail{display:none}.app.page-mode.rail-collapsed{grid-template-columns:0 292px minmax(0,1fr)}.app.no-side.rail-collapsed{grid-template-columns:0 0 minmax(0,1fr) var(--ctx-w,304px)}.app.no-side{grid-template-columns:56px 0 minmax(0,1fr) var(--ctx-w,304px)}
 .app.no-side .side{display:none}
 .app.no-context{grid-template-columns:56px 292px minmax(0,1fr) 0}
 .app.no-context .context{display:none}
@@ -415,6 +415,14 @@ body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{back
 .chart .col i{display:block;width:42%;border-radius:2px 2px 0 0;background:#bfdbfe}.chart .col i.out{background:#fecdd3}
 .chart-labels{display:flex;gap:5px;font:6px Consolas,monospace;color:#a2b2c6;margin-top:3px}.chart-labels span{flex:1;text-align:center}
 .week-grid{grid-template-columns:34px repeat(7,minmax(0,1fr))}
+.context{position:relative}
+.ctx-splitter{position:absolute;left:0;top:0;width:7px;height:100%;cursor:ew-resize;z-index:8;touch-action:none}
+.ctx-splitter::after{content:"";position:absolute;left:2px;top:50%;width:2px;height:30px;margin-top:-15px;border-radius:2px;background:#c7dcff;opacity:0;transition:opacity .15s}
+.ctx-splitter:hover::after,.ctx-splitter.dragging::after{opacity:1}
+.persona-card{position:relative}
+.ctx-tear{position:absolute;right:6px;top:6px;width:20px;height:20px;border:1px solid var(--line2);background:#fff;color:#8a9bb0;border-radius:5px;display:grid;place-items:center;z-index:6;cursor:pointer}
+.ctx-tear:hover{color:var(--blue);border-color:#bcd4f7;background:var(--pale)}
+.ctx-tear svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 /* context */
 .context{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .ctx-card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;flex:none}
@@ -703,6 +711,7 @@ body.mode-chat .agent-ctx{display:none}
     </main>
 
     <aside class="context">
+      <div class="ctx-splitter" id="ctxSplitter" title="拖动调整宽度"></div>
       <div class="agent-ctx" id="agentCtx">
         <div class="ctx-card"><div class="ctx-head"><i class="dot pulse"></i>AGENT 预览<span class="right" id="ctxStep">3 / 8</span></div><div class="ctx-title">整理会话菜单实现</div><div class="ctx-sub">本机工具 · 记忆已加载</div></div>
         <div class="meter-row"><span>上下文占用</span><span id="ctxToken">12.4k / 32k</span></div><div class="bar"><i id="ctxBar" style="width:39%"></i></div>
@@ -718,7 +727,7 @@ body.mode-chat .agent-ctx{display:none}
       </div>
 
       <div class="chat-ctx" id="chatCtx">
-        <div class="ctx-card persona-card"><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
+        <div class="ctx-card persona-card"><button class="ctx-tear" id="ctxTear" type="button" title="拉出独立状态窗"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="1"/><path d="M14 10h6v10H10v-6"/></svg></button><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
         <div class="quick-row"><button class="quick" data-page="savings"><small>存钱</small><b>¥ 3,300</b></button><button class="quick" data-page="memory"><small>记忆</small><b>最近 7 天</b></button><button class="quick" data-page="weekly"><small>周计划</small><b>第 48 周</b></button><button class="quick" data-page="persona"><small>人设</small><b>nao</b></button></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
@@ -933,6 +942,66 @@ body.mode-chat .agent-ctx{display:none}
   window.addEventListener('resize', () => {
     if (subnavEl.style.flexBasis) subnavEl.style.flexBasis = clampSubnav(subnavEl.getBoundingClientRect().height) + 'px';
   });
+
+  const ctxSplitter = document.getElementById('ctxSplitter');
+  const CTX_KEY = 'hoshinoumi.qt.contextWidth';
+  function applyCtxWidth(value) {
+    const width = Math.max(220, Math.min(480, Number(value) || 304));
+    document.documentElement.style.setProperty('--ctx-w', width + 'px');
+    try { localStorage.setItem(CTX_KEY, String(width)); } catch { /* ignore */ }
+    return width;
+  }
+  try {
+    const raw = localStorage.getItem(CTX_KEY);
+    if (raw !== null) applyCtxWidth(raw);
+  } catch { /* ignore */ }
+  let ctxDrag = false, ctxStartX = 0, ctxStartW = 0;
+  function ctxMove(event) {
+    if (!ctxDrag) return;
+    applyCtxWidth(ctxStartW + (ctxStartX - event.clientX));
+  }
+  function ctxEnd() {
+    ctxDrag = false; ctxSplitter.classList.remove('dragging'); body.classList.remove('resizing');
+    window.removeEventListener('pointermove', ctxMove); window.removeEventListener('pointerup', ctxEnd);
+  }
+  ctxSplitter.addEventListener('pointerdown', event => {
+    if (app.classList.contains('no-context') || app.classList.contains('page-mode')) return;
+    ctxDrag = true; ctxStartX = event.clientX;
+    ctxStartW = document.querySelector('.context').getBoundingClientRect().width;
+    ctxSplitter.classList.add('dragging'); body.classList.add('resizing');
+    window.addEventListener('pointermove', ctxMove); window.addEventListener('pointerup', ctxEnd);
+  });
+
+  let statusWin = null;
+  function openStatusWindow() {
+    if (statusWin && !statusWin.closed) { statusWin.focus(); return; }
+    statusWin = window.open('', 'naoStatus', 'popup=yes,width=316,height=520,resizable=yes,scrollbars=yes');
+    if (!statusWin) { toast('浏览器拦截了独立窗口，请允许弹窗'); return; }
+    statusWin.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>奈绪 · 状态</title><style>
+      *{box-sizing:border-box}body{margin:0;background:#f2f7fd;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#17263b;padding:12px}
+      .card{background:#fff;border:1px solid #dbe8ff;border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 4px 14px rgba(37,99,235,.04)}
+      .who{display:flex;align-items:center;gap:10px}.av{width:44px;height:44px;border-radius:13px;background:#e8f1ff;color:#1d4ed8;display:grid;place-items:center;font-size:19px;font-weight:800}
+      h1{margin:0;font-size:14px;letter-spacing:.5px}small{font-size:9px;color:#8a9bb0;display:block;margin-top:2px}
+      .state{width:8px;height:8px;border-radius:50%;background:#1f9d6b;margin-left:auto;box-shadow:0 0 0 4px #e9fbf3}
+      .k{font-size:8px;color:#9aabc0;letter-spacing:1px;margin-bottom:7px}.tier{display:flex;align-items:center;font-size:10px;color:#526982}.tier b{margin-left:auto;color:#2563eb;font-size:14px}
+      .bar{height:5px;border-radius:5px;background:#e8effa;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#2563eb;border-radius:5px}
+      .row{display:flex;font-size:9px;color:#526982;padding:4px 0}.row b{margin-left:auto;color:#1e3a5f;font-weight:600}
+      .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick button{text-align:left;border:1px solid #e3ebf7;background:#fff;border-radius:8px;padding:7px;color:#1e3a5f;font-family:inherit;font-size:9px;cursor:pointer}.quick button small{margin-top:2px}.quick button:hover{border-color:#93b7fa;background:#f4f9ff}
+      .foot{font:7px Consolas,monospace;color:#a2b2c6;text-align:center;margin-top:10px}
+      .close{position:fixed;right:10px;top:8px;border:0;background:#fff;border:1px solid #dbe8ff;border-radius:5px;width:20px;height:20px;color:#8a9bb0;cursor:pointer}
+    </style></head><body>
+      <button class="close" onclick="window.close()">×</button>
+      <div class="card who"><div class="av">奈</div><div><h1>友利奈绪</h1><small>亲近 · 知己 · 搭档</small></div><span class="state"></span></div>
+      <div class="card"><div class="k">关系</div><div class="tier"><span>关系档位</span><b>熟</b></div><div class="bar"><i style="width:45%"></i></div><small>最近变化：有更新 · 聊天</small></div>
+      <div class="card"><div class="k">她的状态</div><div class="row"><span>心情</span><b>平静</b></div><div class="row"><span>精力</span><b>0.70</b></div><div class="row"><span>孤独</span><b>0.15</b></div><div class="row"><span>正在</span><b>未知</b></div><small>来自 state / presence · 未上报时显示未知</small></div>
+      <div class="card"><div class="k">快捷</div><div class="quick"><button onclick="opener.qtOpenPage?.('savings')"><b>存钱</b><small>本月流水</small></button><button onclick="opener.qtOpenPage?.('memory')"><b>记忆</b><small>最近 7 天</small></button><button onclick="opener.qtOpenPage?.('weekly')"><b>周计划</b><small>第 48 周</small></button><button onclick="opener.qtOpenPage?.('persona')"><b>人设</b><small>nao · 当前</small></button></div></div>
+      <div class="foot">HOSHINOUMI · STATUS WINDOW · LOCAL</div>
+    </body></html>`);
+    statusWin.document.close();
+  }
+  document.getElementById('ctxTear').addEventListener('click', openStatusWindow);
+  window.qtOpenPage = setPage;
+
 
   let activeGroup = 'chat';
   function renderGroup(key) {
@@ -1601,6 +1670,7 @@ body.mode-chat .agent-ctx{display:none}
       { label: '显示 / 隐藏导航栏', action: 'toggleRail' },
       { label: '显示 / 隐藏会话栏', action: 'toggleSide' },
       { label: '显示 / 隐藏上下文', action: 'toggleContext' },
+      { label: '分离奈绪状态窗', action: 'tearStatus' },
       { label: '切换动画', action: 'toggleMotion' }
     ] },
     run: { label: '运行', items: [
@@ -1637,6 +1707,7 @@ body.mode-chat .agent-ctx{display:none}
     else if (action === 'newGroup') toast('设计稿：新建群聊入口');
     else if (action === 'search') { const el = document.querySelector('.search'); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 900); toast('搜索会话 / 运行 / 工具'); }
     else if (action === 'toggleSide') { app.classList.toggle('no-side'); toast(app.classList.contains('no-side') ? '会话栏已隐藏' : '会话栏已显示'); }
+    else if (action === 'tearStatus') { openStatusWindow(); }
     else if (action === 'toggleContext') { app.classList.toggle('no-context'); toast(app.classList.contains('no-context') ? '上下文已隐藏' : '上下文已显示'); }
     else if (action === 'toggleMotion') { body.classList.toggle('no-motion'); toast(body.classList.contains('no-motion') ? '动画已关闭' : '动画已开启'); }
     else if (action === 'replay') { setPage('agent'); playRun(); }
