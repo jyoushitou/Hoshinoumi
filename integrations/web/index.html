@@ -1,5 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Hoshinoumi Web</title></head>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get('resetLayout') !== '1') return;
+  ['hoshinoumi.layout.railHidden','hoshinoumi.layout.sideHidden','hoshinoumi.layout.contextHidden','hoshinoumi.rightHandleTop']
+    .forEach(function(k){ try { localStorage.removeItem(k); } catch (e) {} });
+  params.delete('resetLayout');
+  var query = params.toString();
+  location.replace(location.pathname + (query ? '?' + query : ''));
+})();
+</script>
 <body><div id="app"></div><script type="module" src="/src/main.ts"></script></body>
 </html>
