@@ -421,7 +421,7 @@ body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{back
 .ctx-splitter::after{content:"";position:absolute;left:2px;top:50%;width:2px;height:30px;margin-top:-15px;border-radius:2px;background:#c7dcff;opacity:0;transition:opacity .15s}
 .ctx-splitter:hover::after,.ctx-splitter.dragging::after{opacity:1}
 .persona-card{position:relative}
-.ctx-tear{position:absolute;right:6px;top:6px;width:20px;height:20px;border:1px solid var(--line2);background:#fff;color:#8a9bb0;border-radius:5px;display:grid;place-items:center;z-index:6;cursor:pointer}
+.persona-card{cursor:grab;touch-action:none;user-select:none}.persona-card:active{cursor:grabbing}.persona-card.dragging{opacity:.45;border-style:dashed}.persona-card::after{content:"拖出";position:absolute;right:6px;top:5px;font-size:6px;color:#a2b2c6;border:1px solid #e3ebf7;border-radius:4px;padding:1px 4px;background:#f8fbff;opacity:0;transition:opacity .15s}.persona-card:hover::after{opacity:1}.status-drag-ghost{position:fixed;z-index:200;pointer-events:none;background:#fff;border:1px solid #93b7fa;border-radius:12px;box-shadow:0 18px 45px rgba(37,99,235,.25);padding:10px;display:flex;align-items:center;gap:8px;color:#1e3a5f;font-size:8px}.status-drag-ghost .av{width:34px;height:34px;border-radius:10px;background:#dbeafe;color:#1d4ed8;display:grid;place-items:center;font-size:12px;font-weight:700}.status-drag-ghost b{display:block;font-size:9px}.status-drag-ghost small{display:block;font-size:7px;color:#8a9bb0;margin-top:2px}
 .ctx-tear:hover{color:var(--blue);border-color:#bcd4f7;background:var(--pale)}
 .ctx-tear svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .rail-toggle-row{display:flex;align-items:flex-start;gap:6px;padding:6px 1px;border-bottom:1px solid #f4f8fd;cursor:pointer}
@@ -751,7 +751,7 @@ body.mode-chat .agent-ctx{display:none}
       </div>
 
       <div class="chat-ctx" id="chatCtx">
-        <div class="ctx-card persona-card"><button class="ctx-tear" id="ctxTear" type="button" title="拉出独立状态窗"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="1"/><path d="M14 10h6v10H10v-6"/></svg></button><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
+        <div class="ctx-card persona-card" id="personaCard" title="按住卡片拖出窗口，松手成为独立状态窗"><div class="av">友</div><div><b>友利奈绪</b><small>关系 · 熟 · 记忆同步</small></div><i class="dot" style="margin-left:auto"></i></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#9aabc0">她的状态</div><div class="status-line"><span>心情</span><b>平静</b></div><div class="status-line"><span>精力</span><b>0.70</b></div><div class="status-line"><span>正在</span><b>整理方案</b></div></div>
         <div class="quick-row"><button class="quick" data-page="savings"><small>存钱</small><b>¥ 3,300</b></button><button class="quick" data-page="memory"><small>记忆</small><b>最近 7 天</b></button><button class="quick" data-page="weekly"><small>周计划</small><b>第 48 周</b></button><button class="quick" data-page="persona"><small>人设</small><b>nao</b></button></div>
         <div class="ctx-card"><div class="ctx-head" style="color:#6d4fd6">关系<span class="right" style="color:var(--blue)">查看 &gt;</span></div><div class="status-line"><span>关系 · 熟</span><b>最近：一起改方案</b></div></div>
@@ -1091,7 +1091,50 @@ body.mode-chat .agent-ctx{display:none}
     </body></html>`);
     statusWin.document.close();
   }
-  document.getElementById('ctxTear').addEventListener('click', openStatusWindow);
+  const personaCard = document.getElementById('personaCard');
+  let cardDrag = null, cardGhost = null, cardDragged = false;
+  function removeCardGhost() {
+    cardGhost?.remove(); cardGhost = null;
+    personaCard?.classList.remove('dragging');
+    body.classList.remove('col-resizing');
+  }
+  personaCard?.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const rect = personaCard.getBoundingClientRect();
+    cardDrag = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height, pointerId: event.pointerId };
+    cardDragged = false;
+    try { personaCard.setPointerCapture(event.pointerId) } catch { /* ignore */ }
+    event.preventDefault();
+  });
+  personaCard?.addEventListener('pointermove', event => {
+    if (!cardDrag) return;
+    const dx = event.clientX - cardDrag.x, dy = event.clientY - cardDrag.y;
+    if (!cardDragged && Math.hypot(dx, dy) < 6) return;
+    cardDragged = true;
+    personaCard.classList.add('dragging');
+    if (!cardGhost) {
+      cardGhost = document.createElement('div');
+      cardGhost.className = 'status-drag-ghost';
+      cardGhost.innerHTML = '<div class="av">友</div><div><b>友利奈绪</b><small>松手创建独立状态窗</small></div>';
+      document.body.appendChild(cardGhost);
+    }
+    cardGhost.style.left = (event.clientX - 90) + 'px';
+    cardGhost.style.top = (event.clientY - 22) + 'px';
+    cardGhost.style.width = Math.min(240, Math.max(180, cardDrag.width * 0.72)) + 'px';
+  });
+  function finishCardDrag(event) {
+    if (!cardDrag) return;
+    const contextRect = document.querySelector('.context').getBoundingClientRect();
+    const outside = event.clientX < contextRect.left || event.clientX > contextRect.right || event.clientY < contextRect.top || event.clientY > contextRect.bottom;
+    const shouldDetach = cardDragged && outside;
+    cardDrag = null;
+    removeCardGhost();
+    if (shouldDetach) openStatusWindow();
+    cardDragged = false;
+  }
+  personaCard?.addEventListener('pointerup', finishCardDrag);
+  personaCard?.addEventListener('pointercancel', finishCardDrag);
+  window.addEventListener('blur', () => { if (cardDrag) { cardDrag = null; removeCardGhost(); } });
   window.qtOpenPage = setPage;
 
 
@@ -1835,7 +1878,6 @@ body.mode-chat .agent-ctx{display:none}
       { label: '显示 / 隐藏导航栏', action: 'toggleRail' },
       { label: '显示 / 隐藏会话栏', action: 'toggleSide' },
       { label: '显示 / 隐藏上下文', action: 'toggleContext' },
-      { label: '分离奈绪状态窗', action: 'tearStatus' },
       { label: '切换动画', action: 'toggleMotion' }
     ] },
     run: { label: '运行', items: [
