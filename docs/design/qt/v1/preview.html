@@ -287,8 +287,8 @@ body.no-motion *{animation:none!important;transition:none!important}
 .subnav::-webkit-scrollbar-thumb,.chat-side::-webkit-scrollbar-thumb{background:#dbe8ff;border-radius:3px}
 .subnav::-webkit-scrollbar-thumb:hover,.chat-side::-webkit-scrollbar-thumb:hover{background:#b9d3f8}
 .subnav::-webkit-scrollbar-track,.chat-side::-webkit-scrollbar-track{background:transparent}
-.subnav{flex:0 0 var(--subnav-h,248px);min-height:52px;max-height:calc(100% - 128px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
-.side-splitter{flex:none;height:7px;margin:1px 10px 5px;position:relative;cursor:ns-resize;touch-action:none;border-radius:4px}
+.subnav{flex:0 0 var(--subnav-h,248px);min-height:0;max-height:calc(100% - 128px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
+.side.subnav-collapsed .subnav{padding-top:0;padding-bottom:0;overflow:hidden}.side.subnav-collapsed .subnav>*{display:none}.side.chat-collapsed .chat-side{display:none}.side-splitter{flex:none;height:7px;margin:1px 10px 5px;position:relative;cursor:ns-resize;touch-action:none;border-radius:4px}
 .side-splitter::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:1px;background:#e3ebf7;transition:background .15s,box-shadow .15s}.side-splitter::after{content:"";position:absolute;left:50%;top:2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#dbe8ff;transition:background .15s}
 .side-splitter:hover::before,.side-splitter.dragging::before{background:#93b7fa;box-shadow:0 0 0 2px rgba(37,99,235,.08)}.side-splitter:hover::after,.side-splitter.dragging::after{background:#93b7fa}
 body.resizing{cursor:ns-resize;user-select:none}
@@ -883,26 +883,45 @@ body.mode-chat .agent-ctx{display:none}
   const SPLIT_KEY = 'hoshinoumi.qt.subnavHeight';
   function clampSubnav(value) {
     const full = sideEl.getBoundingClientRect().height;
-    return Math.max(52, Math.min(Math.max(80, full - 150), value));
+    const max = Math.max(0, full - 120);
+    return Math.max(0, Math.min(max, value));
   }
   try {
-    const saved = Number(localStorage.getItem(SPLIT_KEY) || 0);
-    if (saved > 0) subnavEl.style.flexBasis = clampSubnav(saved) + 'px';
+    const raw = localStorage.getItem(SPLIT_KEY);
+    if (raw !== null) subnavEl.style.flexBasis = clampSubnav(Number(raw)) + 'px';
   } catch { /* ignore */ }
   let splitDragging = false, splitStartY = 0, splitStartH = 0;
   function splitMove(event) {
     if (!splitDragging) return;
     const next = clampSubnav(splitStartH + event.clientY - splitStartY);
     subnavEl.style.flexBasis = next + 'px';
+    sideEl.classList.toggle('subnav-collapsed', next === 0);
+    sideEl.classList.toggle('chat-collapsed', next >= clampSubnav(sideEl.getBoundingClientRect().height) - 1);
     try { localStorage.setItem(SPLIT_KEY, String(next)); } catch { /* ignore */ }
   }
   function splitEnd() {
+    if (!splitDragging) return;
     splitDragging = false;
     splitterEl.classList.remove('dragging');
     body.classList.remove('resizing');
     window.removeEventListener('pointermove', splitMove);
     window.removeEventListener('pointerup', splitEnd);
+    const h = subnavEl.getBoundingClientRect().height;
+    const max = clampSubnav(sideEl.getBoundingClientRect().height);
+    const next = h < 34 ? 0 : h > max - 44 ? max : h;
+    subnavEl.style.flexBasis = next + 'px';
+    sideEl.classList.toggle('subnav-collapsed', next === 0);
+    sideEl.classList.toggle('chat-collapsed', next === max);
+    try { localStorage.setItem(SPLIT_KEY, String(next)); } catch { /* ignore */ }
   }
+  splitterEl.addEventListener('dblclick', () => {
+    const collapsed = subnavEl.getBoundingClientRect().height < 34;
+    const max = clampSubnav(sideEl.getBoundingClientRect().height);
+    subnavEl.style.flexBasis = (collapsed ? max : 0) + 'px';
+    sideEl.classList.toggle('subnav-collapsed', !collapsed);
+    sideEl.classList.toggle('chat-collapsed', collapsed);
+    try { localStorage.setItem(SPLIT_KEY, String(collapsed ? max : 0)); } catch { /* ignore */ }
+  });
   splitterEl.addEventListener('pointerdown', event => {
     if (sideEl.classList.contains('non-chat')) return;
     splitDragging = true; splitStartY = event.clientY;
