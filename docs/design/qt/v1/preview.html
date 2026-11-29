@@ -495,6 +495,14 @@ body.mode-chat .agent-ctx{display:none}
 .shake{animation:shake .28s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.sv-flow-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.sv-flow-head h3{flex:1;min-width:150px}.sv-summary{display:flex;gap:5px}.sv-summary div{background:#f8fbff;border:1px solid #e3ebf7;border-radius:7px;padding:5px 8px;min-width:72px}.sv-summary small{display:block;font-size:6.5px;color:#9aabc0}.sv-summary b{display:block;font-size:8.5px;color:#1e3a5f;margin-top:2px}.sv-summary .green{color:#168b63}.sv-summary .red{color:#c0264a}
+.sv-chart{position:relative;display:flex;gap:6px;height:138px;margin-top:8px;padding:0 0 16px}.sv-y{display:flex;flex-direction:column;justify-content:space-between;width:22px;font:6px Consolas,monospace;color:#a2b2c6;text-align:right;padding-bottom:16px}.sv-bars{flex:1;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid #eef3fb;padding-bottom:0}.sv-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}.sv-pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;width:100%}.sv-pair i{display:block;width:30%;max-width:8px;border-radius:3px 3px 0 0}.sv-pair .in{background:#60a5fa}.sv-pair .out{background:#fca5a5}.sv-col span{font:6px Consolas,monospace;color:#a2b2c6;margin-top:3px}.sv-line{position:absolute;left:28px;right:2px;bottom:20px;height:100px;pointer-events:none;opacity:.85}.legend{display:flex;gap:10px;font-size:7px;color:#8a9bb0;margin-top:2px}.legend i{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:3px;vertical-align:middle}.legend .in{background:#60a5fa}.legend .out{background:#fca5a5}.legend .line{height:2px;width:10px;background:#10b981}
+.sv-title{display:flex;align-items:center;gap:6px;margin-bottom:3px}.sv-title h3{margin:0;flex:1}.sv-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #f1f5fb}.sv-row:last-child{border-bottom:0}.sv-row>div{flex:1;min-width:0}.sv-row b{display:block;font-size:8.8px;color:#314a65;font-weight:600}.sv-row small{display:block;font-size:7px;color:#9aabc0;margin-top:2px;line-height:1.45}.sv-row>strong{font-size:9px;color:#1e3a5f;font-weight:600;white-space:nowrap}.sv-row .green,.green{color:#168b63}.sv-row .red,.red{color:#c0264a}.orange{color:#b7791f!important}.sv-row .mini-btn{padding:3px 6px;font-size:7px;white-space:nowrap}.sv-row .danger,.mini-btn.danger{color:#c0264a;border-color:#f3c9d3;background:#fff7f9}.sv-note{font-size:7px;color:#9aabc0;background:#f8fbff;border:1px dashed #dbe8ff;border-radius:6px;padding:6px 7px;line-height:1.5;margin-top:6px}.lock,.fund,.tag-warn{font-style:normal;font-size:6px;border-radius:4px;padding:1px 4px;margin-left:3px;background:#fff7e6;color:#a16207;border:1px solid #f5d28a}.fund{background:#eef4ff;color:#2563eb;border-color:#dbe8ff}.tag-warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.acct-line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid #f1f5fb;font-size:8px;color:#405872}.acct-line:last-of-type{border-bottom:0}.acct-line span small{display:block;font-size:6.5px;color:#a2b2c6;margin-top:1px}.acct-line b{font-size:8.5px;color:#1e3a5f}
+.sv-form{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0}.sv-form label{flex:1;min-width:62px;font-size:7px;color:#8a9bb0}.sv-form label.wide{flex:1 1 100%}.sv-form input,.sv-form select{display:block;width:100%;height:27px;border:1px solid #dbe8ff;border-radius:6px;background:#f8fbff;font:8px inherit;padding:0 6px;box-sizing:border-box;color:#314a65;outline:0;margin-top:2px}.sv-save{width:100%;margin-top:2px}
+.health-mini-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px}.health-mini-stats div{background:#f8fbff;border:1px solid #e3ebf7;border-radius:6px;padding:5px}.health-mini-stats small{display:block;font-size:6px;color:#9aabc0}.health-mini-stats b{display:block;font-size:7.5px;color:#1e3a5f;margin-top:2px}.health-mini-note{font-size:7px;color:#8a9bb0;margin-top:6px}
+.health-hero{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e3ebf7;border-radius:13px;padding:14px;margin-bottom:9px;flex-wrap:wrap}.cal-ring{width:94px;height:94px;border-radius:50%;background:conic-gradient(#2563eb var(--p),#e8effa 0);display:grid;place-items:center;flex:none}.cal-ring>div{width:70px;height:70px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.cal-ring b{font-size:17px;color:#1e3a5f}.cal-ring small{font-size:6.5px;color:#8a9bb0;margin-top:2px}.health-copy{flex:1;min-width:180px}.health-copy>small{display:block;font-size:7px;color:#9aabc0}.health-copy>b{display:block;font-size:18px;color:#1d4ed8;margin:2px 0}.health-copy span{display:block;font-size:7.5px;color:#7d8ca3;line-height:1.7}.health-stats{display:grid;gap:4px;min-width:100px}.health-stats div{display:flex;justify-content:space-between;gap:9px;font-size:7.5px;color:#8a9bb0}.health-stats b{color:#314a65}.weight-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fbff;border:1px solid #e3ebf7;border-radius:8px;padding:8px}.weight-row div{text-align:center;flex:1}.weight-row small{display:block;font-size:6.5px;color:#9aabc0}.weight-row b{display:block;font-size:11px;color:#1e3a5f;margin-top:2px}.weight-row>span{color:#93b7fa;font-size:14px}
 </style>
 </head>
 <body class="mode-agent">
@@ -1169,33 +1177,97 @@ body.mode-chat .agent-ctx{display:none}
       </div>`,
     savings: () => `
       <div class="stat4">
-        <div class="stat-card"><small>可用余额</small><b>¥ 2,700</b><p>活期 + 现金</p></div>
-        <div class="stat-card"><small>冻结 / 预留</small><b>¥ 4,100</b><p>待缴 / 冻结</p></div>
-        <div class="stat-card"><small>定期存款</small><b>¥ 3,000</b><p>2 笔</p></div>
-        <div class="stat-card"><small>总资产</small><b>¥ 12,100</b><p>含所有账户</p></div>
+        <div class="stat-card"><small>可用余额</small><b>¥ 2,700.00</b><p>活期 + 现金</p></div>
+        <div class="stat-card"><small>冻结 / 预留</small><b>¥ 4,100.00</b><p>待缴 / 冻结</p></div>
+        <div class="stat-card"><small>定期存款</small><b>¥ 3,000.00</b><p>2 笔</p></div>
+        <div class="stat-card"><small>总资产</small><b>¥ 12,100.00</b><p>含所有账户</p></div>
       </div>
-      <div class="panel-box"><h3>每月流水<span>近 12 个月</span></h3>
-        <div class="chart">${[42,55,38,48,32,58,66,52,61,45,54,62].map((h,i)=>'<div class="col"><i style="height:'+h+'%"></i><i class="out" style="height:'+(h-14)+'%"></i></div>').join('')}</div>
-        <div class="chart-labels">${['12','01','02','03','04','05','06','07','08','09','10','11'].map(m=>'<span>'+m+'</span>').join('')}</div>
-        <div style="display:flex;gap:10px;margin-top:6px;font-size:7px;color:#8a9bb0"><span>本月收入 ¥8,200</span><span>本月支出 ¥5,430</span><span>结余 +¥2,770</span></div>
+      <div class="panel-box">
+        <div class="sv-flow-head"><h3 style="margin:0">每月流水<span>近 12 个月</span></h3><div class="sv-summary"><div><small>本月收入</small><b class="green">¥8,200</b></div><div><small>本月支出</small><b class="red">¥5,430</b></div><div><small>本月结余</small><b>+¥2,770</b></div></div></div>
+        <div class="sv-chart"><div class="sv-y"><span>10k</span><span>7k</span><span>3k</span><span>0</span></div><div class="sv-bars">${[['12',68,32],['01',100,45],['02',72,38],['03',82,48],['04',61,36],['05',92,35],['06',70,45],['07',95,40],['08',74,38],['09',88,44],['10',72,35],['11',84,42]].map(([m,i,o])=>'<div class="sv-col"><div class="sv-pair"><i class="in" style="height:'+i+'%"></i><i class="out" style="height:'+o+'%"></i></div><span>'+m+'</span></div>').join('')}</div><svg class="sv-line" viewBox="0 0 720 100" preserveAspectRatio="none"><polyline points="0,58 60,40 120,52 180,57 240,62 300,45 360,43 420,57 480,53 540,51 600,58 660,56 720,50" fill="none" stroke="#10b981" stroke-width="2"/></svg></div>
+        <div class="legend"><span><i class="in"></i>收入</span><span><i class="out"></i>支出</span><span><i class="line"></i>净结余</span></div>
       </div>
-      <div class="panel-box"><h3>存钱目标<span>3 个</span></h3>
+      <div class="panel-box"><div class="sv-title"><h3>存钱目标<span>3 个</span></h3><button class="mini-btn" data-feature="savingsAdd">＋ 新目标</button></div>
         <div class="goal-grid">
           <div class="goal"><small>旅行</small><b>旅行基金</b><div class="money">¥1,800 / ¥5,000</div><div class="bar"><i style="width:36%"></i></div><p>36% · 截止 2027-03</p></div>
           <div class="goal"><small>数码</small><b>新电脑</b><div class="money">¥900 / ¥6,000</div><div class="bar"><i style="width:15%"></i></div><p>15% · 截止 2027-06</p></div>
           <div class="goal"><small>应急</small><b>应急金</b><div class="money">¥1,200 / ¥10,000</div><div class="bar"><i style="width:12%"></i></div><p>12% · 长期</p></div>
-          <button class="goal" data-feature="savingsAdd" style="border-style:dashed;display:grid;place-items:center;color:var(--blue);font-size:8px">＋ 新目标</button>
+        </div>
+      </div>
+      <div class="panel-box"><div class="sv-title"><h3>定期存款<span>2 笔</span></h3><button class="mini-btn" data-feature="savingsFreeze">＋ 存定期</button></div>
+        <div class="sv-row"><div><b>12 个月定期 <em class="lock">锁定</em></b><small>年利率 1.65% · 到期 2027-06-01 · 预计利息 ¥33.00 · 到期回 银行卡</small></div><strong>¥2,000.00</strong><button class="mini-btn danger">取消</button></div>
+        <div class="sv-row"><div><b>3 个月定期 <em class="lock">锁定</em></b><small>年利率 1.15% · 到期 2027-02-01 · 预计利息 ¥2.88 · 到期回 支付宝</small></div><strong>¥1,000.00</strong><button class="mini-btn danger">取消</button></div>
+        <div class="sv-note">到期自动按来源账户转回本金 + 利息，无需手动操作。</div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><div class="sv-title"><h3>理财 / 基金<span>2 笔</span></h3><button class="mini-btn">＋ 买入</button></div>
+          <div class="sv-row"><div><b>余额宝 <em class="fund">货币基金</em></b><small>7 日年化 1.35% · 收益 ¥0.05 · 支付宝 · 快速赎回</small></div><strong>¥1,500.00</strong></div>
+          <div class="sv-row"><div><b>沪深300指数 <em class="fund">基金</em></b><small>收益 ¥50.00 · 银行卡 · T+1</small></div><strong>¥800.00</strong></div>
+        </div>
+        <div class="panel-box"><div class="sv-title"><h3>钱存在哪<span>4 个账户</span></h3></div>
+          <div class="acct-line"><span>银行卡<small>资金位置</small></span><b>¥5,300.00</b></div>
+          <div class="acct-line"><span>支付宝<small>资金位置</small></span><b>¥1,200.00</b></div>
+          <div class="acct-line"><span>微信<small>资金位置</small></span><b>¥300.00</b></div>
+          <div class="acct-line"><span>现金<small>暂无余额</small></span><b>¥0.00</b></div>
+          <div class="sv-note">总余额 ¥6,800.00 = 各账户余额合计</div>
         </div>
       </div>
       <div class="split2">
-        <div class="panel-box"><h3>定期存款<span>2 笔</span></h3>
-          <div class="list-row"><div><b>12 个月定期 · 锁定</b><small>利率 1.65% · 到期 2027-06-01 · 利息 ¥33</small></div><span class="right">¥2,000</span></div>
-          <div class="list-row"><div><b>3 个月定期 · 锁定</b><small>利率 1.15% · 到期 2027-02-01 · 利息 ¥2.88</small></div><span class="right">¥1,000</span></div>
-          <button class="mini-btn" data-feature="savingsFreeze" style="margin-top:5px">＋ 存定期</button>
+        <div class="panel-box"><div class="sv-title"><h3>冻结 / 待缴费<span>3 笔</span></h3><button class="mini-btn">＋ 新增</button></div>
+          <div class="sv-row"><div><b>房租 <em class="tag-warn">待缴</em></b><small>预计每月 5 日 · 不可动用</small></div><strong class="orange">¥1,800.00</strong><button class="mini-btn">已缴费</button><button class="mini-btn danger">删除</button></div>
+          <div class="sv-row"><div><b>学费 <em class="tag-warn">待缴</em></b><small>预计 2027-02-20 · 不可动用</small></div><strong class="orange">¥2,000.00</strong><button class="mini-btn">已缴费</button><button class="mini-btn danger">删除</button></div>
+          <div class="sv-row"><div><b>水电费 <em class="tag-warn">待缴</em></b><small>预计每月 20 日 · 不可动用</small></div><strong class="orange">¥300.00</strong><button class="mini-btn">已缴费</button><button class="mini-btn danger">删除</button></div>
         </div>
-        <div class="panel-box"><h3>资金位置</h3><div class="table-row"><b class="grow">银行卡</b><span class="num">¥2,200</span></div><div class="table-row"><b class="grow">现金</b><span class="num">¥500</span></div><div class="table-row"><b class="grow">冻结 / 待缴</b><span class="num">¥4,100</span></div><div class="table-row"><b class="grow">定期</b><span class="num">¥3,000</span></div></div>
+        <div class="panel-box"><div class="sv-title"><h3>记一笔<span>本月流水</span></h3></div>
+          <div class="sv-form"><label>金额<input value="35.50"></label><label>账户<select><option>银行卡</option><option>支付宝</option><option>微信</option><option>现金</option></select></label><label>类型<select><option>支出</option><option>收入</option></select></label></div>
+          <div class="sv-form"><label class="wide">备注<input placeholder="午饭 / 旅行目标 / 兼职"></label></div>
+          <button class="mini-btn pri sv-save">保存</button>
+        </div>
       </div>
-      <div class="panel-box"><h3>本月流水<span>最近 3 条</span></h3><div class="table-head"><span class="grow">说明</span><span>分类</span><span style="width:80px;text-align:right">金额</span></div><div class="table-row"><b class="grow">工资</b><span>收入</span><span class="num">+¥8,200</span></div><div class="table-row"><b class="grow">房租</b><span>固定支出</span><span class="num">-¥2,000</span></div><div class="table-row"><b class="grow">超市</b><span>日常</span><span class="num">-¥320</span></div></div>`,
+      <div class="split2">
+        <div class="panel-box"><div class="sv-title"><h3>最近流水<span>最近 3 条</span></h3></div>
+          <div class="sv-row"><div><b>午饭</b><small>银行卡 · 支出 · 11-19</small></div><strong class="red">-¥35.50</strong></div>
+          <div class="sv-row"><div><b>旅行目标</b><small>银行卡 · 存入 · 11-18</small></div><strong class="green">+¥500.00</strong></div>
+          <div class="sv-row"><div><b>兼职</b><small>银行卡 · 收入 · 11-17</small></div><strong class="green">+¥800.00</strong></div>
+        </div>
+        <div class="panel-box health-mini"><div class="sv-title"><h3>健康 / 热量<span>今日</span></h3><button class="mini-btn" data-page="health">打开</button></div>
+          <div class="health-mini-stats"><div><small>基础代谢</small><b>1,450 kcal</b></div><div><small>每日目标</small><b>1,900 kcal</b></div><div><small>今日摄入</small><b>1,430 kcal</b></div><div><small>运动消耗</small><b>220 kcal</b></div><div><small>剩余</small><b>250 kcal</b></div></div>
+          <div class="health-mini-note">当前 52.4 kg → 目标 50 kg · 3 个月</div>
+        </div>
+      </div>`,
+    health: () => `
+      <div class="health-hero">
+        <div class="cal-ring" style="--p:75%"><div><b>1,430</b><small>kcal 摄入</small></div></div>
+        <div class="health-copy"><small>每日目标</small><b>1,900 kcal</b><span>基础代谢 1,450 kcal · 运动 220 kcal</span><span>当前 52.4 kg → 目标 50 kg · 3 个月</span></div>
+        <div class="health-stats"><div><small>已摄入</small><b>1,430</b></div><div><small>剩余</small><b>250</b></div><div><small>完成度</small><b>75%</b></div></div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><div class="sv-title"><h3>今日饮食<span>3 条</span></h3></div>
+          <div class="sv-row"><div><b>鸡胸饭</b><small>12:10</small></div><strong>680 kcal</strong><button class="mini-btn danger">×</button></div>
+          <div class="sv-row"><div><b>酸奶</b><small>10:05</small></div><strong>150 kcal</strong><button class="mini-btn danger">×</button></div>
+          <div class="sv-row"><div><b>苹果</b><small>08:30</small></div><strong>95 kcal</strong><button class="mini-btn danger">×</button></div>
+          <div class="sv-note">今天还可以记录 1,430 / 1,900 kcal。</div>
+        </div>
+        <div class="panel-box"><div class="sv-title"><h3>记一笔<span>手动 / 识图</span></h3></div>
+          <div class="sv-form"><label>食物<input placeholder="例如：鸡胸饭"></label><label>热量 kcal<input placeholder="例如：680"></label></div>
+          <button class="mini-btn pri sv-save">添加记录</button>
+          <button class="mini-btn" style="width:100%;margin-top:5px">拍照 / 选图识别</button>
+          <div class="sv-note">识图使用真实视觉模型；结果仅估算，可手动修正。</div>
+        </div>
+      </div>
+      <div class="split2">
+        <div class="panel-box"><div class="sv-title"><h3>运动<span>220 kcal</span></h3></div>
+          <div class="sv-form"><label>类型<select><option>走路</option><option>跑步</option><option>骑行</option><option>力量</option><option>瑜伽</option><option>其他</option></select></label><label>分钟<input placeholder="30"></label></div>
+          <button class="mini-btn pri sv-save">记录运动</button>
+          <div class="sv-row" style="margin-top:6px"><div><b>走路 30 分钟</b><small>今天 · 220 kcal</small></div><strong>-220 kcal</strong></div>
+        </div>
+        <div class="panel-box"><div class="sv-title"><h3>体重目标<span>3 个月</span></h3></div>
+          <div class="weight-row"><div><small>当前</small><b>52.4 kg</b></div><span>→</span><div><small>目标</small><b>50.0 kg</b></div></div>
+          <div class="bar" style="margin-top:10px"><i style="width:68%"></i></div>
+          <div class="sv-note">基础代谢 1,450 kcal · 每日目标 1,900 kcal · 运动消耗 220 kcal</div>
+          <div class="weight-row" style="margin-top:10px"><div><small>今日摄入</small><b>1,430 kcal</b></div><div><small>剩余</small><b>250 kcal</b></div></div>
+        </div>
+      </div>`,
     weekly: () => `
       <div class="stat4">
         <div class="stat-card"><small>当前周</small><b>第 48 周</b><p>ISO 年周</p></div>
@@ -1332,7 +1404,7 @@ body.mode-chat .agent-ctx{display:none}
     document.getElementById('genericTitle').textContent = meta.title;
     document.getElementById('genericSub').textContent = meta.sub;
     document.getElementById('genericBody').innerHTML = featurePages[page] ? featurePages[page]() : '<div class="cmd-empty">该页面为设计占位</div>';
-    const labels = { home: '刷新', memory: '新增', relation: '查看详情', savings: '记一笔', weekly: '添加课程', info: '刷新', persona: '导入', cron: '新增任务', logs: '刷新', diary: '写日记', plugins: '安装插件', downloads: '检查更新' };
+    const labels = { home: '刷新', memory: '新增', relation: '查看详情', savings: '记一笔', weekly: '添加课程', info: '刷新', persona: '导入', cron: '新增任务', logs: '刷新', diary: '写日记', plugins: '安装插件', downloads: '检查更新', health: '记录' };
     const genericAction = document.getElementById('genericAction');
     genericAction.textContent = labels[page] || '打开';
     genericAction.style.display = featurePages[page] ? '' : 'none';
@@ -1382,6 +1454,15 @@ body.mode-chat .agent-ctx{display:none}
           toast('任务已添加（设计稿）');
         });
       return;
+    }
+    if (action === 'savingsEntry') {
+      const first = document.querySelector('.sv-form input');
+      document.querySelector('.sv-form')?.scrollIntoView({ block: 'center' });
+      first?.focus(); toast('在下方填写金额与备注（设计稿）'); return;
+    }
+    if (action === 'healthRecord') {
+      document.querySelector('.health-hero')?.scrollIntoView({ block: 'center' });
+      document.querySelector('.sv-form input')?.focus(); toast('在下方记录饮食 / 运动（设计稿）'); return;
     }
     if (action === 'savingsAdd') {
       openFeatureDialog('新增存钱目标',
@@ -1441,7 +1522,7 @@ body.mode-chat .agent-ctx{display:none}
     if (action === 'refresh') { toast('已刷新（设计稿）'); return; }
     toast('功能演示');
   }
-  const featureActionByPage = { home: 'refresh', savings: 'savingsAdd', weekly: 'weeklyAdd', persona: 'personaImport', cron: 'cronAdd', logs: 'logRefresh', diary: 'diaryWrite', plugins: 'pluginInstall', downloads: 'downloadAndroid' };
+  const featureActionByPage = { home: 'refresh', savings: 'savingsEntry', health: 'healthRecord', weekly: 'weeklyAdd', persona: 'personaImport', cron: 'cronAdd', logs: 'logRefresh', diary: 'diaryWrite', plugins: 'pluginInstall', downloads: 'downloadAndroid' };
   document.getElementById('genericAction').addEventListener('click', event => {
     const action = featureActionByPage[event.currentTarget.dataset.featurePage];
     if (action) handleFeature(action);
