@@ -293,8 +293,8 @@ body.no-motion *{animation:none!important;transition:none!important}
 .side-splitter:hover::before,.side-splitter.dragging::before{background:#93b7fa;box-shadow:0 0 0 2px rgba(37,99,235,.08)}.side-splitter:hover::after,.side-splitter.dragging::after{background:#93b7fa}
 body.resizing{cursor:ns-resize;user-select:none}
 .chat-side{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
-.side.non-chat .subnav{flex:1;max-height:none}
-.side.non-chat .side-splitter{display:none}
+.side.non-chat .subnav{flex:0 0 248px;max-height:none}
+.side.non-chat .side-splitter{display:block}
 .cmd-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:11px}
 .cmd-toolbar input{flex:1;height:30px;border:1px solid var(--line2);background:#fff;border-radius:7px;padding:0 10px;font-size:8px;color:var(--ink2);outline:none}
 .cmd-toolbar input:focus{border-color:#93b7fa;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
@@ -974,7 +974,6 @@ body.mode-chat .agent-ctx{display:none}
     try { localStorage.setItem(SPLIT_KEY, String(next)); } catch { /* ignore */ }
   });
   splitterEl.addEventListener('pointerdown', event => {
-    if (sideEl.classList.contains('non-chat')) return;
     splitDragging = true; splitStartY = event.clientY;
     splitStartH = subnavEl.getBoundingClientRect().height;
     splitterEl.classList.add('dragging'); splitterEl.focus(); body.classList.add('resizing');
