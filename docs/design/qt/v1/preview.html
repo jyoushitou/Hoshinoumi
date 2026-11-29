@@ -54,7 +54,7 @@ button{cursor:pointer}
 .menu-space{flex:1}
 .menu-workspace{font:7px Consolas,monospace;color:#a2b2c6;letter-spacing:.8px;padding-right:4px}
 /* app grid */
-.app{height:838px;display:grid;grid-template-columns:56px 292px minmax(0,1fr) var(--ctx-w,304px);overflow:hidden;background:var(--bg)}
+.app{height:838px;display:grid;grid-template-columns:56px var(--side-w,292px) minmax(0,1fr) var(--ctx-w,304px);overflow:hidden;background:var(--bg)}
 .rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:13px 0 11px;gap:7px;overflow:hidden}
 .logo{width:34px;height:34px;border-radius:11px;background:var(--pale);border:1px solid var(--line2);display:grid;place-items:center;color:var(--blue2);font-size:17px;font-weight:800;margin-bottom:8px}
 .rnav{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:#7d8ca3;position:relative;display:grid;place-items:center;font-size:11px;font-weight:800;transition:background .18s,color .18s,transform .18s}
@@ -69,7 +69,7 @@ button{cursor:pointer}
 .schema{height:22px;min-width:31px;border-radius:6px;background:var(--green-bg);color:var(--green);font:8px Consolas,monospace;display:flex;align-items:center;gap:3px;padding:0 5px}
 
 /* conversation */
-.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.side{position:relative;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .side-head{height:62px;padding:12px 12px 8px 16px;display:flex;align-items:center}
 .side-head h1{margin:0;font-size:11px;letter-spacing:1.8px}
 .side-head small{display:block;color:var(--muted);font-size:7px;letter-spacing:1.2px;margin-top:1px}
@@ -416,6 +416,7 @@ body.multi-mode .msg:hover{background:#f4f9ff}body.multi-mode .msg.selected{back
 .chart-labels{display:flex;gap:5px;font:6px Consolas,monospace;color:#a2b2c6;margin-top:3px}.chart-labels span{flex:1;text-align:center}
 .week-grid{grid-template-columns:34px repeat(7,minmax(0,1fr))}
 .context{position:relative}
+.side-vsplitter{position:absolute;right:0;top:0;width:9px;height:100%;cursor:ew-resize;z-index:9;touch-action:none;outline:none}.side-vsplitter::before{content:"";position:absolute;right:4px;top:0;width:1px;height:100%;background:transparent;transition:background .15s}.side-vsplitter::after{content:"⋮";position:absolute;right:0;top:50%;width:8px;height:32px;margin-top:-16px;border-radius:4px;background:#e8f1ff;color:#6f93c8;font:8px/32px Consolas,monospace;text-align:center;opacity:0;transition:opacity .15s,background .15s}.side-vsplitter:hover::before,.side-vsplitter.dragging::before{background:#93b7fa}.side-vsplitter:hover::after,.side-vsplitter.dragging::after,.side-vsplitter:focus-visible::after{opacity:1}.side-vsplitter:focus-visible{box-shadow:0 0 0 2px rgba(37,99,235,.14)}body.col-resizing{cursor:ew-resize;user-select:none}
 .ctx-splitter{position:absolute;left:0;top:0;width:7px;height:100%;cursor:ew-resize;z-index:8;touch-action:none}
 .ctx-splitter::after{content:"";position:absolute;left:2px;top:50%;width:2px;height:30px;margin-top:-15px;border-radius:2px;background:#c7dcff;opacity:0;transition:opacity .15s}
 .ctx-splitter:hover::after,.ctx-splitter.dragging::after{opacity:1}
@@ -578,6 +579,7 @@ body.mode-chat .agent-ctx{display:none}
       <div class="conv" data-conv="NapCat 测试群" data-conv-type="chat"><div class="av">测</div><div class="copy"><div class="nm">NapCat 测试群</div><div class="last">消息同步测试</div></div><div class="meta"><span class="time">11/25</span></div></div>
       </div>
       <div class="side-foot"><div class="line"><i class="dot"></i>本地后端已连接<span class="right">24ms</span></div><div class="host">127.0.0.1:27005 · schema 35</div></div>
+      <div class="side-vsplitter" id="sideVSplitter" role="separator" aria-orientation="vertical" aria-label="拖动调整左侧栏宽度" tabindex="0" title="左右拖动调整左侧栏宽度；双击恢复默认"></div>
     </aside>
 
     <main class="main">
@@ -983,6 +985,54 @@ body.mode-chat .agent-ctx{display:none}
   });
   window.addEventListener('resize', () => {
     if (subnavEl.style.flexBasis) subnavEl.style.flexBasis = clampSubnav(subnavEl.getBoundingClientRect().height) + 'px';
+  });
+
+  const sideVSplitter = document.getElementById('sideVSplitter');
+  const SIDE_W_KEY = 'hoshinoumi.qt.sideWidth';
+  const appEl = document.querySelector('.app');
+  function applySideWidth(value) {
+    const width = Math.max(220, Math.min(440, Number(value) || 292));
+    appEl.style.setProperty('--side-w', width + 'px');
+    try { localStorage.setItem(SIDE_W_KEY, String(width)); } catch { /* ignore */ }
+    return width;
+  }
+  try {
+    const raw = localStorage.getItem(SIDE_W_KEY);
+    if (raw !== null) applySideWidth(raw);
+  } catch { /* ignore */ }
+  let sideDrag = false, sideStartX = 0, sideStartW = 292;
+  function sideDragMove(event) {
+    if (!sideDrag) return;
+    applySideWidth(sideStartW + event.clientX - sideStartX);
+  }
+  function sideDragEnd() {
+    if (!sideDrag) return;
+    sideDrag = false;
+    sideVSplitter.classList.remove('dragging');
+    body.classList.remove('col-resizing');
+    window.removeEventListener('pointermove', sideDragMove);
+    window.removeEventListener('pointerup', sideDragEnd);
+    applySideWidth(parseFloat(getComputedStyle(appEl).getPropertyValue('--side-w')) || 292);
+  }
+  sideVSplitter.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    sideDrag = true; sideStartX = event.clientX;
+    sideStartW = sideEl.getBoundingClientRect().width;
+    sideVSplitter.classList.add('dragging'); sideVSplitter.focus(); body.classList.add('col-resizing');
+    try { sideVSplitter.setPointerCapture(event.pointerId) } catch { /* ignore */ }
+    window.addEventListener('pointermove', sideDragMove);
+    window.addEventListener('pointerup', sideDragEnd);
+  });
+  sideVSplitter.addEventListener('dblclick', () => { applySideWidth(292); toast('左侧栏宽度已恢复（设计稿）'); });
+  sideVSplitter.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const current = sideEl.getBoundingClientRect().width;
+    applySideWidth(event.key === 'Home' ? 220 : event.key === 'End' ? 440 : current + (event.key === 'ArrowRight' ? 12 : -12));
+  });
+  window.addEventListener('resize', () => {
+    const current = sideEl.getBoundingClientRect().width;
+    if (current < 220 || current > 440) applySideWidth(current);
   });
 
   const ctxSplitter = document.getElementById('ctxSplitter');
