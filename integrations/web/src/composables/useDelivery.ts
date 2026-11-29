@@ -14,6 +14,9 @@ const KEY = 'hsh_web_delivery'
 export const latestPush = ref<DeliveryPush | null>(null)
 let timer: ReturnType<typeof setTimeout> | null = null
 let running = false
+let polling = false
+let source: EventSource | null = null
+let sourceEndpointId = 0
 let afterId = 0
 let endpoint: { id: number; token: string } | null = null
 let clearTimer: ReturnType<typeof setTimeout> | null = null
@@ -79,21 +82,24 @@ async function ensureEndpoint(): Promise<boolean> {
 }
 
 async function poll() {
-  if (!running) return
+  if (!running || polling) return
+  polling = true
+  try {
   const auth = useAuthStore()
   if (!auth.loggedIn || !auth.token) return
-  if (!(await ensureEndpoint()) || !endpoint) return schedule()
+  if (!(await ensureEndpoint()) || !endpoint) return
   try {
     const url = `/api/endpoints/${endpoint.id}/messages?after_id=${afterId}&limit=50&endpoint_token=${encodeURIComponent(endpoint.token)}`
     const res = await fetch(url, {
       headers: { authorization: `Bearer ${auth.token}`, 'x-device-id': getDeviceId() },
     })
     if (res.status === 401 || res.status === 403) {
-      endpoint = null; afterId = 0; localStorage.removeItem(KEY)
-      return schedule()
+      endpoint = null; afterId = 0; localStorage.removeItem(KEY); closeEvents()
+      return
     }
     if (!res.ok) return schedule()
     const body = await res.json() as { messages?: Array<Record<string, unknown>> }
+    connectEvents()
     for (const row of body.messages || []) {
       const rowId = Number(row.id || 0)
       if (rowId > afterId) afterId = rowId
@@ -111,13 +117,42 @@ async function poll() {
     }
     saveSaved()
   } catch { /* offline / retry */ }
-  schedule()
+  } finally {
+    polling = false
+    schedule()
+  }
 }
 
-function schedule() {
+function nextDelay() {
+  return document.visibilityState === 'visible' ? 3000 : 15000
+}
+function schedule(delay = nextDelay()) {
   if (!running) return
   if (timer) clearTimeout(timer)
-  timer = setTimeout(() => { void poll() }, 3000)
+  timer = setTimeout(() => { void poll() }, delay)
+}
+function connectEvents() {
+  if (!running || !endpoint || typeof EventSource === 'undefined') return
+  if (source && sourceEndpointId === endpoint.id) return
+  if (source) source.close()
+  sourceEndpointId = endpoint.id
+  source = new EventSource(`/events?endpoint_id=${endpoint.id}&endpoint_token=${encodeURIComponent(endpoint.token)}`)
+  source.addEventListener('messages', () => {
+    if (timer) clearTimeout(timer)
+    void poll()
+  })
+  source.onerror = () => { /* EventSource 自动重连；轮询兜底 */ }
+}
+function closeEvents() {
+  source?.close()
+  source = null
+  sourceEndpointId = 0
+}
+
+function onVisibility() {
+  if (!running) return
+  if (document.visibilityState === 'visible') { if (timer) clearTimeout(timer); void poll() }
+  else schedule()
 }
 
 export function startDelivery() {
@@ -125,11 +160,14 @@ export function startDelivery() {
   const auth = useAuthStore()
   if (!auth.loggedIn) return
   running = true
+  document.addEventListener('visibilitychange', onVisibility)
   void poll()
 }
 
 export function stopDelivery() {
   running = false
+  document.removeEventListener('visibilitychange', onVisibility)
+  closeEvents()
   if (timer) { clearTimeout(timer); timer = null }
   if (clearTimer) { clearTimeout(clearTimer); clearTimer = null }
   latestPush.value = null

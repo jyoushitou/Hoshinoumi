@@ -30,6 +30,7 @@ from .routes_health import handle_summary as handle_health_summary, handle_add_m
 from .routes_memory import handle_item_update as handle_memory_item_update, handle_item_delete as handle_memory_item_delete
 from .routes_groups import handle_list as handle_groups_list, handle_create as handle_groups_create
 from .routes_users import handle_list as handle_users_list
+from .routes_events import handle_events
 from .routes_push import handle_devices as handle_push_devices, handle_register as handle_push_register, handle_delete as handle_push_delete, handle_preferences as handle_push_preferences, handle_test as handle_push_test, handle_outbox as handle_push_outbox
 from .routes_plugins import handle_list as handle_plugins_list, handle_install as handle_plugins_install, handle_toggle as handle_plugins_toggle, handle_approve as handle_plugins_approve, handle_reject as handle_plugins_reject
 from .routes_cron import handle_list as handle_cron_list, handle_create as handle_cron_create, handle_update as handle_cron_update, handle_delete as handle_cron_delete, handle_run as handle_cron_run
@@ -392,7 +393,7 @@ async def handle_internal_shelf(request):
 @web.middleware
 async def auth_middleware(request, handler):
     """Bearer Token 鉴权；/healthz、/readyz、/api/health、/internal/* 免鉴权（只监听本机）"""
-    if request.path in ("/api/health", "/healthz", "/readyz", "/api/avatar") or request.path.startswith("/internal/") or request.path.startswith("/api/files/share/") or request.path.startswith("/api/app/update") or request.path.startswith("/api/clients"):
+    if request.path == "/events" or request.path in ("/api/health", "/healthz", "/readyz", "/api/avatar") or request.path.startswith("/internal/") or request.path.startswith("/api/files/share/") or request.path.startswith("/api/app/update") or request.path.startswith("/api/clients"):
         return await handler(request)
     # endpoint 用自己的 token 拉消息/ack；注册/列表/停用仍走 owner Bearer
     if request.path.startswith("/api/endpoints/") and (
@@ -471,6 +472,7 @@ async def start_api_server():
     app.router.add_post("/api/messages/{id}/recall", handle_recall)
     app.router.add_post("/api/topic", handle_topic)
     app.router.add_get("/api/commands", handle_commands)
+    app.router.add_get("/events", handle_events)
     app.router.add_get("/api/users", handle_users_list)
     app.router.add_get("/api/groups", handle_groups_list)
     app.router.add_post("/api/groups", handle_groups_create)

@@ -40,6 +40,7 @@ def fanout_text(user_id, target_id, text, channel="private", message_id=None):
         "text": text,
     }, ensure_ascii=False)
     n = 0
+    endpoint_ids = []
     for ep in endpoints:
         n += repo_delivery.enqueue(
             user_id=user_id,
@@ -49,4 +50,10 @@ def fanout_text(user_id, target_id, text, channel="private", message_id=None):
             channel=channel,
             payload_json=payload,
         )
+        endpoint_ids.append(int(ep["id"]))
+    try:
+        from . import events
+        events.publish(endpoint_ids)
+    except Exception:
+        pass
     return n

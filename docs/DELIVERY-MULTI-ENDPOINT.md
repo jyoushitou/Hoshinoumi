@@ -17,9 +17,15 @@
 
 Web 在线端
   -> 登录后 POST /api/endpoints 注册（kind=web）
-  -> 每 3 秒拉 /api/endpoints/{id}/messages
+  -> 建立 /events SSE 长连接
+  -> 收到 event: messages 立即拉 /api/endpoints/{id}/messages
   -> 站内 toast + 当前聊天追加
   -> ack 标记 delivered
+
+轮询兜底
+  -> 页面可见 3 秒
+  -> 页面隐藏 15 秒
+  -> 断线/异常退避
 ```
 
 ## Web 注册
@@ -44,5 +50,5 @@ ack -> 200 delivered
 ## 说明
 
 - QQ 和 Web 是两条独立投递通道；NapCat 断线时 Web 仍能收到。
-- 目前 Web 用 3 秒轮询；后续可换 SSE/WebSocket。
+- Web 已用 SSE 唤醒，轮询作为断线兜底；后续可替换为 WebSocket。
 - 原生 Qt / Android 也可以注册 endpoint，用 X-Endpoint-Token 拉取并 ack。
