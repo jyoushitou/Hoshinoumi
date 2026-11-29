@@ -69,7 +69,7 @@
       </div>
     </div>
   </div>
-  <NewGroupModal :open="newGroupOpen" @close="newGroupOpen = false" @created="onGroupCreated" />
+  <NewGroupModal :open="newGroupOpen" @close="newGroupOpen = false" @created="onGroupCreated" @select="onSelectConversation" />
 </template>
 
 <script setup lang="ts">
@@ -262,6 +262,10 @@ async function onGroupCreated(id: string) {
   newGroupOpen.value = false
   await session.refresh()
   await open(id)
+}
+async function onSelectConversation(target: string) {
+  newGroupOpen.value = false
+  await open(target)
 }
 async function open(target: string) {
   if (!target) return

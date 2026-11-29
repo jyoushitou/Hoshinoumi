@@ -101,6 +101,12 @@ async function onGroupCreated(id: string) {
   closeSearch()
   router.push('/chat')
 }
+async function onSelectConversation(target: string) {
+  newGroupOpen.value = false
+  await session.selectConversation(target)
+  closeSearch()
+  router.push('/chat')
+}
 async function choose(target: string) { await session.selectConversation(target); closeSearch(); router.push('/chat') }
 function gotoMemory() { closeSearch(); router.push('/memory') }
 function gotoCommand() { closeSearch(); router.push('/commands') }
@@ -140,7 +146,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onShortcut); windo
     </div>
     <div class="slabel">
       QQ 会话 <em>{{ session.connected ? '同步中' : '未同步' }}</em>
-      <button class="add-group" type="button" @click="newGroupOpen = true">＋ 群聊</button>
+      <button class="add-group" type="button" @click="newGroupOpen = true">＋ 聊天</button>
     </div>
     <div class="tabs">
       <button type="button" :class="{ on: tab === 'all' }" @click="tab = 'all'">全部</button>
@@ -179,7 +185,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onShortcut); windo
       <p class="admin-hint">群主可设/撤管理员；管理员可撤回任意消息。当前为本地群管理数据。</p>
     </div>
   </div>
-  <NewGroupModal :open="newGroupOpen" @close="newGroupOpen = false" @created="onGroupCreated" />
+  <NewGroupModal :open="newGroupOpen" @close="newGroupOpen = false" @created="onGroupCreated" @select="onSelectConversation" />
 </template>
 <style scoped>
 .side{background:#f8fbff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
