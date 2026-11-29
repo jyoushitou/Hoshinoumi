@@ -288,8 +288,8 @@ body.no-motion *{animation:none!important;transition:none!important}
 .subnav::-webkit-scrollbar-thumb:hover,.chat-side::-webkit-scrollbar-thumb:hover{background:#b9d3f8}
 .subnav::-webkit-scrollbar-track,.chat-side::-webkit-scrollbar-track{background:transparent}
 .subnav{flex:0 0 var(--subnav-h,248px);min-height:0;max-height:calc(100% - 128px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
-.side.subnav-collapsed .subnav{padding-top:0;padding-bottom:0;overflow:hidden}.side.subnav-collapsed .subnav>*{display:none}.side.chat-collapsed .chat-side{display:none}.side-splitter{flex:none;height:7px;margin:1px 10px 5px;position:relative;cursor:ns-resize;touch-action:none;border-radius:4px}
-.side-splitter::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:1px;background:#e3ebf7;transition:background .15s,box-shadow .15s}.side-splitter::after{content:"";position:absolute;left:50%;top:2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#dbe8ff;transition:background .15s}
+.side.subnav-collapsed .subnav{padding-top:0;padding-bottom:0;overflow:hidden}.side.subnav-collapsed .subnav>*{display:none}.side.chat-collapsed .chat-side{display:none}.side-splitter{flex:none;height:13px;margin:0 10px 2px;position:relative;cursor:ns-resize;touch-action:none;border-radius:6px;outline:none}.side-splitter:focus-visible{box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.side-splitter::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:1px;background:#e3ebf7;transition:background .15s,box-shadow .15s}.side-splitter::after{content:"⋯";position:absolute;left:50%;top:1px;width:34px;height:9px;margin-left:-17px;border-radius:5px;background:#e8f1ff;color:#6f93c8;font:9px/9px Consolas,monospace;text-align:center;letter-spacing:1px;transition:background .15s,color .15s}
 .side-splitter:hover::before,.side-splitter.dragging::before{background:#93b7fa;box-shadow:0 0 0 2px rgba(37,99,235,.08)}.side-splitter:hover::after,.side-splitter.dragging::after{background:#93b7fa}
 body.resizing{cursor:ns-resize;user-select:none}
 .chat-side{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dbe8ff transparent}
@@ -560,7 +560,7 @@ body.mode-chat .agent-ctx{display:none}
         <div class="subnav-head"><span id="subnavTitle">对话</span><small id="subnavCount">6 个页面</small></div>
         <div class="subnav-list" id="subnavList"></div>
       </div>
-      <div class="side-splitter" id="sideSplitter" title="拖动调整子页 / 会话高度"></div>
+      <div class="side-splitter" id="sideSplitter" role="separator" aria-orientation="horizontal" aria-label="拖动调整子页与会话高度" tabindex="0" title="上下拖动调整子页 / 会话高度；双击折叠"></div>
       <div class="chat-side" id="chatSide">
       <div class="search"><span>?</span><span>搜索会话 / 运行 / 工具</span><kbd>Ctrl K</kbd></div>
       <div class="sec">运行中 <span class="count">1</span></div>
@@ -962,11 +962,23 @@ body.mode-chat .agent-ctx{display:none}
     sideEl.classList.toggle('chat-collapsed', collapsed);
     try { localStorage.setItem(SPLIT_KEY, String(collapsed ? max : 0)); } catch { /* ignore */ }
   });
+  splitterEl.addEventListener('keydown', event => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const max = clampSubnav(sideEl.getBoundingClientRect().height);
+    const current = subnavEl.getBoundingClientRect().height;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? max : clampSubnav(current + (event.key === 'ArrowDown' ? 10 : -10));
+    subnavEl.style.flexBasis = next + 'px';
+    sideEl.classList.toggle('subnav-collapsed', next === 0);
+    sideEl.classList.toggle('chat-collapsed', next >= max - 1);
+    try { localStorage.setItem(SPLIT_KEY, String(next)); } catch { /* ignore */ }
+  });
   splitterEl.addEventListener('pointerdown', event => {
     if (sideEl.classList.contains('non-chat')) return;
     splitDragging = true; splitStartY = event.clientY;
     splitStartH = subnavEl.getBoundingClientRect().height;
-    splitterEl.classList.add('dragging'); body.classList.add('resizing');
+    splitterEl.classList.add('dragging'); splitterEl.focus(); body.classList.add('resizing');
+    try { splitterEl.setPointerCapture(event.pointerId) } catch { /* ignore */ }
     window.addEventListener('pointermove', splitMove);
     window.addEventListener('pointerup', splitEnd);
   });
