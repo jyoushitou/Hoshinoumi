@@ -15,6 +15,7 @@ ApplicationWindow {
     flags: Qt.Window | Qt.FramelessWindowHint
 
     property bool agentMode: false
+    property bool settingsOpen: false
 
 
     ColumnLayout {
@@ -24,6 +25,7 @@ ApplicationWindow {
         TitleBar {
             Layout.fillWidth: true
             Layout.preferredHeight: 34
+            onSettingsRequested: root.settingsOpen = true
         }
         MenuBarStrip {
             Layout.fillWidth: true
@@ -105,6 +107,13 @@ ApplicationWindow {
     LoginOverlay {
         anchors.fill: parent
         z: 100
+    }
+
+    SettingsOverlay {
+        anchors.fill: parent
+        z: 110
+        open: root.settingsOpen
+        onCloseRequested: root.settingsOpen = false
     }
 
     // 无边框窗口的系统缩放入口。骨架先保证边缘能拖，细节在 Q1 继续补。

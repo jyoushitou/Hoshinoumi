@@ -6,6 +6,7 @@ Rectangle {
     id: bar
     height: 34
     color: "#ffffff"
+    signal settingsRequested()
 
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
 
@@ -55,6 +56,16 @@ Rectangle {
         }
         Text { text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
         Text { text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
+
+        Rectangle {
+            visible: clientApp.loggedIn
+            width: 38; height: 20; radius: 6
+            color: settingsHover.hovered ? "#eef4ff" : "#f8fbff"
+            border.color: settingsHover.hovered ? "#c7dcff" : "#e3ebf7"
+            Text { anchors.centerIn: parent; text: "设置"; color: "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: settingsHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.settingsRequested() }
+        }
 
         Rectangle {
             visible: clientApp.loggedIn

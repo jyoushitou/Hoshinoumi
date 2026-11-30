@@ -30,7 +30,7 @@ class AppStub(QObject):
 
     @Property(str, constant=True)
     def appVersion(self):
-        return "35.11.0.1"
+        return "35.11.0.5"
 
     @Property(str, constant=True)
     def deviceId(self):
@@ -68,6 +68,10 @@ class AppStub(QObject):
     @Property(int, notify=changed)
     def latencyMs(self):
         return 24
+
+    @Property(str, constant=True)
+    def secretBackend(self):
+        return "Windows DPAPI"
 
     @Property(str, constant=True)
     def capabilitiesJson(self):

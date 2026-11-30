@@ -1,4 +1,5 @@
 #include "app_controller.h"
+#include "secret_store.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -20,7 +21,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.0.4";
+constexpr auto kAppVersion = "35.11.0.5";
 }
 
 AppController::AppController(QObject *parent)
@@ -51,8 +52,24 @@ AppController::AppController(QObject *parent)
     streamRetry_.setSingleShot(true);
     connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
 
-    accessToken_ = settings_.value(QStringLiteral("auth/access")).toString();
-    refreshToken_ = settings_.value(QStringLiteral("auth/refresh")).toString();
+    auto loadSecret = [this](const QString &key) -> QString {
+        const QString stored = settings_.value(key).toString();
+        if (stored.isEmpty())
+            return QString();
+        if (!stored.startsWith(QStringLiteral("dpapi:")) && SecretStore::available())
+        {
+            const QString protectedValue = SecretStore::protect(stored);
+            if (!protectedValue.isEmpty())
+            {
+                settings_.insert(key, protectedValue);
+                saveSettings();
+            }
+            return stored;
+        }
+        return SecretStore::unprotect(stored);
+    };
+    accessToken_ = loadSecret(QStringLiteral("auth/access"));
+    refreshToken_ = loadSecret(QStringLiteral("auth/refresh"));
     userQq_ = settings_.value(QStringLiteral("auth/user_qq")).toString();
 
     QTimer::singleShot(120, this, &AppController::refreshBackend);
@@ -82,6 +99,7 @@ bool AppController::needsSetup() const { return needsSetup_; }
 QString AppController::settingsPath() const { return settingsFile_; }
 QString AppController::realtimeState() const { return realtimeState_; }
 QString AppController::lastPush() const { return lastPush_; }
+QString AppController::secretBackend() const { return SecretStore::backend(); }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -152,8 +170,8 @@ void AppController::finishLogin(QNetworkReply *reply)
         userQq_ = data.value(QStringLiteral("user_id")).toString(pendingUser_);
         if (!accessToken_.isEmpty())
         {
-            settings_.insert(QStringLiteral("auth/access"), accessToken_);
-            settings_.insert(QStringLiteral("auth/refresh"), refreshToken_);
+            settings_.insert(QStringLiteral("auth/access"), SecretStore::protect(accessToken_));
+            settings_.insert(QStringLiteral("auth/refresh"), SecretStore::protect(refreshToken_));
             settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
             saveSettings();
             needsSetup_ = false;
@@ -257,8 +275,8 @@ void AppController::finishRefresh(QNetworkReply *reply)
         userQq_ = data.value(QStringLiteral("user_id")).toString(userQq_);
         if (!accessToken_.isEmpty())
         {
-            settings_.insert(QStringLiteral("auth/access"), accessToken_);
-            settings_.insert(QStringLiteral("auth/refresh"), refreshToken_);
+            settings_.insert(QStringLiteral("auth/access"), SecretStore::protect(accessToken_));
+            settings_.insert(QStringLiteral("auth/refresh"), SecretStore::protect(refreshToken_));
             settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
             saveSettings();
             setAuthState(true);

@@ -30,6 +30,13 @@ int main(int argc, char *argv[])
     controller.setWindow(window);
 
     const QStringList args = app.arguments();
+    if (args.contains(QStringLiteral("--settings-smoke")))
+    {
+        QTimer::singleShot(900, &app, [window]() {
+            if (window)
+                window->setProperty("settingsOpen", true);
+        });
+    }
     const int loginAt = args.indexOf(QStringLiteral("--login-smoke"));
     if (loginAt >= 0 && loginAt + 2 < args.size())
         controller.login(args.at(loginAt + 1), args.at(loginAt + 2));

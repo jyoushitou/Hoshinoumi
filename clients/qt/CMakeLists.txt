@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(HoshinoumiQt VERSION 35.11.0.1 LANGUAGES CXX)
+project(HoshinoumiQt VERSION 35.11.0.5 LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -14,6 +14,8 @@ qt_add_executable(hoshinoumi-qt
     src/main.cpp
     src/app_controller.cpp
     src/app_controller.h
+    src/secret_store.cpp
+    src/secret_store.h
 )
 
 qt_add_resources(hoshinoumi-qt "qml"
@@ -22,6 +24,7 @@ qt_add_resources(hoshinoumi-qt "qml"
     FILES
         qml/Main.qml
         qml/components/LoginOverlay.qml
+        qml/components/SettingsOverlay.qml
         qml/components/TitleBar.qml
         qml/components/MenuBarStrip.qml
         qml/components/SplitHandle.qml
@@ -40,6 +43,10 @@ target_link_libraries(hoshinoumi-qt PRIVATE
     Qt6::QuickControls2
     Qt6::Network
 )
+
+if(WIN32)
+    target_link_libraries(hoshinoumi-qt PRIVATE crypt32)
+endif()
 
 set_target_properties(hoshinoumi-qt PROPERTIES
     WIN32_EXECUTABLE TRUE

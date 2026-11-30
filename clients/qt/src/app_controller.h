@@ -34,6 +34,7 @@ class AppController final : public QObject
     Q_PROPERTY(bool needsSetup READ needsSetup NOTIFY authChanged)
     Q_PROPERTY(QString realtimeState READ realtimeState NOTIFY realtimeChanged)
     Q_PROPERTY(QString lastPush READ lastPush NOTIFY realtimeChanged)
+    Q_PROPERTY(QString secretBackend READ secretBackend CONSTANT)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -56,6 +57,7 @@ public:
     bool needsSetup() const;
     QString realtimeState() const;
     QString lastPush() const;
+    QString secretBackend() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);

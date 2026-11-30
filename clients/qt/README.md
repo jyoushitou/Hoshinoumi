@@ -1,6 +1,6 @@
 # Hoshinoumi Qt 桌面客户端
 
-当前版本：**v35.11.0.4 · 登录 / refresh / 冷启动 / SSE 实时**
+当前版本：**v35.11.0.5 · 设置 / 后端地址 / Windows DPAPI 密钥保护**
 
 定位：Qt 6 + QML + C++20 原生桌面壳。不是 WebView，不复制 Vue 页面。
 
@@ -110,7 +110,15 @@ QStandardPaths::AppConfigLocation/settings.ini
 临时目录/hoshinoumi-qt-settings.ini
 ```
 
-当前是明文 JSON 存储；系统密钥环（Windows Credential Manager / libsecret）在 v35.11.0.5 再接。
+access / refresh token 在 Windows 上使用 **DPAPI（当前用户）** 加密后写入 JSON：
+
+```text
+dpapi:....
+```
+
+旧版明文 token 会在启动时自动迁移为 DPAPI；Linux 密钥环（libsecret）留到 v35.11.0.5 之后。
+
+设置入口：标题栏“设置”，可修改后端地址、看设备 ID / 实时状态 / 密钥后端、刷新状态、退出登录、保存。修改后端地址会清除 token 并要求重新登录。
 
 ## 开发冒烟参数
 
@@ -147,7 +155,7 @@ $env:QT_PREVIEW_LOGIN = "1"
 
 ```text
 已完成：窗口 / 设备 profile / healthz / 登录 / token / 冷启动恢复
-未接：注册 setup flow 的自动建号（只支持已建用户的 setup code）/ 聊天 / 记忆 / 存钱 / 系统通知
+未接：注册 setup flow 的自动建号（只支持已建用户的 setup code）/ 聊天 / 记忆 / 存钱 / 系统通知 / Linux libsecret
 聊天、会话内容是设计占位，不伪造后端成功
 状态卡拖出、新建聊天弹窗、SSE 属后续 Q2/Q7
 ```
