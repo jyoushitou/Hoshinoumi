@@ -43,6 +43,10 @@ class AppController final : public QObject
     Q_PROPERTY(QString activeConversationType READ activeConversationType NOTIFY activeConversationChanged)
     Q_PROPERTY(bool conversationsLoading READ conversationsLoading NOTIFY conversationsChanged)
     Q_PROPERTY(QString conversationsError READ conversationsError NOTIFY conversationsChanged)
+    Q_PROPERTY(QVariantList messages READ messages NOTIFY messagesChanged)
+    Q_PROPERTY(bool messagesLoading READ messagesLoading NOTIFY messagesChanged)
+    Q_PROPERTY(QString historyError READ historyError NOTIFY messagesChanged)
+    Q_PROPERTY(bool hasMoreHistory READ hasMoreHistory NOTIFY messagesChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -73,6 +77,10 @@ public:
     QString activeConversationType() const;
     bool conversationsLoading() const;
     QString conversationsError() const;
+    QVariantList messages() const;
+    bool messagesLoading() const;
+    QString historyError() const;
+    bool hasMoreHistory() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -86,6 +94,7 @@ public slots:
     Q_INVOKABLE void clearPush();
     Q_INVOKABLE void refreshConversations();
     Q_INVOKABLE void selectConversation(const QString &target);
+    Q_INVOKABLE void loadOlderHistory();
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -101,6 +110,7 @@ signals:
     void realtimeChanged();
     void conversationsChanged();
     void activeConversationChanged();
+    void messagesChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -113,6 +123,7 @@ private:
     QString authHeader() const;
     QJsonObject profile() const;
     static QString resolveSettingsFile();
+    void loadHistory(const QString &target, bool older = false);
     void loadSettings();
     void saveSettings();
     void registerEndpoint();
@@ -161,4 +172,10 @@ private:
     QString activeConversationType_;
     bool conversationsLoading_ = false;
     QString conversationsError_;
+    QVariantList messages_;
+    bool messagesLoading_ = false;
+    QString historyError_;
+    bool hasMoreHistory_ = false;
+    int oldestMessageId_ = 0;
+    int lastSeq_ = 0;
 };

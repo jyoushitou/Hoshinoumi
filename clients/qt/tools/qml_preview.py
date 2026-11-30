@@ -132,6 +132,30 @@ class AppStub(QObject):
     def conversationsError(self):
         return ""
 
+    @Property("QVariantList", notify=auth_changed)
+    def messages(self):
+        return [
+            {"id": 1, "role": "assistant", "content": "你回来啦。今天外面有点冷，先喝点热的吧。", "created_at": "2026-11-30 18:20", "kind": ""},
+            {"id": 2, "role": "user", "content": "刚到家。今天那个方案终于过了。", "created_at": "2026-11-30 18:20", "kind": ""},
+            {"id": 3, "role": "assistant", "content": "那很好啊。你上次说怕过不了，我还记着呢。", "created_at": "2026-11-30 18:21", "kind": ""},
+        ]
+
+    @Property(bool, notify=auth_changed)
+    def messagesLoading(self):
+        return False
+
+    @Property(str, notify=auth_changed)
+    def historyError(self):
+        return ""
+
+    @Property(bool, notify=auth_changed)
+    def hasMoreHistory(self):
+        return False
+
+    @Slot()
+    def loadOlderHistory(self):
+        pass
+
     @Slot(str)
     def selectConversation(self, target):
         pass

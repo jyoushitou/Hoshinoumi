@@ -49,29 +49,47 @@ Rectangle {
 
         ColumnLayout {
             visible: !pane.agentMode
-            Layout.fillWidth: true; Layout.fillHeight: true
+            Layout.fillWidth: true
+            Layout.fillHeight: true
             spacing: 0
-            Item { height: 10; Layout.fillWidth: true }
-            Text { Layout.alignment: Qt.AlignHCenter; text: "今天 · 18:20"; color: "#a2b2c6"; font.pixelSize: 8 }
-
-            Repeater {
-                model: [
-                    { me: false, text: "你回来啦。今天外面有点冷，先喝点热的吧。", time: "18:20", memory: false },
-                    { me: true, text: "刚到家。今天那个方案终于过了。", time: "18:20", memory: false },
-                    { me: false, text: "那很好啊。你上次说怕过不了，我还记着呢。", time: "18:21", memory: true },
-                    { me: false, text: "先把 v35.9.35 的会话菜单接上吧，桌面右键和手机左滑都要走同一套偏好。", time: "18:22", memory: false },
-                    { me: true, text: "好，顺便把管理员撤回提示也做了。", time: "18:23", memory: false }
-                ]
-                Item {
-                    Layout.fillWidth: true
-                    height: bubble.height + (modelData.memory ? 40 : 26)
+            Text { Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 10; text: "今天 · 消息记录"; color: "#a2b2c6"; font.pixelSize: 8 }
+            Rectangle {
+                visible: clientApp.hasMoreHistory
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 6
+                width: 84; height: 22; radius: 6; color: "#f8fbff"; border.color: "#e3ebf7"
+                Text { anchors.centerIn: parent; text: clientApp.messagesLoading ? "加载中…" : "加载更早"; color: "#2563eb"; font.pixelSize: 8 }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.loadOlderHistory() }
+            }
+            ListView {
+                id: messageList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 7
+                model: clientApp.messages
+                onCountChanged: positionViewAtEnd()
+                Component.onCompleted: positionViewAtEnd()
+                delegate: Item {
+                    width: messageList.width
+                    height: bubble.height + 28
                     Row {
-                        anchors.right: modelData.me ? parent.right : undefined
-                        anchors.left: modelData.me ? undefined : parent.left
+                        layoutDirection: modelData.role === "user" ? Qt.RightToLeft : Qt.LeftToRight
+                        anchors.right: modelData.role === "user" ? parent.right : undefined
+                        anchors.left: modelData.role === "user" ? undefined : parent.left
                         anchors.leftMargin: 18; anchors.rightMargin: 18
                         spacing: 7
-                        Rectangle { width: 24; height: 24; radius: 7; color: modelData.me ? "#2563eb" : "#eef4ff"; anchors.bottom: parent.bottom
-                            Text { anchors.centerIn: parent; text: modelData.me ? "你" : "友"; color: modelData.me ? "#ffffff" : "#1d4ed8"; font.pixelSize: 8; font.bold: true } }
+                        Rectangle {
+                            width: 24; height: 24; radius: 7
+                            color: modelData.role === "user" ? "#2563eb" : "#eef4ff"
+                            anchors.bottom: parent.bottom
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.role === "user" ? "你" : String(clientApp.activeConversationName || "友").slice(0, 1)
+                                color: modelData.role === "user" ? "#ffffff" : "#1d4ed8"
+                                font.pixelSize: 8; font.bold: true
+                            }
+                        }
                         Column {
                             spacing: 2
                             Rectangle {
@@ -79,33 +97,40 @@ Rectangle {
                                 width: Math.min(430, textItem.implicitWidth + 22)
                                 height: textItem.implicitHeight + 16
                                 radius: 10
-                                color: modelData.me ? "#2563eb" : "#eef4ff"
-                                border.color: modelData.me ? "#2563eb" : "#e3ebf7"
+                                color: modelData.role === "user" ? "#2563eb" : "#eef4ff"
+                                border.color: modelData.role === "user" ? "#2563eb" : "#e3ebf7"
                                 Text {
                                     id: textItem
                                     anchors.centerIn: parent
                                     width: Math.min(410, implicitWidth)
-                                    text: modelData.text
-                                    color: modelData.me ? "#ffffff" : "#314a65"
+                                    text: modelData.content
+                                    color: modelData.role === "user" ? "#ffffff" : "#314a65"
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap
                                 }
                             }
-                            Rectangle {
-                                visible: modelData.memory
-                                width: 190; height: 17; radius: 5; color: "#f3efff"; border.color: "#e4dcff"
-                                Text { anchors.fill: parent; anchors.leftMargin: 6; text: "+ 关联记忆 · 方案汇报"; color: "#6d4fd6"; font.pixelSize: 7; verticalAlignment: Text.AlignVCenter }
-                            }
                             Text {
-                                text: modelData.time + (modelData.me ? " · 已读" : "")
+                                text: String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : "")
                                 color: "#a2b2c6"; font.pixelSize: 7
-                                anchors.right: modelData.me ? parent.right : undefined
+                                anchors.right: modelData.role === "user" ? parent.right : undefined
                             }
                         }
                     }
                 }
             }
-            Item { Layout.fillHeight: true; Layout.fillWidth: true }
+            Text {
+                visible: clientApp.messagesLoading && clientApp.messages.length === 0
+                Layout.alignment: Qt.AlignHCenter
+                text: "加载历史…"; color: "#9aabc0"; font.pixelSize: 8
+            }
+            Text {
+                visible: !clientApp.messagesLoading && clientApp.messages.length === 0
+                Layout.alignment: Qt.AlignHCenter
+                text: clientApp.historyError.length ? clientApp.historyError : "还没有消息"
+                color: clientApp.historyError.length ? "#b91c1c" : "#9aabc0"
+                font.pixelSize: 8
+            }
+            Item { Layout.fillWidth: true; Layout.preferredHeight: 6 }
         }
 
         Rectangle { Layout.fillWidth: true; height: 1; color: "#e3ebf7" }

@@ -21,7 +21,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.0";
+constexpr auto kAppVersion = "35.11.1.1";
 }
 
 AppController::AppController(QObject *parent)
@@ -113,6 +113,10 @@ QString AppController::activeConversationName() const { return activeConversatio
 QString AppController::activeConversationType() const { return activeConversationType_; }
 bool AppController::conversationsLoading() const { return conversationsLoading_; }
 QString AppController::conversationsError() const { return conversationsError_; }
+QVariantList AppController::messages() const { return messages_; }
+bool AppController::messagesLoading() const { return messagesLoading_; }
+QString AppController::historyError() const { return historyError_; }
+bool AppController::hasMoreHistory() const { return hasMoreHistory_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -330,6 +334,10 @@ void AppController::logout()
     activeTarget_.clear();
     activeConversationName_.clear();
     activeConversationType_.clear();
+    messages_.clear();
+    hasMoreHistory_ = false;
+    oldestMessageId_ = 0;
+    emit messagesChanged();
     needsSetup_ = false;
     emit conversationsChanged();
     setAuthState(false, QStringLiteral("已退出登录"));
@@ -372,16 +380,10 @@ void AppController::refreshConversations()
             item[QStringLiteral("member_count")] = row.value(QStringLiteral("member_count")).toInt();
             conversations_.append(item);
         }
-        if (activeTarget_.isEmpty() && !conversations_.isEmpty())
-        {
-            const QVariantMap first = conversations_.first().toMap();
-            activeTarget_ = first.value(QStringLiteral("target_id")).toString();
-            activeConversationName_ = first.value(QStringLiteral("name")).toString();
-            activeConversationType_ = first.value(QStringLiteral("type")).toString();
-            emit activeConversationChanged();
-        }
         conversationsError_.clear();
         emit conversationsChanged();
+        if (activeTarget_.isEmpty() && !conversations_.isEmpty())
+            selectConversation(conversations_.first().toMap().value(QStringLiteral("target_id")).toString());
     });
 }
 
@@ -403,6 +405,77 @@ void AppController::selectConversation(const QString &target)
         }
     }
     emit activeConversationChanged();
+    loadHistory(target);
+}
+
+void AppController::loadHistory(const QString &target, bool older)
+{
+    if (!loggedIn_ || accessToken_.isEmpty() || target.isEmpty() || messagesLoading_)
+        return;
+    messagesLoading_ = true;
+    historyError_.clear();
+    emit messagesChanged();
+    QUrl url(backendBase_ + QStringLiteral("/api/history"));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("target_id"), target);
+    query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
+    if (older && oldestMessageId_ > 0)
+        query.addQueryItem(QStringLiteral("before"), QString::number(oldestMessageId_));
+    url.setQuery(query);
+    QNetworkRequest request(url);
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, target, older]() {
+        reply->deleteLater();
+        messagesLoading_ = false;
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
+        {
+            historyError_ = QStringLiteral("历史加载失败（%1）").arg(status);
+            emit messagesChanged();
+            return;
+        }
+        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+        QVariantList loaded;
+        for (const QJsonValue &value : rows)
+        {
+            const QJsonObject row = value.toObject();
+            QVariantMap item;
+            item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toVariant();
+            item[QStringLiteral("role")] = row.value(QStringLiteral("role")).toString();
+            item[QStringLiteral("content")] = row.value(QStringLiteral("content")).toString();
+            item[QStringLiteral("created_at")] = row.value(QStringLiteral("created_at")).toString();
+            item[QStringLiteral("kind")] = row.value(QStringLiteral("kind")).toString();
+            loaded.append(item);
+            if (row.value(QStringLiteral("role")).toString() == QStringLiteral("user"))
+                lastSeq_ = qMax(lastSeq_, row.value(QStringLiteral("id")).toInt());
+        }
+        if (older)
+        {
+            QVariantList merged = loaded;
+            merged.append(messages_);
+            messages_ = merged;
+        }
+        else
+        {
+            messages_ = loaded;
+            lastSeq_ = 0;
+            for (const QVariant &value : messages_)
+                lastSeq_ = qMax(lastSeq_, value.toMap().value(QStringLiteral("id")).toInt());
+        }
+        if (!loaded.isEmpty())
+            oldestMessageId_ = loaded.first().toMap().value(QStringLiteral("id")).toInt();
+        hasMoreHistory_ = root.value(QStringLiteral("has_more")).toBool();
+        emit messagesChanged();
+    });
+}
+
+void AppController::loadOlderHistory()
+{
+    if (!activeTarget_.isEmpty() && hasMoreHistory_)
+        loadHistory(activeTarget_, true);
 }
 
 QString AppController::eventBase() const
