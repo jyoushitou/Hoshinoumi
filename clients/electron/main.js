@@ -19,8 +19,19 @@ let settingsWin = null
 const SETTINGS_FILE = path.join(app.getPath('userData'), 'shell-settings.json')
 const UPDATES_DIR = path.join(app.getPath('userData'), 'updates')
 const UPDATE_STATE = path.join(UPDATES_DIR, 'last-installer.json')
+const ALLOWED_ROUTES = new Set([
+  '/chat', '/commands', '/savings', '/health', '/memory', '/relation', '/plan',
+  '/settings', '/plugins', '/files', '/downloads', '/logs', '/about', '/persona'
+])
+function normalizeRoute(value) {
+  let route = String(value || '/chat').trim()
+  if (!route.startsWith('/')) route = '/' + route
+  const pathOnly = route.split('?')[0].split('#')[0]
+  return ALLOWED_ROUTES.has(pathOnly) ? route : '/chat'
+}
+
 let shellSettings = { miniWindow: false, apiBase: 'http://127.0.0.1:27005', apiPrefix: '', startRoute: '/chat', updateUrl: '' }
-function loadSettings() { try { shellSettings = { miniWindow: false, apiBase: 'http://127.0.0.1:27005', apiPrefix: '', startRoute: '/chat', updateUrl: '', ...JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) } } catch {} }
+function loadSettings() { try { shellSettings = { miniWindow: false, apiBase: 'http://127.0.0.1:27005', apiPrefix: '', startRoute: '/chat', updateUrl: '', ...JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) }; shellSettings.startRoute = normalizeRoute(shellSettings.startRoute) } catch {} }
 function saveSettings() { try { fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true }); fs.writeFileSync(SETTINGS_FILE, JSON.stringify(shellSettings, null, 2)) } catch {} }
 function logTray(msg) { try { fs.appendFileSync(path.join(__dirname, '.electron-data', 'shell.log'), msg + '\n') } catch {} }
 
@@ -49,7 +60,7 @@ function createWindow() {
     logTray('compat:low-chromium ' + process.versions.chrome)
     win.loadFile(path.join(__dirname, 'compat.html'))
   } else {
-    win.loadFile(FRONTEND, { hash: shellSettings.startRoute || '/chat' })
+    win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) })
   }
   win.once('ready-to-show', () => win.show())
   win.on('close', (e) => {
@@ -233,13 +244,14 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.on('window:maximize', () => win?.isMaximized() ? win.unmaximize() : win?.maximize())
     ipcMain.on('window:close', () => win?.close())
     ipcMain.on('window:open-main', () => { if (win) { win.show(); win.focus() }; mini?.hide() })
+    ipcMain.on('window:open-route', (_event, route) => { if (win) { win.show(); win.focus(); win.webContents.executeJavaScript(`location.hash=${JSON.stringify('#' + normalizeRoute(route))}`).catch(() => {}) } })
     ipcMain.on('window:close-mini', () => mini?.hide())
     ipcMain.on('window:toggle-mini', toggleMini)
     ipcMain.on('window:notify', (_event, payload) => showNotification(payload?.title, payload?.body))
-    ipcMain.on('fallback:retry', () => { if (win) win.loadFile(FRONTEND, { hash: shellSettings.startRoute || '/chat' }) })
+    ipcMain.on('fallback:retry', () => { if (win) win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }) })
     ipcMain.handle('settings:get', () => shellSettings)
     ipcMain.handle('settings:set-mini', (_e, enabled) => { shellSettings.miniWindow = Boolean(enabled); saveSettings(); applyMiniState(); return shellSettings })
-    ipcMain.handle('settings:save', (_e, next) => { shellSettings = { ...shellSettings, ...next, miniWindow: !!next?.miniWindow }; saveSettings(); applyMiniState(); if (win) { win.loadFile(FRONTEND, { hash: shellSettings.startRoute || '/chat' }); win.show(); win.focus() } return shellSettings })
+    ipcMain.handle('settings:save', (_e, next) => { shellSettings = { ...shellSettings, ...next, miniWindow: !!next?.miniWindow }; saveSettings(); applyMiniState(); if (win) { win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }); win.show(); win.focus() } return shellSettings })
     loadSettings()
     createWindow()
     createTray()

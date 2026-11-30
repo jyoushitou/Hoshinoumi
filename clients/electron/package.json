@@ -1,6 +1,6 @@
 {
   "name": "hoshinoumi-desktop",
-  "version": "35.9.34",
+  "version": "35.10.0",
   "private": true,
   "description": "Hoshinoumi Electron desktop shell",
   "main": "main.js",
