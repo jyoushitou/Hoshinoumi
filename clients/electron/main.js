@@ -9,6 +9,8 @@ const FRONTEND = app.isPackaged
 const ICON = path.join(__dirname, 'assets/hoshinoumi.png')
 
 app.setAppUserModelId('com.hoshinoumi.desktop')
+if (process.defaultApp) app.setAsDefaultProtocolClient('hoshinoumi', process.execPath, [path.resolve(process.argv[1])])
+else app.setAsDefaultProtocolClient('hoshinoumi')
 app.commandLine.appendSwitch('no-sandbox')
 app.disableHardwareAcceleration()
 let win = null
@@ -34,6 +36,17 @@ let shellSettings = { miniWindow: false, apiBase: 'http://127.0.0.1:27005', apiP
 function loadSettings() { try { shellSettings = { miniWindow: false, apiBase: 'http://127.0.0.1:27005', apiPrefix: '', startRoute: '/chat', updateUrl: '', ...JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) }; shellSettings.startRoute = normalizeRoute(shellSettings.startRoute) } catch {} }
 function saveSettings() { try { fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true }); fs.writeFileSync(SETTINGS_FILE, JSON.stringify(shellSettings, null, 2)) } catch {} }
 function logTray(msg) { try { fs.appendFileSync(path.join(__dirname, '.electron-data', 'shell.log'), msg + '\n') } catch {} }
+
+function handleDeepLink(input) {
+  try {
+    const raw = String(input || '')
+    const i = raw.indexOf('hoshinoumi://')
+    if (i < 0) return
+    const target = raw.slice(i + 'hoshinoumi://'.length).split(/[?#]/)[0] || 'chat'
+    const route = normalizeRoute('/' + target.replace(/^\/+/, ''))
+    if (win) { win.show(); win.focus(); win.webContents.executeJavaScript(`location.hash=${JSON.stringify('#' + route)}`).catch(() => {}) }
+  } catch {}
+}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -236,9 +249,12 @@ if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   app.on('will-quit', () => globalShortcut.unregisterAll())
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
+    const link = (argv || []).find((a) => String(a).startsWith('hoshinoumi://'))
+    if (link) handleDeepLink(link)
     if (win) { if (win.isMinimized()) win.restore(); win.focus() }
   })
+  app.on('open-url', (event, url) => { event.preventDefault(); handleDeepLink(url) })
   app.whenReady().then(() => {
     ipcMain.on('window:minimize', () => win?.minimize())
     ipcMain.on('window:maximize', () => win?.isMaximized() ? win.unmaximize() : win?.maximize())
@@ -265,6 +281,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('settings:save', (_e, next) => { shellSettings = { ...shellSettings, ...next, miniWindow: !!next?.miniWindow }; saveSettings(); applyMiniState(); if (win) { win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }); win.show(); win.focus() } return shellSettings })
     loadSettings()
     createWindow()
+    handleDeepLink((process.argv || []).find((a) => String(a).startsWith('hoshinoumi://')))
     createTray()
     applyMiniState()
     if (process.argv.includes('--mini')) toggleMini()
