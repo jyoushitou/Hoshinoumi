@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, Tray, Menu, nativeImage, dialog, globalShortcut, Notification } = require('electron')
+const { app, BrowserWindow, shell, ipcMain, Tray, Menu, nativeImage, dialog, globalShortcut, Notification, session } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -231,6 +231,24 @@ async function checkUpdate(silent = false) {
   }
 }
 
+function attachDownloadLanding() {
+  try {
+    const targetRoot = path.join(app.getPath('downloads'), 'Hoshinoumi')
+    fs.mkdirSync(targetRoot, { recursive: true })
+    session.defaultSession.on('will-download', (_event, item) => {
+      const name = String(item.getFilename() || 'download.bin').replace(/[\\/:*?"<>|]/g, '_')
+      item.setSavePath(path.join(targetRoot, name))
+      item.once('done', (_e, state) => {
+        if (state === 'completed') {
+          showNotification('下载完成', name)
+        } else {
+          logTray('download:' + state + ' ' + name)
+        }
+      })
+    })
+  } catch (e) { logTray('download:init-fail ' + String(e)) }
+}
+
 function createTray() {
   try {
     logTray('tray:create start')
@@ -280,6 +298,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('settings:set-mini', (_e, enabled) => { shellSettings.miniWindow = Boolean(enabled); saveSettings(); applyMiniState(); return shellSettings })
     ipcMain.handle('settings:save', (_e, next) => { shellSettings = { ...shellSettings, ...next, miniWindow: !!next?.miniWindow }; saveSettings(); applyMiniState(); if (win) { win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }); win.show(); win.focus() } return shellSettings })
     loadSettings()
+    attachDownloadLanding()
     createWindow()
     handleDeepLink((process.argv || []).find((a) => String(a).startsWith('hoshinoumi://')))
     createTray()
