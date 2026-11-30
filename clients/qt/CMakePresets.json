@@ -1,0 +1,27 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-mingw-qt",
+      "displayName": "Windows MinGW Qt 6.11.2",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-mingw",
+      "environment": {
+        "PATH": "D:/path/QT/6.11.2/mingw_64/bin;D:/path/QT/Tools/mingw1310_64/bin;D:/path/QT/Tools/Ninja;D:/path/QT/Tools/CMake_64/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "D:/path/QT/6.11.2/mingw_64",
+        "CMAKE_C_COMPILER": "D:/path/QT/Tools/mingw1310_64/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "D:/path/QT/Tools/mingw1310_64/bin/g++.exe",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-mingw-qt",
+      "configurePreset": "windows-mingw-qt"
+    }
+  ]
+}

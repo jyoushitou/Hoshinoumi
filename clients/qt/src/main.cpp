@@ -5,7 +5,8 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
-#include <QSettings>
+#include <QTimer>
+#include <QImage>
 
 int main(int argc, char *argv[])
 {
@@ -15,7 +16,6 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
     QCoreApplication::setApplicationVersion(QStringLiteral("35.11.0.1"));
 
-    QSettings::setDefaultFormat(QSettings::IniFormat);
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     AppController controller;
@@ -28,5 +28,25 @@ int main(int argc, char *argv[])
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     controller.setWindow(window);
+
+    const QStringList args = app.arguments();
+    const int loginAt = args.indexOf(QStringLiteral("--login-smoke"));
+    if (loginAt >= 0 && loginAt + 2 < args.size())
+        controller.login(args.at(loginAt + 1), args.at(loginAt + 2));
+
+    const int shotAt = args.indexOf(QStringLiteral("--screenshot"));
+    if (shotAt >= 0 && shotAt + 1 < args.size())
+    {
+        const QString path = args.at(shotAt + 1);
+        QTimer::singleShot(2500, &app, [window, path, &app]() {
+            if (window)
+                window->grabWindow().save(path);
+            app.quit();
+        });
+    }
+    else if (args.contains(QStringLiteral("--smoke")))
+    {
+        QTimer::singleShot(1200, &app, &QCoreApplication::quit);
+    }
     return app.exec();
 }

@@ -22,6 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class AppStub(QObject):
     changed = Signal()
+    auth_changed = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._backend_base = "http://127.0.0.1:27005"
 
     @Property(str, constant=True)
     def appVersion(self):
@@ -43,9 +48,14 @@ class AppStub(QObject):
     def qtVersion(self):
         return "6.12-preview"
 
-    @Property(str, constant=True)
+    @Property(str, notify=auth_changed)
     def backendBase(self):
-        return "http://127.0.0.1:27005"
+        return self._backend_base
+
+    @backendBase.setter
+    def backendBase(self, value):
+        self._backend_base = value
+        self.auth_changed.emit()
 
     @Property(str, notify=changed)
     def backendState(self):
@@ -63,8 +73,36 @@ class AppStub(QObject):
     def capabilitiesJson(self):
         return '{"kind":"qt-desktop","supports":{"frameless":true}}'
 
+    @Property(str, notify=auth_changed)
+    def userQq(self):
+        return "82289153"
+
+    @Property(str, constant=True)
+    def settingsPath(self):
+        return "preview.ini"
+
+    @Property(bool, notify=auth_changed)
+    def loggedIn(self):
+        return os.environ.get("QT_PREVIEW_LOGIN") != "1"
+
+    @Property(bool, notify=auth_changed)
+    def authBusy(self):
+        return False
+
+    @Property(str, notify=auth_changed)
+    def authError(self):
+        return ""
+
     @Slot()
     def refreshBackend(self):
+        pass
+
+    @Slot(str, str)
+    def login(self, user, password):
+        pass
+
+    @Slot()
+    def logout(self):
         pass
 
     @Slot()

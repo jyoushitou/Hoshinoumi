@@ -73,6 +73,11 @@ ApplicationWindow {
         }
     }
 
+    LoginOverlay {
+        anchors.fill: parent
+        z: 100
+    }
+
     // 无边框窗口的系统缩放入口。骨架先保证边缘能拖，细节在 Q1 继续补。
     MouseArea {
         anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom

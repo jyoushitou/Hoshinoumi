@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.21)
 
 project(HoshinoumiQt VERSION 35.11.0.1 LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -14,11 +16,12 @@ qt_add_executable(hoshinoumi-qt
     src/app_controller.h
 )
 
-qt_add_resources(QML_RESOURCES "qml"
+qt_add_resources(hoshinoumi-qt "qml"
     PREFIX "/"
     BASE "qml"
     FILES
         qml/Main.qml
+        qml/components/LoginOverlay.qml
         qml/components/TitleBar.qml
         qml/components/MenuBarStrip.qml
         qml/components/SplitHandle.qml

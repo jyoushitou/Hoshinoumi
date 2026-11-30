@@ -99,3 +99,6 @@ data/device_sessions.json
 
 clients/qt/build/
 clients/qt/tmp/
+clients/qt/build-mingw/
+/debug.log
+/qt-settings-debug.txt

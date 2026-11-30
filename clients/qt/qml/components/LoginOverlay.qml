@@ -1,0 +1,128 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Rectangle {
+    id: overlay
+    color: "#f2f7fd"
+    visible: !clientApp.loggedIn
+
+    Rectangle {
+        width: 390
+        height: card.height + 34
+        anchors.centerIn: parent
+        radius: 14
+        color: "#ffffff"
+        border.color: "#dbe8ff"
+
+        ColumnLayout {
+            id: card
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 20
+            spacing: 9
+
+            RowLayout {
+                spacing: 8
+                Rectangle {
+                    width: 28; height: 28; radius: 8
+                    color: "#eef4ff"; border.color: "#dbe8ff"
+                    Text { anchors.centerIn: parent; text: "H"; color: "#2563eb"; font.pixelSize: 13; font.bold: true }
+                }
+                ColumnLayout {
+                    spacing: 1
+                    Text { text: "HOSHINOUMI"; color: "#1e3a5f"; font.pixelSize: 12; font.bold: true; font.letterSpacing: 1.8 }
+                    Text { text: "AGENT DESKTOP · QT"; color: "#9aabc0"; font.pixelSize: 7; font.letterSpacing: 1 }
+                }
+                Item { Layout.fillWidth: true }
+                Text { text: "35.11.0.2"; color: "#a2b2c6"; font.pixelSize: 7; font.family: "Consolas" }
+            }
+
+            Text { text: "连接 Hoshinoumi"; color: "#1e3a5f"; font.pixelSize: 18; font.bold: true; Layout.topMargin: 8 }
+            Text {
+                text: "使用 QQ 和密码登录。首次使用请让 owner 添加账号并设置密码。"
+                color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap; Layout.fillWidth: true; lineHeight: 1.5
+            }
+
+            Text { text: "后端"; color: "#8a9bb0"; font.pixelSize: 7; Layout.topMargin: 5 }
+            TextField {
+                id: backendField
+                Layout.fillWidth: true
+                text: clientApp.backendBase
+                font.pixelSize: 9
+                color: "#314a65"
+                selectByMouse: true
+                background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
+            }
+
+            Text { text: "QQ"; color: "#8a9bb0"; font.pixelSize: 7 }
+            TextField {
+                id: qqField
+                Layout.fillWidth: true
+                placeholderText: "82289153"
+                font.pixelSize: 10
+                color: "#314a65"
+                selectByMouse: true
+                background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
+            }
+
+            Text { text: "密码"; color: "#8a9bb0"; font.pixelSize: 7 }
+            TextField {
+                id: passwordField
+                Layout.fillWidth: true
+                placeholderText: "至少 8 位"
+                echoMode: TextInput.Password
+                font.pixelSize: 10
+                color: "#314a65"
+                selectByMouse: true
+                onAccepted: loginButton.login()
+                background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
+            }
+
+            Text {
+                visible: clientApp.authError.length > 0
+                text: clientApp.authError
+                color: "#b91c1c"
+                font.pixelSize: 8
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.topMargin: 2
+            }
+
+            Rectangle {
+                id: loginButton
+                Layout.fillWidth: true
+                Layout.topMargin: 5
+                height: 34
+                radius: 8
+                color: clientApp.authBusy ? "#93b7fa" : "#2563eb"
+                function login() {
+                    if (clientApp.authBusy) return
+                    clientApp.backendBase = backendField.text.trim()
+                    clientApp.login(qqField.text.trim(), passwordField.text)
+                }
+                Text {
+                    anchors.centerIn: parent
+                    text: clientApp.authBusy ? "登录中…" : "登录"
+                    color: "#ffffff"
+                    font.pixelSize: 10
+                    font.bold: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !clientApp.authBusy
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: loginButton.login()
+                }
+            }
+
+            Text {
+                text: "设备 " + clientApp.deviceId.substring(0, 8) + " · " + clientApp.platform
+                color: "#a2b2c6"; font.pixelSize: 7; font.family: "Consolas"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 4
+            }
+        }
+    }
+}

@@ -3,7 +3,6 @@
 #include <QElapsedTimer>
 #include <QJsonObject>
 #include <QObject>
-#include <QSettings>
 #include <QString>
 #include <QTimer>
 
@@ -27,6 +26,11 @@ class AppController final : public QObject
     Q_PROPERTY(bool backendOnline READ backendOnline NOTIFY backendStateChanged)
     Q_PROPERTY(int latencyMs READ latencyMs NOTIFY backendStateChanged)
     Q_PROPERTY(QString capabilitiesJson READ capabilitiesJson NOTIFY capabilitiesChanged)
+    Q_PROPERTY(QString userQq READ userQq NOTIFY authChanged)
+    Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY authChanged)
+    Q_PROPERTY(bool authBusy READ authBusy NOTIFY authChanged)
+    Q_PROPERTY(QString authError READ authError NOTIFY authChanged)
+    Q_PROPERTY(QString settingsPath READ settingsPath CONSTANT)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -41,12 +45,19 @@ public:
     bool backendOnline() const;
     int latencyMs() const;
     QString capabilitiesJson() const;
+    QString userQq() const;
+    bool loggedIn() const;
+    bool authBusy() const;
+    QString authError() const;
+    QString settingsPath() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
 
 public slots:
     Q_INVOKABLE void refreshBackend();
+    Q_INVOKABLE void login(const QString &user, const QString &password);
+    Q_INVOKABLE void logout();
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -58,13 +69,23 @@ signals:
     void backendBaseChanged();
     void backendStateChanged();
     void capabilitiesChanged();
+    void authChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
+    void restoreSession();
+    void finishLogin(QNetworkReply *reply);
+    void finishRestore(QNetworkReply *reply);
+    void setAuthState(bool loggedIn, const QString &error = QString());
+    QString authHeader() const;
     QJsonObject profile() const;
+    static QString resolveSettingsFile();
+    void loadSettings();
+    void saveSettings();
     QString normalizedBase(const QString &value) const;
 
-    QSettings settings_;
+    QJsonObject settings_;
+    QString settingsFile_;
     QNetworkAccessManager *network_ = nullptr;
     QTimer healthTimer_;
     QWindow *window_ = nullptr;
@@ -72,6 +93,13 @@ private:
     QString deviceName_;
     QString platform_;
     QString backendBase_;
+    QString accessToken_;
+    QString userQq_;
+    QString pendingUser_;
+    QString authError_;
+    bool loggedIn_ = false;
+    bool authBusy_ = false;
+    bool restored_ = false;
     QString backendState_ = QStringLiteral("连接中");
     bool backendOnline_ = false;
     int latencyMs_ = 0;
