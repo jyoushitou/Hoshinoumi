@@ -38,6 +38,11 @@ async def handle_chat(request):
     except Exception:
         return json_response({"error": "invalid_json", "message": "请求体必须是 JSON 格式"}, 400)
 
+    # v35.11.1.5：图片/语音/表情走与 QQ 相同的内部媒体 handler。
+    if any(str(body.get(key) or "").strip() for key in ("image", "sticker", "audio")):
+        from .http_api import handle_internal_chat
+        return await handle_internal_chat(request)
+
     message = body.get("message", "").strip()
     if not message:
         return json_response({"error": "empty_message", "message": "message 不能为空"}, 400)
@@ -339,5 +344,10 @@ async def handle_history(request):
                     item["meta"] = meta
             except Exception:
                 pass
+        try:
+            from ..infra import image_store
+            image_store.attach_media(item)
+        except Exception:
+            pass
         data.append(item)
     return json_response({"ok": True, "data": data})

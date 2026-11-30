@@ -139,9 +139,9 @@ class AppStub(QObject):
     @Property("QVariantList", notify=auth_changed)
     def messages(self):
         return [
-            {"id": 1, "role": "assistant", "content": "你回来啦。今天外面有点冷，先喝点热的吧。", "created_at": "2026-11-30 18:20", "kind": ""},
-            {"id": 2, "role": "user", "content": "刚到家。今天那个方案终于过了。", "created_at": "2026-11-30 18:20", "kind": ""},
-            {"id": 3, "role": "assistant", "content": "那很好啊。你上次说怕过不了，我还记着呢。", "created_at": "2026-11-30 18:21", "kind": ""},
+            {"id": 1, "role": "assistant", "content": "你回来啦。今天外面有点冷，先喝点热的吧。", "created_at": "2026-11-30 18:20", "kind": "", "recalled": False, "recall_notice": "", "image_url": "", "audio_url": ""},
+            {"id": 2, "role": "user", "content": "刚到家。今天那个方案终于过了。", "created_at": "2026-11-30 18:20", "kind": "", "recalled": False, "recall_notice": "", "image_url": "", "audio_url": ""},
+            {"id": 3, "role": "assistant", "content": "那很好啊。你上次说怕过不了，我还记着呢。", "created_at": "2026-11-30 18:21", "kind": "", "recalled": False, "recall_notice": "", "image_url": "", "audio_url": ""},
         ]
 
     @Property(bool, notify=auth_changed)
@@ -171,6 +171,18 @@ class AppStub(QObject):
     @Property(str, notify=auth_changed)
     def recallError(self):
         return ""
+
+    @Property(str, notify=auth_changed)
+    def mediaError(self):
+        return ""
+
+    @Slot("QUrl")
+    def sendImageFile(self, file_url):
+        pass
+
+    @Slot("QUrl")
+    def sendAudioFile(self, file_url):
+        pass
 
     @Slot(str)
     def sendText(self, text):

@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtMultimedia
 
 Rectangle {
     id: pane
@@ -101,8 +103,29 @@ Rectangle {
                         }
                         Column {
                             spacing: 2
+                            Image {
+                                visible: !modelData.recalled && modelData.image_url && modelData.image_url.length > 0
+                                source: modelData.image_url || ""
+                                width: modelData.kind === "sticker" ? 110 : 230
+                                height: modelData.kind === "sticker" ? 110 : 230
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                                cache: false
+                            }
+                            Rectangle {
+                                visible: !modelData.recalled && modelData.kind === "voice" && modelData.audio_url && modelData.audio_url.length > 0
+                                width: 230; height: 34; radius: 7; color: "#f4f9ff"; border.color: "#dbe8ff"
+                                Row {
+                                    anchors.centerIn: parent; spacing: 7
+                                    Text { text: "▶"; color: "#2563eb"; font.pixelSize: 10 }
+                                    Text { text: "语音消息"; color: "#526982"; font.pixelSize: 8 }
+                                }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: voicePlayer.play() }
+                                MediaPlayer { id: voicePlayer; source: modelData.audio_url || ""; audioOutput: AudioOutput {} }
+                            }
                             Rectangle {
                                 id: bubble
+                                visible: !((!modelData.recalled) && (modelData.kind === "voice" || modelData.kind === "sticker" || (modelData.image_url && modelData.content === "[图片]")))
                                 width: Math.min(430, textItem.implicitWidth + 22)
                                 height: textItem.implicitHeight + 16
                                 radius: 10
@@ -204,13 +227,39 @@ Rectangle {
                 text: clientApp.recallError
                 color: "#b91c1c"; font.pixelSize: 8
             }
+            Text {
+                visible: clientApp.mediaError.length > 0
+                text: clientApp.mediaError
+                color: "#b91c1c"; font.pixelSize: 8
+            }
             RowLayout { spacing: 10
-                Text { text: "+ 附件"; color: "#8a9bb0"; font.pixelSize: 8 }
-                Text { text: "语音"; color: "#8a9bb0"; font.pixelSize: 8 }
-                Text { text: "工具"; color: "#8a9bb0"; font.pixelSize: 8 }
+                Text {
+                    text: "+ 图片"; color: "#8a9bb0"; font.pixelSize: 8
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: imageDialog.open() }
+                }
+                Text {
+                    text: "语音文件"; color: "#8a9bb0"; font.pixelSize: 8
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: audioDialog.open() }
+                }
+                Text {
+                    text: "工具"; color: "#8a9bb0"; font.pixelSize: 8
+                }
                 Item { Layout.fillWidth: true }
                 Text { text: "DESIGN DRAFT · QT/QML"; color: "#c0ccda"; font.pixelSize: 7; font.letterSpacing: 1 }
             }
         }
+    }
+
+    FileDialog {
+        id: imageDialog
+        title: "选择图片"
+        nameFilters: ["图片 (*.png *.jpg *.jpeg *.webp *.gif)"]
+        onAccepted: clientApp.sendImageFile(selectedFile)
+    }
+    FileDialog {
+        id: audioDialog
+        title: "选择语音文件"
+        nameFilters: ["音频 (*.webm *.ogg *.mp3 *.m4a *.wav)"]
+        onAccepted: clientApp.sendAudioFile(selectedFile)
     }
 }

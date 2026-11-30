@@ -22,7 +22,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.4";
+constexpr auto kAppVersion = "35.11.1.5";
 }
 
 AppController::AppController(QObject *parent)
@@ -122,6 +122,7 @@ bool AppController::hasMoreHistory() const { return hasMoreHistory_; }
 bool AppController::sending() const { return sending_; }
 QString AppController::sendError() const { return sendError_; }
 QString AppController::recallError() const { return recallError_; }
+QString AppController::mediaError() const { return mediaError_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -342,6 +343,7 @@ void AppController::logout()
     activeMemberCount_ = 0;
     messages_.clear();
     recallError_.clear();
+    mediaError_.clear();
     hasMoreHistory_ = false;
     oldestMessageId_ = 0;
     emit messagesChanged();
@@ -459,6 +461,8 @@ void AppController::loadHistory(const QString &target, bool older)
             item[QStringLiteral("kind")] = row.value(QStringLiteral("kind")).toString();
             item[QStringLiteral("recalled")] = row.value(QStringLiteral("recalled")).toBool();
             item[QStringLiteral("recall_notice")] = row.value(QStringLiteral("recall_notice")).toString();
+            item[QStringLiteral("image_url")] = row.value(QStringLiteral("image_url")).toString();
+            item[QStringLiteral("audio_url")] = row.value(QStringLiteral("audio_url")).toString();
             loaded.append(item);
             if (row.value(QStringLiteral("role")).toString() == QStringLiteral("user"))
                 lastSeq_ = qMax(lastSeq_, row.value(QStringLiteral("id")).toInt());
@@ -545,6 +549,97 @@ void AppController::recallMessage(const QString &messageId)
             recallError_ = QStringLiteral("撤回失败（%1）").arg(status);
             emit messagesChanged();
         }
+    });
+}
+
+QString AppController::readDataUrl(const QUrl &fileUrl, const QString &kind)
+{
+    const QString path = fileUrl.isLocalFile() ? fileUrl.toLocalFile() : fileUrl.toString();
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        mediaError_ = QStringLiteral("无法读取文件");
+        emit sendStateChanged();
+        return QString();
+    }
+    const QByteArray bytes = file.read(4 * 1024 * 1024 + 1);
+    if (bytes.isEmpty() || bytes.size() > 4 * 1024 * 1024)
+    {
+        mediaError_ = QStringLiteral("文件不能超过 4MB");
+        emit sendStateChanged();
+        return QString();
+    }
+    QString mime = QStringLiteral("application/octet-stream");
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix == QStringLiteral("png")) mime = QStringLiteral("image/png");
+    else if (suffix == QStringLiteral("jpg") || suffix == QStringLiteral("jpeg")) mime = QStringLiteral("image/jpeg");
+    else if (suffix == QStringLiteral("webp")) mime = QStringLiteral("image/webp");
+    else if (suffix == QStringLiteral("gif")) mime = QStringLiteral("image/gif");
+    else if (suffix == QStringLiteral("webm")) mime = QStringLiteral("audio/webm");
+    else if (suffix == QStringLiteral("ogg")) mime = QStringLiteral("audio/ogg");
+    else if (suffix == QStringLiteral("mp3")) mime = QStringLiteral("audio/mpeg");
+    else if (suffix == QStringLiteral("m4a")) mime = QStringLiteral("audio/mp4");
+    else if (suffix == QStringLiteral("wav")) mime = QStringLiteral("audio/wav");
+    Q_UNUSED(kind);
+    return QStringLiteral("data:") + mime + QStringLiteral(";base64,") + QString::fromLatin1(bytes.toBase64());
+}
+
+void AppController::sendImageFile(const QUrl &fileUrl)
+{
+    sendAttachment(QStringLiteral("image"), readDataUrl(fileUrl, QStringLiteral("image")), QString());
+}
+
+void AppController::sendAudioFile(const QUrl &fileUrl)
+{
+    sendAttachment(QStringLiteral("voice"), readDataUrl(fileUrl, QStringLiteral("voice")), QString());
+}
+
+void AppController::sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl)
+{
+    Q_UNUSED(localUrl);
+    if (dataUrl.isEmpty() || activeTarget_.isEmpty() || sending_)
+        return;
+    QVariantMap optimistic;
+    optimistic[QStringLiteral("id")] = QStringLiteral("local-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    optimistic[QStringLiteral("role")] = QStringLiteral("user");
+    optimistic[QStringLiteral("content")] = kind == QStringLiteral("voice") ? QStringLiteral("[语音]") : QStringLiteral("[图片]");
+    optimistic[QStringLiteral("kind")] = kind;
+    optimistic[QStringLiteral("image_url")] = kind == QStringLiteral("voice") ? QString() : dataUrl;
+    optimistic[QStringLiteral("audio_url")] = kind == QStringLiteral("voice") ? dataUrl : QString();
+    optimistic[QStringLiteral("created_at")] = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+    optimistic[QStringLiteral("pending")] = true;
+    messages_.append(optimistic);
+    emit messagesChanged();
+
+    sending_ = true;
+    sendError_.clear();
+    mediaError_.clear();
+    emit sendStateChanged();
+
+    QJsonObject body;
+    body[QStringLiteral("target_id")] = activeTarget_;
+    body[QStringLiteral("message")] = QString();
+    body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    body[kind == QStringLiteral("voice") ? QStringLiteral("audio") : QStringLiteral("image")] = dataUrl;
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        sending_ = false;
+        if (status >= 200 && status < 300)
+        {
+            emit sendStateChanged();
+            loadHistory(activeTarget_);
+            return;
+        }
+        messages_.removeLast();
+        mediaError_ = QStringLiteral("媒体发送失败（%1）").arg(status);
+        emit messagesChanged();
+        emit sendStateChanged();
     });
 }
 

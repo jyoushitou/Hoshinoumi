@@ -51,6 +51,7 @@ class AppController final : public QObject
     Q_PROPERTY(bool sending READ sending NOTIFY sendStateChanged)
     Q_PROPERTY(QString sendError READ sendError NOTIFY sendStateChanged)
     Q_PROPERTY(QString recallError READ recallError NOTIFY messagesChanged)
+    Q_PROPERTY(QString mediaError READ mediaError NOTIFY sendStateChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -89,6 +90,7 @@ public:
     bool sending() const;
     QString sendError() const;
     QString recallError() const;
+    QString mediaError() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -105,6 +107,8 @@ public slots:
     Q_INVOKABLE void loadOlderHistory();
     Q_INVOKABLE void sendText(const QString &text);
     Q_INVOKABLE void recallMessage(const QString &messageId);
+    Q_INVOKABLE void sendImageFile(const QUrl &fileUrl);
+    Q_INVOKABLE void sendAudioFile(const QUrl &fileUrl);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -136,6 +140,8 @@ private:
     static QString resolveSettingsFile();
     void loadHistory(const QString &target, bool older = false);
     void markConversationRead(const QString &target, int lastReadId);
+    void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
+    QString readDataUrl(const QUrl &fileUrl, const QString &kind);
     void loadSettings();
     void saveSettings();
     void registerEndpoint();
@@ -194,4 +200,5 @@ private:
     bool sending_ = false;
     QString sendError_;
     QString recallError_;
+    QString mediaError_;
 };
