@@ -41,6 +41,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString activeTarget READ activeTarget NOTIFY activeConversationChanged)
     Q_PROPERTY(QString activeConversationName READ activeConversationName NOTIFY activeConversationChanged)
     Q_PROPERTY(QString activeConversationType READ activeConversationType NOTIFY activeConversationChanged)
+    Q_PROPERTY(int activeMemberCount READ activeMemberCount NOTIFY activeConversationChanged)
     Q_PROPERTY(bool conversationsLoading READ conversationsLoading NOTIFY conversationsChanged)
     Q_PROPERTY(QString conversationsError READ conversationsError NOTIFY conversationsChanged)
     Q_PROPERTY(QVariantList messages READ messages NOTIFY messagesChanged)
@@ -75,6 +76,7 @@ public:
     QString activeTarget() const;
     QString activeConversationName() const;
     QString activeConversationType() const;
+    int activeMemberCount() const;
     bool conversationsLoading() const;
     QString conversationsError() const;
     QVariantList messages() const;
@@ -170,6 +172,7 @@ private:
     QString activeTarget_;
     QString activeConversationName_;
     QString activeConversationType_;
+    int activeMemberCount_ = 0;
     bool conversationsLoading_ = false;
     QString conversationsError_;
     QVariantList messages_;

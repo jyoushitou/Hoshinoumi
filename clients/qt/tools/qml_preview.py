@@ -124,6 +124,10 @@ class AppStub(QObject):
     def activeConversationType(self):
         return "private"
 
+    @Property(int, notify=auth_changed)
+    def activeMemberCount(self):
+        return 0
+
     @Property(bool, notify=auth_changed)
     def conversationsLoading(self):
         return False

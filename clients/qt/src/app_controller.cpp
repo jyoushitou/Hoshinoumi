@@ -21,7 +21,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.1";
+constexpr auto kAppVersion = "35.11.1.2";
 }
 
 AppController::AppController(QObject *parent)
@@ -111,6 +111,7 @@ int AppController::unreadTotal() const
 QString AppController::activeTarget() const { return activeTarget_; }
 QString AppController::activeConversationName() const { return activeConversationName_; }
 QString AppController::activeConversationType() const { return activeConversationType_; }
+int AppController::activeMemberCount() const { return activeMemberCount_; }
 bool AppController::conversationsLoading() const { return conversationsLoading_; }
 QString AppController::conversationsError() const { return conversationsError_; }
 QVariantList AppController::messages() const { return messages_; }
@@ -334,6 +335,7 @@ void AppController::logout()
     activeTarget_.clear();
     activeConversationName_.clear();
     activeConversationType_.clear();
+    activeMemberCount_ = 0;
     messages_.clear();
     hasMoreHistory_ = false;
     oldestMessageId_ = 0;
@@ -394,6 +396,7 @@ void AppController::selectConversation(const QString &target)
     activeTarget_ = target;
     activeConversationName_.clear();
     activeConversationType_.clear();
+    activeMemberCount_ = 0;
     for (const QVariant &value : conversations_)
     {
         const QVariantMap row = value.toMap();
@@ -401,6 +404,7 @@ void AppController::selectConversation(const QString &target)
         {
             activeConversationName_ = row.value(QStringLiteral("name")).toString();
             activeConversationType_ = row.value(QStringLiteral("type")).toString();
+            activeMemberCount_ = row.value(QStringLiteral("member_count")).toInt();
             break;
         }
     }
