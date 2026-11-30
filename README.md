@@ -497,16 +497,16 @@ v34.1.0.0   次版本
 | v33 | 接口层收口（v33.1–v33.7）：通道/工具/存储/调度/出站/默认链路 | ✅ 已完成（v34.3.0.0） | [v33.md](docs/versions/v33.md) |
 | v34 | 学习规划（手动 JSON）+ 主账号情境感知（v34.0–v34.3） | ✅ 已完成（v34.3.0.0） | [v34.md](docs/versions/v34.md) |
 | v35 | 多端与客户端（v35.0–v35.12）：本机服务/DSH/VS Code/Qt桌宠/Android/EMUI/CLI。已实现 v35.1.0.0、v35.2.0.0、v35.2.1.0，以及 DSH 插件 v35.2.18–25<br>⚠️ QQ 消息同步可能不完整，断线期间可能永久缺失 | 🚧 v35 进行中（v35.2.25 已实现） | [v35.md](docs/versions/v35.md) |
-| v36 | 插件增强 + 视图初步整理 + CPU 微服务 + 单角色 RP 上下文增强（v36.9）+ 主动对话引擎（v36.10，借鉴 DSH） | 📋 已规划 | [v36.md](docs/versions/v36.md) |
-| v37 | 情感增强（v37.0–v37.5）：20维关系/可扩展标签/人设卡 v2 客户端编写（默认开启） | 📋 已规划 | [v37.md](docs/versions/v37.md) |
-| v38 | 生态接入（v38.0–v38.10）：微博/贴吧/知乎/视频 + 随机内容 | 📋 已规划 | [v38.md](docs/versions/v38.md) |
-| v39 | 虚拟游乐场（Unity 2D，内嵌所有GUI客户端） | 📋 已规划 | [v39.md](docs/versions/v39.md) |
-| v40 | 运维与嵌入式（合并原 v39/v41） | 📋 已规划 | [v40.md](docs/versions/v40.md) |
+| v36 | 单角色陪伴核心：状态同步、上下文预算、主动 burst、chat_delta | 📋 已规划 | [v36.md](docs/versions/v36.md) |
+| v37 | 情绪与关系：多维关系、阶段语气、状态联动 | 📋 已规划 | [v37.md](docs/versions/v37.md) |
+| v38 | 世界与外出：地点、出门、照片、世界书补充 | 📋 已规划 | [v38.md](docs/versions/v38.md) |
+| v39 | 2D 场景与动作：房间、Live2D/Spine、穿搭、日记 | 📋 已规划 | [v39.md](docs/versions/v39.md) |
+| v40 | 稳定运行与发布：部署、监控、备份、发布 | 📋 已规划 | [v40.md](docs/versions/v40.md) |
 
 
 > **版本拆分**：v24 = 读书修复与增强；v25 = 热更新 + 配置动态化；v26 = 内部 TCP/protobuf；v27 = 插件注册表基础；v28 = 插件运行时；原 v26 及以后整体顺延为 **v27+**。
 >
-> **规划合并**：已发布的 v27–v32 不动；v33+ 规划合并为 v33 接口层收口、v34 学习规划、v35 多端与客户端、v36 插件增强、v37 情感增强、v38 生态接入、v39 虚拟游乐场、v40 运维与嵌入式。
+> **v36+ 路线**：v36 单角色陪伴核心、v37 情绪与关系、v38 世界与外出、v39 2D 场景与动作、v40 稳定运行；详见 [v36+ 路线](docs/versions/v36-plus-roadmap.md)。
 >
 > **插件接口原则**：v27–v36 暴露的是各架构层的接口，不是把现有功能插件化。统一约束见 [INTERFACE-PLAN-v27-v36.md](docs/INTERFACE-PLAN-v27-v36.md)，运行时契约见 [PLUGIN-RUNTIME-DESIGN.md](docs/PLUGIN-RUNTIME-DESIGN.md)。
 > **接口层不实现任何功能**：v27–v36 只定义契约和注册表，不提供任何实现；真实 provider / channel / tool / storage 由核心或第三方开发者实现。欢迎按契约提交实现。
