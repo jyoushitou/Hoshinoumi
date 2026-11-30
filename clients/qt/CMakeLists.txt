@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(HoshinoumiQt VERSION 35.11.1.5 LANGUAGES CXX)
+project(HoshinoumiQt VERSION 35.11.1.6 LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

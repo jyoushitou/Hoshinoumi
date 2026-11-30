@@ -123,6 +123,22 @@ Rectangle {
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: voicePlayer.play() }
                                 MediaPlayer { id: voicePlayer; source: modelData.audio_url || ""; audioOutput: AudioOutput {} }
                             }
+                            Row {
+                                visible: !modelData.recalled && (modelData.image_url || modelData.audio_url)
+                                spacing: 10
+                                Text {
+                                    text: "下载"; color: "#8a9bb0"; font.pixelSize: 7
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.downloadMedia(modelData.image_url || modelData.audio_url, modelData.kind || "image") }
+                                }
+                                Text {
+                                    text: "打开"; color: "#8a9bb0"; font.pixelSize: 7
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.openMedia(modelData.image_url || modelData.audio_url, modelData.kind || "image") }
+                                }
+                                Text {
+                                    text: "分享"; color: "#8a9bb0"; font.pixelSize: 7
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.shareMedia(modelData.image_url || modelData.audio_url, modelData.kind || "image") }
+                                }
+                            }
                             Rectangle {
                                 id: bubble
                                 visible: !((!modelData.recalled) && (modelData.kind === "voice" || modelData.kind === "sticker" || (modelData.image_url && modelData.content === "[图片]")))
@@ -231,6 +247,11 @@ Rectangle {
                 visible: clientApp.mediaError.length > 0
                 text: clientApp.mediaError
                 color: "#b91c1c"; font.pixelSize: 8
+            }
+            Text {
+                visible: clientApp.mediaNotice.length > 0
+                text: clientApp.mediaNotice
+                color: "#168b63"; font.pixelSize: 8
             }
             RowLayout { spacing: 10
                 Text {

@@ -52,6 +52,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString sendError READ sendError NOTIFY sendStateChanged)
     Q_PROPERTY(QString recallError READ recallError NOTIFY messagesChanged)
     Q_PROPERTY(QString mediaError READ mediaError NOTIFY sendStateChanged)
+    Q_PROPERTY(QString mediaNotice READ mediaNotice NOTIFY mediaNoticeChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -91,6 +92,7 @@ public:
     QString sendError() const;
     QString recallError() const;
     QString mediaError() const;
+    QString mediaNotice() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -109,6 +111,9 @@ public slots:
     Q_INVOKABLE void recallMessage(const QString &messageId);
     Q_INVOKABLE void sendImageFile(const QUrl &fileUrl);
     Q_INVOKABLE void sendAudioFile(const QUrl &fileUrl);
+    Q_INVOKABLE void downloadMedia(const QString &dataUrl, const QString &kind);
+    Q_INVOKABLE void openMedia(const QString &dataUrl, const QString &kind);
+    Q_INVOKABLE void shareMedia(const QString &dataUrl, const QString &kind);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -126,6 +131,7 @@ signals:
     void activeConversationChanged();
     void messagesChanged();
     void sendStateChanged();
+    void mediaNoticeChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -142,6 +148,7 @@ private:
     void markConversationRead(const QString &target, int lastReadId);
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
     QString readDataUrl(const QUrl &fileUrl, const QString &kind);
+    QString saveMediaFile(const QString &dataUrl, const QString &kind);
     void loadSettings();
     void saveSettings();
     void registerEndpoint();
@@ -201,4 +208,6 @@ private:
     QString sendError_;
     QString recallError_;
     QString mediaError_;
+    QString mediaNotice_;
+    QTimer mediaNoticeTimer_;
 };

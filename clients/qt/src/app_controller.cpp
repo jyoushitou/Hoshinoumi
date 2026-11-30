@@ -2,7 +2,10 @@
 #include "secret_store.h"
 
 #include <QCoreApplication>
+#include <QClipboard>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QGuiApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -22,7 +25,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.5";
+constexpr auto kAppVersion = "35.11.1.6";
 }
 
 AppController::AppController(QObject *parent)
@@ -52,6 +55,12 @@ AppController::AppController(QObject *parent)
 
     streamRetry_.setSingleShot(true);
     connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
+
+    mediaNoticeTimer_.setSingleShot(true);
+    connect(&mediaNoticeTimer_, &QTimer::timeout, this, [this]() {
+        mediaNotice_.clear();
+        emit mediaNoticeChanged();
+    });
 
     auto loadSecret = [this](const QString &key) -> QString {
         const QString stored = settings_.value(key).toString();
@@ -123,6 +132,7 @@ bool AppController::sending() const { return sending_; }
 QString AppController::sendError() const { return sendError_; }
 QString AppController::recallError() const { return recallError_; }
 QString AppController::mediaError() const { return mediaError_; }
+QString AppController::mediaNotice() const { return mediaNotice_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -550,6 +560,89 @@ void AppController::recallMessage(const QString &messageId)
             emit messagesChanged();
         }
     });
+}
+
+QString AppController::saveMediaFile(const QString &dataUrl, const QString &kind)
+{
+    if (!dataUrl.startsWith(QStringLiteral("data:")) || !dataUrl.contains(QStringLiteral(",")))
+    {
+        mediaError_ = QStringLiteral("媒体数据无效");
+        emit sendStateChanged();
+        return QString();
+    }
+    const int comma = dataUrl.indexOf(QLatin1Char(','));
+    const QString header = dataUrl.left(comma);
+    const QByteArray bytes = QByteArray::fromBase64(dataUrl.mid(comma + 1).toLatin1());
+    if (bytes.isEmpty())
+    {
+        mediaError_ = QStringLiteral("媒体数据为空");
+        emit sendStateChanged();
+        return QString();
+    }
+    QString ext = QStringLiteral("png");
+    if (header.contains(QStringLiteral("jpeg"))) ext = QStringLiteral("jpg");
+    else if (header.contains(QStringLiteral("webp"))) ext = QStringLiteral("webp");
+    else if (header.contains(QStringLiteral("gif"))) ext = QStringLiteral("gif");
+    else if (header.contains(QStringLiteral("webm"))) ext = QStringLiteral("webm");
+    else if (header.contains(QStringLiteral("ogg"))) ext = QStringLiteral("ogg");
+    else if (header.contains(QStringLiteral("mpeg"))) ext = QStringLiteral("mp3");
+    else if (header.contains(QStringLiteral("wav"))) ext = QStringLiteral("wav");
+    else if (kind == QStringLiteral("voice")) ext = QStringLiteral("webm");
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty())
+        dir = QDir::tempPath();
+    QDir targetDir(dir + QStringLiteral("/Hoshinoumi"));
+    if (!targetDir.exists() && !targetDir.mkpath(QStringLiteral(".")))
+    {
+        mediaError_ = QStringLiteral("无法创建下载目录");
+        emit sendStateChanged();
+        return QString();
+    }
+    const QString path = targetDir.filePath(QStringLiteral("hoshinoumi-%1.%2")
+        .arg(QDateTime::currentMSecsSinceEpoch()).arg(ext));
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(bytes) < 0)
+    {
+        mediaError_ = QStringLiteral("写入媒体文件失败");
+        emit sendStateChanged();
+        return QString();
+    }
+    file.close();
+    mediaError_.clear();
+    return path;
+}
+
+void AppController::downloadMedia(const QString &dataUrl, const QString &kind)
+{
+    const QString path = saveMediaFile(dataUrl, kind);
+    if (path.isEmpty())
+        return;
+    mediaNotice_ = QStringLiteral("已下载：%1").arg(path);
+    emit mediaNoticeChanged();
+    mediaNoticeTimer_.start(5000);
+    emit sendStateChanged();
+}
+
+void AppController::openMedia(const QString &dataUrl, const QString &kind)
+{
+    const QString path = saveMediaFile(dataUrl, kind);
+    if (path.isEmpty())
+        return;
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    mediaNotice_ = QStringLiteral("已用系统应用打开");
+    emit mediaNoticeChanged();
+    mediaNoticeTimer_.start(3000);
+}
+
+void AppController::shareMedia(const QString &dataUrl, const QString &kind)
+{
+    const QString path = saveMediaFile(dataUrl, kind);
+    if (path.isEmpty())
+        return;
+    QGuiApplication::clipboard()->setText(path);
+    mediaNotice_ = QStringLiteral("文件路径已复制");
+    emit mediaNoticeChanged();
+    mediaNoticeTimer_.start(3000);
 }
 
 QString AppController::readDataUrl(const QUrl &fileUrl, const QString &kind)

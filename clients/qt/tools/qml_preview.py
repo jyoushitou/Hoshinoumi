@@ -176,6 +176,22 @@ class AppStub(QObject):
     def mediaError(self):
         return ""
 
+    @Property(str, notify=auth_changed)
+    def mediaNotice(self):
+        return ""
+
+    @Slot(str, str)
+    def downloadMedia(self, data_url, kind):
+        pass
+
+    @Slot(str, str)
+    def openMedia(self, data_url, kind):
+        pass
+
+    @Slot(str, str)
+    def shareMedia(self, data_url, kind):
+        pass
+
     @Slot("QUrl")
     def sendImageFile(self, file_url):
         pass
