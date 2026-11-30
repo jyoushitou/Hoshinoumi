@@ -1,5 +1,9 @@
 # Qt 桌面原生重写（v35.11）
 
+> 页面阶段 / 开发计划：[../../versions/v35.11.md](../../versions/v35.11.md)
+> 当前：设计稿可评审；QML 只有早期静态壳；Qt/C++ 工程未开始。
+> 下方版本表是粗粒度版本分配；页面实施顺序以开发计划为准。
+
 定位：Qt 桌面（Windows / Linux） 原生客户端。
 
 技术：C++20 + Qt 6 + QML；Windows QRhi/D3D11，Linux Vulkan/OpenGL。
