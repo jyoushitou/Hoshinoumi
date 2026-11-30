@@ -162,3 +162,93 @@ Owner 只有一条循环
 主循环永不执行用户 hook
 每个池 worker 只有一个事件循环
 ```
+
+
+## 8. AI 池、钩子分类与监控（2026-11-30 补充）
+
+### AI 收发池
+
+```text
+QQ/客户端执行池只负责接入、记录、投递
+AI 请求进入独立 AI 池
+AI 回复进入独立 outbound 队列
+```
+
+```text
+session queue（每会话 FIFO）
+  -> coalescer（可选短窗口合并）
+  -> AI worker pool
+  -> outbound queue
+  -> delivery / QQ / client
+```
+
+规则：
+
+```text
+同一会话同时最多一个在途 AI 请求
+连续消息先全部落库，再合并成一批上下文
+合并不是覆盖：保留每条消息和顺序
+可配置窗口；超时/不同意图不合并
+群聊默认只记录，命中触发条件才进 AI 池
+```
+
+### 钩子分类
+
+```text
+timed hook    call_at，只负责到点投递，不执行业务
+message hook  新消息
+state hook    已读/撤回/在线状态
+media hook    图片/语音/文件
+system hook   启动/退出/重载/健康检查
+```
+
+每类钩子登记：
+
+```text
+priority
+timeout
+retry
+affinity（owner / qq_pool / client_pool）
+```
+
+优先级：
+
+```text
+P0 owner
+P1 私聊
+P2 群聊
+P3 后台维护
+```
+
+钩子只做入队和轻量路由，业务在执行池。
+
+### 卡死监控
+
+```text
+worker 心跳/lease
+-> 进程内 watchdog 发现超时
+-> 替换 worker、任务重试（幂等）
+-> 监控线程自身失效时，外部 supervisor 通过心跳文件/端口重启进程
+```
+
+允许 worker 在监控发现前短暂卡死，但必须有：
+
+```text
+lease 超时
+任务幂等键
+替换/重启策略
+告警
+```
+
+Python 线程无法强杀；真正的硬隔离使用进程池或独立微服务。
+
+### CPU 密集微服务
+
+```text
+先 profiling 找热点
+确认是 CPU 瓶颈后拆到 Rust/C++/Go 微服务
+本地 RPC/HTTP，超时、熔断、降级
+Python 只做编排
+```
+
+不提前拆；I/O 等待仍留在 AI 池。
