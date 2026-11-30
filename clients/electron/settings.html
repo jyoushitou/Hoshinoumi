@@ -16,7 +16,8 @@ footer{display:flex;justify-content:flex-end;margin-top:10px}button{border:0;bac
 <div class="field"><b>更新源 URL</b><small>返回 JSON：{ "version": "...", "url": "...", "sha256": "...", "notes": "..." }</small><input id="updateUrl" type="text" placeholder="https://example.com/hoshinoumi-update.json"></div>
 <div class="field"><b>启动页</b><small>登录后默认进入的路由，例如 /chat</small><input id="startRoute" type="text" placeholder="/chat"></div>
 <div class="row"><div><b>启用迷你窗口</b><small>默认关闭。开启后可托盘打开 360×130 迷你条。</small></div><label class="switch"><input id="mini" type="checkbox"><span class="slider"></span></label></div>
-<footer><button id="save">保存并重载</button></footer></main>
+<div id="testResult" style="font-size:11px;color:#8292a8;margin:4px 0 8px"></div>
+<footer><button id="test" style="background:#eef4ff;color:#2563eb;margin-right:8px">测试连接</button><button id="save">保存并重载</button></footer></main>
 <script>
 function fill(s) {
   document.getElementById('apiBase').value = s.apiBase || ''
@@ -26,6 +27,11 @@ function fill(s) {
   document.getElementById('mini').checked = !!s.miniWindow
 }
 window.desktopShell.getSettings().then(fill)
+document.getElementById('test').onclick = async () => {
+  const base = document.getElementById('apiBase').value.trim()
+  const r = await window.desktopShell.testConnection(base)
+  document.getElementById('testResult').textContent = r.ok ? ('连接正常 HTTP ' + r.status) : ('连接失败：' + (r.error || ('HTTP ' + r.status)))
+}
 document.getElementById('save').onclick = async () => {
   const next = {
     apiBase: document.getElementById('apiBase').value.trim(),

@@ -250,6 +250,17 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.on('window:notify', (_event, payload) => showNotification(payload?.title, payload?.body))
     ipcMain.on('fallback:retry', () => { if (win) win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }) })
     ipcMain.handle('settings:get', () => shellSettings)
+    ipcMain.handle('settings:test', async (_e, apiBase) => {
+      try {
+        const base = String(apiBase || '').trim().replace(/\/$/, '')
+        if (!/^https?:\/\//i.test(base)) return { ok: false, error: '地址必须是 http(s) URL' }
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 5000)
+        const res = await fetch(base + '/healthz', { signal: controller.signal, headers: { accept: 'application/json' } })
+        clearTimeout(timer)
+        return { ok: res.ok, status: res.status }
+      } catch (e) { return { ok: false, error: String(e) } }
+    })
     ipcMain.handle('settings:set-mini', (_e, enabled) => { shellSettings.miniWindow = Boolean(enabled); saveSettings(); applyMiniState(); return shellSettings })
     ipcMain.handle('settings:save', (_e, next) => { shellSettings = { ...shellSettings, ...next, miniWindow: !!next?.miniWindow }; saveSettings(); applyMiniState(); if (win) { win.loadFile(FRONTEND, { hash: normalizeRoute(shellSettings.startRoute) }); win.show(); win.focus() } return shellSettings })
     loadSettings()

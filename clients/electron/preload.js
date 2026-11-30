@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld('desktopShell', {
   notify: (title, body) => ipcRenderer.send('window:notify', { title, body }),
   retry: () => ipcRenderer.send('fallback:retry'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
+  testConnection: (apiBase) => ipcRenderer.invoke('settings:test', apiBase),
+  openRoute: (route) => ipcRenderer.send('window:open-route', route),
   setMiniEnabled: (enabled) => ipcRenderer.invoke('settings:set-mini', enabled),
   saveSettings: (next) => ipcRenderer.invoke('settings:save', next),
 })
