@@ -1,12 +1,13 @@
 {
   "name": "hoshinoumi-desktop",
-  "version": "35.10.0",
+  "version": "35.10.4",
   "private": true,
   "description": "Hoshinoumi Electron desktop shell",
   "main": "main.js",
   "scripts": {
     "start": "node start.js",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "dist:zip": "electron-builder --win zip"
   },
   "devDependencies": {
     "electron": "38.8.6",
@@ -28,7 +29,7 @@
       "assets/**"
     ],
     "win": {
-      "target": "nsis",
+      "target": ["nsis", "zip"],
       "icon": "assets/hoshinoumi.ico"
     },
     "nsis": {
