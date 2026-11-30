@@ -55,6 +55,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString mediaNotice READ mediaNotice NOTIFY mediaNoticeChanged)
     Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchResultsChanged)
     Q_PROPERTY(QVariantList groupMembers READ groupMembers NOTIFY groupMembersChanged)
+    Q_PROPERTY(QVariantList stickers READ stickers NOTIFY stickersChanged)
     Q_PROPERTY(bool groupMembersLoading READ groupMembersLoading NOTIFY groupMembersChanged)
 
 public:
@@ -98,6 +99,7 @@ public:
     QString mediaNotice() const;
     QVariantList searchResults() const;
     QVariantList groupMembers() const;
+    QVariantList stickers() const;
     bool groupMembersLoading() const;
 
     void setBackendBase(const QString &value);
@@ -124,6 +126,8 @@ public slots:
     Q_INVOKABLE void clearSearch();
     Q_INVOKABLE void loadGroupMembers();
     Q_INVOKABLE void retryFailed(const QString &messageId);
+    Q_INVOKABLE void loadStickers();
+    Q_INVOKABLE void sendSticker(const QString &dataUrl);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -144,6 +148,7 @@ signals:
     void mediaNoticeChanged();
     void searchResultsChanged();
     void groupMembersChanged();
+    void stickersChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -225,4 +230,5 @@ private:
     QVariantList searchResults_;
     QVariantList groupMembers_;
     bool groupMembersLoading_ = false;
+    QVariantList stickers_;
 };

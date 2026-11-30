@@ -204,6 +204,18 @@ class AppStub(QObject):
     def loadGroupMembers(self):
         pass
 
+    @Property("QVariantList", notify=auth_changed)
+    def stickers(self):
+        return []
+
+    @Slot()
+    def loadStickers(self):
+        pass
+
+    @Slot(str)
+    def sendSticker(self, data_url):
+        pass
+
     @Slot(str)
     def retryFailed(self, message_id):
         pass

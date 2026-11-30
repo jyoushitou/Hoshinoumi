@@ -136,6 +136,7 @@ QString AppController::mediaNotice() const { return mediaNotice_; }
 QVariantList AppController::searchResults() const { return searchResults_; }
 QVariantList AppController::groupMembers() const { return groupMembers_; }
 bool AppController::groupMembersLoading() const { return groupMembersLoading_; }
+QVariantList AppController::stickers() const { return stickers_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -705,7 +706,7 @@ void AppController::sendAttachment(const QString &kind, const QString &dataUrl, 
     QVariantMap optimistic;
     optimistic[QStringLiteral("id")] = QStringLiteral("local-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
     optimistic[QStringLiteral("role")] = QStringLiteral("user");
-    optimistic[QStringLiteral("content")] = kind == QStringLiteral("voice") ? QStringLiteral("[语音]") : QStringLiteral("[图片]");
+    optimistic[QStringLiteral("content")] = kind == QStringLiteral("voice") ? QStringLiteral("[语音]") : (kind == QStringLiteral("sticker") ? QStringLiteral("[表情包]") : QStringLiteral("[图片]"));
     optimistic[QStringLiteral("kind")] = kind;
     optimistic[QStringLiteral("image_url")] = kind == QStringLiteral("voice") ? QString() : dataUrl;
     optimistic[QStringLiteral("audio_url")] = kind == QStringLiteral("voice") ? dataUrl : QString();
@@ -723,7 +724,8 @@ void AppController::sendAttachment(const QString &kind, const QString &dataUrl, 
     body[QStringLiteral("target_id")] = activeTarget_;
     body[QStringLiteral("message")] = QString();
     body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    body[kind == QStringLiteral("voice") ? QStringLiteral("audio") : QStringLiteral("image")] = dataUrl;
+    const QString mediaField = kind == QStringLiteral("voice") ? QStringLiteral("audio") : (kind == QStringLiteral("sticker") ? QStringLiteral("sticker") : QStringLiteral("image"));
+    body[mediaField] = dataUrl;
     QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
@@ -809,6 +811,37 @@ void AppController::sendText(const QString &text)
         emit messagesChanged();
         emit sendStateChanged();
     });
+}
+
+void AppController::loadStickers()
+{
+    if (accessToken_.isEmpty())
+        return;
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/stickers")));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        stickers_.clear();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+        for (const QJsonValue &value : rows)
+        {
+            const QJsonObject row = value.toObject();
+            QVariantMap item;
+            item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toString();
+            item[QStringLiteral("url")] = row.value(QStringLiteral("url")).toString();
+            item[QStringLiteral("tags")] = row.value(QStringLiteral("tags")).toString();
+            stickers_.append(item);
+        }
+        emit stickersChanged();
+    });
+}
+
+void AppController::sendSticker(const QString &dataUrl)
+{
+    sendAttachment(QStringLiteral("sticker"), dataUrl, QString());
 }
 
 void AppController::loadGroupMembers()
@@ -1049,7 +1082,13 @@ void AppController::readEventStream()
     {
         const QByteArray block = streamBuffer_.left(boundary);
         streamBuffer_.remove(0, boundary + 2);
-        if (block.contains("event: ready") || block.contains("event: messages"))
+        if (block.contains("event: refresh"))
+        {
+            refreshConversations();
+            if (!activeTarget_.isEmpty())
+                loadHistory(activeTarget_);
+        }
+        else if (block.contains("event: ready") || block.contains("event: messages"))
             fetchDelivery();
         boundary = streamBuffer_.indexOf("\n\n");
     }

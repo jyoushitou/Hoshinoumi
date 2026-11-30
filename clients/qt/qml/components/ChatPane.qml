@@ -363,10 +363,40 @@ Rectangle {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: audioDialog.open() }
                 }
                 Text {
+                    text: "表情"; color: "#8a9bb0"; font.pixelSize: 8
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { clientApp.loadStickers(); stickerDialog.open() } }
+                }
+                Text {
                     text: "工具"; color: "#8a9bb0"; font.pixelSize: 8
                 }
                 Item { Layout.fillWidth: true }
                 Text { text: "DESIGN DRAFT · QT/QML"; color: "#c0ccda"; font.pixelSize: 7; font.letterSpacing: 1 }
+            }
+        }
+    }
+
+    Dialog {
+        id: stickerDialog
+        title: "表情"
+        modal: true
+        width: 420
+        height: 360
+        standardButtons: Dialog.Close
+        contentItem: GridView {
+            clip: true
+            cellWidth: 84
+            cellHeight: 84
+            model: clientApp.stickers
+            delegate: Rectangle {
+                width: 76; height: 76; radius: 8; color: "#f8fbff"; border.color: "#e3ebf7"
+                Image {
+                    anchors.fill: parent; anchors.margins: 4
+                    source: modelData.url || ""
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    cache: false
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { clientApp.sendSticker(modelData.url || ""); stickerDialog.close() } }
             }
         }
     }
