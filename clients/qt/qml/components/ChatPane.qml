@@ -32,7 +32,16 @@ Rectangle {
                 ColumnLayout { spacing: 2
                     Text { text: pane.agentMode ? "Agent 运行 #128" : (clientApp.activeConversationName || "友利奈绪"); color: "#1e3a5f"; font.pixelSize: 13; font.bold: true }
                     RowLayout { spacing: 5
-                        Text { text: pane.agentMode ? "本地执行器 · 8 步上限" : (clientApp.activeConversationType === "group" ? "群聊 · " + clientApp.activeMemberCount + " 人" : "私聊 · 记忆同步"); color: "#8a9bb0"; font.pixelSize: 8 }
+                        Text {
+                            text: pane.agentMode ? "本地执行器 · 8 步上限" : (clientApp.activeConversationType === "group" ? "群聊 · " + clientApp.activeMemberCount + " 人" : "私聊 · 记忆同步")
+                            color: "#8a9bb0"; font.pixelSize: 8
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: clientApp.activeConversationType === "group"
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: { clientApp.loadGroupMembers(); groupDialog.open() }
+                            }
+                        }
                         Rectangle { width: 30; height: 14; radius: 7; color: "#eefbf5"; Text { anchors.centerIn: parent; text: "在线"; color: "#168b63"; font.pixelSize: 7 } }
                     }
                 }
@@ -70,11 +79,11 @@ Rectangle {
                         id: searchField
                         Layout.fillWidth: true
                         height: 30
-                        placeholderText: "搜索当前会话消息"
+                        placeholderText: "全局搜索消息"
                         font.pixelSize: 9
                         color: "#314a65"
                         selectByMouse: true
-                        onTextChanged: clientApp.searchMessages(text)
+                        onTextChanged: searchTimer.restart()
                         background: Rectangle { radius: 7; color: "#ffffff"; border.color: searchField.activeFocus ? "#93b7fa" : "#dbe8ff" }
                     }
                     Rectangle {
@@ -83,9 +92,14 @@ Rectangle {
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { pane.searchOpen = false; clientApp.clearSearch() } }
                     }
                 }
+                Timer {
+                    id: searchTimer
+                    interval: 260
+                    onTriggered: clientApp.searchMessages(searchField.text)
+                }
                 Text {
                     visible: searchField.text.length === 0
-                    text: "输入关键词搜索最近加载的消息"
+                    text: "输入关键词全局搜索消息"
                     color: "#9aabc0"; font.pixelSize: 8
                 }
                 ListView {
@@ -101,6 +115,7 @@ Rectangle {
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 4; spacing: 6
                             Text { text: modelData.role === "user" ? "你" : "友"; color: "#2563eb"; font.pixelSize: 8; font.bold: true }
+                            Text { text: String(modelData.target_name || ""); color: "#8a9bb0"; font.pixelSize: 7; elide: Text.ElideRight; Layout.maximumWidth: 90 }
                             Text { text: String(modelData.content || "").replace(/\n/g, " "); color: "#405872"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
                             Text { text: String(modelData.created_at || "").slice(11, 16); color: "#a2b2c6"; font.pixelSize: 7 }
                         }
@@ -110,6 +125,12 @@ Rectangle {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 const wanted = String(modelData.id)
+                                const target = String(modelData.target_id || "")
+                                if (target && target !== clientApp.activeTarget) {
+                                    clientApp.selectConversation(target)
+                                    pane.searchOpen = false
+                                    return
+                                }
                                 for (let i = 0; i < clientApp.messages.length; i++) {
                                     if (String(clientApp.messages[i].id) === wanted) {
                                         messageList.positionViewAtIndex(i, ListView.Center)
@@ -240,6 +261,11 @@ Rectangle {
                                     color: modelData.failed ? "#b91c1c" : "#a2b2c6"; font.pixelSize: 7
                                 }
                                 Text {
+                                    visible: modelData.role === "user" && modelData.failed
+                                    text: "重试"; color: "#b91c1c"; font.pixelSize: 7
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.retryFailed(String(modelData.id)) }
+                                }
+                                Text {
                                     visible: modelData.role === "user" && !modelData.pending && !modelData.failed && !modelData.recalled
                                     text: "撤回"; color: "#9aabc0"; font.pixelSize: 7
                                     MouseArea {
@@ -341,6 +367,30 @@ Rectangle {
                 }
                 Item { Layout.fillWidth: true }
                 Text { text: "DESIGN DRAFT · QT/QML"; color: "#c0ccda"; font.pixelSize: 7; font.letterSpacing: 1 }
+            }
+        }
+    }
+
+    Dialog {
+        id: groupDialog
+        title: "群成员 · " + clientApp.activeMemberCount + " 人"
+        modal: true
+        width: 360
+        height: 360
+        standardButtons: Dialog.Close
+        contentItem: ListView {
+            clip: true
+            model: clientApp.groupMembers
+            delegate: Rectangle {
+                width: ListView.view.width
+                height: 32
+                color: "transparent"
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 4; spacing: 8
+                    Rectangle { width: 22; height: 22; radius: 7; color: "#eef4ff"; Text { anchors.centerIn: parent; text: "友"; color: "#1d4ed8"; font.pixelSize: 8; font.bold: true } }
+                    Text { text: String(modelData.name || modelData.id); color: "#314a65"; font.pixelSize: 9; Layout.fillWidth: true }
+                    Text { text: String(modelData.id); color: "#9aabc0"; font.pixelSize: 7; font.family: "Consolas" }
+                }
             }
         }
     }

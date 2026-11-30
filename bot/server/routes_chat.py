@@ -313,6 +313,31 @@ async def handle_commands(request):
     return json_response({"ok": True, "count": len(rows), "data": rows})
 
 
+async def handle_search(request):
+    """GET /api/search?q=：当前实例内消息搜索（跨会话）。"""
+    from ..infra import tenant
+    from ..infra.conn import get_cursor
+    query = str(request.query.get("q") or "").strip()
+    if not query:
+        return json_response({"ok": True, "data": []})
+    try:
+        limit = max(1, min(int(request.query.get("limit") or 50), 100))
+    except ValueError:
+        limit = 50
+    c = get_cursor()
+    try:
+        c.execute(
+            "SELECT id,target_id,role,content,created_at FROM conversation_messages "
+            "WHERE user_id=%s AND content LIKE %s ORDER BY id DESC LIMIT %s",
+            (str(tenant.owner_id()), "%" + query + "%", limit),
+        )
+        rows = [dict(r) for r in (c.fetchall() or [])]
+    finally:
+        try: c.close()
+        except Exception: pass
+    return json_response({"ok": True, "data": rows, "count": len(rows)})
+
+
 async def handle_history(request):
     """GET /api/history?target_id=...：owner 的会话历史。"""
     from ..infra import repo_conversation, tenant

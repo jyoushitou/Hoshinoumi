@@ -256,7 +256,7 @@ namespace Gateway
                     "/api/push/outbox", "/api/plugins", "/api/relation",
                     "/api/weekly-plan/weeks", "/api/weekly-plan", "/api/plan",
                     "/api/plan/export", "/api/presence", "/api/state", "/api/reminders",
-                    "/api/cron", "/api/diary", "/api/shelf", "/api/history", "/api/books", "/api/files",
+                    "/api/cron", "/api/diary", "/api/shelf", "/api/history", "/api/search", "/api/books", "/api/files",
                 };
                 for (const auto* item : kExact)
                 {

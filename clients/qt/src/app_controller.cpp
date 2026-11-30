@@ -134,6 +134,8 @@ QString AppController::recallError() const { return recallError_; }
 QString AppController::mediaError() const { return mediaError_; }
 QString AppController::mediaNotice() const { return mediaNotice_; }
 QVariantList AppController::searchResults() const { return searchResults_; }
+QVariantList AppController::groupMembers() const { return groupMembers_; }
+bool AppController::groupMembersLoading() const { return groupMembersLoading_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -415,6 +417,8 @@ void AppController::selectConversation(const QString &target)
         return;
     activeTarget_ = target;
     clearSearch();
+    groupMembers_.clear();
+    emit groupMembersChanged();
     activeConversationName_.clear();
     activeConversationType_.clear();
     activeMemberCount_ = 0;
@@ -807,29 +811,105 @@ void AppController::sendText(const QString &text)
     });
 }
 
+void AppController::loadGroupMembers()
+{
+    if (activeTarget_.isEmpty() || activeConversationType_ != QStringLiteral("group") || groupMembersLoading_)
+        return;
+    groupMembersLoading_ = true;
+    emit groupMembersChanged();
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/groups")));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        groupMembersLoading_ = false;
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        groupMembers_.clear();
+        const QJsonArray groups = root.value(QStringLiteral("data")).toArray();
+        for (const QJsonValue &value : groups)
+        {
+            const QJsonObject group = value.toObject();
+            if (group.value(QStringLiteral("id")).toString() != activeTarget_)
+                continue;
+            const QJsonArray members = group.value(QStringLiteral("members")).toArray();
+            for (const QJsonValue &member : members)
+            {
+                QVariantMap row;
+                const QString id = member.toString();
+                row[QStringLiteral("id")] = id;
+                row[QStringLiteral("name")] = id;
+                groupMembers_.append(row);
+            }
+            break;
+        }
+        emit groupMembersChanged();
+    });
+}
+
+void AppController::retryFailed(const QString &messageId)
+{
+    for (int i = 0; i < messages_.size(); ++i)
+    {
+        QVariantMap item = messages_.at(i).toMap();
+        if (item.value(QStringLiteral("id")).toString() != messageId || !item.value(QStringLiteral("failed")).toBool())
+            continue;
+        const QString content = item.value(QStringLiteral("content")).toString();
+        messages_.removeAt(i);
+        emit messagesChanged();
+        sendText(content);
+        return;
+    }
+}
+
 void AppController::searchMessages(const QString &query)
 {
-    searchResults_.clear();
     const QString needle = query.trimmed();
-    if (!needle.isEmpty())
+    if (needle.isEmpty())
     {
-        for (const QVariant &value : messages_)
-        {
-            const QVariantMap message = value.toMap();
-            const QString content = message.value(QStringLiteral("content")).toString();
-            if (!content.contains(needle, Qt::CaseInsensitive))
-                continue;
-            QVariantMap row;
-            row[QStringLiteral("id")] = message.value(QStringLiteral("id"));
-            row[QStringLiteral("role")] = message.value(QStringLiteral("role"));
-            row[QStringLiteral("content")] = content;
-            row[QStringLiteral("created_at")] = message.value(QStringLiteral("created_at"));
-            searchResults_.append(row);
-            if (searchResults_.size() >= 50)
-                break;
-        }
+        clearSearch();
+        return;
     }
-    emit searchResultsChanged();
+    QUrl url(backendBase_ + QStringLiteral("/api/search"));
+    QUrlQuery params;
+    params.addQueryItem(QStringLiteral("q"), needle);
+    params.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
+    url.setQuery(params);
+    QNetworkRequest request(url);
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        searchResults_.clear();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+        for (const QJsonValue &value : rows)
+        {
+            const QJsonObject row = value.toObject();
+            QVariantMap item;
+            item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toVariant();
+            item[QStringLiteral("target_id")] = row.value(QStringLiteral("target_id")).toString();
+            QString targetName = item.value(QStringLiteral("target_id")).toString();
+            for (const QVariant &convValue : conversations_)
+            {
+                const QVariantMap conv = convValue.toMap();
+                if (conv.value(QStringLiteral("target_id")).toString() == targetName)
+                {
+                    const QString convName = conv.value(QStringLiteral("name")).toString();
+                    if (!convName.isEmpty())
+                        targetName = convName;
+                    break;
+                }
+            }
+            item[QStringLiteral("target_name")] = targetName;
+            item[QStringLiteral("role")] = row.value(QStringLiteral("role")).toString();
+            item[QStringLiteral("content")] = row.value(QStringLiteral("content")).toString();
+            item[QStringLiteral("created_at")] = row.value(QStringLiteral("created_at")).toString();
+            searchResults_.append(item);
+        }
+        emit searchResultsChanged();
+    });
 }
 
 void AppController::clearSearch()
