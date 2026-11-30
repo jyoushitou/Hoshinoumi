@@ -22,7 +22,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.3";
+constexpr auto kAppVersion = "35.11.1.4";
 }
 
 AppController::AppController(QObject *parent)
@@ -121,6 +121,7 @@ QString AppController::historyError() const { return historyError_; }
 bool AppController::hasMoreHistory() const { return hasMoreHistory_; }
 bool AppController::sending() const { return sending_; }
 QString AppController::sendError() const { return sendError_; }
+QString AppController::recallError() const { return recallError_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -340,6 +341,7 @@ void AppController::logout()
     activeConversationType_.clear();
     activeMemberCount_ = 0;
     messages_.clear();
+    recallError_.clear();
     hasMoreHistory_ = false;
     oldestMessageId_ = 0;
     emit messagesChanged();
@@ -455,6 +457,8 @@ void AppController::loadHistory(const QString &target, bool older)
             item[QStringLiteral("content")] = row.value(QStringLiteral("content")).toString();
             item[QStringLiteral("created_at")] = row.value(QStringLiteral("created_at")).toString();
             item[QStringLiteral("kind")] = row.value(QStringLiteral("kind")).toString();
+            item[QStringLiteral("recalled")] = row.value(QStringLiteral("recalled")).toBool();
+            item[QStringLiteral("recall_notice")] = row.value(QStringLiteral("recall_notice")).toString();
             loaded.append(item);
             if (row.value(QStringLiteral("role")).toString() == QStringLiteral("user"))
                 lastSeq_ = qMax(lastSeq_, row.value(QStringLiteral("id")).toInt());
@@ -476,6 +480,8 @@ void AppController::loadHistory(const QString &target, bool older)
             oldestMessageId_ = loaded.first().toMap().value(QStringLiteral("id")).toInt();
         hasMoreHistory_ = root.value(QStringLiteral("has_more")).toBool();
         emit messagesChanged();
+        if (!older)
+            markConversationRead(target, lastSeq_);
     });
 }
 
@@ -483,6 +489,63 @@ void AppController::loadOlderHistory()
 {
     if (!activeTarget_.isEmpty() && hasMoreHistory_)
         loadHistory(activeTarget_, true);
+}
+
+void AppController::markConversationRead(const QString &target, int lastReadId)
+{
+    if (target.isEmpty() || lastReadId <= 0 || accessToken_.isEmpty())
+        return;
+    QJsonObject body;
+    body[QStringLiteral("target_id")] = target;
+    body[QStringLiteral("last_read_id")] = lastReadId;
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/read")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, target]() {
+        reply->deleteLater();
+        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 200 &&
+            reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() < 300)
+        {
+            for (int i = 0; i < conversations_.size(); ++i)
+            {
+                QVariantMap item = conversations_.at(i).toMap();
+                if (item.value(QStringLiteral("target_id")).toString() == target)
+                {
+                    item[QStringLiteral("unread")] = 0;
+                    conversations_[i] = item;
+                    emit conversationsChanged();
+                    break;
+                }
+            }
+        }
+    });
+}
+
+void AppController::recallMessage(const QString &messageId)
+{
+    if (messageId.isEmpty() || accessToken_.isEmpty())
+        return;
+    recallError_.clear();
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/messages/%1/recall").arg(messageId)));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QByteArray("{}"));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status >= 200 && status < 300)
+        {
+            loadHistory(activeTarget_);
+        }
+        else
+        {
+            recallError_ = QStringLiteral("撤回失败（%1）").arg(status);
+            emit messagesChanged();
+        }
+    });
 }
 
 void AppController::sendText(const QString &text)

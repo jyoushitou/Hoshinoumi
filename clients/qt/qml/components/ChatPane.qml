@@ -106,22 +106,35 @@ Rectangle {
                                 width: Math.min(430, textItem.implicitWidth + 22)
                                 height: textItem.implicitHeight + 16
                                 radius: 10
-                                color: modelData.role === "user" ? "#2563eb" : "#eef4ff"
-                                border.color: modelData.role === "user" ? "#2563eb" : "#e3ebf7"
+                                color: modelData.recalled ? "#f3f5f8" : (modelData.role === "user" ? "#2563eb" : "#eef4ff")
+                                border.color: modelData.recalled ? "#e3ebf7" : (modelData.role === "user" ? "#2563eb" : "#e3ebf7")
                                 Text {
                                     id: textItem
                                     anchors.centerIn: parent
                                     width: Math.min(410, implicitWidth)
-                                    text: modelData.content
-                                    color: modelData.role === "user" ? "#ffffff" : "#314a65"
+                                    text: modelData.recalled ? (modelData.recall_notice || "[消息已撤回]") : modelData.content
+                                    color: modelData.recalled ? "#9aabc0" : (modelData.role === "user" ? "#ffffff" : "#314a65")
                                     font.pixelSize: 10
+                                    font.italic: modelData.recalled
                                     wrapMode: Text.Wrap
                                 }
                             }
-                            Text {
-                                text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
-                                color: "#a2b2c6"; font.pixelSize: 7
+                            Row {
+                                spacing: 8
                                 anchors.right: modelData.role === "user" ? parent.right : undefined
+                                Text {
+                                    text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
+                                    color: modelData.failed ? "#b91c1c" : "#a2b2c6"; font.pixelSize: 7
+                                }
+                                Text {
+                                    visible: modelData.role === "user" && !modelData.pending && !modelData.failed && !modelData.recalled
+                                    text: "撤回"; color: "#9aabc0"; font.pixelSize: 7
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: clientApp.recallMessage(String(modelData.id))
+                                    }
+                                }
                             }
                         }
                     }
@@ -184,6 +197,11 @@ Rectangle {
             Text {
                 visible: clientApp.sendError.length > 0
                 text: clientApp.sendError
+                color: "#b91c1c"; font.pixelSize: 8
+            }
+            Text {
+                visible: clientApp.recallError.length > 0
+                text: clientApp.recallError
                 color: "#b91c1c"; font.pixelSize: 8
             }
             RowLayout { spacing: 10

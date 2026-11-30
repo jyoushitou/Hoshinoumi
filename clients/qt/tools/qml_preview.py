@@ -168,8 +168,16 @@ class AppStub(QObject):
     def sendError(self):
         return ""
 
+    @Property(str, notify=auth_changed)
+    def recallError(self):
+        return ""
+
     @Slot(str)
     def sendText(self, text):
+        pass
+
+    @Slot(str)
+    def recallMessage(self, message_id):
         pass
 
     @Slot(str)
