@@ -1,0 +1,46 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(HoshinoumiQt VERSION 35.11.0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network)
+qt_standard_project_setup(REQUIRES 6.5)
+
+qt_add_executable(hoshinoumi-qt
+    src/main.cpp
+    src/app_controller.cpp
+    src/app_controller.h
+)
+
+qt_add_resources(QML_RESOURCES "qml"
+    PREFIX "/"
+    BASE "qml"
+    FILES
+        qml/Main.qml
+        qml/components/TitleBar.qml
+        qml/components/MenuBarStrip.qml
+        qml/components/SplitHandle.qml
+        qml/components/NavRail.qml
+        qml/components/ConversationPane.qml
+        qml/components/ChatPane.qml
+        qml/components/ContextPane.qml
+        qml/components/AgentRunPane.qml
+)
+
+target_link_libraries(hoshinoumi-qt PRIVATE
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+    Qt6::QuickControls2
+    Qt6::Network
+)
+
+set_target_properties(hoshinoumi-qt PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MACOSX_BUNDLE TRUE
+)
+
+install(TARGETS hoshinoumi-qt RUNTIME DESTINATION .)

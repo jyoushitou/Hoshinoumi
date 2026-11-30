@@ -96,3 +96,6 @@ jieba.cache
 data/chat_mode.json
 
 data/device_sessions.json
+
+clients/qt/build/
+clients/qt/tmp/

@@ -1,0 +1,123 @@
+"""Local QML smoke test for the Qt skeleton.
+
+This is not the shipping client; it loads the same QML with a tiny Python
+stand-in for AppController so designers can inspect the shell without Qt/C++.
+"""
+import os
+import sys
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QSG_RHI_BACKEND", "software")
+os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
+
+from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot, QUrl
+from PySide6.QtGui import QFont, QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickWindow
+from PySide6.QtQuickControls2 import QQuickStyle
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AppStub(QObject):
+    changed = Signal()
+
+    @Property(str, constant=True)
+    def appVersion(self):
+        return "35.11.0.1"
+
+    @Property(str, constant=True)
+    def deviceId(self):
+        return "preview-device-0001"
+
+    @Property(str, constant=True)
+    def deviceName(self):
+        return "design-preview"
+
+    @Property(str, constant=True)
+    def platform(self):
+        return sys.platform
+
+    @Property(str, constant=True)
+    def qtVersion(self):
+        return "6.12-preview"
+
+    @Property(str, constant=True)
+    def backendBase(self):
+        return "http://127.0.0.1:27005"
+
+    @Property(str, notify=changed)
+    def backendState(self):
+        return "已连接"
+
+    @Property(bool, notify=changed)
+    def backendOnline(self):
+        return True
+
+    @Property(int, notify=changed)
+    def latencyMs(self):
+        return 24
+
+    @Property(str, constant=True)
+    def capabilitiesJson(self):
+        return '{"kind":"qt-desktop","supports":{"frameless":true}}'
+
+    @Slot()
+    def refreshBackend(self):
+        pass
+
+    @Slot()
+    def reportCapabilities(self):
+        pass
+
+    @Slot()
+    def minimizeWindow(self):
+        pass
+
+    @Slot()
+    def toggleMaximize(self):
+        pass
+
+    @Slot()
+    def closeWindow(self):
+        QGuiApplication.quit()
+
+    @Slot()
+    def startSystemMove(self):
+        pass
+
+    @Slot(str)
+    def startSystemResize(self, edge):
+        pass
+
+
+def main():
+    app = QGuiApplication(sys.argv)
+    app.setFont(QFont("Microsoft YaHei UI", 9))
+    QQuickStyle.setStyle("Basic")
+    stub = AppStub()
+    globals()["_STUB"] = stub
+    stub.setParent(app)
+    engine = QQmlApplicationEngine()
+    engine.rootContext().setContextProperty("clientApp", stub)
+    engine.load(QUrl.fromLocalFile(str(ROOT / "qml" / "Main.qml")))
+    if not engine.rootObjects():
+        return 2
+    window = engine.rootObjects()[0]
+    if isinstance(window, QQuickWindow):
+        QTimer.singleShot(700, lambda: capture(window))
+    return app.exec()
+
+
+def capture(window):
+    image = window.grabWindow()
+    out = ROOT / "tmp" / "qt-skeleton.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    image.save(str(out))
+    print(f"saved {out}")
+    QGuiApplication.quit()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
