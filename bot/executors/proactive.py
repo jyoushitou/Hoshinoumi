@@ -81,6 +81,8 @@ async def handle_proactive_say(ev):
     tid = _tid(ev)
     seed, tag = _pick_seed(tid)
 
+    # 复用现有回复格式：允许多行，发送层负责拆条和间隔
+    seed = seed + "\n（这次可以分成 2–4 条短消息，像连续发来；不要写成长段。）"
     try:
         rep = await get_character_reply(seed, tid)
     except Exception as e:
@@ -90,7 +92,8 @@ async def handle_proactive_say(ev):
     if not rep:
         return {"ok": False, "reason": "空回复"}
 
-    await send_short_reply(tid, rep, cfg.active_ws_qq, tid)
+    await send_short_reply(tid, rep, cfg.active_ws_qq, tid,
+                           cancel_on_reply=True, delay_range=(2.0, 5.0))
     try:
         from ..life.impulse import note_proactive
         note_proactive()

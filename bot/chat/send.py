@@ -263,7 +263,8 @@ def _remember_outgoing(resp, msg):
         pass
 
 
-async def send_short_reply(tid, text, ws, uid, is_group=False, kws=None):
+async def send_short_reply(tid, text, ws, uid, is_group=False, kws=None,
+                           cancel_on_reply=False, delay_range=None):
     """发送完整回复：构建消息→逐条发送（文本+图片）"""
     if is_duplicate_reply(tid, text):  # v16.0.5：同一句话短时间内不重复发
         log_api("[发送] 与上一条重复，跳过")
@@ -274,11 +275,15 @@ async def send_short_reply(tid, text, ws, uid, is_group=False, kws=None):
             pass
         return False
     parts = await build_reply_message(text, uid, kws, is_group)  # 构建回复消息列表（带发图择时）
+    started_at = time.time()
     log_api(f"[发送] 共{len(parts)}条消息: {[p[0] for p in parts]}")  # 日志记录消息数量
     # v18.6：只有真实连接 + 异步接收时才等回包拿 message_id；测试/回退模式不等
     capture = (ws is not None and ws is cfg.active_ws_qq
                and os.getenv("NAO_ASYNC_DISPATCH", "1") not in ("0", "false", "False"))
     for ptype, msg in parts:  # 遍历每条消息
+        if cancel_on_reply and getattr(cfg, "last_user_msg_ts", 0.0) > started_at:
+            log_api("[发送] 用户已回复，取消剩余主动消息")
+            break
         log_api(f"[发送] 类型={ptype}, 内容预览={str(msg)[:60]}")  # 日志记录
         want = capture and ptype == "text"
         if is_group:  # 群聊
@@ -317,7 +322,8 @@ async def send_short_reply(tid, text, ws, uid, is_group=False, kws=None):
                         log_api(f"[DeliveryHub] 扇出失败（忽略）: {_he}")
             except Exception as _e:
                 log_api(f"[对话] 出站写入失败（忽略）: {_e}")
-        await asyncio.sleep(bubble_delay())  # 每条间隔随机 1.5~3 秒，像真人打字
+        lo, hi = delay_range if delay_range else BUBBLE_DELAY_RANGE
+        await asyncio.sleep(random.uniform(lo, hi))  # 每条间隔随机，像真人打字
     log_send(f"回复:{text[:40]}")  # 日志记录发送
 
 
