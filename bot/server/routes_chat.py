@@ -254,6 +254,11 @@ async def handle_recall(request):
     meta["recall_notice"] = recall_notice(target_id)
     meta["recalled_by"] = "admin" if admin and str(row.get("role") or "") != "user" else "self"
     repo_conversation.set_meta(message_id, row.get("user_id") or uid, meta)
+    try:
+        from ..delivery import hub
+        hub.notify_refresh(uid)
+    except Exception:
+        pass
     return json_response({"ok": True, "message_id": message_id, "target_id": row.get("target_id"), "recalled": True})
 
 
@@ -284,6 +289,11 @@ async def handle_read(request):
         return json_response({"ok": False, "error": "bad_last_read_id"}, status=400)
     uid = tenant.owner_id()
     value = read_state.mark_read(uid, target, last)
+    try:
+        from ..delivery import hub
+        hub.notify_refresh(uid)
+    except Exception:
+        pass
     return json_response({"ok": True, "target_id": target, "last_read_id": value, "unread": read_state.unread_count(uid, target)})
 
 

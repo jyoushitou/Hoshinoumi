@@ -57,3 +57,16 @@ def fanout_text(user_id, target_id, text, channel="private", message_id=None):
     except Exception:
         pass
     return n
+
+
+def notify_refresh(user_id):
+    """通知该用户所有在线 endpoint：历史状态变了（已读/撤回），重新拉取。"""
+    endpoints = repo_delivery.enabled_endpoints(user_id)
+    if not endpoints:
+        return 0
+    try:
+        from . import events
+        events.publish([int(ep["id"]) for ep in endpoints], "refresh")
+    except Exception:
+        return 0
+    return len(endpoints)

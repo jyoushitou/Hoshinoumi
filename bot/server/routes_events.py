@@ -34,11 +34,11 @@ async def handle_events(request):
     try:
         while True:
             try:
-                await asyncio.wait_for(queue.get(), timeout=20)
+                kind = await asyncio.wait_for(queue.get(), timeout=20)
             except asyncio.TimeoutError:
                 await response.write(b": ping\n\n")
             else:
-                await response.write(b"event: messages\ndata: {}\n\n")
+                await response.write(("event: " + str(kind) + "\ndata: {}\n\n").encode())
     except (asyncio.CancelledError, ConnectionResetError, ConnectionAbortedError):
         pass
     finally:

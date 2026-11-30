@@ -19,7 +19,7 @@ def unsubscribe(endpoint_id, q):
         _subscribers.pop(int(endpoint_id), None)
 
 
-def publish(endpoint_ids):
+def publish(endpoint_ids, kind="messages"):
     try:
         asyncio.get_running_loop()
     except RuntimeError:
@@ -27,6 +27,6 @@ def publish(endpoint_ids):
     for endpoint_id in endpoint_ids:
         for q in list(_subscribers.get(int(endpoint_id), ())):
             try:
-                q.put_nowait("messages")
+                q.put_nowait(str(kind or "messages"))
             except asyncio.QueueFull:
                 pass

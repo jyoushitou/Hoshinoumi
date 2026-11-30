@@ -17,6 +17,7 @@ from .routes_meta import (
 )
 from .routes_conversations import handle_prefs as handle_conv_prefs, handle_pref_update as handle_conv_pref_update, handle_conversation_delete, handle_group_admins, handle_group_settings, handle_group_settings_get
 from .routes_chat_mode import handle_chat_mode_get, handle_chat_mode_set, handle_chat_mode_approve
+from .routes_stickers import handle_list as handle_stickers
 from .routes_chat import handle_chat, handle_command, handle_conversations, handle_history, handle_search, handle_commands, handle_read, handle_read_state, handle_recall, handle_topic
 from .routes_persona import handle_persona, handle_export as handle_persona_export, handle_import as handle_persona_import, handle_activate as handle_persona_activate
 from .routes_app import handle_app_update, handle_clients
@@ -467,6 +468,8 @@ async def start_api_server():
     app.router.add_post("/api/command", handle_command)
     app.router.add_get("/api/conversations", handle_conversations)
     app.router.add_get("/api/search", handle_search)
+    app.router.add_get("/api/stickers", handle_stickers)
+    app.router.add_get("/internal/stickers", handle_stickers)
     app.router.add_get("/internal/search", handle_search)
     app.router.add_get("/api/history", handle_history)
     app.router.add_get("/api/read-state", handle_read_state)

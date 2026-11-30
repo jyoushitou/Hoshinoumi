@@ -86,6 +86,7 @@ _CONTRACTS = [
     (r"/internal/chat/mode/approve", {"POST"}),
     (r"/internal/chat", {"POST"}),
     (r"/internal/search", {"GET"}),
+    (r"/internal/stickers", {"GET"}),
     (r"/internal/command", {"POST"}),
     (r"/internal/history", {"GET"}),
     (r"/internal/read", {"POST"}),
