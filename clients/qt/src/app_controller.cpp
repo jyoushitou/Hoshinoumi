@@ -21,7 +21,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.0.5";
+constexpr auto kAppVersion = "35.11.1.0";
 }
 
 AppController::AppController(QObject *parent)
@@ -100,6 +100,19 @@ QString AppController::settingsPath() const { return settingsFile_; }
 QString AppController::realtimeState() const { return realtimeState_; }
 QString AppController::lastPush() const { return lastPush_; }
 QString AppController::secretBackend() const { return SecretStore::backend(); }
+QVariantList AppController::conversations() const { return conversations_; }
+int AppController::unreadTotal() const
+{
+    int total = 0;
+    for (const QVariant &item : conversations_)
+        total += item.toMap().value(QStringLiteral("unread")).toInt();
+    return total;
+}
+QString AppController::activeTarget() const { return activeTarget_; }
+QString AppController::activeConversationName() const { return activeConversationName_; }
+QString AppController::activeConversationType() const { return activeConversationType_; }
+bool AppController::conversationsLoading() const { return conversationsLoading_; }
+QString AppController::conversationsError() const { return conversationsError_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -177,6 +190,7 @@ void AppController::finishLogin(QNetworkReply *reply)
             needsSetup_ = false;
             authBusy_ = false;
             setAuthState(true);
+            refreshConversations();
             startRealtime();
             return;
         }
@@ -226,6 +240,7 @@ void AppController::finishRestore(QNetworkReply *reply)
     if (status >= 200 && status < 300)
     {
         setAuthState(true);
+        refreshConversations();
         startRealtime();
         return;
     }
@@ -280,6 +295,7 @@ void AppController::finishRefresh(QNetworkReply *reply)
             settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
             saveSettings();
             setAuthState(true);
+            refreshConversations();
             startRealtime();
             return;
         }
@@ -310,8 +326,83 @@ void AppController::logout()
     settings_.remove(QStringLiteral("auth/user_qq"));
     saveSettings();
     userQq_.clear();
+    conversations_.clear();
+    activeTarget_.clear();
+    activeConversationName_.clear();
+    activeConversationType_.clear();
     needsSetup_ = false;
+    emit conversationsChanged();
     setAuthState(false, QStringLiteral("已退出登录"));
+}
+
+void AppController::refreshConversations()
+{
+    if (!loggedIn_ || accessToken_.isEmpty() || conversationsLoading_)
+        return;
+    conversationsLoading_ = true;
+    conversationsError_.clear();
+    emit conversationsChanged();
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/conversations")));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        conversationsLoading_ = false;
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
+        {
+            conversationsError_ = QStringLiteral("会话加载失败（%1）").arg(status);
+            emit conversationsChanged();
+            return;
+        }
+        conversations_.clear();
+        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+        for (const QJsonValue &value : rows)
+        {
+            const QJsonObject row = value.toObject();
+            QVariantMap item;
+            item[QStringLiteral("target_id")] = row.value(QStringLiteral("target_id")).toString();
+            item[QStringLiteral("name")] = row.value(QStringLiteral("name")).toString(row.value(QStringLiteral("target_id")).toString());
+            item[QStringLiteral("type")] = row.value(QStringLiteral("type")).toString(QStringLiteral("private"));
+            item[QStringLiteral("last_message")] = row.value(QStringLiteral("last_message")).toString();
+            item[QStringLiteral("updated_at")] = row.value(QStringLiteral("updated_at")).toString();
+            item[QStringLiteral("unread")] = row.value(QStringLiteral("unread")).toInt();
+            item[QStringLiteral("member_count")] = row.value(QStringLiteral("member_count")).toInt();
+            conversations_.append(item);
+        }
+        if (activeTarget_.isEmpty() && !conversations_.isEmpty())
+        {
+            const QVariantMap first = conversations_.first().toMap();
+            activeTarget_ = first.value(QStringLiteral("target_id")).toString();
+            activeConversationName_ = first.value(QStringLiteral("name")).toString();
+            activeConversationType_ = first.value(QStringLiteral("type")).toString();
+            emit activeConversationChanged();
+        }
+        conversationsError_.clear();
+        emit conversationsChanged();
+    });
+}
+
+void AppController::selectConversation(const QString &target)
+{
+    if (target.isEmpty())
+        return;
+    activeTarget_ = target;
+    activeConversationName_.clear();
+    activeConversationType_.clear();
+    for (const QVariant &value : conversations_)
+    {
+        const QVariantMap row = value.toMap();
+        if (row.value(QStringLiteral("target_id")).toString() == target)
+        {
+            activeConversationName_ = row.value(QStringLiteral("name")).toString();
+            activeConversationType_ = row.value(QStringLiteral("type")).toString();
+            break;
+        }
+    }
+    emit activeConversationChanged();
 }
 
 QString AppController::eventBase() const

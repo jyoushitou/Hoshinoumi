@@ -16,11 +16,11 @@ Rectangle {
             RowLayout {
                 anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 16; spacing: 9
                 Rectangle { width: 34; height: 34; radius: 10; color: "#dbeafe"
-                    Text { anchors.centerIn: parent; text: pane.agentMode ? "A" : "友"; color: "#1d4ed8"; font.pixelSize: 13; font.bold: true } }
+                    Text { anchors.centerIn: parent; text: pane.agentMode ? "A" : String(clientApp.activeConversationName || "友").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 13; font.bold: true } }
                 ColumnLayout { spacing: 2
-                    Text { text: pane.agentMode ? "Agent 运行 #128" : "友利奈绪"; color: "#1e3a5f"; font.pixelSize: 13; font.bold: true }
+                    Text { text: pane.agentMode ? "Agent 运行 #128" : (clientApp.activeConversationName || "友利奈绪"); color: "#1e3a5f"; font.pixelSize: 13; font.bold: true }
                     RowLayout { spacing: 5
-                        Text { text: pane.agentMode ? "本地执行器 · 8 步上限" : "私聊 · 记忆同步"; color: "#8a9bb0"; font.pixelSize: 8 }
+                        Text { text: pane.agentMode ? "本地执行器 · 8 步上限" : (clientApp.activeConversationType === "group" ? "群聊 · 成员" : "私聊 · 记忆同步"); color: "#8a9bb0"; font.pixelSize: 8 }
                         Rectangle { width: 30; height: 14; radius: 7; color: "#eefbf5"; Text { anchors.centerIn: parent; text: "在线"; color: "#168b63"; font.pixelSize: 7 } }
                     }
                 }

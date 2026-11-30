@@ -101,6 +101,45 @@ class AppStub(QObject):
     def authError(self):
         return ""
 
+    @Property("QVariantList", notify=auth_changed)
+    def conversations(self):
+        return [
+            {"target_id": "persona:nao", "name": "友利奈绪", "type": "private", "last_message": "先把 v35.9.35 的会话菜单接上", "updated_at": "2026-11-30 18:20", "unread": 2, "member_count": 0},
+            {"target_id": "h_demo", "name": "摄影部", "type": "group", "last_message": "周末去海边拍吗", "updated_at": "2026-11-29 19:58", "unread": 0, "member_count": 8},
+        ]
+
+    @Property(int, notify=auth_changed)
+    def unreadTotal(self):
+        return 2
+
+    @Property(str, notify=auth_changed)
+    def activeTarget(self):
+        return "persona:nao"
+
+    @Property(str, notify=auth_changed)
+    def activeConversationName(self):
+        return "友利奈绪"
+
+    @Property(str, notify=auth_changed)
+    def activeConversationType(self):
+        return "private"
+
+    @Property(bool, notify=auth_changed)
+    def conversationsLoading(self):
+        return False
+
+    @Property(str, notify=auth_changed)
+    def conversationsError(self):
+        return ""
+
+    @Slot(str)
+    def selectConversation(self, target):
+        pass
+
+    @Slot()
+    def refreshConversations(self):
+        pass
+
     @Property(str, notify=auth_changed)
     def realtimeState(self):
         return "已连接"

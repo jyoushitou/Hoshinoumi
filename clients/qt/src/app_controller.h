@@ -2,6 +2,7 @@
 
 #include <QElapsedTimer>
 #include <QJsonObject>
+#include <QVariantList>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -35,6 +36,13 @@ class AppController final : public QObject
     Q_PROPERTY(QString realtimeState READ realtimeState NOTIFY realtimeChanged)
     Q_PROPERTY(QString lastPush READ lastPush NOTIFY realtimeChanged)
     Q_PROPERTY(QString secretBackend READ secretBackend CONSTANT)
+    Q_PROPERTY(QVariantList conversations READ conversations NOTIFY conversationsChanged)
+    Q_PROPERTY(int unreadTotal READ unreadTotal NOTIFY conversationsChanged)
+    Q_PROPERTY(QString activeTarget READ activeTarget NOTIFY activeConversationChanged)
+    Q_PROPERTY(QString activeConversationName READ activeConversationName NOTIFY activeConversationChanged)
+    Q_PROPERTY(QString activeConversationType READ activeConversationType NOTIFY activeConversationChanged)
+    Q_PROPERTY(bool conversationsLoading READ conversationsLoading NOTIFY conversationsChanged)
+    Q_PROPERTY(QString conversationsError READ conversationsError NOTIFY conversationsChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -58,6 +66,13 @@ public:
     QString realtimeState() const;
     QString lastPush() const;
     QString secretBackend() const;
+    QVariantList conversations() const;
+    int unreadTotal() const;
+    QString activeTarget() const;
+    QString activeConversationName() const;
+    QString activeConversationType() const;
+    bool conversationsLoading() const;
+    QString conversationsError() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -69,6 +84,8 @@ public slots:
     Q_INVOKABLE void startRealtime();
     Q_INVOKABLE void stopRealtime();
     Q_INVOKABLE void clearPush();
+    Q_INVOKABLE void refreshConversations();
+    Q_INVOKABLE void selectConversation(const QString &target);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -82,6 +99,8 @@ signals:
     void capabilitiesChanged();
     void authChanged();
     void realtimeChanged();
+    void conversationsChanged();
+    void activeConversationChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -136,4 +155,10 @@ private:
     bool deliveryBusy_ = false;
     QString realtimeState_ = QStringLiteral("未连接");
     QString lastPush_;
+    QVariantList conversations_;
+    QString activeTarget_;
+    QString activeConversationName_;
+    QString activeConversationType_;
+    bool conversationsLoading_ = false;
+    QString conversationsError_;
 };

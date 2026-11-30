@@ -70,34 +70,64 @@ Rectangle {
         }
 
         Repeater {
-            model: [
-                { name: "友利奈绪", preview: "先把 v35.9.35 的会话菜单接上", time: "18:20", unread: "2", glyph: "友", active: false },
-                { name: "代码模式", preview: "独立会话 · 记忆共享", time: "17:54", unread: "", glyph: "具", active: false },
-                { name: "星之海学园", preview: "[图片] 晚上的教室", time: "昨天", unread: "5", glyph: "星", active: false },
-                { name: "摄影部", preview: "周末去海边拍吗", time: "昨天", unread: "", glyph: "摄", active: false },
-                { name: "NapCat 测试群", preview: "消息同步测试", time: "11/25", unread: "", glyph: "测", active: false }
-            ]
-            Item {
+            model: clientApp.conversations
+            delegate: Item {
                 Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.fillWidth: true; height: 45
-                Rectangle { anchors.fill: parent; radius: 9; color: hover.hovered ? "#eef4ff" : "transparent"
+                Rectangle {
+                    anchors.fill: parent; radius: 9
+                    color: clientApp.activeTarget === modelData.target_id ? "#eef4ff" : (hover.hovered ? "#f8fbff" : "transparent")
                     RowLayout { anchors.fill: parent; anchors.margins: 7; spacing: 8
-                        Rectangle { width: 30; height: 30; radius: 9; color: modelData.glyph === "友" ? "#dbeafe" : "#eef4ff"
-                            Text { anchors.centerIn: parent; text: modelData.glyph; color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
+                        Rectangle {
+                            width: 30; height: 30; radius: 9
+                            color: modelData.type === "group" ? "#eef4ff" : "#dbeafe"
+                            Text {
+                                anchors.centerIn: parent
+                                text: String(modelData.name || "?").slice(0, 1)
+                                color: "#1d4ed8"; font.pixelSize: 11; font.bold: true
+                            }
                         }
                         ColumnLayout { spacing: 1; Layout.fillWidth: true
-                            Text { text: modelData.name; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true }
-                            Text { text: modelData.preview; color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text {
+                                text: String(modelData.name || modelData.target_id)
+                                color: "#1e3a5f"; font.pixelSize: 10; font.bold: true
+                                elide: Text.ElideRight; Layout.fillWidth: true
+                            }
+                            Text {
+                                text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊"))
+                                color: "#8a9bb0"; font.pixelSize: 8
+                                elide: Text.ElideRight; Layout.fillWidth: true
+                            }
                         }
                         ColumnLayout { spacing: 2
-                            Text { text: modelData.time; color: "#9aabc0"; font.pixelSize: 7 }
-                            Rectangle { visible: modelData.unread !== ""; width: 15; height: 14; radius: 7; color: "#2563eb"
-                                Text { anchors.centerIn: parent; text: modelData.unread; color: "#ffffff"; font.pixelSize: 7; font.bold: true }
+                            Text { text: String(modelData.updated_at || "").slice(11, 16); color: "#9aabc0"; font.pixelSize: 7 }
+                            Rectangle {
+                                visible: Number(modelData.unread || 0) > 0
+                                width: 15; height: 14; radius: 7; color: "#2563eb"
+                                Text { anchors.centerIn: parent; text: String(modelData.unread); color: "#ffffff"; font.pixelSize: 7; font.bold: true }
                             }
                         }
                     }
                     HoverHandler { id: hover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: clientApp.selectConversation(String(modelData.target_id))
+                    }
                 }
             }
+        }
+        Text {
+            visible: clientApp.conversationsLoading
+            Layout.alignment: Qt.AlignHCenter
+            text: "加载会话…"; color: "#9aabc0"; font.pixelSize: 8
+            Layout.topMargin: 6
+        }
+        Text {
+            visible: !clientApp.conversationsLoading && clientApp.conversations.length === 0
+            Layout.alignment: Qt.AlignHCenter
+            text: clientApp.conversationsError.length ? clientApp.conversationsError : "暂无会话"
+            color: clientApp.conversationsError.length ? "#b91c1c" : "#9aabc0"
+            font.pixelSize: 8; Layout.topMargin: 6
         }
 
         Item { Layout.fillHeight: true }
