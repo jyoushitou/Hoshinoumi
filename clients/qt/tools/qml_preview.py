@@ -180,6 +180,18 @@ class AppStub(QObject):
     def mediaNotice(self):
         return ""
 
+    @Property("QVariantList", notify=auth_changed)
+    def searchResults(self):
+        return []
+
+    @Slot(str)
+    def searchMessages(self, query):
+        pass
+
+    @Slot()
+    def clearSearch(self):
+        pass
+
     @Slot(str, str)
     def downloadMedia(self, data_url, kind):
         pass

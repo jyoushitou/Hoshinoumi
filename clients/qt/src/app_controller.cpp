@@ -25,7 +25,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.6";
+constexpr auto kAppVersion = "35.11.1.7";
 }
 
 AppController::AppController(QObject *parent)
@@ -133,6 +133,7 @@ QString AppController::sendError() const { return sendError_; }
 QString AppController::recallError() const { return recallError_; }
 QString AppController::mediaError() const { return mediaError_; }
 QString AppController::mediaNotice() const { return mediaNotice_; }
+QVariantList AppController::searchResults() const { return searchResults_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -352,6 +353,8 @@ void AppController::logout()
     activeConversationType_.clear();
     activeMemberCount_ = 0;
     messages_.clear();
+    searchResults_.clear();
+    emit searchResultsChanged();
     recallError_.clear();
     mediaError_.clear();
     hasMoreHistory_ = false;
@@ -411,6 +414,7 @@ void AppController::selectConversation(const QString &target)
     if (target.isEmpty())
         return;
     activeTarget_ = target;
+    clearSearch();
     activeConversationName_.clear();
     activeConversationType_.clear();
     activeMemberCount_ = 0;
@@ -435,6 +439,8 @@ void AppController::loadHistory(const QString &target, bool older)
         return;
     messagesLoading_ = true;
     historyError_.clear();
+    searchResults_.clear();
+    emit searchResultsChanged();
     emit messagesChanged();
     QUrl url(backendBase_ + QStringLiteral("/api/history"));
     QUrlQuery query;
@@ -799,6 +805,39 @@ void AppController::sendText(const QString &text)
         emit messagesChanged();
         emit sendStateChanged();
     });
+}
+
+void AppController::searchMessages(const QString &query)
+{
+    searchResults_.clear();
+    const QString needle = query.trimmed();
+    if (!needle.isEmpty())
+    {
+        for (const QVariant &value : messages_)
+        {
+            const QVariantMap message = value.toMap();
+            const QString content = message.value(QStringLiteral("content")).toString();
+            if (!content.contains(needle, Qt::CaseInsensitive))
+                continue;
+            QVariantMap row;
+            row[QStringLiteral("id")] = message.value(QStringLiteral("id"));
+            row[QStringLiteral("role")] = message.value(QStringLiteral("role"));
+            row[QStringLiteral("content")] = content;
+            row[QStringLiteral("created_at")] = message.value(QStringLiteral("created_at"));
+            searchResults_.append(row);
+            if (searchResults_.size() >= 50)
+                break;
+        }
+    }
+    emit searchResultsChanged();
+}
+
+void AppController::clearSearch()
+{
+    if (searchResults_.isEmpty())
+        return;
+    searchResults_.clear();
+    emit searchResultsChanged();
 }
 
 QString AppController::eventBase() const

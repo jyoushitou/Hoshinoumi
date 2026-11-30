@@ -7,6 +7,7 @@ import QtMultimedia
 Rectangle {
     id: pane
     property bool agentMode: false
+    property bool searchOpen: false
     color: "#ffffff"
 
     function sendCurrent() {
@@ -43,10 +44,83 @@ Rectangle {
                         Text { text: "Agent"; color: pane.agentMode ? "#2563eb" : "#607795"; font.pixelSize: 8; font.bold: pane.agentMode }
                     }
                 }
-                Rectangle { width: 82; height: 27; radius: 8; color: "#ffffff"; border.color: "#e3ebf7"
+                Rectangle {
+                    width: 82; height: 27; radius: 8; color: "#ffffff"; border.color: "#e3ebf7"
                     Text { anchors.centerIn: parent; text: "? 搜索当前"; color: "#607795"; font.pixelSize: 8 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { pane.searchOpen = !pane.searchOpen; if (pane.searchOpen) searchField.forceActiveFocus() } }
                 }
                 Text { text: "..."; color: "#8a9bb0"; font.pixelSize: 11 }
+            }
+        }
+
+        Rectangle {
+            id: searchPanel
+            visible: pane.searchOpen
+            Layout.fillWidth: true
+            height: 148
+            color: "#f8fbff"
+            border.color: "#dbe8ff"
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 6
+                RowLayout {
+                    spacing: 6
+                    TextField {
+                        id: searchField
+                        Layout.fillWidth: true
+                        height: 30
+                        placeholderText: "搜索当前会话消息"
+                        font.pixelSize: 9
+                        color: "#314a65"
+                        selectByMouse: true
+                        onTextChanged: clientApp.searchMessages(text)
+                        background: Rectangle { radius: 7; color: "#ffffff"; border.color: searchField.activeFocus ? "#93b7fa" : "#dbe8ff" }
+                    }
+                    Rectangle {
+                        width: 22; height: 24; radius: 5; color: "transparent"
+                        Text { anchors.centerIn: parent; text: "×"; color: "#8a9bb0"; font.pixelSize: 15 }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { pane.searchOpen = false; clientApp.clearSearch() } }
+                    }
+                }
+                Text {
+                    visible: searchField.text.length === 0
+                    text: "输入关键词搜索最近加载的消息"
+                    color: "#9aabc0"; font.pixelSize: 8
+                }
+                ListView {
+                    id: searchResultList
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: clientApp.searchResults
+                    delegate: Rectangle {
+                        width: searchResultList.width
+                        height: 30
+                        color: resultHover.hovered ? "#eef4ff" : "transparent"
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 4; spacing: 6
+                            Text { text: modelData.role === "user" ? "你" : "友"; color: "#2563eb"; font.pixelSize: 8; font.bold: true }
+                            Text { text: String(modelData.content || "").replace(/\n/g, " "); color: "#405872"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { text: String(modelData.created_at || "").slice(11, 16); color: "#a2b2c6"; font.pixelSize: 7 }
+                        }
+                        HoverHandler { id: resultHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const wanted = String(modelData.id)
+                                for (let i = 0; i < clientApp.messages.length; i++) {
+                                    if (String(clientApp.messages[i].id) === wanted) {
+                                        messageList.positionViewAtIndex(i, ListView.Center)
+                                        break
+                                    }
+                                }
+                                pane.searchOpen = false
+                            }
+                        }
+                    }
+                }
             }
         }
 

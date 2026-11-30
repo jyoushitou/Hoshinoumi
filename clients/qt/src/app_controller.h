@@ -53,6 +53,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString recallError READ recallError NOTIFY messagesChanged)
     Q_PROPERTY(QString mediaError READ mediaError NOTIFY sendStateChanged)
     Q_PROPERTY(QString mediaNotice READ mediaNotice NOTIFY mediaNoticeChanged)
+    Q_PROPERTY(QVariantList searchResults READ searchResults NOTIFY searchResultsChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -93,6 +94,7 @@ public:
     QString recallError() const;
     QString mediaError() const;
     QString mediaNotice() const;
+    QVariantList searchResults() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -114,6 +116,8 @@ public slots:
     Q_INVOKABLE void downloadMedia(const QString &dataUrl, const QString &kind);
     Q_INVOKABLE void openMedia(const QString &dataUrl, const QString &kind);
     Q_INVOKABLE void shareMedia(const QString &dataUrl, const QString &kind);
+    Q_INVOKABLE void searchMessages(const QString &query);
+    Q_INVOKABLE void clearSearch();
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -132,6 +136,7 @@ signals:
     void messagesChanged();
     void sendStateChanged();
     void mediaNoticeChanged();
+    void searchResultsChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -210,4 +215,5 @@ private:
     QString mediaError_;
     QString mediaNotice_;
     QTimer mediaNoticeTimer_;
+    QVariantList searchResults_;
 };
