@@ -1133,7 +1133,35 @@ void AppController::readEventStream()
     {
         const QByteArray block = streamBuffer_.left(boundary);
         streamBuffer_.remove(0, boundary + 2);
-        if (block.contains("event: refresh"))
+        if (block.contains("event: chat_delta"))
+        {
+            const int dataAt = block.indexOf("data:");
+            if (dataAt >= 0)
+            {
+                const QString payload = block.mid(dataAt + 5).trimmed();
+                const QJsonObject data = QJsonDocument::fromJson(payload.toUtf8()).object();
+                if (!data.isEmpty() && streamJob_.isEmpty())
+                {
+                    // fallback: ignore delta if no active job
+                }
+                else if (!data.isEmpty())
+                {
+                    const QString job = data.value(QStringLiteral("job_id")).toString();
+                    for (int i = 0; i < messages_.size(); ++i)
+                    {
+                        QVariantMap item = messages_.at(i).toMap();
+                        if (item.value(QStringLiteral("id")).toString() == QStringLiteral("stream-") + job)
+                        {
+                            item[QStringLiteral("content")] = data.value(QStringLiteral("text")).toString();
+                            messages_[i] = item;
+                            emit messagesChanged();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        else if (block.contains("event: refresh"))
         {
             refreshConversations();
             if (!activeTarget_.isEmpty())

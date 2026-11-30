@@ -28,10 +28,19 @@ async def _run(job_id, message, target_id, user_id):
             return
         # 传输层分段：先按固定大小推送；模型层后续换 token 流时接口不变
         job["text"] = ""
+        from ..delivery import hub
         for i in range(0, len(reply), 8):
             job["text"] += reply[i:i + 8]
             job["updated"] = time.time()
+            try:
+                hub.notify_chat_delta(user_id, job_id, job["text"], False)
+            except Exception:
+                pass
             await asyncio.sleep(0.018)
+        try:
+            hub.notify_chat_delta(user_id, job_id, reply, True)
+        except Exception:
+            pass
         repo_conversation.append(user_id=user_id, target_id=target_id, content=message,
                                  role="user", channel="web", thread_id=f"web:private:{target_id}")
         repo_conversation.append(user_id=user_id, target_id=target_id, content=reply,

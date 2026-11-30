@@ -52,8 +52,8 @@ def fanout_text(user_id, target_id, text, channel="private", message_id=None):
         )
         endpoint_ids.append(int(ep["id"]))
     try:
-        from . import events
-        events.publish(endpoint_ids)
+        from . import runtime
+        runtime.publish(user_id, "messages")
     except Exception:
         pass
     return n
@@ -65,8 +65,18 @@ def notify_refresh(user_id):
     if not endpoints:
         return 0
     try:
-        from . import events
-        events.publish([int(ep["id"]) for ep in endpoints], "refresh")
+        from . import runtime
+        runtime.publish(user_id, "refresh")
     except Exception:
         return 0
     return len(endpoints)
+
+
+def notify_chat_delta(user_id, job_id, text, done=False):
+    """把聊天增量推给该用户所有 SSE 连接；不落 outbox。"""
+    try:
+        from . import runtime
+        runtime.publish(user_id, "chat_delta",
+                        {"job_id": str(job_id), "text": text, "done": bool(done)})
+    except Exception:
+        pass

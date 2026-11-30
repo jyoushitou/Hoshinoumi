@@ -6,7 +6,7 @@ import hmac
 
 from aiohttp import web
 
-from ..delivery import events, hub
+from ..delivery import hub, runtime
 from ..infra import repo_delivery, tenant
 
 
@@ -30,17 +30,20 @@ async def handle_events(request):
     })
     await response.prepare(request)
     await response.write(b"event: ready\ndata: {}\n\n")
-    queue = events.subscribe(endpoint_id)
+    queue = runtime.subscribe(row.get("user_id") or tenant.owner_id())
     try:
         while True:
             try:
-                kind = await asyncio.wait_for(queue.get(), timeout=20)
+                item = await asyncio.wait_for(queue.get(), timeout=20)
             except asyncio.TimeoutError:
                 await response.write(b": ping\n\n")
             else:
-                await response.write(("event: " + str(kind) + "\ndata: {}\n\n").encode())
+                import json
+                kind = str(item.get("event") or "messages")
+                data = json.dumps(item.get("data") or {}, ensure_ascii=False)
+                await response.write(("event: " + kind + "\ndata: " + data + "\n\n").encode())
     except (asyncio.CancelledError, ConnectionResetError, ConnectionAbortedError):
         pass
     finally:
-        events.unsubscribe(endpoint_id, queue)
+        runtime.unsubscribe(row.get("user_id") or tenant.owner_id(), queue)
     return response
