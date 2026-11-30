@@ -274,7 +274,7 @@ namespace Gateway
             if (method == "POST")
             {
                 static const char* kExact[] = {
-                    "/api/chat", "/api/command", "/api/topic", "/api/read",
+                    "/api/chat", "/api/chat/stream", "/api/command", "/api/topic", "/api/read",
                     "/api/persona/import", "/api/persona/activate",
                     "/api/savings/init", "/api/savings/entries", "/api/savings/import", "/api/savings/fixed", "/api/savings/funds/buy", "/api/savings/snapshots",
                     "/api/weekly-plan", "/api/weekly-plan/import", "/api/plan", "/api/plan/import",
@@ -289,6 +289,7 @@ namespace Gateway
                 }
                 return (StartsWith(path, "/api/messages/") && EndsWith(path, "/recall")) ||
                        (StartsWith(path, "/api/tools/") && EndsWith(path, "/call")) ||
+                       (StartsWith(path, "/api/chat/stream/")) ||
                        (StartsWith(path, "/api/endpoints/") && EndsWith(path, "/ack")) ||
                        (StartsWith(path, "/api/reminders/") && EndsWith(path, "/ack")) ||
                        (StartsWith(path, "/api/cron/") && EndsWith(path, "/run")) ||
@@ -537,6 +538,14 @@ namespace Gateway
                 return;
             }
             Proxy(session, url, "/internal/chat/mode", url.method == "GET" ? "GET" : "POST", owner);
+            return;
+        }
+        if (url.target.rfind("/api/chat/stream", 0) == 0)
+        {
+            if (url.method == "POST")
+                Proxy(session, url, "/internal/chat/stream", "POST", owner);
+            else
+                Proxy(session, url, url.target, "GET", owner);
             return;
         }
         if (url.target.rfind("/api/chat", 0) == 0)

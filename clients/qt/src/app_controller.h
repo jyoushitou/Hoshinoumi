@@ -163,6 +163,7 @@ private:
     static QString resolveSettingsFile();
     void loadHistory(const QString &target, bool older = false);
     void markConversationRead(const QString &target, int lastReadId);
+    void pollStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
     QString readDataUrl(const QUrl &fileUrl, const QString &kind);
     QString saveMediaFile(const QString &dataUrl, const QString &kind);
@@ -223,6 +224,9 @@ private:
     int lastSeq_ = 0;
     bool sending_ = false;
     QString sendError_;
+    QTimer streamPollTimer_;
+    QString streamJob_;
+    QString streamUserLocalId_;
     QString recallError_;
     QString mediaError_;
     QString mediaNotice_;

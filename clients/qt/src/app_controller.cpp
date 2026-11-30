@@ -56,6 +56,9 @@ AppController::AppController(QObject *parent)
     streamRetry_.setSingleShot(true);
     connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
 
+    streamPollTimer_.setInterval(150);
+    connect(&streamPollTimer_, &QTimer::timeout, this, &AppController::pollStream);
+
     mediaNoticeTimer_.setSingleShot(true);
     connect(&mediaNoticeTimer_, &QTimer::timeout, this, [this]() {
         mediaNotice_.clear();
@@ -516,6 +519,45 @@ void AppController::loadOlderHistory()
         loadHistory(activeTarget_, true);
 }
 
+void AppController::pollStream()
+{
+    if (streamJob_.isEmpty())
+    {
+        streamPollTimer_.stop();
+        return;
+    }
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat/stream/%1").arg(streamJob_)));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        const QString text = root.value(QStringLiteral("text")).toString();
+        for (int i = 0; i < messages_.size(); ++i)
+        {
+            QVariantMap item = messages_.at(i).toMap();
+            if (item.value(QStringLiteral("id")).toString() == QStringLiteral("stream-") + streamJob_)
+            {
+                item[QStringLiteral("content")] = text;
+                messages_[i] = item;
+                break;
+            }
+        }
+        emit messagesChanged();
+        if (!root.value(QStringLiteral("done")).toBool())
+            return;
+        streamPollTimer_.stop();
+        sending_ = false;
+        streamJob_.clear();
+        const QString error = root.value(QStringLiteral("error")).toString();
+        if (!error.isEmpty())
+            sendError_ = error;
+        emit sendStateChanged();
+        loadHistory(activeTarget_);
+    });
+}
+
 void AppController::markConversationRead(const QString &target, int lastReadId)
 {
     if (target.isEmpty() || lastReadId <= 0 || accessToken_.isEmpty())
@@ -776,11 +818,12 @@ void AppController::sendText(const QString &text)
     sendError_.clear();
     emit sendStateChanged();
 
+    streamUserLocalId_ = localId;
     QJsonObject body;
     body[QStringLiteral("target_id")] = activeTarget_;
     body[QStringLiteral("message")] = content;
     body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat")));
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat/stream")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -788,28 +831,36 @@ void AppController::sendText(const QString &text)
     connect(reply, &QNetworkReply::finished, this, [this, reply, localId]() {
         reply->deleteLater();
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        sending_ = false;
-        if (status >= 200 && status < 300)
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        streamJob_ = root.value(QStringLiteral("job_id")).toString();
+        if (status < 200 || status >= 300 || streamJob_.isEmpty())
         {
-            sendError_.clear();
+            sending_ = false;
+            for (int i = 0; i < messages_.size(); ++i)
+            {
+                QVariantMap item = messages_.at(i).toMap();
+                if (item.value(QStringLiteral("id")).toString() == localId)
+                {
+                    item[QStringLiteral("pending")] = false;
+                    item[QStringLiteral("failed")] = true;
+                    messages_[i] = item;
+                    break;
+                }
+            }
+            sendError_ = QStringLiteral("流式发送失败（%1）").arg(status);
+            emit messagesChanged();
             emit sendStateChanged();
-            loadHistory(activeTarget_);
             return;
         }
-        for (int i = 0; i < messages_.size(); ++i)
-        {
-            QVariantMap item = messages_.at(i).toMap();
-            if (item.value(QStringLiteral("id")).toString() == localId)
-            {
-                item[QStringLiteral("pending")] = false;
-                item[QStringLiteral("failed")] = true;
-                messages_[i] = item;
-                break;
-            }
-        }
-        sendError_ = QStringLiteral("发送失败（%1）").arg(status);
+        QVariantMap partial;
+        partial[QStringLiteral("id")] = QStringLiteral("stream-") + streamJob_;
+        partial[QStringLiteral("role")] = QStringLiteral("assistant");
+        partial[QStringLiteral("content")] = QString();
+        partial[QStringLiteral("created_at")] = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+        partial[QStringLiteral("pending")] = true;
+        messages_.append(partial);
         emit messagesChanged();
-        emit sendStateChanged();
+        streamPollTimer_.start();
     });
 }
 
