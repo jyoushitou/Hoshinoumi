@@ -48,6 +48,8 @@ class AppController final : public QObject
     Q_PROPERTY(bool messagesLoading READ messagesLoading NOTIFY messagesChanged)
     Q_PROPERTY(QString historyError READ historyError NOTIFY messagesChanged)
     Q_PROPERTY(bool hasMoreHistory READ hasMoreHistory NOTIFY messagesChanged)
+    Q_PROPERTY(bool sending READ sending NOTIFY sendStateChanged)
+    Q_PROPERTY(QString sendError READ sendError NOTIFY sendStateChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -83,6 +85,8 @@ public:
     bool messagesLoading() const;
     QString historyError() const;
     bool hasMoreHistory() const;
+    bool sending() const;
+    QString sendError() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -97,6 +101,7 @@ public slots:
     Q_INVOKABLE void refreshConversations();
     Q_INVOKABLE void selectConversation(const QString &target);
     Q_INVOKABLE void loadOlderHistory();
+    Q_INVOKABLE void sendText(const QString &text);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -113,6 +118,7 @@ signals:
     void conversationsChanged();
     void activeConversationChanged();
     void messagesChanged();
+    void sendStateChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
@@ -181,4 +187,6 @@ private:
     bool hasMoreHistory_ = false;
     int oldestMessageId_ = 0;
     int lastSeq_ = 0;
+    bool sending_ = false;
+    QString sendError_;
 };

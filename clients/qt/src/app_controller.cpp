@@ -2,6 +2,7 @@
 #include "secret_store.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -21,7 +22,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.2";
+constexpr auto kAppVersion = "35.11.1.3";
 }
 
 AppController::AppController(QObject *parent)
@@ -118,6 +119,8 @@ QVariantList AppController::messages() const { return messages_; }
 bool AppController::messagesLoading() const { return messagesLoading_; }
 QString AppController::historyError() const { return historyError_; }
 bool AppController::hasMoreHistory() const { return hasMoreHistory_; }
+bool AppController::sending() const { return sending_; }
+QString AppController::sendError() const { return sendError_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -480,6 +483,71 @@ void AppController::loadOlderHistory()
 {
     if (!activeTarget_.isEmpty() && hasMoreHistory_)
         loadHistory(activeTarget_, true);
+}
+
+void AppController::sendText(const QString &text)
+{
+    const QString content = text.trimmed();
+    if (content.isEmpty())
+        return;
+    if (activeTarget_.isEmpty())
+    {
+        sendError_ = QStringLiteral("请先选择会话");
+        emit sendStateChanged();
+        return;
+    }
+    if (sending_)
+        return;
+
+    const QString localId = QStringLiteral("local-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QVariantMap optimistic;
+    optimistic[QStringLiteral("id")] = localId;
+    optimistic[QStringLiteral("role")] = QStringLiteral("user");
+    optimistic[QStringLiteral("content")] = content;
+    optimistic[QStringLiteral("created_at")] = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+    optimistic[QStringLiteral("pending")] = true;
+    messages_.append(optimistic);
+    emit messagesChanged();
+
+    sending_ = true;
+    sendError_.clear();
+    emit sendStateChanged();
+
+    QJsonObject body;
+    body[QStringLiteral("target_id")] = activeTarget_;
+    body[QStringLiteral("message")] = content;
+    body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, localId]() {
+        reply->deleteLater();
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        sending_ = false;
+        if (status >= 200 && status < 300)
+        {
+            sendError_.clear();
+            emit sendStateChanged();
+            loadHistory(activeTarget_);
+            return;
+        }
+        for (int i = 0; i < messages_.size(); ++i)
+        {
+            QVariantMap item = messages_.at(i).toMap();
+            if (item.value(QStringLiteral("id")).toString() == localId)
+            {
+                item[QStringLiteral("pending")] = false;
+                item[QStringLiteral("failed")] = true;
+                messages_[i] = item;
+                break;
+            }
+        }
+        sendError_ = QStringLiteral("发送失败（%1）").arg(status);
+        emit messagesChanged();
+        emit sendStateChanged();
+    });
 }
 
 QString AppController::eventBase() const

@@ -160,6 +160,18 @@ class AppStub(QObject):
     def loadOlderHistory(self):
         pass
 
+    @Property(bool, notify=auth_changed)
+    def sending(self):
+        return False
+
+    @Property(str, notify=auth_changed)
+    def sendError(self):
+        return ""
+
+    @Slot(str)
+    def sendText(self, text):
+        pass
+
     @Slot(str)
     def selectConversation(self, target):
         pass

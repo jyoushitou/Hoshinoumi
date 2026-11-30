@@ -1,10 +1,19 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Rectangle {
     id: pane
     property bool agentMode: false
     color: "#ffffff"
+
+    function sendCurrent() {
+        if (clientApp.sending) return
+        const text = composer.text.trim()
+        if (!text) return
+        composer.text = ""
+        clientApp.sendText(text)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -110,7 +119,7 @@ Rectangle {
                                 }
                             }
                             Text {
-                                text: String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : "")
+                                text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
                                 color: "#a2b2c6"; font.pixelSize: 7
                                 anchors.right: modelData.role === "user" ? parent.right : undefined
                             }
@@ -149,13 +158,33 @@ Rectangle {
                 Item { Layout.fillWidth: true }
                 Text { text: "Ctrl+Enter 发送"; color: "#a2b2c6"; font.pixelSize: 7 }
             }
-            Rectangle {
-                Layout.fillWidth: true; height: 44; radius: 11
-                color: "#f8fbff"; border.color: "#dbe8ff"
-                RowLayout { anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 7; spacing: 8
-                    Text { text: pane.agentMode ? "给 Agent 下指令，或 @工具…" : "和奈绪说点什么…"; color: "#a2b2c6"; font.pixelSize: 10; Layout.fillWidth: true }
-                    Rectangle { width: 48; height: 30; radius: 8; color: "#2563eb"; Text { anchors.centerIn: parent; text: "发送"; color: "#ffffff"; font.pixelSize: 9; font.bold: true } }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                TextField {
+                    id: composer
+                    Layout.fillWidth: true
+                    height: 42
+                    placeholderText: pane.agentMode ? "给 Agent 下指令，或 @工具…" : "和奈绪说点什么…"
+                    font.pixelSize: 10
+                    color: "#314a65"
+                    selectByMouse: true
+                    onAccepted: pane.sendCurrent()
+                    background: Rectangle {
+                        radius: 10; color: "#f8fbff"; border.color: composer.activeFocus ? "#93b7fa" : "#dbe8ff"
+                    }
                 }
+                Rectangle {
+                    width: 48; height: 34; radius: 8
+                    color: clientApp.sending ? "#93b7fa" : "#2563eb"
+                    Text { anchors.centerIn: parent; text: clientApp.sending ? "…" : "发送"; color: "#ffffff"; font.pixelSize: 9; font.bold: true }
+                    MouseArea { anchors.fill: parent; enabled: !clientApp.sending; cursorShape: Qt.PointingHandCursor; onClicked: pane.sendCurrent() }
+                }
+            }
+            Text {
+                visible: clientApp.sendError.length > 0
+                text: clientApp.sendError
+                color: "#b91c1c"; font.pixelSize: 8
             }
             RowLayout { spacing: 10
                 Text { text: "+ 附件"; color: "#8a9bb0"; font.pixelSize: 8 }

@@ -41,11 +41,19 @@ int main(int argc, char *argv[])
     if (loginAt >= 0 && loginAt + 2 < args.size())
         controller.login(args.at(loginAt + 1), args.at(loginAt + 2));
 
+    const int sendAt = args.indexOf(QStringLiteral("--send-smoke"));
+    if (sendAt >= 0 && sendAt + 1 < args.size())
+    {
+        const QString text = args.at(sendAt + 1);
+        QTimer::singleShot(1600, &app, [&controller, text]() { controller.sendText(text); });
+    }
+
     const int shotAt = args.indexOf(QStringLiteral("--screenshot"));
     if (shotAt >= 0 && shotAt + 1 < args.size())
     {
         const QString path = args.at(shotAt + 1);
-        QTimer::singleShot(2500, &app, [window, path, &app]() {
+        const int delayMs = args.contains(QStringLiteral("--send-smoke")) ? 5000 : 2500;
+        QTimer::singleShot(delayMs, &app, [window, path, &app]() {
             if (window)
                 window->grabWindow().save(path);
             app.quit();
