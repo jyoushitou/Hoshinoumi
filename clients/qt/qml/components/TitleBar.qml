@@ -56,6 +56,16 @@ Rectangle {
         Text { text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
         Text { text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
 
+        Rectangle {
+            visible: clientApp.loggedIn
+            width: 54; height: 20; radius: 6
+            color: logoutHover.hovered ? "#fff5f5" : "#f8fbff"
+            border.color: logoutHover.hovered ? "#fecaca" : "#e3ebf7"
+            Text { anchors.centerIn: parent; text: "退出"; color: logoutHover.hovered ? "#b91c1c" : "#8a9bb0"; font.pixelSize: 8 }
+            HoverHandler { id: logoutHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.logout() }
+        }
+
         Item {
             id: controls
             width: 90; height: 34

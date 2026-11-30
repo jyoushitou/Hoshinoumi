@@ -6,10 +6,12 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QHostInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QUrlQuery>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QUuid>
@@ -18,7 +20,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.0.1";
+constexpr auto kAppVersion = "35.11.0.4";
 }
 
 AppController::AppController(QObject *parent)
@@ -38,11 +40,19 @@ AppController::AppController(QObject *parent)
     }
     backendBase_ = normalizedBase(settings_.value(QStringLiteral("client/backend_base")).toString(QString::fromLatin1(kDefaultBackend)));
 
+    endpointId_ = settings_.value(QStringLiteral("realtime/endpoint_id")).toInt();
+    endpointToken_ = settings_.value(QStringLiteral("realtime/endpoint_token")).toString();
+    afterId_ = settings_.value(QStringLiteral("realtime/after_id")).toInt();
+
     healthTimer_.setInterval(15000);
     connect(&healthTimer_, &QTimer::timeout, this, &AppController::refreshBackend);
     healthTimer_.start();
 
+    streamRetry_.setSingleShot(true);
+    connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
+
     accessToken_ = settings_.value(QStringLiteral("auth/access")).toString();
+    refreshToken_ = settings_.value(QStringLiteral("auth/refresh")).toString();
     userQq_ = settings_.value(QStringLiteral("auth/user_qq")).toString();
 
     QTimer::singleShot(120, this, &AppController::refreshBackend);
@@ -68,7 +78,10 @@ QString AppController::userQq() const { return userQq_; }
 bool AppController::loggedIn() const { return loggedIn_; }
 bool AppController::authBusy() const { return authBusy_; }
 QString AppController::authError() const { return authError_; }
+bool AppController::needsSetup() const { return needsSetup_; }
 QString AppController::settingsPath() const { return settingsFile_; }
+QString AppController::realtimeState() const { return realtimeState_; }
+QString AppController::lastPush() const { return lastPush_; }
 
 void AppController::setBackendBase(const QString &value)
 {
@@ -87,7 +100,7 @@ void AppController::setWindow(QWindow *window)
     window_ = window;
 }
 
-void AppController::login(const QString &user, const QString &password)
+void AppController::login(const QString &user, const QString &password, const QString &setupCode)
 {
     if (authBusy_)
         return;
@@ -112,6 +125,8 @@ void AppController::login(const QString &user, const QString &password)
     body[QStringLiteral("user_id")] = qq;
     body[QStringLiteral("password")] = password;
     body[QStringLiteral("device_id")] = deviceId_;
+    if (!setupCode.trimmed().isEmpty())
+        body[QStringLiteral("setup_code")] = setupCode.trimmed();
 
     QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/login")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
@@ -133,14 +148,18 @@ void AppController::finishLogin(QNetworkReply *reply)
     {
         const QJsonObject data = root.value(QStringLiteral("data")).toObject();
         accessToken_ = data.value(QStringLiteral("access")).toString();
+        refreshToken_ = data.value(QStringLiteral("refresh")).toString();
         userQq_ = data.value(QStringLiteral("user_id")).toString(pendingUser_);
         if (!accessToken_.isEmpty())
         {
             settings_.insert(QStringLiteral("auth/access"), accessToken_);
+            settings_.insert(QStringLiteral("auth/refresh"), refreshToken_);
             settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
             saveSettings();
+            needsSetup_ = false;
             authBusy_ = false;
             setAuthState(true);
+            startRealtime();
             return;
         }
     }
@@ -149,7 +168,12 @@ void AppController::finishLogin(QNetworkReply *reply)
     if (error == QStringLiteral("device_in_use"))
         setAuthState(false, QStringLiteral("该设备已登录其他账号，请先退出当前账号"));
     else if (error == QStringLiteral("password_setup_required"))
-        setAuthState(false, QStringLiteral("该 QQ 还没有密码，请先使用 setup code 设置"));
+    {
+        needsSetup_ = true;
+        setAuthState(false, QStringLiteral("首次登录：请填写 owner 生成的 setup code，并设置至少 8 位密码"));
+    }
+    else if (error == QStringLiteral("password_too_short"))
+        setAuthState(false, QStringLiteral("密码至少 8 位"));
     else if (error == QStringLiteral("device_required"))
         setAuthState(false, QStringLiteral("设备 ID 无效，请重启客户端"));
     else if (status == 401 || error == QStringLiteral("invalid_credentials"))
@@ -184,6 +208,12 @@ void AppController::finishRestore(QNetworkReply *reply)
     if (status >= 200 && status < 300)
     {
         setAuthState(true);
+        startRealtime();
+        return;
+    }
+    if (!refreshToken_.isEmpty())
+    {
+        refreshSession();
         return;
     }
     accessToken_.clear();
@@ -192,8 +222,61 @@ void AppController::finishRestore(QNetworkReply *reply)
     setAuthState(false);
 }
 
+void AppController::refreshSession()
+{
+    if (refreshToken_.isEmpty())
+    {
+        accessToken_.clear();
+        settings_.remove(QStringLiteral("auth/access"));
+        saveSettings();
+        setAuthState(false);
+        return;
+    }
+    authBusy_ = true;
+    emit authChanged();
+    QJsonObject body;
+    body[QStringLiteral("refresh")] = refreshToken_;
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/refresh")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { finishRefresh(reply); });
+}
+
+void AppController::finishRefresh(QNetworkReply *reply)
+{
+    reply->deleteLater();
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+    const QJsonObject data = root.value(QStringLiteral("data")).toObject();
+    authBusy_ = false;
+    if (status >= 200 && status < 300 && root.value(QStringLiteral("ok")).toBool())
+    {
+        accessToken_ = data.value(QStringLiteral("access")).toString();
+        refreshToken_ = data.value(QStringLiteral("refresh")).toString();
+        userQq_ = data.value(QStringLiteral("user_id")).toString(userQq_);
+        if (!accessToken_.isEmpty())
+        {
+            settings_.insert(QStringLiteral("auth/access"), accessToken_);
+            settings_.insert(QStringLiteral("auth/refresh"), refreshToken_);
+            settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
+            saveSettings();
+            setAuthState(true);
+            startRealtime();
+            return;
+        }
+    }
+    accessToken_.clear();
+    refreshToken_.clear();
+    settings_.remove(QStringLiteral("auth/access"));
+    settings_.remove(QStringLiteral("auth/refresh"));
+    saveSettings();
+    setAuthState(false, QStringLiteral("登录已过期，请重新登录"));
+}
+
 void AppController::logout()
 {
+    stopRealtime();
     if (!accessToken_.isEmpty())
     {
         QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/logout")));
@@ -203,11 +286,210 @@ void AppController::logout()
         connect(reply, &QNetworkReply::finished, reply, &QNetworkReply::deleteLater);
     }
     accessToken_.clear();
+    refreshToken_.clear();
     settings_.remove(QStringLiteral("auth/access"));
+    settings_.remove(QStringLiteral("auth/refresh"));
     settings_.remove(QStringLiteral("auth/user_qq"));
     saveSettings();
     userQq_.clear();
+    needsSetup_ = false;
     setAuthState(false, QStringLiteral("已退出登录"));
+}
+
+QString AppController::eventBase() const
+{
+    QUrl url(backendBase_);
+    if (url.port() == 27005)
+        url.setPort(27006);
+    url.setPath(QStringLiteral("/events"));
+    return url.toString();
+}
+
+void AppController::startRealtime()
+{
+    if (!loggedIn_ || accessToken_.isEmpty())
+        return;
+    if (streamReply_)
+        return;
+    if (endpointId_ <= 0 || endpointToken_.isEmpty())
+    {
+        registerEndpoint();
+        return;
+    }
+    openEventStream();
+}
+
+void AppController::stopRealtime()
+{
+    streamRetry_.stop();
+    if (streamReply_)
+    {
+        QNetworkReply *reply = streamReply_;
+        streamReply_ = nullptr;
+        reply->abort();
+        reply->deleteLater();
+    }
+    streamBuffer_.clear();
+    realtimeState_ = QStringLiteral("未连接");
+    emit realtimeChanged();
+}
+
+void AppController::registerEndpoint()
+{
+    if (accessToken_.isEmpty())
+        return;
+    realtimeState_ = QStringLiteral("注册中");
+    emit realtimeChanged();
+    QJsonObject body;
+    body[QStringLiteral("name")] = QStringLiteral("qt-%1-%2").arg(deviceId_.left(8), QUuid::createUuid().toString(QUuid::WithoutBraces).left(4));
+    body[QStringLiteral("kind")] = QStringLiteral("qt");
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/endpoints")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { finishRegister(reply); });
+}
+
+void AppController::finishRegister(QNetworkReply *reply)
+{
+    reply->deleteLater();
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+    const QJsonObject endpoint = root.value(QStringLiteral("endpoint")).toObject();
+    endpointId_ = endpoint.value(QStringLiteral("id")).toInt();
+    endpointToken_ = root.value(QStringLiteral("token")).toString();
+    if (status >= 200 && status < 300 && endpointId_ > 0 && !endpointToken_.isEmpty())
+    {
+        afterId_ = 0;
+        settings_.insert(QStringLiteral("realtime/endpoint_id"), endpointId_);
+        settings_.insert(QStringLiteral("realtime/endpoint_token"), endpointToken_);
+        settings_.insert(QStringLiteral("realtime/after_id"), 0);
+        saveSettings();
+        openEventStream();
+        return;
+    }
+    realtimeState_ = QStringLiteral("实时未连接");
+    emit realtimeChanged();
+    scheduleRealtimeRetry();
+}
+
+void AppController::openEventStream()
+{
+    if (!loggedIn_ || endpointId_ <= 0 || endpointToken_.isEmpty())
+        return;
+    QUrl url(eventBase());
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("endpoint_id"), QString::number(endpointId_));
+    query.addQueryItem(QStringLiteral("endpoint_token"), endpointToken_);
+    url.setQuery(query);
+    QNetworkRequest request(url);
+    request.setRawHeader("Accept", "text/event-stream");
+    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    streamBuffer_.clear();
+    realtimeState_ = QStringLiteral("连接中");
+    emit realtimeChanged();
+    streamReply_ = network_->get(request);
+    connect(streamReply_, &QNetworkReply::readyRead, this, &AppController::readEventStream);
+    connect(streamReply_, &QNetworkReply::finished, this, [this]() {
+        QNetworkReply *reply = streamReply_;
+        streamReply_ = nullptr;
+        if (reply)
+        {
+            reply->deleteLater();
+            const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (status == 401 || status == 403)
+            {
+                endpointId_ = 0;
+                endpointToken_.clear();
+                settings_.remove(QStringLiteral("realtime/endpoint_id"));
+                settings_.remove(QStringLiteral("realtime/endpoint_token"));
+                saveSettings();
+            }
+        }
+        realtimeState_ = QStringLiteral("已断开");
+        emit realtimeChanged();
+        scheduleRealtimeRetry();
+    });
+    realtimeState_ = QStringLiteral("已连接");
+    emit realtimeChanged();
+}
+
+void AppController::readEventStream()
+{
+    if (!streamReply_)
+        return;
+    streamBuffer_.append(streamReply_->readAll());
+    int boundary = streamBuffer_.indexOf("\n\n");
+    while (boundary >= 0)
+    {
+        const QByteArray block = streamBuffer_.left(boundary);
+        streamBuffer_.remove(0, boundary + 2);
+        if (block.contains("event: ready") || block.contains("event: messages"))
+            fetchDelivery();
+        boundary = streamBuffer_.indexOf("\n\n");
+    }
+}
+
+void AppController::fetchDelivery()
+{
+    if (deliveryBusy_ || endpointId_ <= 0 || endpointToken_.isEmpty())
+        return;
+    deliveryBusy_ = true;
+    QUrl url(backendBase_ + QStringLiteral("/api/endpoints/%1/messages").arg(endpointId_));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("after_id"), QString::number(afterId_));
+    query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
+    query.addQueryItem(QStringLiteral("endpoint_token"), endpointToken_);
+    url.setQuery(query);
+    QNetworkRequest request(url);
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { finishDelivery(reply); });
+}
+
+void AppController::finishDelivery(QNetworkReply *reply)
+{
+    reply->deleteLater();
+    deliveryBusy_ = false;
+    const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+    const QJsonArray messages = root.value(QStringLiteral("messages")).toArray();
+    for (const QJsonValue &value : messages)
+    {
+        const QJsonObject row = value.toObject();
+        const int rowId = row.value(QStringLiteral("id")).toInt();
+        afterId_ = qMax(afterId_, rowId);
+        const QJsonObject payload = QJsonDocument::fromJson(row.value(QStringLiteral("payload_json")).toString().toUtf8()).object();
+        const QString text = payload.value(QStringLiteral("text")).toString();
+        if (!text.isEmpty())
+            lastPush_ = text;
+        QJsonObject ack;
+        ack[QStringLiteral("message_id")] = row.value(QStringLiteral("message_id")).toString();
+        ack[QStringLiteral("endpoint_token")] = endpointToken_;
+        QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/endpoints/%1/ack").arg(endpointId_)));
+        request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+        request.setRawHeader("Authorization", authHeader().toUtf8());
+        request.setRawHeader("x-device-id", deviceId_.toUtf8());
+        QNetworkReply *ackReply = network_->post(request, QJsonDocument(ack).toJson(QJsonDocument::Compact));
+        connect(ackReply, &QNetworkReply::finished, ackReply, &QNetworkReply::deleteLater);
+    }
+    settings_.insert(QStringLiteral("realtime/after_id"), afterId_);
+    saveSettings();
+    emit realtimeChanged();
+}
+
+void AppController::scheduleRealtimeRetry()
+{
+    if (!loggedIn_)
+        return;
+    streamRetry_.start(5000);
+}
+
+void AppController::clearPush()
+{
+    lastPush_.clear();
+    emit realtimeChanged();
 }
 
 void AppController::setAuthState(bool loggedIn, const QString &error)

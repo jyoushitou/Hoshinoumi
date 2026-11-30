@@ -1,6 +1,6 @@
 # Hoshinoumi Qt 桌面客户端
 
-当前版本：**v35.11.0.2 · 登录 / token / 会话恢复**
+当前版本：**v35.11.0.4 · 登录 / refresh / 冷启动 / SSE 实时**
 
 定位：Qt 6 + QML + C++20 原生桌面壳。不是 WebView，不复制 Vue 页面。
 
@@ -17,8 +17,12 @@ Qt 6 / CMake / Ninja 工程（Qt 6.11.2 MinGW 已编译通过）
 GET /healthz 健康探测（15 秒）
 client_profile.json 本地能力文件
 QQ + 密码登录 / POST /api/login
-Bearer token 持久化 / 冷启动恢复 / HTTP 401 清理
-登录错误态：密码不足 / 密码错误 / device_in_use / setup code
+access + refresh token 持久化 / 冷启动恢复
+401 自动 refresh / refresh 失败回登录
+首次设置 setup code 输入
+退出登录
+SSE /events 实时通道（DeliveryHub endpoint）
+主动消息站内 toast
 QML smoke preview（PySide6）
 ```
 
@@ -143,7 +147,7 @@ $env:QT_PREVIEW_LOGIN = "1"
 
 ```text
 已完成：窗口 / 设备 profile / healthz / 登录 / token / 冷启动恢复
-未接：注册 setup flow / refresh token / 聊天 / 记忆 / 存钱 / 通知 / SSE
+未接：注册 setup flow 的自动建号（只支持已建用户的 setup code）/ 聊天 / 记忆 / 存钱 / 系统通知
 聊天、会话内容是设计占位，不伪造后端成功
 状态卡拖出、新建聊天弹窗、SSE 属后续 Q2/Q7
 ```

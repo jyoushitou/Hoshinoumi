@@ -31,6 +31,9 @@ class AppController final : public QObject
     Q_PROPERTY(bool authBusy READ authBusy NOTIFY authChanged)
     Q_PROPERTY(QString authError READ authError NOTIFY authChanged)
     Q_PROPERTY(QString settingsPath READ settingsPath CONSTANT)
+    Q_PROPERTY(bool needsSetup READ needsSetup NOTIFY authChanged)
+    Q_PROPERTY(QString realtimeState READ realtimeState NOTIFY realtimeChanged)
+    Q_PROPERTY(QString lastPush READ lastPush NOTIFY realtimeChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -50,14 +53,20 @@ public:
     bool authBusy() const;
     QString authError() const;
     QString settingsPath() const;
+    bool needsSetup() const;
+    QString realtimeState() const;
+    QString lastPush() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
 
 public slots:
     Q_INVOKABLE void refreshBackend();
-    Q_INVOKABLE void login(const QString &user, const QString &password);
+    Q_INVOKABLE void login(const QString &user, const QString &password, const QString &setupCode = QString());
     Q_INVOKABLE void logout();
+    Q_INVOKABLE void startRealtime();
+    Q_INVOKABLE void stopRealtime();
+    Q_INVOKABLE void clearPush();
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
     Q_INVOKABLE void toggleMaximize();
@@ -70,18 +79,29 @@ signals:
     void backendStateChanged();
     void capabilitiesChanged();
     void authChanged();
+    void realtimeChanged();
 
 private:
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
     void restoreSession();
     void finishLogin(QNetworkReply *reply);
     void finishRestore(QNetworkReply *reply);
+    void refreshSession();
+    void finishRefresh(QNetworkReply *reply);
     void setAuthState(bool loggedIn, const QString &error = QString());
     QString authHeader() const;
     QJsonObject profile() const;
     static QString resolveSettingsFile();
     void loadSettings();
     void saveSettings();
+    void registerEndpoint();
+    void finishRegister(QNetworkReply *reply);
+    void openEventStream();
+    void readEventStream();
+    void fetchDelivery();
+    void finishDelivery(QNetworkReply *reply);
+    void scheduleRealtimeRetry();
+    QString eventBase() const;
     QString normalizedBase(const QString &value) const;
 
     QJsonObject settings_;
@@ -94,13 +114,24 @@ private:
     QString platform_;
     QString backendBase_;
     QString accessToken_;
+    QString refreshToken_;
     QString userQq_;
     QString pendingUser_;
     QString authError_;
     bool loggedIn_ = false;
     bool authBusy_ = false;
     bool restored_ = false;
+    bool needsSetup_ = false;
     QString backendState_ = QStringLiteral("连接中");
     bool backendOnline_ = false;
     int latencyMs_ = 0;
+    QNetworkReply *streamReply_ = nullptr;
+    QByteArray streamBuffer_;
+    QTimer streamRetry_;
+    QString endpointToken_;
+    int endpointId_ = 0;
+    int afterId_ = 0;
+    bool deliveryBusy_ = false;
+    QString realtimeState_ = QStringLiteral("未连接");
+    QString lastPush_;
 };

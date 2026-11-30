@@ -86,6 +86,10 @@ class AppStub(QObject):
         return os.environ.get("QT_PREVIEW_LOGIN") != "1"
 
     @Property(bool, notify=auth_changed)
+    def needsSetup(self):
+        return False
+
+    @Property(bool, notify=auth_changed)
     def authBusy(self):
         return False
 
@@ -93,12 +97,32 @@ class AppStub(QObject):
     def authError(self):
         return ""
 
+    @Property(str, notify=auth_changed)
+    def realtimeState(self):
+        return "已连接"
+
+    @Property(str, notify=auth_changed)
+    def lastPush(self):
+        return ""
+
+    @Slot()
+    def startRealtime(self):
+        pass
+
+    @Slot()
+    def stopRealtime(self):
+        pass
+
+    @Slot()
+    def clearPush(self):
+        pass
+
     @Slot()
     def refreshBackend(self):
         pass
 
-    @Slot(str, str)
-    def login(self, user, password):
+    @Slot(str, str, str)
+    def login(self, user, password, setup_code=""):
         pass
 
     @Slot()

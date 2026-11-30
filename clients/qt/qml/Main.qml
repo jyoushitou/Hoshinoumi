@@ -73,6 +73,35 @@ ApplicationWindow {
         }
     }
 
+    Rectangle {
+        id: pushToast
+        visible: clientApp.loggedIn && clientApp.lastPush.length > 0
+        z: 90
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 18
+        anchors.bottomMargin: 18
+        width: 300
+        height: toastText.height + 42
+        radius: 10
+        color: "#ffffff"
+        border.color: "#c7dcff"
+        Text {
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+            anchors.margins: 11
+            text: "奈绪 · 主动消息"
+            color: "#1d4ed8"; font.pixelSize: 8; font.bold: true
+        }
+        Text {
+            id: toastText
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.top: parent.top; anchors.topMargin: 28; anchors.leftMargin: 11; anchors.rightMargin: 11
+            text: clientApp.lastPush
+            color: "#405872"; font.pixelSize: 9; wrapMode: Text.Wrap
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.clearPush() }
+    }
+
     LoginOverlay {
         anchors.fill: parent
         z: 100

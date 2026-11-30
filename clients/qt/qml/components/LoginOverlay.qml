@@ -36,7 +36,7 @@ Rectangle {
                     Text { text: "AGENT DESKTOP · QT"; color: "#9aabc0"; font.pixelSize: 7; font.letterSpacing: 1 }
                 }
                 Item { Layout.fillWidth: true }
-                Text { text: "35.11.0.2"; color: "#a2b2c6"; font.pixelSize: 7; font.family: "Consolas" }
+                Text { text: clientApp.appVersion; color: "#a2b2c6"; font.pixelSize: 7; font.family: "Consolas" }
             }
 
             Text { text: "连接 Hoshinoumi"; color: "#1e3a5f"; font.pixelSize: 18; font.bold: true; Layout.topMargin: 8 }
@@ -80,6 +80,18 @@ Rectangle {
                 background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
             }
 
+            Text { visible: clientApp.needsSetup; text: "setup code（首次设置）"; color: "#8a9bb0"; font.pixelSize: 7 }
+            TextField {
+                id: setupField
+                Layout.fillWidth: true
+                visible: clientApp.needsSetup
+                placeholderText: "owner 生成的 setup code"
+                font.pixelSize: 9
+                color: "#314a65"
+                selectByMouse: true
+                background: Rectangle { radius: 7; color: "#fffaf0"; border.color: "#f5d28a" }
+            }
+
             Text {
                 visible: clientApp.authError.length > 0
                 text: clientApp.authError
@@ -100,11 +112,11 @@ Rectangle {
                 function login() {
                     if (clientApp.authBusy) return
                     clientApp.backendBase = backendField.text.trim()
-                    clientApp.login(qqField.text.trim(), passwordField.text)
+                    clientApp.login(qqField.text.trim(), passwordField.text, setupField.text.trim())
                 }
                 Text {
                     anchors.centerIn: parent
-                    text: clientApp.authBusy ? "登录中…" : "登录"
+                    text: clientApp.authBusy ? "登录中…" : (clientApp.needsSetup ? "首次设置并登录" : "登录")
                     color: "#ffffff"
                     font.pixelSize: 10
                     font.bold: true
