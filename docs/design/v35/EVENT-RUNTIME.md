@@ -1,5 +1,37 @@
 # v35.11 事件运行时与轮询边界
 
+
+## 0. 改造原则
+
+保留现有后端骨架，不为了新能力重建一套架构：
+
+```text
+ingress -> handler -> context -> AI -> send -> persist -> scheduler
+outbox / SSE / DB / Gateway 保持原位
+```
+
+只在现有接缝上改进：
+
+```text
+bot/executors/proactive.py   主动意图 / burst
+bot/chat/send.py             拆条 / 间隔 / 回复取消
+bot/ai/client.py             prompt 与流式
+bot/memory/                  检索与预算
+bot/server/routes_stream.py  chat_delta
+```
+
+不新增：
+
+```text
+Companion Engine 层
+本地一次性后台任务层
+第二套消息投递
+第二套定时系统
+```
+
+可借鉴成熟方案的做法，但必须落在现有模块内；优先复用 `send_short_reply`、`outbox`、`call_at`、SSE。
+
+
 > 状态：开发计划（2026-11-30）
 > 适用范围：worker、gateway、Qt 桌面、Web 客户端
 
