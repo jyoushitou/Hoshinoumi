@@ -285,7 +285,7 @@ async def _maybe_run_tool(r, msgs, tid):
     return r
 
 
-async def get_character_reply(txt, tid, current_kws=None,
+async def _get_character_reply_impl(txt, tid, current_kws=None,
                              speaker=None, is_group=False):
     """核心函数：获取角色回复，优先DeepSeek，失败时降级到豆包"""
     log_api(f"[get_character_reply] 收到消息: {txt[:40]}, tid={tid}, kws={current_kws}")  # 日志记录输入
@@ -382,6 +382,18 @@ async def get_character_reply(txt, tid, current_kws=None,
 
     log_api(f"[get_character_reply] 最终回复: {r[:60] if r else 'None'}")  # 日志记录最终回复
     return r  # 返回回复文本
+
+async def get_character_reply(txt, tid, current_kws=None,
+                             speaker=None, is_group=False):
+    """统一入口：同会话串行、全局 AI 池有界。"""
+    from ..runtime.ai_pool import get_ai_pool
+
+    return await get_ai_pool().run(
+        tid,
+        lambda: _get_character_reply_impl(
+            txt, tid, current_kws=current_kws, speaker=speaker, is_group=is_group),
+    )
+
 
 # v21.6：给 diary 用的文本生成端口，避免 diary 直接 import ai.client
 from ..core import ai_port as _ai_port  # noqa: E402
