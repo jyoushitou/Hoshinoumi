@@ -6,7 +6,7 @@ import threading
 import time
 from collections import deque
 
-from ..runtime.pools import get_client_pool
+from ..runtime.pools import get_client_pool, get_owner_thread
 
 _runtimes = {}
 _lock = threading.Lock()
@@ -22,6 +22,7 @@ class UserRuntime:
         self.dead_letters = 0
         self.loop = None
         self.last_flush_thread = None
+        self.executor = None
 
 
 def get_runtime(user_id):
@@ -53,6 +54,23 @@ def unsubscribe(user_id, q):
             _runtimes.pop(str(user_id), None)
 
 
+def _is_owner(user_id):
+    uid = str(user_id)
+    if uid in ("__owner__", "owner"):
+        return True
+    try:
+        from ..infra import tenant
+        return uid == str(tenant.owner_id())
+    except Exception:
+        return False
+
+
+def _executor_for(rt):
+    if rt.executor is None:
+        rt.executor = get_owner_thread() if _is_owner(rt.user_id) else get_client_pool()
+    return rt.executor
+
+
 def publish(user_id, kind, data=None):
     rt = get_runtime(user_id)
     with _lock:
@@ -60,7 +78,7 @@ def publish(user_id, kind, data=None):
         if rt.flush_scheduled:
             return
         rt.flush_scheduled = True
-    get_client_pool().submit(_flush_thread, str(user_id))
+    _executor_for(rt).submit(_flush_thread, str(user_id))
 
 
 def _flush_thread(user_id):
@@ -100,7 +118,7 @@ def _flush_thread(user_id):
             if pending and not rt.flush_scheduled:
                 rt.flush_scheduled = True
         if pending:
-            get_client_pool().submit(_flush_thread, str(user_id))
+            _executor_for(rt).submit(_flush_thread, str(user_id))
 
 
 def _put_nowait(box, event):
