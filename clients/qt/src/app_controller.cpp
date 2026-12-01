@@ -10,6 +10,7 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QGuiApplication>
+#include <QMimeData>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -700,10 +701,12 @@ void AppController::shareMedia(const QString &dataUrl, const QString &kind)
     const QString path = saveMediaFile(dataUrl, kind);
     if (path.isEmpty())
         return;
-    QGuiApplication::clipboard()->setText(path);
-    mediaNotice_ = QStringLiteral("文件路径已复制");
+    auto *mime = new QMimeData;
+    mime->setUrls({QUrl::fromLocalFile(path)});
+    QGuiApplication::clipboard()->setMimeData(mime);
+    mediaNotice_ = QStringLiteral("文件已复制，可粘贴到聊天/文件夹");
     emit mediaNoticeChanged();
-    mediaNoticeTimer_.start(3000);
+    mediaNoticeTimer_.start(4000);
 }
 
 QString AppController::readDataUrl(const QUrl &fileUrl, const QString &kind)
