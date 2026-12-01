@@ -1347,7 +1347,7 @@ void AppController::refreshBackend()
     if (!network_)
         return;
 
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/healthz")));
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/readyz")));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("HoshinoumiQt/%1").arg(QString::fromLatin1(kAppVersion)));
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
 
