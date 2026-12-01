@@ -163,6 +163,7 @@ private:
     static QString resolveSettingsFile();
     void loadHistory(const QString &target, bool older = false);
     void markConversationRead(const QString &target, int lastReadId);
+    void recoverStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
     QString readDataUrl(const QUrl &fileUrl, const QString &kind);
     QString saveMediaFile(const QString &dataUrl, const QString &kind);

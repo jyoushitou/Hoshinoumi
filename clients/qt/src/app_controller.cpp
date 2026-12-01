@@ -516,6 +516,47 @@ void AppController::loadOlderHistory()
         loadHistory(activeTarget_, true);
 }
 
+void AppController::recoverStream()
+{
+    // SSE 重连后只补一次当前 job 状态，不恢复高频轮询
+    if (streamJob_.isEmpty())
+        return;
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat/stream/%1").arg(streamJob_)));
+    request.setRawHeader("Authorization", authHeader().toUtf8());
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        reply->deleteLater();
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        if (root.isEmpty())
+            return;
+        const QString text = root.value(QStringLiteral("text")).toString();
+        for (int i = 0; i < messages_.size(); ++i)
+        {
+            QVariantMap item = messages_.at(i).toMap();
+            if (item.value(QStringLiteral("id")).toString() == QStringLiteral("stream-") + streamJob_)
+            {
+                item[QStringLiteral("content")] = text;
+                if (root.value(QStringLiteral("done")).toBool())
+                    item[QStringLiteral("pending")] = false;
+                messages_[i] = item;
+                emit messagesChanged();
+                break;
+            }
+        }
+        if (root.value(QStringLiteral("done")).toBool())
+        {
+            const QString error = root.value(QStringLiteral("error")).toString();
+            if (!error.isEmpty())
+                sendError_ = error;
+            sending_ = false;
+            streamJob_.clear();
+            emit sendStateChanged();
+            loadHistory(activeTarget_);
+        }
+    });
+}
+
 void AppController::markConversationRead(const QString &target, int lastReadId)
 {
     if (target.isEmpty() || lastReadId <= 0 || accessToken_.isEmpty())
@@ -1138,7 +1179,12 @@ void AppController::readEventStream()
             if (!activeTarget_.isEmpty())
                 loadHistory(activeTarget_);
         }
-        else if (block.contains("event: ready") || block.contains("event: messages"))
+        else if (block.contains("event: ready"))
+        {
+            fetchDelivery();
+            recoverStream();
+        }
+        else if (block.contains("event: messages"))
             fetchDelivery();
         boundary = streamBuffer_.indexOf("\n\n");
     }
