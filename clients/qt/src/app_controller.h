@@ -10,6 +10,8 @@
 class QNetworkAccessManager;
 class QNetworkReply;
 class QWindow;
+class QAudioSource;
+class QBuffer;
 
 /// v35.11.0.1 客户端骨架控制器。
 /// 只做窗口控制、设备 profile、能力描述和 gateway 健康探测；
@@ -57,6 +59,8 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantList groupMembers READ groupMembers NOTIFY groupMembersChanged)
     Q_PROPERTY(QVariantList stickers READ stickers NOTIFY stickersChanged)
     Q_PROPERTY(bool groupMembersLoading READ groupMembersLoading NOTIFY groupMembersChanged)
+    Q_PROPERTY(bool recording READ recording NOTIFY recordingChanged)
+    Q_PROPERTY(QString recordError READ recordError NOTIFY recordingChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -101,6 +105,8 @@ public:
     QVariantList groupMembers() const;
     QVariantList stickers() const;
     bool groupMembersLoading() const;
+    bool recording() const;
+    QString recordError() const;
 
     void setBackendBase(const QString &value);
     void setWindow(QWindow *window);
@@ -119,6 +125,7 @@ public slots:
     Q_INVOKABLE void recallMessage(const QString &messageId);
     Q_INVOKABLE void sendImageFile(const QUrl &fileUrl);
     Q_INVOKABLE void sendAudioFile(const QUrl &fileUrl);
+    Q_INVOKABLE void toggleRecording();
     Q_INVOKABLE void downloadMedia(const QString &dataUrl, const QString &kind);
     Q_INVOKABLE void openMedia(const QString &dataUrl, const QString &kind);
     Q_INVOKABLE void shareMedia(const QString &dataUrl, const QString &kind);
@@ -148,6 +155,7 @@ signals:
     void mediaNoticeChanged();
     void searchResultsChanged();
     void groupMembersChanged();
+    void recordingChanged();
     void stickersChanged();
 
 private:
@@ -234,4 +242,9 @@ private:
     QVariantList groupMembers_;
     bool groupMembersLoading_ = false;
     QVariantList stickers_;
+    QAudioSource *audioSource_ = nullptr;
+    QBuffer *audioBuffer_ = nullptr;
+    QTimer recordTimer_;
+    bool recording_ = false;
+    QString recordError_;
 };

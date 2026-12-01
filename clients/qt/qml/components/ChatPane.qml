@@ -353,10 +353,20 @@ Rectangle {
                 text: clientApp.mediaNotice
                 color: "#168b63"; font.pixelSize: 8
             }
+            Text {
+                visible: clientApp.recordError.length > 0
+                text: clientApp.recordError
+                color: "#b91c1c"; font.pixelSize: 8
+            }
             RowLayout { spacing: 10
                 Text {
                     text: "+ 图片"; color: "#8a9bb0"; font.pixelSize: 8
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: imageDialog.open() }
+                }
+                Text {
+                    text: clientApp.recording ? "停止录音" : "录音"
+                    color: clientApp.recording ? "#dc2626" : "#8a9bb0"; font.pixelSize: 8
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.toggleRecording() }
                 }
                 Text {
                     text: "语音文件"; color: "#8a9bb0"; font.pixelSize: 8

@@ -240,6 +240,18 @@ class AppStub(QObject):
     def sendAudioFile(self, file_url):
         pass
 
+    @Property(bool, notify=auth_changed)
+    def recording(self):
+        return False
+
+    @Property(str, notify=auth_changed)
+    def recordError(self):
+        return ""
+
+    @Slot()
+    def toggleRecording(self):
+        pass
+
     @Slot(str)
     def sendText(self, text):
         pass

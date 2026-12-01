@@ -1,7 +1,11 @@
 #include "app_controller.h"
 #include "secret_store.h"
 
+#include <QAudioFormat>
+#include <QAudioSource>
+#include <QBuffer>
 #include <QCoreApplication>
+#include <QMediaDevices>
 #include <QClipboard>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -55,6 +59,9 @@ AppController::AppController(QObject *parent)
 
     streamRetry_.setSingleShot(true);
     connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
+
+    recordTimer_.setSingleShot(true);
+    connect(&recordTimer_, &QTimer::timeout, this, &AppController::toggleRecording);
 
     mediaNoticeTimer_.setSingleShot(true);
     connect(&mediaNoticeTimer_, &QTimer::timeout, this, [this]() {
@@ -136,6 +143,8 @@ QString AppController::mediaNotice() const { return mediaNotice_; }
 QVariantList AppController::searchResults() const { return searchResults_; }
 QVariantList AppController::groupMembers() const { return groupMembers_; }
 bool AppController::groupMembersLoading() const { return groupMembersLoading_; }
+bool AppController::recording() const { return recording_; }
+QString AppController::recordError() const { return recordError_; }
 QVariantList AppController::stickers() const { return stickers_; }
 
 void AppController::setBackendBase(const QString &value)
@@ -727,6 +736,70 @@ QString AppController::readDataUrl(const QUrl &fileUrl, const QString &kind)
     else if (suffix == QStringLiteral("wav")) mime = QStringLiteral("audio/wav");
     Q_UNUSED(kind);
     return QStringLiteral("data:") + mime + QStringLiteral(";base64,") + QString::fromLatin1(bytes.toBase64());
+}
+
+void AppController::toggleRecording()
+{
+    recordError_.clear();
+    if (recording_)
+    {
+        recording_ = false;
+        recordTimer_.stop();
+        if (audioSource_)
+            audioSource_->stop();
+        QByteArray pcm;
+        if (audioBuffer_)
+        {
+            pcm = audioBuffer_->data();
+            audioBuffer_->close();
+            audioBuffer_->deleteLater();
+            audioBuffer_ = nullptr;
+        }
+        if (audioSource_)
+        {
+            audioSource_->deleteLater();
+            audioSource_ = nullptr;
+        }
+        emit recordingChanged();
+        if (pcm.isEmpty())
+        {
+            recordError_ = QStringLiteral("没有录到声音");
+            emit recordingChanged();
+            return;
+        }
+        const quint32 dataSize = static_cast<quint32>(pcm.size());
+        QByteArray wav;
+        wav.reserve(44 + pcm.size());
+        auto put32 = [&wav](quint32 v) { wav.append(char(v & 0xff)); wav.append(char((v >> 8) & 0xff)); wav.append(char((v >> 16) & 0xff)); wav.append(char((v >> 24) & 0xff)); };
+        auto put16 = [&wav](quint16 v) { wav.append(char(v & 0xff)); wav.append(char((v >> 8) & 0xff)); };
+        wav.append("RIFF", 4); put32(36 + dataSize); wav.append("WAVEfmt ", 8);
+        put32(16); put16(1); put16(1); put32(16000); put32(32000); put16(2); put16(16);
+        wav.append("data", 4); put32(dataSize); wav.append(pcm);
+        const QString dataUrl = QStringLiteral("data:audio/wav;base64,") + QString::fromLatin1(wav.toBase64());
+        sendAttachment(QStringLiteral("voice"), dataUrl, QString());
+        return;
+    }
+
+    const QAudioDevice device = QMediaDevices::defaultAudioInput();
+    if (device.isNull())
+    {
+        recordError_ = QStringLiteral("没有可用的麦克风");
+        emit recordingChanged();
+        return;
+    }
+    QAudioFormat format;
+    format.setSampleRate(16000);
+    format.setChannelCount(1);
+    format.setSampleFormat(QAudioFormat::Int16);
+    if (!device.isFormatSupported(format))
+        format = device.preferredFormat();
+    audioBuffer_ = new QBuffer(this);
+    audioBuffer_->open(QIODevice::WriteOnly);
+    audioSource_ = new QAudioSource(device, format, this);
+    audioSource_->start(audioBuffer_);
+    recording_ = true;
+    recordTimer_.start(60000);
+    emit recordingChanged();
 }
 
 void AppController::sendImageFile(const QUrl &fileUrl)
