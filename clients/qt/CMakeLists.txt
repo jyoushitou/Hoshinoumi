@@ -33,6 +33,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/ChatPane.qml
         qml/components/ContextPane.qml
         qml/components/AgentRunPane.qml
+        qml/assets/hoshinoumi.svg
 )
 
 target_link_libraries(hoshinoumi-qt PRIVATE

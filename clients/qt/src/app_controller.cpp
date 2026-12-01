@@ -397,7 +397,10 @@ void AppController::refreshConversations()
         if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
         {
             conversationsError_ = QStringLiteral("会话加载失败（%1）").arg(status);
+            backendOnline_ = false;
+            backendState_ = QStringLiteral("接口异常（%1）").arg(status);
             emit conversationsChanged();
+            emit backendStateChanged();
             return;
         }
         conversations_.clear();
@@ -416,7 +419,10 @@ void AppController::refreshConversations()
             conversations_.append(item);
         }
         conversationsError_.clear();
+        backendOnline_ = true;
+        backendState_ = QStringLiteral("已连接");
         emit conversationsChanged();
+        emit backendStateChanged();
         if (activeTarget_.isEmpty() && !conversations_.isEmpty())
             selectConversation(conversations_.first().toMap().value(QStringLiteral("target_id")).toString());
     });
@@ -1362,12 +1368,16 @@ void AppController::refreshBackend()
 
 void AppController::finishHealth(QElapsedTimer timer, int httpStatus, const QString &error)
 {
-    const bool ok = error.isEmpty() && httpStatus >= 200 && httpStatus < 300;
-    const bool changed = backendOnline_ != ok || backendState_ != (ok ? QStringLiteral("已连接") : QStringLiteral("未连接"));
+    const bool healthOk = error.isEmpty() && httpStatus >= 200 && httpStatus < 300;
+    const bool apiDegraded = !conversationsError_.isEmpty();
+    const bool ok = healthOk && !apiDegraded;
+    const QString state = !healthOk ? QStringLiteral("未连接")
+                        : (apiDegraded ? QStringLiteral("接口异常") : QStringLiteral("已连接"));
+    const bool changed = backendOnline_ != ok || backendState_ != state;
 
-    latencyMs_ = ok ? int(timer.elapsed()) : 0;
+    latencyMs_ = healthOk ? int(timer.elapsed()) : 0;
     backendOnline_ = ok;
-    backendState_ = ok ? QStringLiteral("已连接") : QStringLiteral("未连接");
+    backendState_ = state;
 
     if (!ok && !error.isEmpty())
         backendState_ = QStringLiteral("未连接");
