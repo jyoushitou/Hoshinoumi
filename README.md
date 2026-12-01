@@ -111,7 +111,7 @@ NapCat/WS 3001
 | 存储 | MySQL 8（默认）/ SQLite 自动回退；schema 35 |
 | 模型 | DeepSeek 主模型，豆包兜底；失败降级不伪造回复 |
 
-当前后端版本是 **v35.2.25.1**，schema **35**。桌面客户端已切到 **Electron v35.6**（内置 Chromium）；VS Code 插件已交付；Web 继续走 v35.5，Qt / Android 等仍在后续计划。
+当前后端版本是 **v35.2.25.1**，schema **35**。桌面客户端已切到 **Electron v35.6**（内置 Chromium）；VS Code 插件已交付；Web 继续走 v35.5，Qt / Android 等仍在后续计划；浏览器端见 [v35.23.md](docs/versions/v35.23.md)（Chromium 外壳 + 奈绪挂件，规划中）。
 
 ### 桌面客户端（Electron v35.6）
 
