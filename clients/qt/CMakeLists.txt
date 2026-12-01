@@ -34,6 +34,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/ContextPane.qml
         qml/components/AgentRunPane.qml
         qml/assets/hoshinoumi.svg
+        qml/assets/hoshinoumi.png
 )
 
 target_link_libraries(hoshinoumi-qt PRIVATE
@@ -47,6 +48,8 @@ target_link_libraries(hoshinoumi-qt PRIVATE
 )
 
 if(WIN32)
+    target_sources(hoshinoumi-qt PRIVATE app.rc)
+    set_source_files_properties(app.rc PROPERTIES COMPILE_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(hoshinoumi-qt PRIVATE crypt32)
 endif()
 
