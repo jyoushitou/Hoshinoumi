@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Window
 
 Rectangle {
     id: bar
@@ -10,6 +11,8 @@ Rectangle {
     signal minimizeRequested()
     signal maximizeRequested()
     signal closeRequested()
+
+    property bool windowMaximized: Window.window ? Window.window.visibility === Window.Maximized : false
 
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
 
@@ -60,45 +63,94 @@ Rectangle {
         Text { text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
         Text { text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
 
-        Rectangle {
+        Item {
             visible: clientApp.loggedIn
-            width: 38; height: 20; radius: 6
-            color: settingsHover.hovered ? "#eef4ff" : "#f8fbff"
-            border.color: settingsHover.hovered ? "#c7dcff" : "#e3ebf7"
-            Text { anchors.centerIn: parent; text: "设置"; color: "#7d8ca3"; font.pixelSize: 7 }
+            width: 44; height: 32
+            Rectangle {
+                anchors.fill: parent; anchors.margins: 4
+                radius: 5
+                color: settingsHover.hovered ? "#eef4ff" : "transparent"
+            }
+            Text { anchors.centerIn: parent; text: "设置"; color: settingsHover.hovered ? "#2563eb" : "#7d8ca3"; font.pixelSize: 8 }
             HoverHandler { id: settingsHover }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.settingsRequested() }
         }
 
-        Rectangle {
+        Item {
             visible: clientApp.loggedIn
-            width: 54; height: 20; radius: 6
-            color: logoutHover.hovered ? "#fff5f5" : "#f8fbff"
-            border.color: logoutHover.hovered ? "#fecaca" : "#e3ebf7"
-            Text { anchors.centerIn: parent; text: "退出"; color: logoutHover.hovered ? "#b91c1c" : "#8a9bb0"; font.pixelSize: 8 }
+            width: 44; height: 32
+            Rectangle {
+                anchors.fill: parent; anchors.margins: 4
+                radius: 5
+                color: logoutHover.hovered ? "#fff1f2" : "transparent"
+            }
+            Text { anchors.centerIn: parent; text: "退出"; color: logoutHover.hovered ? "#dc2626" : "#8a9bb0"; font.pixelSize: 8 }
             HoverHandler { id: logoutHover }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.logout() }
         }
 
+        Rectangle { width: 1; height: 14; color: "#e3ebf7"; Layout.leftMargin: 2; Layout.rightMargin: 2 }
+
         Item {
             id: controls
-            width: 90; height: 34
+            width: 138; height: 34
             Row {
                 anchors.fill: parent
                 Repeater {
                     model: [
-                        { glyph: "—", action: "min" },
-                        { glyph: "□", action: "max" },
-                        { glyph: "×", action: "close" }
+                        { action: "min" },
+                        { action: "max" },
+                        { action: "close" }
                     ]
-                    Rectangle {
-                        width: 30; height: 34
-                        color: hover.hovered ? (modelData.action === "close" ? "#fee2e2" : "#eef4ff") : "transparent"
-                        Text {
+                    Item {
+                        width: 46; height: 34
+                        Rectangle {
+                            anchors.fill: parent
+                            color: hover.hovered ? (modelData.action === "close" ? "#e81123" : "#eef4ff") : "transparent"
+                        }
+                        Item {
                             anchors.centerIn: parent
-                            text: modelData.glyph
-                            color: modelData.action === "close" && hover.hovered ? "#b91c1c" : "#6b7c95"
-                            font.pixelSize: modelData.action === "close" ? 15 : 11
+                            width: 12; height: 12
+                            // 最小化
+                            Rectangle {
+                                visible: modelData.action === "min"
+                                width: 11; height: 1; color: hover.hovered ? "#1e3a5f" : "#6b7c95"
+                                anchors.centerIn: parent
+                            }
+                            // 最大化 / 还原
+                            Rectangle {
+                                visible: modelData.action === "max" && !bar.windowMaximized
+                                width: 9; height: 9; color: "transparent"
+                                border.width: 1; border.color: hover.hovered ? "#1e3a5f" : "#6b7c95"
+                                anchors.centerIn: parent
+                            }
+                            Rectangle {
+                                visible: modelData.action === "max" && bar.windowMaximized
+                                width: 9; height: 9; color: "transparent"
+                                border.width: 1; border.color: hover.hovered ? "#1e3a5f" : "#6b7c95"
+                                x: 1; y: -1
+                            }
+                            Rectangle {
+                                visible: modelData.action === "max" && bar.windowMaximized
+                                width: 9; height: 9; color: "#ffffff"
+                                border.width: 1; border.color: hover.hovered ? "#1e3a5f" : "#6b7c95"
+                                x: -2; y: 2
+                            }
+                            // 关闭
+                            Rectangle {
+                                visible: modelData.action === "close"
+                                width: 11; height: 1.3; radius: 0.6
+                                color: hover.hovered ? "#ffffff" : "#6b7c95"
+                                anchors.centerIn: parent
+                                rotation: 45
+                            }
+                            Rectangle {
+                                visible: modelData.action === "close"
+                                width: 11; height: 1.3; radius: 0.6
+                                color: hover.hovered ? "#ffffff" : "#6b7c95"
+                                anchors.centerIn: parent
+                                rotation: -45
+                            }
                         }
                         HoverHandler { id: hover }
                         MouseArea {
