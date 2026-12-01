@@ -54,3 +54,41 @@ def get_qq_pool():
     if _qq_pool is None:
         _qq_pool = QQPool()
     return _qq_pool
+
+
+class OwnerThread:
+    """Owner 专用单线程：串行、不被 QQ/Client 池挤占。"""
+
+    def __init__(self, name="owner"):
+        self.name = name
+        self.workers = 1
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="nao-owner")
+        self.submitted = 0
+        self.failed = 0
+
+    def submit(self, fn, *args, **kwargs):
+        self.submitted += 1
+        future = self._executor.submit(fn, *args, **kwargs)
+        future.add_done_callback(self._done)
+        return future
+
+    def _done(self, future):
+        if future.cancelled() or future.exception() is not None:
+            self.failed += 1
+
+    def stats(self):
+        return {"name": self.name, "workers": 1,
+                "submitted": self.submitted, "failed": self.failed}
+
+    def shutdown(self, wait=True):
+        self._executor.shutdown(wait=wait, cancel_futures=False)
+
+
+_owner = None
+
+
+def get_owner_thread():
+    global _owner
+    if _owner is None:
+        _owner = OwnerThread()
+    return _owner
