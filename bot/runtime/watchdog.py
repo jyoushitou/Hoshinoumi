@@ -76,8 +76,16 @@ class Watchdog:
 _watchdog = None
 
 
+def _on_timeout(lease):
+    try:
+        from ..log import log_err
+        log_err(f"[watchdog] 任务超时: {lease.key} > {lease.timeout:.0f}s")
+    except Exception:
+        pass
+
+
 def get_watchdog():
     global _watchdog
     if _watchdog is None:
-        _watchdog = Watchdog()
+        _watchdog = Watchdog(on_timeout=_on_timeout)
     return _watchdog

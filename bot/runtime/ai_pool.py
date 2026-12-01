@@ -30,9 +30,14 @@ class AIPool:
     async def run(self, session_id, factory):
         """factory 是 async callable；同一 session 串行，全局 max_concurrency。"""
         sem = self._ensure()
-        async with self._lock(session_id):
-            async with sem:
-                return await factory()
+        from .watchdog import get_watchdog
+        lease = get_watchdog().lease(f"ai:{session_id}", timeout=180)
+        try:
+            async with self._lock(session_id):
+                async with sem:
+                    return await factory()
+        finally:
+            lease.finish()
 
 
 _pool = None

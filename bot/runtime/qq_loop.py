@@ -30,7 +30,16 @@ class QQExecutor:
 
     def submit(self, coro):
         loop = self._ensure()
-        return asyncio.run_coroutine_threadsafe(coro, loop)
+        from .watchdog import get_watchdog
+        lease = get_watchdog().lease(f"qq:{id(coro)}", timeout=180)
+
+        async def _wrapped():
+            try:
+                return await coro
+            finally:
+                lease.finish()
+
+        return asyncio.run_coroutine_threadsafe(_wrapped(), loop)
 
     def stop(self):
         loop = self._loop

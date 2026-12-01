@@ -326,6 +326,8 @@ if __name__ == "__main__":  # 直接运行本文件时
     from bot.main import main
     # 启动机器人（先运行主程序，上线消息发出10分钟后再追溯日记）
     async def _start():
+        from bot.runtime.watchdog import get_watchdog
+        get_watchdog().start()
         main_task = asyncio.create_task(main())  # 启动主程序（异步，不阻塞后续延迟任务）
         try:
             # 延迟10分钟再追溯日记：确保 API key 已从数据库加载、上线消息已发出、CLIP模型已就绪
@@ -337,6 +339,11 @@ if __name__ == "__main__":  # 直接运行本文件时
             # 退出时确保主程序被取消，避免留下悬挂的 WebSocket 连接
             if not main_task.done():
                 main_task.cancel()
+            try:
+                from bot.runtime.watchdog import get_watchdog
+                get_watchdog().stop()
+            except Exception:
+                pass
 
     try:
         asyncio.run(_start())
