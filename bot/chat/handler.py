@@ -101,13 +101,21 @@ def _bg_done(task):
         log_err(f"[消息] 后台处理失败: {e}")
 
 
+def _resolve_echo(fut, data):
+    try:
+        if not fut.done():
+            fut.set_result(data)
+    except Exception:
+        pass
+
+
 def _dispatch_message(d, ws):
     """v35.12.0.1：普通消息先过 QQ 共享池准入，再回主循环执行。"""
     if os.getenv("NAO_ASYNC_DISPATCH", "1") in ("0", "false", "False"):
         return _handle_message(d, ws)
-    from ..runtime.qq_dispatch import dispatch_message
-    if dispatch_message(d, ws, _handle_message, asyncio.get_running_loop(),
-                        _bg_tasks, _bg_ws, _bg_done):
+    if hasattr(ws, "_main_loop"):
+        from ..runtime.qq_loop import get_qq_executor
+        get_qq_executor().submit(_handle_message(d, ws))
         return None
     task = asyncio.create_task(_handle_message(d, ws))
     _bg_tasks.add(task)
@@ -630,6 +638,9 @@ async def websocket_handle_qq(ws):
                 pass
             log_system("QQ重连：替换旧 WebSocket")
         cfg.active_ws_qq = ws  # 设置当前活跃连接
+    from ..runtime.qq_loop import WsProxy
+    proxy = WsProxy(ws, asyncio.get_running_loop())
+    cfg.active_ws_qq = proxy
     log_system("QQ上线")  # 日志记录上线
 
     # v5-F6：先把断线期间积压的消息补发出去
@@ -663,7 +674,7 @@ async def websocket_handle_qq(ws):
             if isinstance(d, dict) and d.get("echo"):
                 _fut = cfg.pending_echo.pop(d["echo"], None)
                 if _fut and not _fut.done():
-                    _fut.set_result(d)
+                    _fut.get_loop().call_soon_threadsafe(_resolve_echo, _fut, d)
                 continue
 
             # v12-A16：通知事件（戳一戳等）
@@ -676,9 +687,10 @@ async def websocket_handle_qq(ws):
                     log_api(f"[通知] 处理失败: {e}")
                 continue
             if _looks_like_command(d):
-                await _handle_message(d, ws)  # 命令保持同步，别排在模型后面
+                from ..runtime.qq_loop import get_qq_executor
+                await asyncio.wrap_future(get_qq_executor().submit(_handle_message(d, proxy)))
             else:
-                _coro = _dispatch_message(d, ws)  # 普通消息并发，recv 循环继续读回包
+                _coro = _dispatch_message(d, proxy)  # 普通消息并发，recv 循环继续读回包
                 if _coro is not None:
                     await _coro              # NAO_ASYNC_DISPATCH=0 时退回串行
     except Exception as e:  # 捕获异常
@@ -691,7 +703,7 @@ async def websocket_handle_qq(ws):
             if _online_ws.get(_t) is ws:
                 _t.cancel()
         async with cfg.active_ws_lock:  # 加锁
-            if cfg.active_ws_qq is ws:  # 当前连接就是本连接
+            if cfg.active_ws_qq is proxy:  # 当前连接就是本连接
                 cfg.active_ws_qq = None  # 清空活跃连接
         cfg.PROCESSED_MSG_IDS.clear()  # 清空已处理消息ID列表
         log_system("QQ断开")  # 日志记录断开

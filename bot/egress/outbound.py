@@ -27,7 +27,8 @@ class Outbound:
 
     def __init__(self, ws=None, lock=None):
         self._ws = ws
-        self._lock = lock if lock is not None else cfg.send_lock
+        self._lock = lock
+        self._lock_loop = None
         self._sent = 0
         self._failed = 0
         self._queued = 0
@@ -78,6 +79,10 @@ class Outbound:
                 cfg.pending_echo.pop(echo, None)
             return None if want_response else False
 
+        loop = asyncio.get_running_loop()
+        if self._lock is None or self._lock_loop is not loop:
+            self._lock = asyncio.Lock()
+            self._lock_loop = loop
         try:
             async with self._lock:                 # ★ 全局锁：一次只发一帧
                 await self._ws.send(payload)
@@ -112,6 +117,10 @@ class Outbound:
         """重连后补发积压消息，返回补发条数"""
         if not self.alive() or not cfg.pending_outbox:
             return 0
+        loop = asyncio.get_running_loop()
+        if self._lock is None or self._lock_loop is not loop:
+            self._lock = asyncio.Lock()
+            self._lock_loop = loop
         sent = 0
         while cfg.pending_outbox:
             payload = cfg.pending_outbox[0]
