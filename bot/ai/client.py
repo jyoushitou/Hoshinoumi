@@ -82,7 +82,48 @@ def _fallback_img_keywords(msgs, reply=""):
     return extract_keywords(user_text)[:10]
 
 
-async def call_deepseek(msgs, retry=2, max_tokens=None, target_id=None):
+
+
+async def _call_deepseek_stream(d, h, out_tokens, on_delta):
+    """真正读取 DeepSeek SSE token；失败返回 None 走非流式兜底。"""
+    import aiohttp
+    import json
+    timeout = aiohttp.ClientTimeout(total=_timeout_for(out_tokens) + 10)
+    pieces = []
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            payload = dict(d)
+            payload["stream"] = True
+            async with session.post(DS_API_URL, json=payload, headers=h) as resp:
+                if resp.status != 200:
+                    return None
+                buffer = ""
+                async for raw in resp.content:
+                    buffer += raw.decode("utf-8", errors="ignore")
+                    while "\n" in buffer:
+                        line, buffer = buffer.split("\n", 1)
+                        line = line.strip()
+                        if not line.startswith("data:"):
+                            continue
+                        data = line[5:].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                            delta = obj["choices"][0].get("delta", {}).get("content", "")
+                        except Exception:
+                            continue
+                        if not delta:
+                            continue
+                        pieces.append(delta)
+                        result = on_delta(delta)
+                        if hasattr(result, "__await__"):
+                            await result
+        return "".join(pieces) or None
+    except Exception:
+        return None
+
+async def call_deepseek(msgs, retry=2, max_tokens=None, target_id=None, on_delta=None):
     """调用DeepSeek API，支持重试，返回回复文本或None
     max_tokens: 可选，覆盖默认输出长度（聊天默认200，代码模式2000；日记等长文场景调用方传入更大值）
     target_id: 可选，显式指定目标ID（日记等场景无法从消息中提取时传入）"""
@@ -95,6 +136,10 @@ async def call_deepseek(msgs, retry=2, max_tokens=None, target_id=None):
     # 输出长度：调用方显式指定 max_tokens 时优先使用（日记等长文场景），否则走默认（代码模式2000/聊天200）
     out_tokens = max_tokens if max_tokens is not None else (2000 if cfg.CODE_MODE else 200)
     d={"model":DS_MODEL,"messages":msgs,"max_tokens":out_tokens,"temperature":0.7}  # 请求体：模型、消息、最大token（代码模式扩大至2000，保证完整详细回复）
+    if on_delta is not None:
+        streamed = await _call_deepseek_stream(d, h, out_tokens, on_delta)
+        if streamed:
+            return streamed
     user_msg = _extract_user_msg(msgs)  # 提取用户消息
     if not target_id:  # 未显式指定时才从消息中提取
         target_id = _extract_target_id(msgs)  # 提取目标ID
@@ -286,7 +331,7 @@ async def _maybe_run_tool(r, msgs, tid):
 
 
 async def _get_character_reply_impl(txt, tid, current_kws=None,
-                             speaker=None, is_group=False):
+                             speaker=None, is_group=False, on_delta=None):
     """核心函数：获取角色回复，优先DeepSeek，失败时降级到豆包"""
     log_api(f"[get_character_reply] 收到消息: {txt[:40]}, tid={tid}, kws={current_kws}")  # 日志记录输入
     kw, dia, events = build_memory_context(tid, current_kws, query=txt)
@@ -334,7 +379,7 @@ async def _get_character_reply_impl(txt, tid, current_kws=None,
     msgs = [{"role":"system","content":sys_p}, {"role":"user","content":user_content}]  # 构建消息列表
     from ..core.locks import model_semaphore
     async with model_semaphore():  # v6-E26：最多 5 个模型请求同时在飞
-        r = await call_deepseek(msgs)  # 优先调用DeepSeek
+        r = await call_deepseek(msgs, on_delta=on_delta)  # 优先调用DeepSeek（可 token 流）
         if not r:  # DeepSeek无回复
             log_api("[get_character_reply] DeepSeek无回复，转豆包")  # 日志记录降级
             r = await call_doubao(msgs)  # 降级到豆包
@@ -384,14 +429,15 @@ async def _get_character_reply_impl(txt, tid, current_kws=None,
     return r  # 返回回复文本
 
 async def get_character_reply(txt, tid, current_kws=None,
-                             speaker=None, is_group=False):
+                             speaker=None, is_group=False, on_delta=None):
     """统一入口：同会话串行、全局 AI 池有界。"""
     from ..runtime.ai_pool import get_ai_pool
 
     return await get_ai_pool().run(
         tid,
         lambda: _get_character_reply_impl(
-            txt, tid, current_kws=current_kws, speaker=speaker, is_group=is_group),
+            txt, tid, current_kws=current_kws, speaker=speaker, is_group=is_group,
+            on_delta=on_delta),
     )
 
 

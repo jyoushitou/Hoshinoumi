@@ -22,21 +22,23 @@ async def _run(job_id, message, target_id, user_id):
     job = _JOBS[job_id]
     try:
         from ..ai.client import get_character_reply
-        reply = await get_character_reply(message, target_id)
-        if not reply:
-            job.update(done=True, error="empty_reply", updated=time.time())
-            return
-        # 传输层分段：先按固定大小推送；模型层后续换 token 流时接口不变
-        job["text"] = ""
         from ..delivery import hub
-        for i in range(0, len(reply), 8):
-            job["text"] += reply[i:i + 8]
+
+        def on_delta(delta):
+            job["text"] += str(delta or "")
             job["updated"] = time.time()
             try:
                 hub.notify_chat_delta(user_id, job_id, job["text"], False)
             except Exception:
                 pass
-            await asyncio.sleep(0.018)
+
+        reply = await get_character_reply(message, target_id, on_delta=on_delta)
+        if not reply:
+            job.update(done=True, error="empty_reply", updated=time.time())
+            return
+        if not job["text"]:
+            # fallback: provider 不支持流式时至少一次性给完整回复
+            job["text"] = reply
         try:
             hub.notify_chat_delta(user_id, job_id, reply, True)
         except Exception:
