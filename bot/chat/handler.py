@@ -102,9 +102,13 @@ def _bg_done(task):
 
 
 def _dispatch_message(d, ws):
-    """v18.6 U1：普通消息起独立任务，recv 循环不再被模型/get_msg 堵住"""
+    """v35.12.0.1：普通消息先过 QQ 共享池准入，再回主循环执行。"""
     if os.getenv("NAO_ASYNC_DISPATCH", "1") in ("0", "false", "False"):
         return _handle_message(d, ws)
+    from ..runtime.qq_dispatch import dispatch_message
+    if dispatch_message(d, ws, _handle_message, asyncio.get_running_loop(),
+                        _bg_tasks, _bg_ws, _bg_done):
+        return None
     task = asyncio.create_task(_handle_message(d, ws))
     _bg_tasks.add(task)
     _bg_ws[task] = ws
