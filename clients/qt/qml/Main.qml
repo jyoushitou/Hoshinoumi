@@ -19,12 +19,52 @@ ApplicationWindow {
     property bool settingsOpen: false
 
 
+    function minimizeAnimated() {
+        if (root.visibility === Window.Minimized) return
+        minimizeAnim.restart()
+    }
+    function maximizeAnimated() {
+        maximizeAnim.restart()
+    }
+    function closeAnimated() {
+        closeAnim.restart()
+    }
+
+    onVisibilityChanged: {
+        if (root.visibility !== Window.Minimized) {
+            windowSurface.opacity = 1
+            windowSurface.scale = 1
+        }
+    }
+
+    ParallelAnimation {
+        id: minimizeAnim
+        NumberAnimation { target: windowSurface; property: "opacity"; to: 0; duration: 150; easing.type: Easing.InCubic }
+        NumberAnimation { target: windowSurface; property: "scale"; to: 0.96; duration: 150; easing.type: Easing.InCubic }
+        onFinished: clientApp.minimizeWindow()
+    }
+
+    SequentialAnimation {
+        id: maximizeAnim
+        NumberAnimation { target: windowSurface; property: "opacity"; to: 0.82; duration: 90; easing.type: Easing.OutCubic }
+        ScriptAction { script: clientApp.toggleMaximize() }
+        NumberAnimation { target: windowSurface; property: "opacity"; to: 1; duration: 170; easing.type: Easing.OutCubic }
+    }
+
+    ParallelAnimation {
+        id: closeAnim
+        NumberAnimation { target: windowSurface; property: "opacity"; to: 0; duration: 140; easing.type: Easing.InCubic }
+        NumberAnimation { target: windowSurface; property: "scale"; to: 0.96; duration: 140; easing.type: Easing.InCubic }
+        onFinished: clientApp.closeWindow()
+    }
+
     Rectangle {
         id: windowSurface
         anchors.fill: parent
         radius: root.visibility === Window.Maximized ? 0 : 12
         color: "#f2f7fd"
         clip: true
+        transformOrigin: Item.Center
 
     ColumnLayout {
         anchors.fill: parent
@@ -34,6 +74,9 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             onSettingsRequested: root.settingsOpen = true
+            onMinimizeRequested: root.minimizeAnimated()
+            onMaximizeRequested: root.maximizeAnimated()
+            onCloseRequested: root.closeAnimated()
         }
         MenuBarStrip {
             Layout.fillWidth: true

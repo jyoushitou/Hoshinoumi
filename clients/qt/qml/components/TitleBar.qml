@@ -7,6 +7,9 @@ Rectangle {
     height: 34
     color: "#ffffff"
     signal settingsRequested()
+    signal minimizeRequested()
+    signal maximizeRequested()
+    signal closeRequested()
 
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
 
@@ -101,9 +104,9 @@ Rectangle {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
-                                if (modelData.action === "min") clientApp.minimizeWindow()
-                                else if (modelData.action === "max") clientApp.toggleMaximize()
-                                else clientApp.closeWindow()
+                                if (modelData.action === "min") bar.minimizeRequested()
+                                else if (modelData.action === "max") bar.maximizeRequested()
+                                else bar.closeRequested()
                             }
                         }
                     }
