@@ -92,3 +92,42 @@ def get_owner_thread():
     if _owner is None:
         _owner = OwnerThread()
     return _owner
+
+
+class ClientPool:
+    """Web / Qt / 移动端共用有界线程池。"""
+
+    def __init__(self, workers=None, name="client"):
+        self.name = name
+        self.workers = int(workers or _env_int("NAO_CLIENT_POOL_WORKERS", 4))
+        self._executor = ThreadPoolExecutor(
+            max_workers=self.workers, thread_name_prefix="nao-client")
+        self.submitted = 0
+        self.failed = 0
+
+    def submit(self, fn, *args, **kwargs):
+        self.submitted += 1
+        future = self._executor.submit(fn, *args, **kwargs)
+        future.add_done_callback(self._done)
+        return future
+
+    def _done(self, future):
+        if future.cancelled() or future.exception() is not None:
+            self.failed += 1
+
+    def stats(self):
+        return {"name": self.name, "workers": self.workers,
+                "submitted": self.submitted, "failed": self.failed}
+
+    def shutdown(self, wait=True):
+        self._executor.shutdown(wait=wait, cancel_futures=False)
+
+
+_client = None
+
+
+def get_client_pool():
+    global _client
+    if _client is None:
+        _client = ClientPool()
+    return _client
