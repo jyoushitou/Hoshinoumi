@@ -6,8 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# CommonNet：用户自己的 Boost.Asio 通讯库（vcpkg overlay port: commonnet）
-find_package(CommonNet CONFIG REQUIRED)
+# CommonNet：vcpkg jyoushitou-commonnet（1.1.0+）
+find_package(jyoushitou-commonnet CONFIG REQUIRED)
 
 # HS256 JWT 直接使用 OpenSSL HMAC
 find_package(OpenSSL REQUIRED)
@@ -27,8 +27,8 @@ add_executable(rec_gateway
 target_include_directories(rec_gateway PRIVATE src src/proto)
 
 target_link_libraries(rec_gateway PRIVATE
-    Common::Net::HttpServer
-    Common::Net::HttpClient
+    jyoushitou::Net::HttpServer
+    jyoushitou::Net::HttpClient
     OpenSSL::Crypto
     protobuf::libprotobuf
 )
