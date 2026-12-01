@@ -50,7 +50,7 @@ target_link_libraries(hoshinoumi-qt PRIVATE
 if(WIN32)
     target_sources(hoshinoumi-qt PRIVATE app.rc)
     set_source_files_properties(app.rc PROPERTIES COMPILE_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(hoshinoumi-qt PRIVATE crypt32)
+    target_link_libraries(hoshinoumi-qt PRIVATE crypt32 dwmapi)
 endif()
 
 set_target_properties(hoshinoumi-qt PROPERTIES

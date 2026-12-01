@@ -28,6 +28,13 @@
 #include <QWindow>
 #include <QDebug>
 
+#ifdef Q_OS_WIN
+#include <dwmapi.h>
+#ifndef DWMWA_WINDOW_CORNER_PREFERENCE
+#define DWMWA_WINDOW_CORNER_PREFERENCE 33
+#endif
+#endif
+
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
 constexpr auto kAppVersion = "35.11.1.7";
@@ -163,6 +170,15 @@ void AppController::setBackendBase(const QString &value)
 void AppController::setWindow(QWindow *window)
 {
     window_ = window;
+#ifdef Q_OS_WIN
+    if (window_)
+    {
+        const HWND hwnd = reinterpret_cast<HWND>(window_->winId());
+        const DWORD preference = 2; // DWMWCP_ROUND
+        DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE,
+                              &preference, sizeof(preference));
+    }
+#endif
 }
 
 void AppController::login(const QString &user, const QString &password, const QString &setupCode)

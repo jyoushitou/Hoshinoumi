@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import "components"
 
 ApplicationWindow {
@@ -10,13 +11,20 @@ ApplicationWindow {
     minimumWidth: 1180
     minimumHeight: 760
     visible: true
-    color: "#f2f7fd"
+    color: "transparent"
     title: "Hoshinoumi · Qt " + clientApp.appVersion
     flags: Qt.Window | Qt.FramelessWindowHint
 
     property bool agentMode: false
     property bool settingsOpen: false
 
+
+    Rectangle {
+        id: windowSurface
+        anchors.fill: parent
+        radius: root.visibility === Window.Maximized ? 0 : 12
+        color: "#f2f7fd"
+        clip: true
 
     ColumnLayout {
         anchors.fill: parent
@@ -73,6 +81,8 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
     }
 
     Rectangle {
