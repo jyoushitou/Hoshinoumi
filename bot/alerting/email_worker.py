@@ -101,6 +101,14 @@ def alert(kind, message, severity="error"):
         return False
 
 
-def stop_email_worker():
-    if _worker:
-        _worker._stop.set()
+def stop_email_worker(timeout=5.0):
+    """主循环结束后调用：停止并等待邮件线程退出。"""
+    global _worker
+    worker = _worker
+    if not worker:
+        return True
+    worker._stop.set()
+    if worker.is_alive():
+        worker.join(timeout)
+    _worker = None
+    return not worker.is_alive()

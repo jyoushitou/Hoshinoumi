@@ -322,14 +322,16 @@ if __name__ == "__main__":  # 直接运行本文件时
         print(f"❌ 已有实例在运行（PID {holder_pid()}），本次退出")
         sys.exit(1)
 
+    # 邮件告警线程在主循环之前启动，主循环结束后停止
+    from bot.alerting.email_worker import start_email_worker, stop_email_worker
+    start_email_worker()
+
     # 依赖检查通过后再导入主模块（延迟导入，避免依赖缺失时崩溃）
     from bot.main import main
     # 启动机器人（先运行主程序，上线消息发出10分钟后再追溯日记）
     async def _start():
         from bot.runtime.watchdog import get_watchdog
         get_watchdog().start()
-        from bot.alerting.email_worker import start_email_worker
-        start_email_worker()
         main_task = asyncio.create_task(main())  # 启动主程序（异步，不阻塞后续延迟任务）
         try:
             # 延迟10分钟再追溯日记：确保 API key 已从数据库加载、上线消息已发出、CLIP模型已就绪
@@ -344,8 +346,6 @@ if __name__ == "__main__":  # 直接运行本文件时
             try:
                 from bot.runtime.watchdog import get_watchdog
                 get_watchdog().stop()
-                from bot.alerting.email_worker import stop_email_worker
-                stop_email_worker()
             except Exception:
                 pass
 
@@ -360,4 +360,5 @@ if __name__ == "__main__":  # 直接运行本文件时
         print("   建议先跑：python3 scripts/preflight.py")
         sys.exit(1)
     finally:
+        stop_email_worker()
         release()
