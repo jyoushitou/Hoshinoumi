@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "smtp": {
+    "host": "smtp.example.com",
+    "port": 587,
+    "user": "alert@example.com",
+    "password": "CHANGE_ME",
+    "tls": true,
+    "timeout": 10
+  },
+  "from": "alert@example.com",
+  "to": ["owner@example.com"],
+  "cooldown_seconds": 600
+}

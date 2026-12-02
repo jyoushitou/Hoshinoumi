@@ -12,12 +12,33 @@ from pathlib import Path
 
 Q = queue.Queue(maxsize=int(os.getenv("NAO_ALERT_QUEUE", "32")))
 OUTBOX = Path(os.getenv("NAO_ALERT_OUTBOX", "data/alert_outbox"))
+CONFIG_PATH = Path(os.getenv("NAO_ALERT_CONFIG", "config/alert_email.json"))
 _last_sent = {}
 _lock = threading.Lock()
+_config_cache = (0.0, {})
+
+
+def _config():
+    """从 config/alert_email.json 读取 SMTP 配置；文件缺失视为关闭。"""
+    global _config_cache
+    try:
+        mtime = CONFIG_PATH.stat().st_mtime
+    except OSError:
+        return {}
+    if _config_cache[0] == mtime:
+        return _config_cache[1]
+    try:
+        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            data = {}
+    except Exception:
+        data = {}
+    _config_cache = (mtime, data)
+    return data
 
 
 def _enabled():
-    return os.getenv("NAO_ALERT_EMAIL_ENABLED", "0") not in ("0", "false", "False", "")
+    return bool(_config().get("enabled", False))
 
 
 def _fingerprint(kind, message):
@@ -52,11 +73,18 @@ class EmailWorker(threading.Thread):
         OUTBOX.mkdir(parents=True, exist_ok=True)
         path = OUTBOX / f"{int(now)}-{abs(hash(fp)) & 0xffffff}.json"
         path.write_text(json.dumps(item, ensure_ascii=False, indent=2), encoding="utf-8")
+        cfg = _config()
         if not _enabled():
             return
-        host = os.getenv("NAO_SMTP_HOST", "")
-        to_addr = os.getenv("NAO_ALERT_TO", "")
-        from_addr = os.getenv("NAO_ALERT_FROM", os.getenv("NAO_SMTP_USER", ""))
+        smtp = cfg.get("smtp") if isinstance(cfg.get("smtp"), dict) else {}
+        host = str(smtp.get("host") or cfg.get("smtp_host") or "")
+        port = int(smtp.get("port") or cfg.get("smtp_port") or 587)
+        to_raw = cfg.get("to") or cfg.get("alert_to") or ""
+        if isinstance(to_raw, list):
+            to_addr = ", ".join(str(x) for x in to_raw if str(x).strip())
+        else:
+            to_addr = str(to_raw)
+        from_addr = str(cfg.get("from") or cfg.get("alert_from") or smtp.get("user") or "")
         if not host or not to_addr or not from_addr:
             return
         msg = EmailMessage()
@@ -64,13 +92,12 @@ class EmailWorker(threading.Thread):
         msg["From"] = from_addr
         msg["To"] = to_addr
         msg.set_content(item["message"])
-        port = int(os.getenv("NAO_SMTP_PORT", "587"))
-        timeout = float(os.getenv("NAO_SMTP_TIMEOUT", "10"))
+        timeout = float(smtp.get("timeout") or cfg.get("smtp_timeout") or 10)
         with smtplib.SMTP(host, port, timeout=timeout) as smtp:
-            if os.getenv("NAO_SMTP_TLS", "1") not in ("0", "false", "False"):
+            if bool(smtp.get("tls", cfg.get("smtp_tls", True))):
                 smtp.starttls()
-            user = os.getenv("NAO_SMTP_USER", "")
-            password = os.getenv("NAO_SMTP_PASSWORD", "")
+            user = str(smtp.get("user") or cfg.get("smtp_user") or "")
+            password = str(smtp.get("password") or cfg.get("smtp_password") or "")
             if user and password:
                 smtp.login(user, password)
             smtp.send_message(msg)

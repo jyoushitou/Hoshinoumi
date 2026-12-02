@@ -103,3 +103,5 @@ clients/qt/build-mingw/
 /debug.log
 /qt-settings-debug.txt
 data/web_images/
+
+config/alert_email.json
