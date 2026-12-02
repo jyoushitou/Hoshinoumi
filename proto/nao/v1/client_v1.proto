@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package nao.v1;
+
+import "google/protobuf/struct.proto";
+
+// v35.12.2.0：自有客户端 <-> Gateway 的 proto 契约。
+// 传输：8 字节 msg_id + 4 字节 body_len + protobuf body。
+
+message ClientRequest {
+  string request_id = 1;
+  string path = 2;              // /api/login, /api/history ...
+  string http_method = 3;       // GET/POST/PATCH/DELETE
+  string token = 4;             // JWT access；登录时为空
+  string device_id = 5;
+  google.protobuf.Struct params = 6;
+  map<string, string> query = 7;
+}
+
+message ClientResponse {
+  string request_id = 1;
+  int32 status = 2;
+  string error = 3;
+  google.protobuf.Struct data = 4;
+}
+
+message ClientPush {
+  string request_id = 1;        // 流式请求的 request_id
+  string event = 2;             // messages / refresh / chat_delta
+  google.protobuf.Struct data = 3;
+}
