@@ -105,3 +105,5 @@ clients/qt/build-mingw/
 data/web_images/
 
 config/alert_email.json
+
+clients/qt/tools/share-helper/build

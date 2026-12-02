@@ -48,6 +48,11 @@ target_link_libraries(hoshinoumi-qt PRIVATE
 )
 
 if(WIN32)
+    add_custom_command(TARGET hoshinoumi-qt POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/share-helper/build/Release/share-helper.exe"
+            "$<TARGET_FILE_DIR:hoshinoumi-qt>/share-helper.exe"
+        COMMENT "Copy native share helper")
     target_sources(hoshinoumi-qt PRIVATE app.rc)
     set_source_files_properties(app.rc PROPERTIES COMPILE_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(hoshinoumi-qt PRIVATE crypt32 dwmapi)

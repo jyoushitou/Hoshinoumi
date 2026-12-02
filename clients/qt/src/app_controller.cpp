@@ -21,6 +21,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProcess>
 #include <QUrlQuery>
 #include <QStandardPaths>
 #include <QSysInfo>
@@ -723,6 +724,19 @@ void AppController::shareMedia(const QString &dataUrl, const QString &kind)
     const QString path = saveMediaFile(dataUrl, kind);
     if (path.isEmpty())
         return;
+    const QString helper = QCoreApplication::applicationDirPath() + QStringLiteral("/share-helper.exe");
+    if (QFileInfo::exists(helper) && window_)
+    {
+        const bool started = QProcess::startDetached(helper,
+            {path, QString::number(static_cast<qulonglong>(window_->winId()))});
+        if (started)
+        {
+            mediaNotice_ = QStringLiteral("已打开系统分享");
+            emit mediaNoticeChanged();
+            mediaNoticeTimer_.start(4000);
+            return;
+        }
+    }
     auto *mime = new QMimeData;
     mime->setUrls({QUrl::fromLocalFile(path)});
     QGuiApplication::clipboard()->setMimeData(mime);
