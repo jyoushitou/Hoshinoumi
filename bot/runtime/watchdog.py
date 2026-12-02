@@ -80,6 +80,8 @@ def _on_timeout(lease):
     try:
         from ..log import log_err
         log_err(f"[watchdog] 任务超时: {lease.key} > {lease.timeout:.0f}s")
+        from ..alerting.email_worker import alert
+        alert("watchdog_timeout", f"任务超时: {lease.key} > {lease.timeout:.0f}s", "critical")
     except Exception:
         pass
 

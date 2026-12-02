@@ -328,6 +328,8 @@ if __name__ == "__main__":  # 直接运行本文件时
     async def _start():
         from bot.runtime.watchdog import get_watchdog
         get_watchdog().start()
+        from bot.alerting.email_worker import start_email_worker
+        start_email_worker()
         main_task = asyncio.create_task(main())  # 启动主程序（异步，不阻塞后续延迟任务）
         try:
             # 延迟10分钟再追溯日记：确保 API key 已从数据库加载、上线消息已发出、CLIP模型已就绪
@@ -342,6 +344,8 @@ if __name__ == "__main__":  # 直接运行本文件时
             try:
                 from bot.runtime.watchdog import get_watchdog
                 get_watchdog().stop()
+                from bot.alerting.email_worker import stop_email_worker
+                stop_email_worker()
             except Exception:
                 pass
 
