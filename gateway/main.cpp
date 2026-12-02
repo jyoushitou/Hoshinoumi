@@ -6,6 +6,7 @@
 
 #include "config.h"
 #include "router.h"
+#include "proto_server.h"
 
 #include "NetHttpServer.h"
 #include "Utils.h"
@@ -75,6 +76,8 @@ int main(int argc, char **argv)
         });
 
         server->start();
+        auto protoServer = std::make_shared<ProtoServer>(io, 27008);
+        protoServer->start();
         std::thread ioThread([&io]() {
             try
             {
@@ -91,6 +94,7 @@ int main(int argc, char **argv)
 
         Utils::Out::outMsg("网关正在退出...");
         server->stop();
+        protoServer.reset();
         io.stop();
         ioThread.join();
         server.reset();

@@ -21,7 +21,9 @@ add_executable(rec_gateway
     src/auth.cpp
     src/rate_limit.cpp
     src/api_contract.cpp
+    src/proto_server.cpp
     src/proto/nao/v1/internal_v2.pb.cc
+    src/proto/nao/v1/client_v1.pb.cc
 )
 
 target_include_directories(rec_gateway PRIVATE src src/proto)
