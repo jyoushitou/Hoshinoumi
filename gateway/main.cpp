@@ -76,7 +76,7 @@ int main(int argc, char **argv)
         });
 
         server->start();
-        auto protoServer = std::make_shared<ProtoServer>(io, 27008);
+        auto protoServer = std::make_shared<ProtoServer>(io, 27008, cfg);
         protoServer->start();
         std::thread ioThread([&io]() {
             try

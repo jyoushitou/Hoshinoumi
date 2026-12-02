@@ -3,8 +3,11 @@
 #include <array>
 #include <cstdint>
 #include <vector>
-ProtoServer::ProtoServer(boost::asio::io_context& io, unsigned short port)
-    : io_(io), port_(port), acceptor_(io, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)) {}
+#include <boost/json.hpp>
+#include <google/protobuf/util/json_util.h>
+ProtoServer::ProtoServer(boost::asio::io_context& io, unsigned short port, Gateway::Config cfg)
+    : io_(io), port_(port), cfg_(cfg), backend_(cfg), auth_(cfg),
+      acceptor_(io, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), port)) {}
 void ProtoServer::start() { accept(); }
 void ProtoServer::accept() {
     auto sock = std::make_shared<boost::asio::ip::tcp::socket>(io_);
@@ -21,14 +24,35 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
                             (std::uint32_t(head->at(10)) << 8) | head->at(11);
         if (len == 0 || len > 1024 * 1024) return;
         auto body = std::make_shared<std::string>(len, '\0');
-        boost::asio::async_read(*sock, boost::asio::buffer(*body), [sock, body](auto ec2, size_t) {
+        boost::asio::async_read(*sock, boost::asio::buffer(*body), [this, sock, body](auto ec2, size_t) {
             if (ec2) return;
             nao::v1::ClientRequest req;
             if (!req.ParseFromString(*body)) return;
             nao::v1::ClientResponse resp;
             resp.set_request_id(req.request_id());
-            resp.set_status(501);
-            resp.set_error("proto_route_not_implemented");
+            Gateway::Claims claims;
+            const bool login = req.path() == "/api/login" || req.path() == "/api/refresh" || req.path() == "/api/register";
+            if (!login && (req.token().empty() || !auth_.Verify(req.token(), "access", claims)))
+            {
+                resp.set_status(401); resp.set_error("unauthorized");
+            }
+            else if (login)
+            {
+                resp.set_status(501); resp.set_error("proto_login_not_implemented");
+            }
+            else
+            {
+                std::string json;
+                if (req.params().ByteSize())
+                    google::protobuf::util::MessageToJsonString(req.params(), &json);
+                std::string path = req.path();
+                if (path.rfind("/api/", 0) == 0) path = "/internal/" + path.substr(5);
+                auto r = backend_.Request(req.http_method().empty() ? "POST" : req.http_method(), path, json, claims.sub);
+                resp.set_status(static_cast<int>(r.status));
+                if (!r.ok) resp.set_error(r.error.empty() ? r.body : r.error);
+                else if (!r.body.empty())
+                    google::protobuf::util::JsonStringToMessage(r.body, resp.mutable_data());
+            }
             std::string out = resp.SerializeAsString();
             std::uint32_t n = static_cast<std::uint32_t>(out.size());
             std::array<unsigned char, 12> h{};
