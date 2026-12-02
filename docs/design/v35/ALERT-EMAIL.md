@@ -92,14 +92,23 @@ fingerprint = 异常类型 + 关键栈帧
 ## 6. 配置
 
 ```text
-NAO_ALERT_EMAIL_ENABLED=1
-NAO_SMTP_HOST
-NAO_SMTP_PORT
-NAO_SMTP_USER
-NAO_SMTP_PASSWORD
-NAO_SMTP_TLS=1
-NAO_ALERT_FROM
-NAO_ALERT_TO
+config/alert_email.json
+{
+  "enabled": true,
+  "smtp": {
+    "host": "smtp.example.com",
+    "port": 587,
+    "user": "alert@example.com",
+    "password": "CHANGE_ME",
+    "tls": true,
+    "timeout": 10
+  },
+  "from": "alert@example.com",
+  "to": ["owner@example.com"]
+}
+
+模板：config/alert_email.example.json
+配置文件不入库；只允许运行时读取
 ```
 
 密码从环境/密钥存储读取，不写仓库。
