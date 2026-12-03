@@ -414,9 +414,9 @@
 | v35.12.1.1 | 断线重连 / outbox 对账 / 压测 | 🟡 SSE ready 补齐一次，压测待补 |
 | v35.12.2.0 | 客户端 proto 契约 / 帧 | ✅ |
 | v35.12.2.1 | Gateway proto 双栈 / JWT | ✅ 27008 监听/帧/JWT |
-| v35.12.2.2 | Qt ProtoClient | 🟡 Proto 登录已切，HTTP 回退待接 |
+| v35.12.2.2 | Qt ProtoClient | ✅ 登录/会话/历史/已读/发送 Proto，单请求失败回退 HTTP |
 | v35.12.2.3 | 自研客户端 Proto SDK | ⬜ |
-| v35.12.2.4 | 双栈回归 / 断线重连 | ⬜ |
+| v35.12.2.4 | 双栈回归 / 断线重连 | 🟡 已加指数退避重连；双栈压测待补 |
 | v35.12.4.0 | 邮件告警队列 / outbox | ⬜ |
 | v35.12.4.1 | EmailWorker 专用线程 | 🟡 已实现 |
 | v35.12.4.2 | watchdog/异常接入 | 🟡 watchdog 已接 |

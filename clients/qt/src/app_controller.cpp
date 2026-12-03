@@ -66,6 +66,9 @@ AppController::AppController(QObject *parent)
     afterId_ = settings_.value(QStringLiteral("realtime/after_id")).toInt();
 
     connect(&protoClient_, &ProtoClient::connected, this, [this]() {
+        protoReconnectAttempt_ = 0;
+        protoReconnectTimer_.stop();
+        Utils::Out::outMsg("[proto] reconnected");
         if (protoLoginPending_ && !protoLoginUser_.isEmpty())
         {
             protoLoginPending_ = false;
@@ -73,6 +76,17 @@ AppController::AppController(QObject *parent)
         }
     });
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
+    protoReconnectTimer_.setSingleShot(true);
+    connect(&protoReconnectTimer_, &QTimer::timeout, this, &AppController::connectProtoTransport);
+    connect(&protoClient_, &ProtoClient::disconnected, this, [this](const QString &error) {
+        Q_UNUSED(error);
+        if (accessToken_.isEmpty())
+            return;
+        Utils::Out::outMsg("[proto] disconnected, fallback HTTP");
+        transportMode_ = QStringLiteral("HTTP");
+        emit transportModeChanged();
+        scheduleProtoReconnect();
+    });
     transport_ = std::make_unique<TransportRouter>(&protoClient_, network_, this);
     transport_->setHttpBase(httpBase());
 
@@ -122,6 +136,25 @@ QString AppController::deviceId() const { return deviceId_; }
 QString AppController::deviceName() const { return deviceName_; }
 QString AppController::platform() const { return platform_; }
 QString AppController::qtVersion() const { return QString::fromLatin1(qVersion()); }
+void AppController::connectProtoTransport()
+{
+    const QString host = QUrl(backendBase_).host();
+    if (host.isEmpty())
+        return;
+    Utils::Out::outMsg("[proto] connect attempt");
+    protoClient_.connectTo(host, 27008);
+}
+
+void AppController::scheduleProtoReconnect()
+{
+    if (protoReconnectTimer_.isActive())
+        return;
+    const int delay = qMin(30000, 1000 * (1 << qMin(protoReconnectAttempt_, 4)));
+    Utils::Out::outMsg("[proto] reconnect in " + std::to_string(delay) + "ms");
+    ++protoReconnectAttempt_;
+    protoReconnectTimer_.start(delay);
+}
+
 QString AppController::httpBase() const
 {
     QUrl url(backendBase_);
@@ -242,8 +275,7 @@ void AppController::login(const QString &user, const QString &password, const QS
     protoLoginPending_ = true;
     transportMode_ = QStringLiteral("Proto");
     emit transportModeChanged();
-    const QUrl protoBase(backendBase_);
-    protoClient_.connectTo(protoBase.host(), 27008);
+    connectProtoTransport();
     QTimer::singleShot(8000, this, [this]() {
         if (protoLoginPending_)
             startHttpLoginFallback();
@@ -402,8 +434,7 @@ void AppController::finishRestore(QNetworkReply *reply)
     if (status >= 200 && status < 300)
     {
         setAuthState(true);
-        const QUrl protoBase(backendBase_);
-        protoClient_.connectTo(protoBase.host(), 27008);
+        connectProtoTransport();
         QTimer::singleShot(500, this, [this]() { refreshConversations(); });
         startRealtime();
         return;
