@@ -22,6 +22,8 @@ qt_add_executable(hoshinoumi-qt
     src/proto/nao/v1/client_v1.pb.cc
     src/net/proto_client.cpp
     src/net/proto_client.h
+    src/net/transport_router.cpp
+    src/net/transport_router.h
 )
 
 qt_add_resources(hoshinoumi-qt "qml"
