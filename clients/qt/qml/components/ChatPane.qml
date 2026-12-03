@@ -253,27 +253,27 @@ Rectangle {
                                     wrapMode: Text.Wrap
                                 }
                             }
-                            Row {
-                                spacing: 8
+                            Text {
+                                text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
+                                color: modelData.failed ? "#b91c1c" : "#a2b2c6"; font.pixelSize: 7
                                 anchors.right: modelData.role === "user" ? parent.right : undefined
-                                Text {
-                                    text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
-                                    color: modelData.failed ? "#b91c1c" : "#a2b2c6"; font.pixelSize: 7
-                                }
-                                Text {
+                            }
+                            Menu {
+                                id: messageMenu
+                                MenuItem {
+                                    text: "重试"
                                     visible: modelData.role === "user" && modelData.failed
-                                    text: "重试"; color: "#b91c1c"; font.pixelSize: 7
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.retryFailed(String(modelData.id)) }
+                                    onTriggered: clientApp.retryFailed(String(modelData.id))
                                 }
-                                Text {
+                                MenuItem {
+                                    text: "撤回"
                                     visible: modelData.role === "user" && !modelData.pending && !modelData.failed && !modelData.recalled
-                                    text: "撤回"; color: "#9aabc0"; font.pixelSize: 7
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: clientApp.recallMessage(String(modelData.id))
-                                    }
+                                    onTriggered: clientApp.recallMessage(String(modelData.id))
                                 }
+                            }
+                            TapHandler {
+                                acceptedButtons: Qt.RightButton
+                                onTapped: messageMenu.popup()
                             }
                         }
                     }
