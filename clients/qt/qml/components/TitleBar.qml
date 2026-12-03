@@ -43,7 +43,7 @@ Rectangle {
             height: 20; radius: 10
             color: clientApp.backendOnline ? "#f0fdf7" : "#fff7ed"
             border.color: clientApp.backendOnline ? "#cdeee0" : "#fed7aa"
-            width: statusRow.width + 16
+            width: statusText.implicitWidth + 34
             Row {
                 id: statusRow
                 anchors.centerIn: parent
@@ -54,6 +54,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
+                    id: statusText
                     text: clientApp.backendState + (clientApp.backendOnline ? " · " + clientApp.latencyMs + "ms" : "") + " · " + clientApp.transportMode
                     color: clientApp.backendOnline ? "#168b63" : "#9a5b13"
                     font.pixelSize: 8
