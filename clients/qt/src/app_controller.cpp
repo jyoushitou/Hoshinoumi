@@ -39,7 +39,7 @@
 
 namespace {
 constexpr auto kDefaultBackend = "http://127.0.0.1:27005";
-constexpr auto kAppVersion = "35.11.1.7";
+constexpr auto kAppVersion = "35.12.2.4";
 }
 
 AppController::AppController(QObject *parent)

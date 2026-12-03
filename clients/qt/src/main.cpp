@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Hoshinoumi"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("hoshinoumi.local"));
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("35.11.1.7"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("35.12.2.4"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qml/assets/hoshinoumi.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
