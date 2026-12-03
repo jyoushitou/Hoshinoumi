@@ -1,7 +1,7 @@
 # v35.12 客户端 Proto 通讯计划
 
 > 状态：计划
-> 目标：Qt 与自研客户端直接通过 protobuf 与 gateway 通讯；Web 继续 HTTP/SSE。
+> 目标：Web 继续使用 HTTP/SSE；Qt 与自研客户端优先 protobuf；HTTP 同时作为 Web 主通道和原生客户端回退。
 > 不做：本轮不引入微服务。
 
 ## 1. 拓扑
@@ -123,7 +123,7 @@ token 过期 -> 重连/refresh
 阶段 2：Gateway 双栈，HTTP 行为不变
 阶段 3：Qt 登录/历史/发送走 proto，HTTP 回退开关保留
 阶段 4：自研客户端接入
-阶段 5：HTTP SSE 仅保留 Web，Qt 不再使用
+阶段 5：HTTP/SSE 继续作为 Web 主通道；Qt 主用 proto，HTTP 仅回退
 ```
 
 ## 7. 验收
