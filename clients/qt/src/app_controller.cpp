@@ -62,6 +62,15 @@ AppController::AppController(QObject *parent)
     endpointToken_ = settings_.value(QStringLiteral("realtime/endpoint_token")).toString();
     afterId_ = settings_.value(QStringLiteral("realtime/after_id")).toInt();
 
+    connect(&protoClient_, &ProtoClient::connected, this, [this]() {
+        if (protoLoginPending_ && !protoLoginUser_.isEmpty())
+        {
+            protoLoginPending_ = false;
+            protoClient_.login(protoLoginUser_, protoLoginPassword_, deviceId_);
+        }
+    });
+    connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
+
     healthTimer_.setInterval(15000);
     connect(&healthTimer_, &QTimer::timeout, this, &AppController::refreshBackend);
     healthTimer_.start();
@@ -203,6 +212,13 @@ void AppController::login(const QString &user, const QString &password, const QS
     authBusy_ = true;
     emit authChanged();
 
+    protoLoginUser_ = qq;
+    protoLoginPassword_ = password;
+    protoLoginPending_ = true;
+    const QUrl protoBase(backendBase_);
+    protoClient_.connectTo(protoBase.host(), 27008);
+    return;
+
     QJsonObject body;
     body[QStringLiteral("user_id")] = qq;
     body[QStringLiteral("password")] = password;
@@ -216,6 +232,38 @@ void AppController::login(const QString &user, const QString &password, const QS
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, this, [this, reply]() { finishLogin(reply); });
+}
+
+void AppController::finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson)
+{
+    Q_UNUSED(requestId);
+    protoLoginPending_ = false;
+    const QJsonObject root = QJsonDocument::fromJson(dataJson.toUtf8()).object();
+    if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
+    {
+        authBusy_ = false;
+        setAuthState(false, QStringLiteral("Proto 登录失败：%1").arg(error.isEmpty() ? QStringLiteral("请检查 27008") : error));
+        return;
+    }
+    const QJsonObject data = root.value(QStringLiteral("data")).toObject();
+    accessToken_ = data.value(QStringLiteral("access")).toString();
+    refreshToken_ = data.value(QStringLiteral("refresh")).toString();
+    userQq_ = data.value(QStringLiteral("user_id")).toString(protoLoginUser_);
+    if (accessToken_.isEmpty())
+    {
+        authBusy_ = false;
+        setAuthState(false, QStringLiteral("Proto 登录未返回 token"));
+        return;
+    }
+    settings_.insert(QStringLiteral("auth/access"), SecretStore::protect(accessToken_));
+    settings_.insert(QStringLiteral("auth/refresh"), SecretStore::protect(refreshToken_));
+    settings_.insert(QStringLiteral("auth/user_qq"), userQq_);
+    saveSettings();
+    needsSetup_ = false;
+    authBusy_ = false;
+    setAuthState(true);
+    refreshConversations();
+    startRealtime();
 }
 
 void AppController::finishLogin(QNetworkReply *reply)

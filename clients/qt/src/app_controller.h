@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
+#include "net/proto_client.h"
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -171,6 +172,7 @@ private:
     static QString resolveSettingsFile();
     void loadHistory(const QString &target, bool older = false);
     void markConversationRead(const QString &target, int lastReadId);
+    void finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson);
     void recoverStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
     QString readDataUrl(const QUrl &fileUrl, const QString &kind);
@@ -247,4 +249,8 @@ private:
     QTimer recordTimer_;
     bool recording_ = false;
     QString recordError_;
+    ProtoClient protoClient_;
+    QString protoLoginUser_;
+    QString protoLoginPassword_;
+    bool protoLoginPending_ = false;
 };
