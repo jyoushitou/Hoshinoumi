@@ -212,11 +212,17 @@ void AppController::login(const QString &user, const QString &password, const QS
     authBusy_ = true;
     emit authChanged();
 
+    httpFallbackStarted_ = false;
     protoLoginUser_ = qq;
     protoLoginPassword_ = password;
+    protoSetupCode_ = setupCode;
     protoLoginPending_ = true;
     const QUrl protoBase(backendBase_);
     protoClient_.connectTo(protoBase.host(), 27008);
+    QTimer::singleShot(6000, this, [this]() {
+        if (protoLoginPending_)
+            startHttpLoginFallback();
+    });
     return;
 
     QJsonObject body;
@@ -241,12 +247,12 @@ void AppController::finishProtoLogin(const QString &requestId, int status, const
     const QJsonObject root = QJsonDocument::fromJson(dataJson.toUtf8()).object();
     if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
     {
-        authBusy_ = false;
-        setAuthState(false, QStringLiteral("Proto 登录失败：%1").arg(error.isEmpty() ? QStringLiteral("请检查 27008") : error));
+        startHttpLoginFallback();
         return;
     }
     const QJsonObject data = root.value(QStringLiteral("data")).toObject();
     accessToken_ = data.value(QStringLiteral("access")).toString();
+    httpFallbackStarted_ = false;
     refreshToken_ = data.value(QStringLiteral("refresh")).toString();
     userQq_ = data.value(QStringLiteral("user_id")).toString(protoLoginUser_);
     if (accessToken_.isEmpty())
@@ -264,6 +270,27 @@ void AppController::finishProtoLogin(const QString &requestId, int status, const
     setAuthState(true);
     refreshConversations();
     startRealtime();
+}
+
+void AppController::startHttpLoginFallback()
+{
+    if (httpFallbackStarted_ || accessToken_ != QString())
+        return;
+    httpFallbackStarted_ = true;
+    protoLoginPending_ = false;
+    authBusy_ = true;
+    emit authChanged();
+    QJsonObject body;
+    body[QStringLiteral("user_id")] = protoLoginUser_;
+    body[QStringLiteral("password")] = protoLoginPassword_;
+    body[QStringLiteral("device_id")] = deviceId_;
+    if (!protoSetupCode_.trimmed().isEmpty())
+        body[QStringLiteral("setup_code")] = protoSetupCode_.trimmed();
+    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/login")));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    request.setRawHeader("x-device-id", deviceId_.toUtf8());
+    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { finishLogin(reply); });
 }
 
 void AppController::finishLogin(QNetworkReply *reply)
