@@ -1,0 +1,63 @@
+#include "proto_client.h"
+#include "nao/v1/client_v1.pb.h"
+#include <QMetaObject>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPointer>
+#include <QUuid>
+#include <google/protobuf/util/json_util.h>
+#include <NetClient.h>
+
+struct ProtoClient::Impl {
+    std::shared_ptr<Net::Client::Client> client;
+    QPointer<ProtoClient> owner;
+};
+
+ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_shared<Impl>()) {
+    impl_->owner = this;
+    ioThread_ = std::thread([this] { io_.run(); });
+}
+ProtoClient::~ProtoClient() {
+    if (impl_->client) impl_->client->stop();
+    io_.stop();
+    if (ioThread_.joinable()) ioThread_.join();
+}
+void ProtoClient::connectTo(const QString &host, quint16 port) {
+    auto hf = std::make_unique<Net::Client::HandleFunction>(
+        [impl = impl_](unsigned long long, std::string body) {
+            nao::v1::ClientResponse r;
+            if (!r.ParseFromString(body)) return;
+            std::string data;
+            if (r.data().ByteSize()) google::protobuf::util::MessageToJsonString(r.data(), &data);
+            QMetaObject::invokeMethod(impl->owner.data(), [impl, id = QString::fromStdString(r.request_id()), st = r.status(), err = QString::fromStdString(r.error()), data]() {
+                if (impl->owner) emit impl->owner->response(id, st, err, QString::fromStdString(data));
+            }, Qt::QueuedConnection);
+        });
+    auto cf = std::make_unique<Net::Client::CloseFunction>([impl = impl_](const boost::system::error_code &ec) {
+        QMetaObject::invokeMethod(impl->owner.data(), [impl, msg = QString::fromStdString(ec.message())]() {
+            if (impl->owner) emit impl->owner->disconnected(msg);
+        }, Qt::QueuedConnection);
+    });
+    impl_->client = std::make_shared<Net::Client::Client>(io_, std::move(hf),
+        Net::Client::HostPort{host.toStdString(), std::to_string(port)}, std::move(cf), 1024 * 1024);
+    impl_->client->setStartMessage("hoshinoumi-proto");
+    impl_->client->Connect();
+}
+QString ProtoClient::request(const QString &path, const QString &method, const QString &token,
+                             const QString &device, const QString &paramsJson) {
+    nao::v1::ClientRequest req;
+    const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    req.set_request_id(id.toStdString());
+    req.set_path(path.toStdString());
+    req.set_http_method(method.toStdString());
+    req.set_token(token.toStdString());
+    req.set_device_id(device.toStdString());
+    if (!paramsJson.isEmpty()) google::protobuf::util::JsonStringToMessage(paramsJson.toStdString(), req.mutable_params());
+    std::string body = req.SerializeAsString();
+    if (!impl_->client || !impl_->client->toSend(1000, body)) return QString();
+    return id;
+}
+QString ProtoClient::login(const QString &user, const QString &password, const QString &device) {
+    QJsonObject p{{"user_id", user}, {"password", password}, {"device_id", device}};
+    return request("/api/login", "POST", QString(), device, QJsonDocument(p).toJson(QJsonDocument::Compact));
+}

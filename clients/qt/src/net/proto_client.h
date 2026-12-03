@@ -1,0 +1,26 @@
+#pragma once
+#include <QObject>
+#include <QString>
+#include <memory>
+#include <thread>
+#include <boost/asio/io_context.hpp>
+
+class ProtoClient final : public QObject {
+    Q_OBJECT
+public:
+    explicit ProtoClient(QObject *parent = nullptr);
+    ~ProtoClient() override;
+    void connectTo(const QString &host, quint16 port);
+    QString request(const QString &path, const QString &method, const QString &token,
+                    const QString &device, const QString &paramsJson = QString());
+    QString login(const QString &user, const QString &password, const QString &device);
+signals:
+    void connected();
+    void disconnected(const QString &error);
+    void response(const QString &requestId, int status, const QString &error, const QString &dataJson);
+private:
+    struct Impl;
+    std::shared_ptr<Impl> impl_;
+    std::thread ioThread_;
+    boost::asio::io_context io_;
+};

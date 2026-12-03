@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network Multimedia)
 find_package(Protobuf CONFIG REQUIRED)
 find_package(jyoushitou-commonnet CONFIG REQUIRED)
+set_property(TARGET jyoushitou::Net::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES "ws2_32;mswsock")
 qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(hoshinoumi-qt
@@ -19,6 +20,8 @@ qt_add_executable(hoshinoumi-qt
     src/secret_store.cpp
     src/secret_store.h
     src/proto/nao/v1/client_v1.pb.cc
+    src/net/proto_client.cpp
+    src/net/proto_client.h
 )
 
 qt_add_resources(hoshinoumi-qt "qml"
@@ -48,6 +51,7 @@ target_link_libraries(hoshinoumi-qt PRIVATE
     Qt6::QuickControls2
     Qt6::Network
     Qt6::Multimedia
+    ws2_32 mswsock
     protobuf::libprotobuf
     jyoushitou::Net::Client
     ws2_32 mswsock
