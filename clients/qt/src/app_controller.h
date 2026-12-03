@@ -187,6 +187,8 @@ private:
     void finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson);
     void startHttpLoginFallback();
     void resolveBackendHost();
+    void connectProtoTransport();
+    void scheduleProtoReconnect();
     QString httpBase() const;
     void recoverStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
@@ -270,6 +272,8 @@ private:
     QString recordError_;
     ProtoClient protoClient_;
     std::unique_ptr<TransportRouter> transport_;
+    QTimer protoReconnectTimer_;
+    int protoReconnectAttempt_ = 0;
     QString protoLoginUser_;
     QString protoLoginPassword_;
     QString protoSetupCode_;
