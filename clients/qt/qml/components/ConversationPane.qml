@@ -21,7 +21,7 @@ Rectangle {
                     Text { text: "AGENT CONSOLE"; color: "#9aabc0"; font.pixelSize: 7; font.letterSpacing: 1.2 }
                 }
                 Item { Layout.fillWidth: true }
-                Rectangle { width: 44; height: 18; radius: 9; color: "#ffffff"; border.color: "#dbe8ff"; Text { anchors.centerIn: parent; text: "QT 0.1"; color: "#526982"; font.pixelSize: 7 } }
+                Rectangle { width: 54; height: 21; radius: 10; color: "#ffffff"; border.color: "#dbe8ff"; Text { anchors.centerIn: parent; text: "QT 0.1"; color: "#526982"; font.pixelSize: 8 } }
             }
         }
 

@@ -40,10 +40,10 @@ Rectangle {
         Item { Layout.fillWidth: true }
 
         Rectangle {
-            height: 20; radius: 10
+            height: 22; radius: 11
             color: clientApp.backendOnline ? "#f0fdf7" : "#fff7ed"
             border.color: clientApp.backendOnline ? "#cdeee0" : "#fed7aa"
-            width: statusText.implicitWidth + 34
+            width: statusText.implicitWidth + 44
             Row {
                 id: statusRow
                 anchors.centerIn: parent
