@@ -586,74 +586,53 @@ void AppController::selectConversation(const QString &target)
 
 void AppController::loadHistory(const QString &target, bool older)
 {
-    if (!loggedIn_ || accessToken_.isEmpty() || target.isEmpty() || messagesLoading_)
+    if (!loggedIn_ || accessToken_.isEmpty() || target.isEmpty() || messagesLoading_ || !transport_)
         return;
     messagesLoading_ = true;
     historyError_.clear();
     searchResults_.clear();
     emit searchResultsChanged();
     emit messagesChanged();
-    QUrl url(httpBase() + QStringLiteral("/api/history"));
-    QUrlQuery query;
-    query.addQueryItem(QStringLiteral("target_id"), target);
-    query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
+    QString path = QStringLiteral("/api/history?target_id=") + QString::fromLatin1(QUrl::toPercentEncoding(target))
+                 + QStringLiteral("&limit=50");
     if (older && oldestMessageId_ > 0)
-        query.addQueryItem(QStringLiteral("before"), QString::number(oldestMessageId_));
-    url.setQuery(query);
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", authHeader().toUtf8());
-    request.setRawHeader("x-device-id", deviceId_.toUtf8());
-    QNetworkReply *reply = network_->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, target, older]() {
-        reply->deleteLater();
-        messagesLoading_ = false;
-        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
-        if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
-        {
-            historyError_ = QStringLiteral("历史加载失败（%1）").arg(status);
+        path += QStringLiteral("&before=") + QString::number(oldestMessageId_);
+    transport_->request(QStringLiteral("history"), path, QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this, target, older](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(transport);
+            messagesLoading_ = false;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool()) {
+                historyError_ = QStringLiteral("历史加载失败（%1）").arg(status);
+                emit messagesChanged();
+                return;
+            }
+            const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+            QVariantList loaded;
+            for (const QJsonValue &value : rows) {
+                const QJsonObject row = value.toObject();
+                QVariantMap item;
+                item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toVariant();
+                item[QStringLiteral("role")] = row.value(QStringLiteral("role")).toString();
+                item[QStringLiteral("content")] = row.value(QStringLiteral("content")).toString();
+                item[QStringLiteral("created_at")] = row.value(QStringLiteral("created_at")).toString();
+                item[QStringLiteral("kind")] = row.value(QStringLiteral("kind")).toString();
+                item[QStringLiteral("recalled")] = row.value(QStringLiteral("recalled")).toBool();
+                item[QStringLiteral("recall_notice")] = row.value(QStringLiteral("recall_notice")).toString();
+                item[QStringLiteral("image_url")] = row.value(QStringLiteral("image_url")).toString();
+                item[QStringLiteral("audio_url")] = row.value(QStringLiteral("audio_url")).toString();
+                loaded.append(item);
+                if (row.value(QStringLiteral("role")).toString() == QStringLiteral("user"))
+                    lastSeq_ = qMax(lastSeq_, row.value(QStringLiteral("id")).toInt());
+            }
+            if (older) { QVariantList merged = loaded; merged.append(messages_); messages_ = merged; }
+            else { messages_ = loaded; lastSeq_ = 0; for (const QVariant &value : messages_) lastSeq_ = qMax(lastSeq_, value.toMap().value(QStringLiteral("id")).toInt()); }
+            if (!loaded.isEmpty()) oldestMessageId_ = loaded.first().toMap().value(QStringLiteral("id")).toInt();
+            hasMoreHistory_ = root.value(QStringLiteral("has_more")).toBool();
             emit messagesChanged();
-            return;
-        }
-        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
-        QVariantList loaded;
-        for (const QJsonValue &value : rows)
-        {
-            const QJsonObject row = value.toObject();
-            QVariantMap item;
-            item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toVariant();
-            item[QStringLiteral("role")] = row.value(QStringLiteral("role")).toString();
-            item[QStringLiteral("content")] = row.value(QStringLiteral("content")).toString();
-            item[QStringLiteral("created_at")] = row.value(QStringLiteral("created_at")).toString();
-            item[QStringLiteral("kind")] = row.value(QStringLiteral("kind")).toString();
-            item[QStringLiteral("recalled")] = row.value(QStringLiteral("recalled")).toBool();
-            item[QStringLiteral("recall_notice")] = row.value(QStringLiteral("recall_notice")).toString();
-            item[QStringLiteral("image_url")] = row.value(QStringLiteral("image_url")).toString();
-            item[QStringLiteral("audio_url")] = row.value(QStringLiteral("audio_url")).toString();
-            loaded.append(item);
-            if (row.value(QStringLiteral("role")).toString() == QStringLiteral("user"))
-                lastSeq_ = qMax(lastSeq_, row.value(QStringLiteral("id")).toInt());
-        }
-        if (older)
-        {
-            QVariantList merged = loaded;
-            merged.append(messages_);
-            messages_ = merged;
-        }
-        else
-        {
-            messages_ = loaded;
-            lastSeq_ = 0;
-            for (const QVariant &value : messages_)
-                lastSeq_ = qMax(lastSeq_, value.toMap().value(QStringLiteral("id")).toInt());
-        }
-        if (!loaded.isEmpty())
-            oldestMessageId_ = loaded.first().toMap().value(QStringLiteral("id")).toInt();
-        hasMoreHistory_ = root.value(QStringLiteral("has_more")).toBool();
-        emit messagesChanged();
-        if (!older)
-            markConversationRead(target, lastSeq_);
-    });
+            if (!older) markConversationRead(target, lastSeq_);
+        });
 }
 
 void AppController::loadOlderHistory()
