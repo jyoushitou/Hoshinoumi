@@ -28,7 +28,6 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendBase READ backendBase WRITE setBackendBase NOTIFY backendBaseChanged)
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
-    Q_PROPERTY(bool autoStart READ autoStart NOTIFY autoStartChanged)
     Q_PROPERTY(bool backendOnline READ backendOnline NOTIFY backendStateChanged)
     Q_PROPERTY(int latencyMs READ latencyMs NOTIFY backendStateChanged)
     Q_PROPERTY(QString capabilitiesJson READ capabilitiesJson NOTIFY capabilitiesChanged)
@@ -76,8 +75,6 @@ public:
     QString backendBase() const;
     QString backendState() const;
     QString transportMode() const;
-    bool autoStart() const;
-    Q_INVOKABLE void setAutoStart(bool enabled);
     bool backendOnline() const;
     int latencyMs() const;
     QString capabilitiesJson() const;
@@ -152,7 +149,6 @@ signals:
     void backendBaseChanged();
     void backendStateChanged();
     void transportModeChanged();
-    void autoStartChanged();
     void capabilitiesChanged();
     void authChanged();
     void realtimeChanged();
