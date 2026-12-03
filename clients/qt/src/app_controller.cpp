@@ -119,7 +119,7 @@ QString AppController::platform() const { return platform_; }
 QString AppController::qtVersion() const { return QString::fromLatin1(qVersion()); }
 QString AppController::httpBase() const
 {
-    QUrl url(httpBase());
+    QUrl url(backendBase_);
     if (url.port() == 27008)
         url.setPort(27005);
     QString base = url.toString();
