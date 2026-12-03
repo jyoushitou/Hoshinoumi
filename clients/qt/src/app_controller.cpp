@@ -212,6 +212,13 @@ void AppController::login(const QString &user, const QString &password, const QS
     authBusy_ = true;
     emit authChanged();
 
+    protoLoginUser_ = qq;
+    protoLoginPassword_ = password;
+    protoLoginPending_ = true;
+    const QUrl protoBase(backendBase_);
+    protoClient_.connectTo(protoBase.host(), 27008);
+    return;
+
     QJsonObject body;
     body[QStringLiteral("user_id")] = qq;
     body[QStringLiteral("password")] = password;

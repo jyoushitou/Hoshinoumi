@@ -3,6 +3,17 @@
 #include <array>
 #include <cstdint>
 #include <vector>
+static void SendResponse(std::shared_ptr<boost::asio::ip::tcp::socket> sock, const nao::v1::ClientResponse& resp) {
+    std::string out = resp.SerializeAsString();
+    auto n = static_cast<std::uint32_t>(out.size());
+    auto h = std::make_shared<std::array<unsigned char, 12>>();
+    for (int i = 0; i < 8; ++i) h->at(i) = static_cast<unsigned char>((1000ULL >> ((7 - i) * 8)) & 0xff);
+    h->at(8) = static_cast<unsigned char>((n >> 24) & 0xff); h->at(9) = static_cast<unsigned char>((n >> 16) & 0xff);
+    h->at(10) = static_cast<unsigned char>((n >> 8) & 0xff); h->at(11) = static_cast<unsigned char>(n & 0xff);
+    boost::asio::async_write(*sock, boost::asio::buffer(*h), [sock, h, out](auto, size_t) {
+        boost::asio::async_write(*sock, boost::asio::buffer(out), [sock](auto, size_t) {});
+    });
+}
 #include <boost/json.hpp>
 #include <google/protobuf/util/json_util.h>
 ProtoServer::ProtoServer(boost::asio::io_context& io, unsigned short port, Gateway::Config cfg)
@@ -27,7 +38,14 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
         boost::asio::async_read(*sock, boost::asio::buffer(*body), [this, sock, body](auto ec2, size_t) {
             if (ec2) return;
             nao::v1::ClientRequest req;
-            if (!req.ParseFromString(*body)) return;
+            if (!req.ParseFromString(*body)) {
+                nao::v1::ClientResponse ready;
+                ready.set_request_id("__ready__");
+                ready.set_status(200);
+                SendResponse(sock, ready);
+                readFrame(sock);
+                return;
+            }
             nao::v1::ClientResponse resp;
             resp.set_request_id(req.request_id());
             Gateway::Claims claims;
@@ -120,15 +138,8 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
                 else if (!r.body.empty())
                     google::protobuf::util::JsonStringToMessage(r.body, resp.mutable_data());
             }
-            std::string out = resp.SerializeAsString();
-            std::uint32_t n = static_cast<std::uint32_t>(out.size());
-            std::array<unsigned char, 12> h{};
-            for (int i = 0; i < 8; ++i) h[i] = static_cast<unsigned char>((1000ULL >> ((7 - i) * 8)) & 0xff);
-            h[8] = static_cast<unsigned char>((n >> 24) & 0xff); h[9] = static_cast<unsigned char>((n >> 16) & 0xff);
-            h[10] = static_cast<unsigned char>((n >> 8) & 0xff); h[11] = static_cast<unsigned char>(n & 0xff);
-            boost::asio::async_write(*sock, boost::asio::buffer(h), [sock, out](auto, size_t) {
-                boost::asio::async_write(*sock, boost::asio::buffer(out), [sock](auto, size_t) {});
-            });
+            SendResponse(sock, resp);
+            readFrame(sock);
         });
     });
 }
