@@ -37,8 +37,6 @@ Rectangle {
         Text { text: "HOSHINOUMI"; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.4 }
         Rectangle { width: 1; height: 12; color: "#e3ebf7" }
         Text { text: "AGENT DESKTOP"; color: "#8a9bb0"; font.pixelSize: 8; font.letterSpacing: 1.1 }
-        Item { Layout.fillWidth: true }
-
         Rectangle {
             height: 22; radius: 11
             color: clientApp.backendOnline ? "#f0fdf7" : "#fff7ed"
@@ -61,6 +59,8 @@ Rectangle {
                 }
             }
         }
+        Item { Layout.fillWidth: true }
+
         Text { text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
         Text { text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
 
