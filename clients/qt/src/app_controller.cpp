@@ -594,7 +594,7 @@ void AppController::loadHistory(const QString &target, bool older)
     emit searchResultsChanged();
     emit messagesChanged();
     QString path = QStringLiteral("/api/history?target_id=") + QString::fromLatin1(QUrl::toPercentEncoding(target))
-                 + QStringLiteral("&limit=5");
+                 + QStringLiteral("&limit=50");
     if (older && oldestMessageId_ > 0)
         path += QStringLiteral("&before=") + QString::number(oldestMessageId_);
     transport_->request(QStringLiteral("history"), path, QStringLiteral("GET"),
@@ -998,44 +998,40 @@ void AppController::sendText(const QString &text)
     body[QStringLiteral("target_id")] = activeTarget_;
     body[QStringLiteral("message")] = content;
     body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/chat/stream")));
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    request.setRawHeader("Authorization", authHeader().toUtf8());
-    request.setRawHeader("x-device-id", deviceId_.toUtf8());
-    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, reply, localId]() {
-        reply->deleteLater();
-        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
-        streamJob_ = root.value(QStringLiteral("job_id")).toString();
-        if (status < 200 || status >= 300 || streamJob_.isEmpty())
-        {
-            sending_ = false;
-            for (int i = 0; i < messages_.size(); ++i)
+    transport_->request(QStringLiteral("send"), QStringLiteral("/api/chat/stream"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this, localId](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(transport);
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            streamJob_ = root.value(QStringLiteral("job_id")).toString();
+            if (status < 200 || status >= 300 || streamJob_.isEmpty())
             {
-                QVariantMap item = messages_.at(i).toMap();
-                if (item.value(QStringLiteral("id")).toString() == localId)
+                sending_ = false;
+                for (int i = 0; i < messages_.size(); ++i)
                 {
-                    item[QStringLiteral("pending")] = false;
-                    item[QStringLiteral("failed")] = true;
-                    messages_[i] = item;
-                    break;
+                    QVariantMap item = messages_.at(i).toMap();
+                    if (item.value(QStringLiteral("id")).toString() == localId)
+                    {
+                        item[QStringLiteral("pending")] = false;
+                        item[QStringLiteral("failed")] = true;
+                        messages_[i] = item;
+                        break;
+                    }
                 }
+                sendError_ = QStringLiteral("流式发送失败（%1）").arg(status);
+                emit messagesChanged();
+                emit sendStateChanged();
+                return;
             }
-            sendError_ = QStringLiteral("流式发送失败（%1）").arg(status);
+            QVariantMap partial;
+            partial[QStringLiteral("id")] = QStringLiteral("stream-") + streamJob_;
+            partial[QStringLiteral("role")] = QStringLiteral("assistant");
+            partial[QStringLiteral("content")] = QString();
+            partial[QStringLiteral("created_at")] = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+            partial[QStringLiteral("pending")] = true;
+            messages_.append(partial);
             emit messagesChanged();
-            emit sendStateChanged();
-            return;
-        }
-        QVariantMap partial;
-        partial[QStringLiteral("id")] = QStringLiteral("stream-") + streamJob_;
-        partial[QStringLiteral("role")] = QStringLiteral("assistant");
-        partial[QStringLiteral("content")] = QString();
-        partial[QStringLiteral("created_at")] = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
-        partial[QStringLiteral("pending")] = true;
-        messages_.append(partial);
-        emit messagesChanged();
-    });
+        });
 }
 
 void AppController::loadStickers()

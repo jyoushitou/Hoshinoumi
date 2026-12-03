@@ -29,6 +29,7 @@ ProtoClient::~ProtoClient() {
 void ProtoClient::connectTo(const QString &host, quint16 port) {
     auto hf = std::make_unique<Net::Client::HandleFunction>(
         [impl = impl_](unsigned long long, std::string body) {
+            Utils::Out::outMsg("[proto] recv len=" + std::to_string(body.size()));
             nao::v1::ClientResponse r;
             if (!r.ParseFromString(body)) {
                 Utils::Out::outMsg("[proto] parse failed len=" + std::to_string(body.size()));
