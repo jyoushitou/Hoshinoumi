@@ -50,6 +50,17 @@ Rectangle {
             }
             Text { text: "修改后端地址后会清除当前 token，需要重新登录。"; color: "#a2b2c6"; font.pixelSize: 7 }
 
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: 3
+                Text { text: "开机自启"; color: "#526982"; font.pixelSize: 9 }
+                Item { Layout.fillWidth: true }
+                Switch {
+                    checked: clientApp.autoStart
+                    onToggled: clientApp.setAutoStart(checked)
+                }
+            }
+
             Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb"; Layout.topMargin: 3 }
             GridLayout {
                 Layout.fillWidth: true

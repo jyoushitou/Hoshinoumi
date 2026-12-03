@@ -15,6 +15,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QSettings>
 #include <QHostInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -120,6 +121,37 @@ QString AppController::qtVersion() const { return QString::fromLatin1(qVersion()
 QString AppController::backendBase() const { return backendBase_; }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+
+bool AppController::autoStart() const
+{
+#ifdef Q_OS_WIN
+    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    return run.contains(QStringLiteral("HoshinoumiQt"));
+#else
+    return false;
+#endif
+}
+
+void AppController::setAutoStart(bool enabled)
+{
+#ifdef Q_OS_WIN
+    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    if (enabled)
+    {
+        QString exe = QCoreApplication::applicationFilePath();
+        exe.replace(QLatin1Char('/'), QLatin1Char('\\'));
+        run.setValue(QStringLiteral("HoshinoumiQt"), QStringLiteral("\"") + exe + QStringLiteral("\""));
+    }
+    else
+    {
+        run.remove(QStringLiteral("HoshinoumiQt"));
+    }
+    run.sync();
+    emit autoStartChanged();
+#else
+    Q_UNUSED(enabled);
+#endif
+}
 bool AppController::backendOnline() const { return backendOnline_; }
 int AppController::latencyMs() const { return latencyMs_; }
 QString AppController::capabilitiesJson() const
