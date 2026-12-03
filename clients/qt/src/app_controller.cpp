@@ -721,27 +721,22 @@ void AppController::markConversationRead(const QString &target, int lastReadId)
 
 void AppController::recallMessage(const QString &messageId)
 {
-    if (messageId.isEmpty() || accessToken_.isEmpty())
+    if (messageId.isEmpty() || accessToken_.isEmpty() || !transport_)
         return;
     recallError_.clear();
-    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/messages/%1/recall").arg(messageId)));
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    request.setRawHeader("Authorization", authHeader().toUtf8());
-    request.setRawHeader("x-device-id", deviceId_.toUtf8());
-    QNetworkReply *reply = network_->post(request, QByteArray("{}"));
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        if (status >= 200 && status < 300)
-        {
-            loadHistory(activeTarget_);
-        }
-        else
-        {
-            recallError_ = QStringLiteral("撤回失败（%1）").arg(status);
-            emit messagesChanged();
-        }
-    });
+    const QString path = QStringLiteral("/api/messages/%1/recall").arg(messageId);
+    transport_->request(QStringLiteral("recall"), path, QStringLiteral("POST"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(json); Q_UNUSED(transport);
+            if (status >= 200 && status < 300)
+                loadHistory(activeTarget_);
+            else
+            {
+                recallError_ = QStringLiteral("撤回失败（%1）").arg(status);
+                emit messagesChanged();
+            }
+        });
 }
 
 QString AppController::saveMediaFile(const QString &dataUrl, const QString &kind)
@@ -821,25 +816,10 @@ void AppController::shareMedia(const QString &dataUrl, const QString &kind)
     const QString path = saveMediaFile(dataUrl, kind);
     if (path.isEmpty())
         return;
-    const QString helper = QCoreApplication::applicationDirPath() + QStringLiteral("/share-helper.exe");
-    if (QFileInfo::exists(helper) && window_)
-    {
-        const bool started = QProcess::startDetached(helper,
-            {path, QString::number(static_cast<qulonglong>(window_->winId()))});
-        if (started)
-        {
-            mediaNotice_ = QStringLiteral("已打开系统分享");
-            emit mediaNoticeChanged();
-            mediaNoticeTimer_.start(4000);
-            return;
-        }
-    }
-    auto *mime = new QMimeData;
-    mime->setUrls({QUrl::fromLocalFile(path)});
-    QGuiApplication::clipboard()->setMimeData(mime);
-    mediaNotice_ = QStringLiteral("文件已复制，可粘贴到聊天/文件夹");
+    QGuiApplication::clipboard()->setText(path);
+    mediaNotice_ = QStringLiteral("文件路径已复制");
     emit mediaNoticeChanged();
-    mediaNoticeTimer_.start(4000);
+    mediaNoticeTimer_.start(3000);
 }
 
 QString AppController::readDataUrl(const QUrl &fileUrl, const QString &kind)
