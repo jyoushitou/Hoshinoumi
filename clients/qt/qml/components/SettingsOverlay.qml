@@ -58,6 +58,8 @@ Rectangle {
                 rowSpacing: 5
                 Text { text: "设备"; color: "#9aabc0"; font.pixelSize: 8 }
                 Text { text: clientApp.deviceId; color: "#405872"; font.pixelSize: 8; font.family: "Consolas"; Layout.fillWidth: true; elide: Text.ElideMiddle }
+                Text { text: "域名解析"; color: "#9aabc0"; font.pixelSize: 8 }
+                Text { text: clientApp.backendResolved.length ? clientApp.backendResolved : (clientApp.backendDnsError.length ? clientApp.backendDnsError : "解析中…"); color: "#405872"; font.pixelSize: 8; Layout.fillWidth: true; elide: Text.ElideMiddle }
                 Text { text: "平台"; color: "#9aabc0"; font.pixelSize: 8 }
                 Text { text: clientApp.platform; color: "#405872"; font.pixelSize: 8 }
                 Text { text: "Qt"; color: "#9aabc0"; font.pixelSize: 8 }

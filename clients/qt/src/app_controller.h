@@ -28,6 +28,9 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendBase READ backendBase WRITE setBackendBase NOTIFY backendBaseChanged)
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
+    Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
+    Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
+    Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
     Q_PROPERTY(bool backendOnline READ backendOnline NOTIFY backendStateChanged)
     Q_PROPERTY(int latencyMs READ latencyMs NOTIFY backendStateChanged)
     Q_PROPERTY(QString capabilitiesJson READ capabilitiesJson NOTIFY capabilitiesChanged)
@@ -75,6 +78,9 @@ public:
     QString backendBase() const;
     QString backendState() const;
     QString transportMode() const;
+    QString backendHost() const;
+    QString backendResolved() const;
+    QString backendDnsError() const;
     bool backendOnline() const;
     int latencyMs() const;
     QString capabilitiesJson() const;
@@ -149,6 +155,7 @@ signals:
     void backendBaseChanged();
     void backendStateChanged();
     void transportModeChanged();
+    void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
     void realtimeChanged();
@@ -177,6 +184,7 @@ private:
     void markConversationRead(const QString &target, int lastReadId);
     void finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson);
     void startHttpLoginFallback();
+    void resolveBackendHost();
     QString httpBase() const;
     void recoverStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
@@ -215,6 +223,9 @@ private:
     QString backendState_ = QStringLiteral("连接中");
     bool backendOnline_ = false;
     QString transportMode_ = QStringLiteral("HTTP");
+    QString backendHost_;
+    QString backendResolved_;
+    QString backendDnsError_;
     int latencyMs_ = 0;
     QNetworkReply *streamReply_ = nullptr;
     QByteArray streamBuffer_;

@@ -16,6 +16,7 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QHostInfo>
+#include <QNetworkInterface>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
@@ -57,6 +58,7 @@ AppController::AppController(QObject *parent)
         saveSettings();
     }
     backendBase_ = normalizedBase(settings_.value(QStringLiteral("client/backend_base")).toString(QString::fromLatin1(kDefaultBackend)));
+    resolveBackendHost();
 
     endpointId_ = settings_.value(QStringLiteral("realtime/endpoint_id")).toInt();
     endpointToken_ = settings_.value(QStringLiteral("realtime/endpoint_token")).toString();
@@ -131,6 +133,9 @@ QString AppController::httpBase() const
 QString AppController::backendBase() const { return backendBase_; }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+QString AppController::backendHost() const { return backendHost_; }
+QString AppController::backendResolved() const { return backendResolved_; }
+QString AppController::backendDnsError() const { return backendDnsError_; }
 bool AppController::backendOnline() const { return backendOnline_; }
 int AppController::latencyMs() const { return latencyMs_; }
 QString AppController::capabilitiesJson() const
@@ -186,6 +191,7 @@ void AppController::setBackendBase(const QString &value)
     settings_.insert(QStringLiteral("client/backend_base"), backendBase_);
     saveSettings();
     emit backendBaseChanged();
+    resolveBackendHost();
     refreshBackend();
 }
 
@@ -1639,6 +1645,32 @@ QJsonObject AppController::profile() const
     data[QStringLiteral("qt_version")] = qtVersion();
     data[QStringLiteral("supports")] = supports;
     return data;
+}
+
+void AppController::resolveBackendHost()
+{
+    const QString host = QUrl(backendBase_).host();
+    backendHost_ = host;
+    backendResolved_.clear();
+    backendDnsError_.clear();
+    emit backendDnsChanged();
+    if (host.isEmpty())
+        return;
+    QHostInfo::lookupHost(host, this, [this, host](const QHostInfo &info) {
+        if (host != QUrl(backendBase_).host())
+            return;
+        if (info.error() != QHostInfo::NoError || info.addresses().isEmpty())
+        {
+            backendDnsError_ = info.errorString();
+            emit backendDnsChanged();
+            return;
+        }
+        QStringList ips;
+        for (const QHostAddress &address : info.addresses())
+            ips.append(address.toString());
+        backendResolved_ = ips.join(QStringLiteral(", "));
+        emit backendDnsChanged();
+    });
 }
 
 QString AppController::normalizedBase(const QString &value) const
