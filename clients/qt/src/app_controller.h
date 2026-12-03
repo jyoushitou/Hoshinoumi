@@ -275,4 +275,5 @@ private:
     QString protoSetupCode_;
     bool protoLoginPending_ = false;
     bool httpFallbackStarted_ = false;
+    QString protoLoginRequestId_;
 };

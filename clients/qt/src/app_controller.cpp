@@ -1,5 +1,6 @@
 #include "app_controller.h"
 #include "secret_store.h"
+#include "Utils.h"
 
 #include <QAudioFormat>
 #include <QAudioSource>
@@ -68,7 +69,7 @@ AppController::AppController(QObject *parent)
         if (protoLoginPending_ && !protoLoginUser_.isEmpty())
         {
             protoLoginPending_ = false;
-            protoClient_.login(protoLoginUser_, protoLoginPassword_, deviceId_);
+            protoLoginRequestId_ = protoClient_.login(protoLoginUser_, protoLoginPassword_, deviceId_);
         }
     });
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
@@ -266,7 +267,10 @@ void AppController::login(const QString &user, const QString &password, const QS
 
 void AppController::finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson)
 {
-    Q_UNUSED(requestId);
+    if (requestId != protoLoginRequestId_)
+        return;
+    Utils::Out::outMsg("[login] proto status=" + std::to_string(status) + " data=" + dataJson.toStdString());
+    protoLoginRequestId_.clear();
     protoLoginPending_ = false;
     const QJsonObject root = QJsonDocument::fromJson(dataJson.toUtf8()).object();
     if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
@@ -274,7 +278,9 @@ void AppController::finishProtoLogin(const QString &requestId, int status, const
         startHttpLoginFallback();
         return;
     }
-    const QJsonObject data = root.value(QStringLiteral("data")).toObject();
+    QJsonObject data = root.value(QStringLiteral("data")).toObject();
+    if (!data.contains(QStringLiteral("access")))
+        data = root;
     accessToken_ = data.value(QStringLiteral("access")).toString();
     transportMode_ = QStringLiteral("Proto");
     emit transportModeChanged();
@@ -372,6 +378,8 @@ void AppController::finishLogin(QNetworkReply *reply)
 
 void AppController::restoreSession()
 {
+    if (authBusy_ || protoLoginPending_)
+        return;
     if (accessToken_.isEmpty())
     {
         setAuthState(false);
