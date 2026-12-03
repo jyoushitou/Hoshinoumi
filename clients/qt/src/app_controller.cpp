@@ -233,7 +233,7 @@ void AppController::login(const QString &user, const QString &password, const QS
     emit transportModeChanged();
     const QUrl protoBase(backendBase_);
     protoClient_.connectTo(protoBase.host(), 27008);
-    QTimer::singleShot(6000, this, [this]() {
+    QTimer::singleShot(8000, this, [this]() {
         if (protoLoginPending_)
             startHttpLoginFallback();
     });
@@ -1646,5 +1646,7 @@ QString AppController::normalizedBase(const QString &value) const
     QString base = value.trimmed();
     while (base.endsWith(QLatin1Char('/')))
         base.chop(1);
+    if (!base.isEmpty() && !base.contains(QStringLiteral("://")))
+        base.prepend(QStringLiteral("http://"));
     return base;
 }
