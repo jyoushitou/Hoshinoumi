@@ -27,6 +27,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT)
     Q_PROPERTY(QString backendBase READ backendBase WRITE setBackendBase NOTIFY backendBaseChanged)
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
+    Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
     Q_PROPERTY(bool backendOnline READ backendOnline NOTIFY backendStateChanged)
     Q_PROPERTY(int latencyMs READ latencyMs NOTIFY backendStateChanged)
     Q_PROPERTY(QString capabilitiesJson READ capabilitiesJson NOTIFY capabilitiesChanged)
@@ -73,6 +74,7 @@ public:
     QString qtVersion() const;
     QString backendBase() const;
     QString backendState() const;
+    QString transportMode() const;
     bool backendOnline() const;
     int latencyMs() const;
     QString capabilitiesJson() const;
@@ -146,6 +148,7 @@ public slots:
 signals:
     void backendBaseChanged();
     void backendStateChanged();
+    void transportModeChanged();
     void capabilitiesChanged();
     void authChanged();
     void realtimeChanged();
@@ -210,6 +213,7 @@ private:
     bool needsSetup_ = false;
     QString backendState_ = QStringLiteral("连接中");
     bool backendOnline_ = false;
+    QString transportMode_ = QStringLiteral("HTTP");
     int latencyMs_ = 0;
     QNetworkReply *streamReply_ = nullptr;
     QByteArray streamBuffer_;

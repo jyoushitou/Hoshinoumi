@@ -119,6 +119,7 @@ QString AppController::platform() const { return platform_; }
 QString AppController::qtVersion() const { return QString::fromLatin1(qVersion()); }
 QString AppController::backendBase() const { return backendBase_; }
 QString AppController::backendState() const { return backendState_; }
+QString AppController::transportMode() const { return transportMode_; }
 bool AppController::backendOnline() const { return backendOnline_; }
 int AppController::latencyMs() const { return latencyMs_; }
 QString AppController::capabilitiesJson() const
@@ -217,6 +218,8 @@ void AppController::login(const QString &user, const QString &password, const QS
     protoLoginPassword_ = password;
     protoSetupCode_ = setupCode;
     protoLoginPending_ = true;
+    transportMode_ = QStringLiteral("Proto");
+    emit transportModeChanged();
     const QUrl protoBase(backendBase_);
     protoClient_.connectTo(protoBase.host(), 27008);
     QTimer::singleShot(6000, this, [this]() {
@@ -252,6 +255,8 @@ void AppController::finishProtoLogin(const QString &requestId, int status, const
     }
     const QJsonObject data = root.value(QStringLiteral("data")).toObject();
     accessToken_ = data.value(QStringLiteral("access")).toString();
+    transportMode_ = QStringLiteral("Proto");
+    emit transportModeChanged();
     httpFallbackStarted_ = false;
     refreshToken_ = data.value(QStringLiteral("refresh")).toString();
     userQq_ = data.value(QStringLiteral("user_id")).toString(protoLoginUser_);
@@ -278,6 +283,8 @@ void AppController::startHttpLoginFallback()
         return;
     httpFallbackStarted_ = true;
     protoLoginPending_ = false;
+    transportMode_ = QStringLiteral("HTTP");
+    emit transportModeChanged();
     authBusy_ = true;
     emit authChanged();
     QJsonObject body;

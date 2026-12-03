@@ -54,7 +54,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: clientApp.backendState + (clientApp.backendOnline ? " · " + clientApp.latencyMs + "ms" : "")
+                    text: clientApp.backendState + (clientApp.backendOnline ? " · " + clientApp.latencyMs + "ms" : "") + " · " + clientApp.transportMode
                     color: clientApp.backendOnline ? "#168b63" : "#9a5b13"
                     font.pixelSize: 8
                 }
