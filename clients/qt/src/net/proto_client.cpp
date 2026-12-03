@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
+#include <QTimer>
 #include <QUuid>
 #include <google/protobuf/util/json_util.h>
 #include <NetClient.h>
@@ -42,6 +43,10 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
         Net::Client::HostPort{host.toStdString(), std::to_string(port)}, std::move(cf), 1024 * 1024);
     impl_->client->setStartMessage("hoshinoumi-proto");
     impl_->client->Connect();
+    // CommonNet Client 没有连接成功回调；以短延迟确认 socket 已进入 IO 循环
+    QTimer::singleShot(400, this, [this] {
+        if (impl_->client) emit connected();
+    });
 }
 QString ProtoClient::request(const QString &path, const QString &method, const QString &token,
                              const QString &device, const QString &paramsJson) {
