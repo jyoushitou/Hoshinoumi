@@ -30,7 +30,10 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
     auto hf = std::make_unique<Net::Client::HandleFunction>(
         [impl = impl_](unsigned long long, std::string body) {
             nao::v1::ClientResponse r;
-            if (!r.ParseFromString(body)) return;
+            if (!r.ParseFromString(body)) {
+                Utils::Out::outMsg("[proto] parse failed len=" + std::to_string(body.size()));
+                return;
+            }
             Utils::Out::outMsg("[proto] response " + r.request_id() + " status=" + std::to_string(r.status()));
             if (r.request_id() == "__ready__") {
                 QMetaObject::invokeMethod(impl->owner.data(), [impl]() {

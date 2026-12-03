@@ -594,7 +594,7 @@ void AppController::loadHistory(const QString &target, bool older)
     emit searchResultsChanged();
     emit messagesChanged();
     QString path = QStringLiteral("/api/history?target_id=") + QString::fromLatin1(QUrl::toPercentEncoding(target))
-                 + QStringLiteral("&limit=50");
+                 + QStringLiteral("&limit=5");
     if (older && oldestMessageId_ > 0)
         path += QStringLiteral("&before=") + QString::number(oldestMessageId_);
     transport_->request(QStringLiteral("history"), path, QStringLiteral("GET"),

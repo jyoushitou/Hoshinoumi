@@ -3,15 +3,20 @@
 #include <array>
 #include <cstdint>
 #include <vector>
+#include <cstdio>
 static void SendResponse(std::shared_ptr<boost::asio::ip::tcp::socket> sock, const nao::v1::ClientResponse& resp) {
-    std::string out = resp.SerializeAsString();
-    auto n = static_cast<std::uint32_t>(out.size());
+    auto out = std::make_shared<std::string>(resp.SerializeAsString());
+    auto n = static_cast<std::uint32_t>(out->size());
     auto h = std::make_shared<std::array<unsigned char, 12>>();
     for (int i = 0; i < 8; ++i) h->at(i) = static_cast<unsigned char>((1000ULL >> ((7 - i) * 8)) & 0xff);
     h->at(8) = static_cast<unsigned char>((n >> 24) & 0xff); h->at(9) = static_cast<unsigned char>((n >> 16) & 0xff);
     h->at(10) = static_cast<unsigned char>((n >> 8) & 0xff); h->at(11) = static_cast<unsigned char>(n & 0xff);
-    boost::asio::async_write(*sock, boost::asio::buffer(*h), [sock, h, out](auto, size_t) {
-        boost::asio::async_write(*sock, boost::asio::buffer(out), [sock, out](auto, size_t) {});
+    std::fprintf(stderr, "[proto] send bytes=%u\n", n); fflush(stderr);
+    boost::asio::async_write(*sock, boost::asio::buffer(*h), [sock, h, out, n](auto ec, size_t) {
+        std::fprintf(stderr, "[proto] header ec=%s bytes=%u\n", ec.message().c_str(), n); fflush(stderr);
+        boost::asio::async_write(*sock, boost::asio::buffer(*out), [sock, out, n](auto ec2, size_t) {
+            std::fprintf(stderr, "[proto] body ec=%s bytes=%u\n", ec2.message().c_str(), n); fflush(stderr);
+        });
     });
 }
 #include <boost/json.hpp>
