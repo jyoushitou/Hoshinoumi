@@ -394,7 +394,9 @@ void AppController::finishRestore(QNetworkReply *reply)
     if (status >= 200 && status < 300)
     {
         setAuthState(true);
-        refreshConversations();
+        const QUrl protoBase(backendBase_);
+        protoClient_.connectTo(protoBase.host(), 27008);
+        QTimer::singleShot(500, this, [this]() { refreshConversations(); });
         startRealtime();
         return;
     }

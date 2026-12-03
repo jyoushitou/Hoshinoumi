@@ -5,6 +5,7 @@
 #include <QNetworkRequest>
 #include <QJsonDocument>
 #include <QTimer>
+#include "Utils.h"
 
 TransportRouter::TransportRouter(ProtoClient *proto, QNetworkAccessManager *http, QObject *parent)
     : QObject(parent), proto_(proto), http_(http) {
@@ -19,6 +20,7 @@ void TransportRouter::setHttpBase(const QString &base) { base_ = base; }
 QString TransportRouter::request(const QString &feature, const QString &path, const QString &method,
                                  const QString &token, const QString &device,
                                  const QJsonObject &body, Callback callback) {
+    Utils::Out::outMsg("[router] request " + feature.toStdString() + " " + path.toStdString());
     const QString id = proto_ ? proto_->request(path, method, token, device,
         body.isEmpty() ? QString() : QJsonDocument(body).toJson(QJsonDocument::Compact)) : QString();
     if (id.isEmpty()) {
@@ -36,6 +38,7 @@ void TransportRouter::finish(const QString &id, int status, const QString &error
     if (it == pending_.end()) return;
     auto cb = it->callback;
     pending_.erase(it);
+    Utils::Out::outMsg("[router] finish " + id.toStdString() + " status=" + std::to_string(status) + " via=" + transport.toStdString());
     if (cb) cb(status, error, json, transport);
 }
 void TransportRouter::fallback(const QString &id) {

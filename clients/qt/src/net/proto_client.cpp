@@ -7,6 +7,7 @@
 #include <QUuid>
 #include <google/protobuf/util/json_util.h>
 #include <NetClient.h>
+#include "Utils.h"
 
 struct ProtoClient::Impl {
     std::shared_ptr<Net::Client::Client> client;
@@ -27,6 +28,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
         [impl = impl_](unsigned long long, std::string body) {
             nao::v1::ClientResponse r;
             if (!r.ParseFromString(body)) return;
+            Utils::Out::outMsg("[proto] response " + r.request_id() + " status=" + std::to_string(r.status()));
             if (r.request_id() == "__ready__") {
                 QMetaObject::invokeMethod(impl->owner.data(), [impl]() {
                     if (impl->owner) emit impl->owner->connected();
@@ -60,7 +62,9 @@ QString ProtoClient::request(const QString &path, const QString &method, const Q
     req.set_device_id(device.toStdString());
     if (!paramsJson.isEmpty()) google::protobuf::util::JsonStringToMessage(paramsJson.toStdString(), req.mutable_params());
     std::string body = req.SerializeAsString();
-    if (!impl_->client || !impl_->client->toSend(1000, body)) return QString();
+    bool sent = impl_->client && impl_->client->toSend(1000, body);
+    Utils::Out::outMsg("[proto] send " + id.toStdString() + " " + path.toStdString() + " sent=" + (sent ? "1" : "0"));
+    if (!sent) return QString();
     return id;
 }
 QString ProtoClient::login(const QString &user, const QString &password, const QString &device) {
