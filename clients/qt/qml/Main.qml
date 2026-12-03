@@ -71,6 +71,7 @@ ApplicationWindow {
         spacing: 0
 
         TitleBar {
+            z: 120
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             onSettingsRequested: root.settingsOpen = true
