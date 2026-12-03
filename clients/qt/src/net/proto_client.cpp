@@ -44,7 +44,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
     impl_->client->setStartMessage("hoshinoumi-proto");
     impl_->client->Connect();
     // CommonNet Client 没有连接成功回调；以短延迟确认 socket 已进入 IO 循环
-    QTimer::singleShot(400, this, [this] {
+    QTimer::singleShot(1500, this, [this] {
         if (impl_->client) emit connected();
     });
 }
