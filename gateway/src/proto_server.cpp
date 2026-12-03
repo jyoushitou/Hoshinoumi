@@ -11,7 +11,7 @@ static void SendResponse(std::shared_ptr<boost::asio::ip::tcp::socket> sock, con
     h->at(8) = static_cast<unsigned char>((n >> 24) & 0xff); h->at(9) = static_cast<unsigned char>((n >> 16) & 0xff);
     h->at(10) = static_cast<unsigned char>((n >> 8) & 0xff); h->at(11) = static_cast<unsigned char>(n & 0xff);
     boost::asio::async_write(*sock, boost::asio::buffer(*h), [sock, h, out](auto, size_t) {
-        boost::asio::async_write(*sock, boost::asio::buffer(out), [sock](auto, size_t) {});
+        boost::asio::async_write(*sock, boost::asio::buffer(out), [sock, out](auto, size_t) {});
     });
 }
 #include <boost/json.hpp>
