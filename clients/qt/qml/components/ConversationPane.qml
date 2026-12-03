@@ -26,13 +26,17 @@ Rectangle {
         }
 
         Rectangle {
-            Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.fillWidth: true; height: 32; radius: 9
-            color: "#ffffff"; border.color: "#e3ebf7"
+            Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.fillWidth: true; height: 36; radius: 10
+            color: "#ffffff"; border.color: "#dbe8ff"
             RowLayout {
-                anchors.fill: parent; anchors.leftMargin: 9; spacing: 6
-                Text { text: "?"; color: "#9aabc0"; font.pixelSize: 12 }
-                Text { text: "搜索会话 / 运行 / 工具"; color: "#a2b2c6"; font.pixelSize: 9; Layout.fillWidth: true }
-                Rectangle { width: 28; height: 17; radius: 4; color: "#f8fbff"; border.color: "#e3ebf7"; Text { anchors.centerIn: parent; text: "具K"; color: "#9aabc0"; font.pixelSize: 7; font.family: "Consolas" } }
+                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 8; spacing: 7
+                Text { text: "⌕"; color: "#8a9bb0"; font.pixelSize: 15; font.bold: true }
+                Text { text: "搜索会话、运行或工具"; color: "#a2b2c6"; font.pixelSize: 9; Layout.fillWidth: true }
+                Rectangle {
+                    width: 42; height: 21; radius: 6
+                    color: "#f8fbff"; border.color: "#e3ebf7"
+                    Text { anchors.centerIn: parent; text: "Ctrl K"; color: "#9aabc0"; font.pixelSize: 7; font.family: "Consolas" }
+                }
             }
             Layout.bottomMargin: 12
         }
