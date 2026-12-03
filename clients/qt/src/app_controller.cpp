@@ -697,34 +697,26 @@ void AppController::recoverStream()
 
 void AppController::markConversationRead(const QString &target, int lastReadId)
 {
-    if (target.isEmpty() || lastReadId <= 0 || accessToken_.isEmpty())
+    if (target.isEmpty() || lastReadId <= 0 || accessToken_.isEmpty() || !transport_)
         return;
     QJsonObject body;
     body[QStringLiteral("target_id")] = target;
     body[QStringLiteral("last_read_id")] = lastReadId;
-    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/read")));
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    request.setRawHeader("Authorization", authHeader().toUtf8());
-    request.setRawHeader("x-device-id", deviceId_.toUtf8());
-    QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, reply, target]() {
-        reply->deleteLater();
-        if (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() >= 200 &&
-            reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() < 300)
-        {
-            for (int i = 0; i < conversations_.size(); ++i)
-            {
+    transport_->request(QStringLiteral("read"), QStringLiteral("/api/read"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this, target](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(json); Q_UNUSED(transport);
+            if (status < 200 || status >= 300) return;
+            for (int i = 0; i < conversations_.size(); ++i) {
                 QVariantMap item = conversations_.at(i).toMap();
-                if (item.value(QStringLiteral("target_id")).toString() == target)
-                {
+                if (item.value(QStringLiteral("target_id")).toString() == target) {
                     item[QStringLiteral("unread")] = 0;
                     conversations_[i] = item;
                     emit conversationsChanged();
                     break;
                 }
             }
-        }
-    });
+        });
 }
 
 void AppController::recallMessage(const QString &messageId)
