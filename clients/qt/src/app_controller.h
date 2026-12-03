@@ -7,6 +7,8 @@
 #include <QString>
 #include <QTimer>
 #include "net/proto_client.h"
+#include "net/transport_router.h"
+#include <memory>
 
 class QNetworkAccessManager;
 class QNetworkReply;
@@ -267,6 +269,7 @@ private:
     bool recording_ = false;
     QString recordError_;
     ProtoClient protoClient_;
+    std::unique_ptr<TransportRouter> transport_;
     QString protoLoginUser_;
     QString protoLoginPassword_;
     QString protoSetupCode_;

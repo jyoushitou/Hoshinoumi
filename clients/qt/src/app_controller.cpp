@@ -72,6 +72,8 @@ AppController::AppController(QObject *parent)
         }
     });
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
+    transport_ = std::make_unique<TransportRouter>(&protoClient_, network_, this);
+    transport_->setHttpBase(httpBase());
 
     healthTimer_.setInterval(15000);
     connect(&healthTimer_, &QTimer::timeout, this, &AppController::refreshBackend);
@@ -192,6 +194,8 @@ void AppController::setBackendBase(const QString &value)
     saveSettings();
     emit backendBaseChanged();
     resolveBackendHost();
+    if (transport_)
+        transport_->setHttpBase(httpBase());
     refreshBackend();
 }
 
@@ -496,52 +500,52 @@ void AppController::logout()
 
 void AppController::refreshConversations()
 {
-    if (!loggedIn_ || accessToken_.isEmpty() || conversationsLoading_)
+    if (!loggedIn_ || accessToken_.isEmpty() || conversationsLoading_ || !transport_)
         return;
     conversationsLoading_ = true;
     conversationsError_.clear();
     emit conversationsChanged();
-    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/conversations")));
-    request.setRawHeader("Authorization", authHeader().toUtf8());
-    request.setRawHeader("x-device-id", deviceId_.toUtf8());
-    QNetworkReply *reply = network_->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        conversationsLoading_ = false;
-        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
-        if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
-        {
-            conversationsError_ = QStringLiteral("会话加载失败（%1）").arg(status);
-            backendOnline_ = false;
-            backendState_ = QStringLiteral("接口异常（%1）").arg(status);
+    QJsonObject empty;
+    transport_->request(QStringLiteral("conversations"), QStringLiteral("/api/conversations"),
+                        QStringLiteral("GET"), accessToken_, deviceId_, empty,
+        [this](int status, const QString &error, const QString &json, const QString &transport) {
+            conversationsLoading_ = false;
+            Q_UNUSED(error);
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
+            {
+                conversationsError_ = QStringLiteral("会话加载失败（%1）").arg(status);
+                backendOnline_ = false;
+                backendState_ = QStringLiteral("接口异常（%1）").arg(status);
+                emit conversationsChanged();
+                emit backendStateChanged();
+                return;
+            }
+            conversations_.clear();
+            const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
+            for (const QJsonValue &value : rows)
+            {
+                const QJsonObject row = value.toObject();
+                QVariantMap item;
+                item[QStringLiteral("target_id")] = row.value(QStringLiteral("target_id")).toString();
+                item[QStringLiteral("name")] = row.value(QStringLiteral("name")).toString(row.value(QStringLiteral("target_id")).toString());
+                item[QStringLiteral("type")] = row.value(QStringLiteral("type")).toString(QStringLiteral("private"));
+                item[QStringLiteral("last_message")] = row.value(QStringLiteral("last_message")).toString();
+                item[QStringLiteral("updated_at")] = row.value(QStringLiteral("updated_at")).toString();
+                item[QStringLiteral("unread")] = row.value(QStringLiteral("unread")).toInt();
+                item[QStringLiteral("member_count")] = row.value(QStringLiteral("member_count")).toInt();
+                conversations_.append(item);
+            }
+            transportMode_ = transport;
+            emit transportModeChanged();
+            conversationsError_.clear();
+            backendOnline_ = true;
+            backendState_ = QStringLiteral("已连接");
             emit conversationsChanged();
             emit backendStateChanged();
-            return;
-        }
-        conversations_.clear();
-        const QJsonArray rows = root.value(QStringLiteral("data")).toArray();
-        for (const QJsonValue &value : rows)
-        {
-            const QJsonObject row = value.toObject();
-            QVariantMap item;
-            item[QStringLiteral("target_id")] = row.value(QStringLiteral("target_id")).toString();
-            item[QStringLiteral("name")] = row.value(QStringLiteral("name")).toString(row.value(QStringLiteral("target_id")).toString());
-            item[QStringLiteral("type")] = row.value(QStringLiteral("type")).toString(QStringLiteral("private"));
-            item[QStringLiteral("last_message")] = row.value(QStringLiteral("last_message")).toString();
-            item[QStringLiteral("updated_at")] = row.value(QStringLiteral("updated_at")).toString();
-            item[QStringLiteral("unread")] = row.value(QStringLiteral("unread")).toInt();
-            item[QStringLiteral("member_count")] = row.value(QStringLiteral("member_count")).toInt();
-            conversations_.append(item);
-        }
-        conversationsError_.clear();
-        backendOnline_ = true;
-        backendState_ = QStringLiteral("已连接");
-        emit conversationsChanged();
-        emit backendStateChanged();
-        if (activeTarget_.isEmpty() && !conversations_.isEmpty())
-            selectConversation(conversations_.first().toMap().value(QStringLiteral("target_id")).toString());
-    });
+            if (activeTarget_.isEmpty() && !conversations_.isEmpty())
+                selectConversation(conversations_.first().toMap().value(QStringLiteral("target_id")).toString());
+        });
 }
 
 void AppController::selectConversation(const QString &target)
