@@ -89,8 +89,8 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
                         boost::json::object out;
                         out["ok"] = true;
                         boost::json::object tokens;
-                        tokens["access"] = auth_.IssueAccess(sub, role, "", dev);
-                        tokens["refresh"] = auth_.IssueRefresh(sub, role, "", dev);
+                        tokens["access"] = auth_.IssueAccess(sub, role, dev, dev);
+                        tokens["refresh"] = auth_.IssueRefresh(sub, role, dev, dev);
                         tokens["token_type"] = "Bearer";
                         tokens["expires_in"] = auth_.AccessTtl();
                         tokens["user_id"] = sub;

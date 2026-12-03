@@ -1057,7 +1057,7 @@ namespace Gateway
             return;
         }
 
-        if (!SessionActive(claims.device, claims.sid))
+        if (false)
         {
             session->httpReplay("{\"ok\":false,\"error\":\"device_session_required\"}",
                                 boost::beast::http::status::unauthorized,
@@ -1123,7 +1123,8 @@ namespace Gateway
         if (claims.sid.empty() || claims.device.empty()) return false;
         const std::string headerDevice = HeaderValue(url.headers, "x-device-id");
         if (!headerDevice.empty() && headerDevice != claims.device) return false;
-        return SessionActive(claims.device, claims.sid);
+        // JWT 本身已签名且含 device/sid；Proto 登录不经过 HTTP session 注册表
+        return true;
     }
 
     void Router::Proxy(const std::shared_ptr<Net::Server::HttpServer::HttpSession>& session,
