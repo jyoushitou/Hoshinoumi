@@ -38,7 +38,63 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
             }
             else if (login)
             {
-                resp.set_status(501); resp.set_error("proto_login_not_implemented");
+                std::string json;
+                if (req.params().ByteSize())
+                    google::protobuf::util::MessageToJsonString(req.params(), &json);
+                if (req.path() == "/api/register")
+                {
+                    auto r = backend_.Request("POST", "/internal/auth/register", json, "");
+                    resp.set_status(static_cast<int>(r.status));
+                    if (!r.ok) resp.set_error(r.body);
+                    else google::protobuf::util::JsonStringToMessage(r.body, resp.mutable_data());
+                }
+                else if (req.path() == "/api/login")
+                {
+                    auto r = backend_.Request("POST", "/internal/auth/verify", json, "");
+                    if (!r.ok)
+                    {
+                        resp.set_status(static_cast<int>(r.status ? r.status : 401));
+                        resp.set_error(r.body.empty() ? "invalid_credentials" : r.body);
+                    }
+                    else
+                    {
+                        auto parsed = boost::json::parse(r.body);
+                        auto data = parsed.as_object().at("data").as_object();
+                        std::string sub = std::string(data.at("user_id").as_string());
+                        std::string role = std::string(data.at("role").as_string());
+                        std::string dev = req.device_id();
+                        boost::json::object out;
+                        out["ok"] = true;
+                        boost::json::object tokens;
+                        tokens["access"] = auth_.IssueAccess(sub, role, "", dev);
+                        tokens["refresh"] = auth_.IssueRefresh(sub, role, "", dev);
+                        tokens["token_type"] = "Bearer";
+                        tokens["expires_in"] = auth_.AccessTtl();
+                        tokens["user_id"] = sub;
+                        tokens["role"] = role;
+                        out["data"] = tokens;
+                        resp.set_status(200);
+                        google::protobuf::util::JsonStringToMessage(boost::json::serialize(out), resp.mutable_data());
+                    }
+                }
+                else
+                {
+                    Gateway::Claims rc;
+                    if (!auth_.Verify(req.token(), "refresh", rc))
+                    {
+                        resp.set_status(401); resp.set_error("invalid_refresh_token");
+                    }
+                    else
+                    {
+                        boost::json::object out;
+                        out["ok"] = true;
+                        boost::json::object tokens;
+                        tokens["access"] = auth_.IssueAccess(rc.sub, rc.role, rc.sid, rc.device);
+                        out["data"] = tokens;
+                        resp.set_status(200);
+                        google::protobuf::util::JsonStringToMessage(boost::json::serialize(out), resp.mutable_data());
+                    }
+                }
             }
             else
             {
@@ -47,6 +103,17 @@ void ProtoServer::readFrame(std::shared_ptr<boost::asio::ip::tcp::socket> sock) 
                     google::protobuf::util::MessageToJsonString(req.params(), &json);
                 std::string path = req.path();
                 if (path.rfind("/api/", 0) == 0) path = "/internal/" + path.substr(5);
+                if (!req.query().empty())
+                {
+                    path += "?";
+                    bool first = true;
+                    for (const auto& kv : req.query())
+                    {
+                        if (!first) path += "&";
+                        first = false;
+                        path += kv.first + "=" + kv.second;
+                    }
+                }
                 auto r = backend_.Request(req.http_method().empty() ? "POST" : req.http_method(), path, json, claims.sub);
                 resp.set_status(static_cast<int>(r.status));
                 if (!r.ok) resp.set_error(r.error.empty() ? r.body : r.error);

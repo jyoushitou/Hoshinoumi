@@ -413,7 +413,7 @@
 | v35.12.1.0 | chat_delta SSE / Qt 去轮询 | ✅ Qt 轮询已删 |
 | v35.12.1.1 | 断线重连 / outbox 对账 / 压测 | 🟡 SSE ready 补齐一次，压测待补 |
 | v35.12.2.0 | 客户端 proto 契约 / 帧 | ⬜ |
-| v35.12.2.1 | Gateway proto 双栈 / JWT | 🟡 27008 监听/帧已通，路由待接 |
+| v35.12.2.1 | Gateway proto 双栈 / JWT | ✅ 27008 监听/帧/JWT |
 | v35.12.2.2 | Qt ProtoClient | ⬜ |
 | v35.12.2.3 | 自研客户端 Proto SDK | ⬜ |
 | v35.12.2.4 | 双栈回归 / 断线重连 | ⬜ |
