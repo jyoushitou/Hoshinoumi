@@ -117,6 +117,17 @@ QString AppController::deviceId() const { return deviceId_; }
 QString AppController::deviceName() const { return deviceName_; }
 QString AppController::platform() const { return platform_; }
 QString AppController::qtVersion() const { return QString::fromLatin1(qVersion()); }
+QString AppController::httpBase() const
+{
+    QUrl url(httpBase());
+    if (url.port() == 27008)
+        url.setPort(27005);
+    QString base = url.toString();
+    while (base.endsWith(QLatin1Char('/')))
+        base.chop(1);
+    return base;
+}
+
 QString AppController::backendBase() const { return backendBase_; }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
@@ -235,7 +246,7 @@ void AppController::login(const QString &user, const QString &password, const QS
     if (!setupCode.trimmed().isEmpty())
         body[QStringLiteral("setup_code")] = setupCode.trimmed();
 
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/login")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/login")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("HoshinoumiQt/%1").arg(QString::fromLatin1(kAppVersion)));
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -293,7 +304,7 @@ void AppController::startHttpLoginFallback()
     body[QStringLiteral("device_id")] = deviceId_;
     if (!protoSetupCode_.trimmed().isEmpty())
         body[QStringLiteral("setup_code")] = protoSetupCode_.trimmed();
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/login")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/login")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
@@ -358,7 +369,7 @@ void AppController::restoreSession()
     }
     authBusy_ = true;
     emit authChanged();
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/status")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/status")));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->get(request);
@@ -402,7 +413,7 @@ void AppController::refreshSession()
     emit authChanged();
     QJsonObject body;
     body[QStringLiteral("refresh")] = refreshToken_;
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/refresh")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/refresh")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact));
@@ -446,7 +457,7 @@ void AppController::logout()
     stopRealtime();
     if (!accessToken_.isEmpty())
     {
-        QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/logout")));
+        QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/logout")));
         request.setRawHeader("Authorization", authHeader().toUtf8());
         request.setRawHeader("x-device-id", deviceId_.toUtf8());
         QNetworkReply *reply = network_->post(request, QByteArray("{}"));
@@ -484,7 +495,7 @@ void AppController::refreshConversations()
     conversationsLoading_ = true;
     conversationsError_.clear();
     emit conversationsChanged();
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/conversations")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/conversations")));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->get(request);
@@ -562,7 +573,7 @@ void AppController::loadHistory(const QString &target, bool older)
     searchResults_.clear();
     emit searchResultsChanged();
     emit messagesChanged();
-    QUrl url(backendBase_ + QStringLiteral("/api/history"));
+    QUrl url(httpBase() + QStringLiteral("/api/history"));
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("target_id"), target);
     query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
@@ -636,7 +647,7 @@ void AppController::recoverStream()
     // SSE 重连后只补一次当前 job 状态，不恢复高频轮询
     if (streamJob_.isEmpty())
         return;
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat/stream/%1").arg(streamJob_)));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/chat/stream/%1").arg(streamJob_)));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->get(request);
@@ -679,7 +690,7 @@ void AppController::markConversationRead(const QString &target, int lastReadId)
     QJsonObject body;
     body[QStringLiteral("target_id")] = target;
     body[QStringLiteral("last_read_id")] = lastReadId;
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/read")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/read")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -709,7 +720,7 @@ void AppController::recallMessage(const QString &messageId)
     if (messageId.isEmpty() || accessToken_.isEmpty())
         return;
     recallError_.clear();
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/messages/%1/recall").arg(messageId)));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/messages/%1/recall").arg(messageId)));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -961,7 +972,7 @@ void AppController::sendAttachment(const QString &kind, const QString &dataUrl, 
     body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QString mediaField = kind == QStringLiteral("voice") ? QStringLiteral("audio") : (kind == QStringLiteral("sticker") ? QStringLiteral("sticker") : QStringLiteral("image"));
     body[mediaField] = dataUrl;
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/chat")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1016,7 +1027,7 @@ void AppController::sendText(const QString &text)
     body[QStringLiteral("target_id")] = activeTarget_;
     body[QStringLiteral("message")] = content;
     body[QStringLiteral("client_message_id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/chat/stream")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/chat/stream")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1060,7 +1071,7 @@ void AppController::loadStickers()
 {
     if (accessToken_.isEmpty())
         return;
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/stickers")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/stickers")));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->get(request);
@@ -1093,7 +1104,7 @@ void AppController::loadGroupMembers()
         return;
     groupMembersLoading_ = true;
     emit groupMembersChanged();
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/groups")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/groups")));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
     QNetworkReply *reply = network_->get(request);
@@ -1146,7 +1157,7 @@ void AppController::searchMessages(const QString &query)
         clearSearch();
         return;
     }
-    QUrl url(backendBase_ + QStringLiteral("/api/search"));
+    QUrl url(httpBase() + QStringLiteral("/api/search"));
     QUrlQuery params;
     params.addQueryItem(QStringLiteral("q"), needle);
     params.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
@@ -1198,7 +1209,7 @@ void AppController::clearSearch()
 
 QString AppController::eventBase() const
 {
-    QUrl url(backendBase_);
+    QUrl url(httpBase());
     if (url.port() == 27005)
         url.setPort(27006);
     url.setPath(QStringLiteral("/events"));
@@ -1243,7 +1254,7 @@ void AppController::registerEndpoint()
     QJsonObject body;
     body[QStringLiteral("name")] = QStringLiteral("qt-%1-%2").arg(deviceId_.left(8), QUuid::createUuid().toString(QUuid::WithoutBraces).left(4));
     body[QStringLiteral("kind")] = QStringLiteral("qt");
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/endpoints")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/endpoints")));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1389,7 +1400,7 @@ void AppController::fetchDelivery()
     if (deliveryBusy_ || endpointId_ <= 0 || endpointToken_.isEmpty())
         return;
     deliveryBusy_ = true;
-    QUrl url(backendBase_ + QStringLiteral("/api/endpoints/%1/messages").arg(endpointId_));
+    QUrl url(httpBase() + QStringLiteral("/api/endpoints/%1/messages").arg(endpointId_));
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("after_id"), QString::number(afterId_));
     query.addQueryItem(QStringLiteral("limit"), QStringLiteral("50"));
@@ -1420,7 +1431,7 @@ void AppController::finishDelivery(QNetworkReply *reply)
         QJsonObject ack;
         ack[QStringLiteral("message_id")] = row.value(QStringLiteral("message_id")).toString();
         ack[QStringLiteral("endpoint_token")] = endpointToken_;
-        QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/api/endpoints/%1/ack").arg(endpointId_)));
+        QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/endpoints/%1/ack").arg(endpointId_)));
         request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
         request.setRawHeader("Authorization", authHeader().toUtf8());
         request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1459,7 +1470,7 @@ void AppController::refreshBackend()
     if (!network_)
         return;
 
-    QNetworkRequest request(QUrl(backendBase_ + QStringLiteral("/readyz")));
+    QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/readyz")));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("HoshinoumiQt/%1").arg(QString::fromLatin1(kAppVersion)));
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
 

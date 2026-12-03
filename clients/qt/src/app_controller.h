@@ -177,6 +177,7 @@ private:
     void markConversationRead(const QString &target, int lastReadId);
     void finishProtoLogin(const QString &requestId, int status, const QString &error, const QString &dataJson);
     void startHttpLoginFallback();
+    QString httpBase() const;
     void recoverStream();
     void sendAttachment(const QString &kind, const QString &dataUrl, const QString &localUrl);
     QString readDataUrl(const QUrl &fileUrl, const QString &kind);
