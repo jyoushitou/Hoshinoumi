@@ -69,6 +69,7 @@ AppController::AppController(QObject *parent)
         protoReconnectAttempt_ = 0;
         protoReconnectTimer_.stop();
         Utils::Out::outMsg("[proto] reconnected");
+        Utils::Out::outMsg("[proto] reconnected");
         if (protoLoginPending_ && !protoLoginUser_.isEmpty())
         {
             protoLoginPending_ = false;
