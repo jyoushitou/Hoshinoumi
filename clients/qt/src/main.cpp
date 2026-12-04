@@ -82,6 +82,10 @@ int main(int argc, char *argv[])
         controller.setAutoStart(true);
     if (args.contains(QStringLiteral("--autostart-off")))
         controller.setAutoStart(false);
+    if (args.contains(QStringLiteral("--compact-smoke")))
+        QTimer::singleShot(700, &app, [&controller]() { controller.toggleCompactMode(); });
+    if (args.contains(QStringLiteral("--pin-smoke")))
+        QTimer::singleShot(700, &app, [&controller]() { controller.toggleAlwaysOnTop(); });
     if (args.contains(QStringLiteral("--settings-smoke")))
     {
         QTimer::singleShot(900, &app, [window]() {

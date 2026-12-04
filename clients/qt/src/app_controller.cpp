@@ -179,6 +179,37 @@ QString AppController::httpBase() const
 }
 
 QString AppController::backendBase() const { return backendBase_; }
+bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
+bool AppController::compactMode() const { return compactMode_; }
+void AppController::toggleAlwaysOnTop()
+{
+    if (!window_) return;
+    alwaysOnTop_ = !alwaysOnTop_;
+    Qt::WindowFlags flags = window_->flags();
+    if (alwaysOnTop_) flags |= Qt::WindowStaysOnTopHint;
+    else flags &= ~Qt::WindowStaysOnTopHint;
+    window_->setFlags(flags);
+    window_->show();
+    emit alwaysOnTopChanged();
+}
+void AppController::toggleCompactMode()
+{
+    if (!window_) return;
+    compactMode_ = !compactMode_;
+    if (compactMode_)
+    {
+        compactRestoreGeometry_ = window_->geometry();
+        window_->setMinimumSize(QSize(360, 480));
+        window_->resize(430, 620);
+    }
+    else
+    {
+        window_->setMinimumSize(QSize(980, 620));
+        if (!compactRestoreGeometry_.isEmpty())
+            window_->setGeometry(compactRestoreGeometry_);
+    }
+    emit compactModeChanged();
+}
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
 namespace {

@@ -36,7 +36,7 @@ Rectangle {
         }
         Text { text: "HOSHINOUMI"; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.4 }
         Rectangle { width: 1; height: 12; color: "#e3ebf7" }
-        Text { text: "AGENT DESKTOP"; color: "#8a9bb0"; font.pixelSize: 8; font.letterSpacing: 1.1 }
+        Text { visible: !clientApp.compactMode; text: "AGENT DESKTOP"; color: "#8a9bb0"; font.pixelSize: 8; font.letterSpacing: 1.1 }
         Rectangle {
             height: 22; radius: 11
             color: clientApp.backendOnline ? "#f0fdf7" : "#fff7ed"
@@ -61,11 +61,11 @@ Rectangle {
         }
         Item { Layout.fillWidth: true }
 
-        Text { text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
-        Text { text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
+        Text { visible: !clientApp.compactMode; text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
+        Text { visible: !clientApp.compactMode; text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
 
         Item {
-            visible: clientApp.loggedIn
+            visible: clientApp.loggedIn && !clientApp.compactMode
             width: 44; height: 32
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4
@@ -78,7 +78,7 @@ Rectangle {
         }
 
         Item {
-            visible: clientApp.loggedIn
+            visible: clientApp.loggedIn && !clientApp.compactMode
             width: 44; height: 32
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4
@@ -88,6 +88,23 @@ Rectangle {
             Text { anchors.centerIn: parent; text: "退出"; color: logoutHover.hovered ? "#dc2626" : "#8a9bb0"; font.pixelSize: 8 }
             HoverHandler { id: logoutHover }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.logout() }
+        }
+
+        Item {
+            visible: clientApp.loggedIn
+            width: 46; height: 32
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: pinHover.hovered ? "#eef4ff" : "transparent" }
+            Text { anchors.centerIn: parent; text: clientApp.alwaysOnTop ? "已置顶" : "置顶"; color: clientApp.alwaysOnTop ? "#2563eb" : "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: pinHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.toggleAlwaysOnTop() }
+        }
+        Item {
+            visible: clientApp.loggedIn
+            width: 46; height: 32
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: pipHover.hovered ? "#eef4ff" : "transparent" }
+            Text { anchors.centerIn: parent; text: clientApp.compactMode ? "还原" : "小窗"; color: clientApp.compactMode ? "#2563eb" : "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: pipHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.toggleCompactMode() }
         }
 
         Rectangle { width: 1; height: 14; color: "#e3ebf7"; Layout.leftMargin: 2; Layout.rightMargin: 2 }

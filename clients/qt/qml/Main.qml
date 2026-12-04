@@ -80,6 +80,7 @@ ApplicationWindow {
             onCloseRequested: root.closeAnimated()
         }
         MenuBarStrip {
+            visible: !clientApp.compactMode
             Layout.fillWidth: true
             Layout.preferredHeight: 28
         }
@@ -90,7 +91,8 @@ ApplicationWindow {
             spacing: 0
 
             NavRail {
-                Layout.preferredWidth: 56
+                visible: !clientApp.compactMode
+                Layout.preferredWidth: clientApp.compactMode ? 0 : 56
                 Layout.fillHeight: true
                 activeKey: root.agentMode ? "agent" : "chat"
             }
@@ -102,7 +104,8 @@ ApplicationWindow {
                 handle: SplitHandle {}
 
                 ConversationPane {
-                    SplitView.minimumWidth: 220
+                    visible: !clientApp.compactMode
+                    SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 440
                     SplitView.preferredWidth: 292
                     SplitView.fillHeight: true
@@ -111,13 +114,14 @@ ApplicationWindow {
 
                 ChatPane {
                     SplitView.fillWidth: true
-                    SplitView.minimumWidth: 420
+                    SplitView.minimumWidth: clientApp.compactMode ? 0 : 420
                     SplitView.fillHeight: true
                     agentMode: root.agentMode
                 }
 
                 ContextPane {
-                    SplitView.minimumWidth: 220
+                    visible: !clientApp.compactMode
+                    SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480
                     SplitView.preferredWidth: 304
                     SplitView.fillHeight: true

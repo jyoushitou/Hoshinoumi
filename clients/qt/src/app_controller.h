@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QString>
 #include <QTimer>
+#include <QRect>
 #include "net/proto_client.h"
 #include "net/transport_router.h"
 #include <memory>
@@ -31,6 +32,8 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
     Q_PROPERTY(bool autoStart READ autoStart NOTIFY autoStartChanged)
+    Q_PROPERTY(bool alwaysOnTop READ alwaysOnTop NOTIFY alwaysOnTopChanged)
+    Q_PROPERTY(bool compactMode READ compactMode NOTIFY compactModeChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -83,6 +86,10 @@ public:
     QString transportMode() const;
     bool autoStart() const;
     Q_INVOKABLE void setAutoStart(bool enabled);
+    bool alwaysOnTop() const;
+    bool compactMode() const;
+    Q_INVOKABLE void toggleAlwaysOnTop();
+    Q_INVOKABLE void toggleCompactMode();
     QString backendHost() const;
     QString backendResolved() const;
     QString backendDnsError() const;
@@ -161,6 +168,8 @@ signals:
     void backendStateChanged();
     void transportModeChanged();
     void autoStartChanged();
+    void alwaysOnTopChanged();
+    void compactModeChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -219,6 +228,9 @@ private:
     QString deviceName_;
     QString platform_;
     QString backendBase_;
+    bool alwaysOnTop_ = false;
+    bool compactMode_ = false;
+    QRect compactRestoreGeometry_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;
