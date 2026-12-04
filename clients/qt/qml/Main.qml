@@ -93,7 +93,6 @@ ApplicationWindow {
         }
 
         RowLayout {
-            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings" && root.activePage !== "weekly" && root.activePage !== "info" && root.activePage !== "persona"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -126,14 +125,36 @@ ApplicationWindow {
                     SplitView.maximumWidth: 440
                     SplitView.preferredWidth: 292
                     SplitView.fillHeight: true
-                    activeKey: root.agentMode ? "agent" : "chat"
+                    activeKey: root.activePage
                 }
 
-                ChatPane {
+                Item {
                     SplitView.fillWidth: true
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 420
                     SplitView.fillHeight: true
-                    agentMode: root.agentMode
+
+                    StackLayout {
+                        anchors.fill: parent
+                        currentIndex: {
+                            if (root.activePage === "memory") return 1
+                            if (root.activePage === "relation") return 2
+                            if (root.activePage === "savings") return 3
+                            if (root.activePage === "weekly") return 4
+                            if (root.activePage === "info") return 5
+                            if (root.activePage === "persona") return 6
+                            return 0
+                        }
+
+                        ChatPane {
+                            agentMode: root.agentMode
+                        }
+                        MemoryPane {}
+                        RelationPane {}
+                        SavingsPane {}
+                        WeeklyPane {}
+                        InfoPane {}
+                        PersonaPane {}
+                    }
                 }
 
                 ContextPane {
@@ -145,42 +166,6 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
-        }
-
-        PersonaPane {
-            visible: root.activePage === "persona"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        InfoPane {
-            visible: root.activePage === "info"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        WeeklyPane {
-            visible: root.activePage === "weekly"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        SavingsPane {
-            visible: root.activePage === "savings"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        RelationPane {
-            visible: root.activePage === "relation"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        MemoryPane {
-            visible: root.activePage === "memory"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
         }
     }
 
