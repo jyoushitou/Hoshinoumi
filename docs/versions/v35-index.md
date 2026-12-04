@@ -423,6 +423,7 @@
 | v35.12.2.4.4 | ready 复位 / 连接 3s 超时 / io 状态跟踪 | 🟡 已由 .4.6 取代 |
 | v35.12.2.4.6 | QTcpSocket 重写 ProtoClient | ✅ 断线重连/网关重启恢复/刷新会话通过 |
 | v35.12.2.4.7 | 心跳 pong 不再触发重连刷新 | ✅ 仅首次 ready 发 connected |
+| v35.12.2.4.8 | QTcpSocket 重写后恢复首次 ready 判断 | ✅ 心跳不重复刷新 |
 | v35.12.4.0 | 邮件告警队列 / outbox | ✅ 有界队列 + 落盘 + 重启补发 |
 | v35.12.4.1 | EmailWorker 专用线程 | ✅ SMTP/TLS 专用线程 |
 | v35.12.4.2 | watchdog/异常接入 | ✅ watchdog 触发 alert |

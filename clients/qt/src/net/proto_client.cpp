@@ -82,7 +82,8 @@ void ProtoClient::processBuffer() {
                 sendFrame(1000, item.second);
             queued_.clear();
             Utils::Out::outMsg("[proto] ready"); Utils::Out::flush();
-            emit connected();
+            if (!wasReady)
+                emit connected();
             continue;
         }
         std::string data;
