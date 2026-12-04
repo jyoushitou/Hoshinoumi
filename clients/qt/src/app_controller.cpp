@@ -74,6 +74,13 @@ AppController::AppController(QObject *parent)
         {
             protoLoginPending_ = false;
             protoLoginRequestId_ = protoClient_.login(protoLoginUser_, protoLoginPassword_, deviceId_);
+            return;
+        }
+        if (loggedIn_ && !accessToken_.isEmpty())
+        {
+            transportMode_ = QStringLiteral("Proto");
+            emit transportModeChanged();
+            refreshConversations();
         }
     });
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
@@ -147,8 +154,7 @@ void AppController::connectProtoTransport()
 
 void AppController::scheduleProtoReconnect()
 {
-    if (protoReconnectTimer_.isActive())
-        return;
+    protoReconnectTimer_.stop();
     const int delay = qMin(30000, 1000 * (1 << qMin(protoReconnectAttempt_, 4)));
     Utils::Out::outMsg("[proto] reconnect in " + std::to_string(delay) + "ms");
     ++protoReconnectAttempt_;

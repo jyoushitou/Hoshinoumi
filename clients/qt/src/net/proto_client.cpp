@@ -78,6 +78,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
             }, Qt::QueuedConnection);
         });
     auto cf = std::make_unique<Net::Client::CloseFunction>([impl = impl_](const boost::system::error_code &ec) {
+        Utils::Out::outMsg("[proto] close callback: " + ec.message());
         QMetaObject::invokeMethod(impl->owner.data(), [impl, msg = QString::fromStdString(ec.message())]() {
             if (impl->owner) emit impl->owner->disconnected(msg);
         }, Qt::QueuedConnection);
@@ -87,6 +88,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
     impl_->ready = false;
     impl_->client->setStartMessage("hoshinoumi-proto");
     impl_->client->Connect();
+    Utils::Out::outMsg("[proto] connect issued");
 }
 QString ProtoClient::request(const QString &path, const QString &method, const QString &token,
                              const QString &device, const QString &paramsJson) {
