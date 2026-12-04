@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 
 Rectangle {
     id: overlay
@@ -8,12 +9,21 @@ Rectangle {
     visible: !clientApp.loggedIn
 
     Rectangle {
+        id: loginCard
         width: 390
         height: card.height + 34
         anchors.centerIn: parent
         radius: 14
         color: "#ffffff"
         border.color: "#dbe8ff"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "#182a4a55"
+            shadowBlur: 0.55
+            shadowVerticalOffset: 8
+            autoPaddingEnabled: true
+        }
 
         ColumnLayout {
             id: card

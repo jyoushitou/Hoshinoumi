@@ -6,12 +6,18 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
+#include "Utils.h"
 #include <QTimer>
 #include <QImage>
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+#ifdef Q_OS_WIN
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
+    qputenv("QSG_RHI_BACKEND", "d3d11");
+#endif
     QCoreApplication::setOrganizationName(QStringLiteral("Hoshinoumi"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("hoshinoumi.local"));
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
@@ -30,6 +36,11 @@ int main(int argc, char *argv[])
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     controller.setWindow(window);
+    if (window && window->rendererInterface())
+    {
+        Utils::Out::outMsg("[qt] rhi backend=" + std::to_string(static_cast<int>(window->rendererInterface()->graphicsApi())));
+        Utils::Out::flush();
+    }
 
     const QStringList args = app.arguments();
     if (args.contains(QStringLiteral("--settings-smoke")))
