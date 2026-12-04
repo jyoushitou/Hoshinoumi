@@ -62,6 +62,9 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/assets/hoshinoumi.svg
         qml/assets/hoshinoumi.png
         qml/components/InfoPane.qml
+        qml/components/PersonaPane.qml
+        qml/assets/nav/persona.svg
+        qml/assets/nav/persona_on.svg
         qml/assets/nav/info.svg
         qml/assets/nav/info_on.svg
         qml/assets/nav/chat.svg

@@ -93,7 +93,7 @@ ApplicationWindow {
         }
 
         RowLayout {
-            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings" && root.activePage !== "weekly" && root.activePage !== "info"
+            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings" && root.activePage !== "weekly" && root.activePage !== "info" && root.activePage !== "persona"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -110,6 +110,7 @@ ApplicationWindow {
                     if (key === "savings") clientApp.loadSavings()
                     if (key === "weekly") clientApp.loadWeeklyPlan()
                     if (key === "info") clientApp.loadInfo()
+                    if (key === "persona") clientApp.loadPersonas()
                 }
             }
 
@@ -144,6 +145,12 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
+        }
+
+        PersonaPane {
+            visible: root.activePage === "persona"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         InfoPane {

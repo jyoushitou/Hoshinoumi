@@ -388,6 +388,64 @@ void AppController::loadInfo()
             emit infoChanged();
         });
 }
+QVariantList AppController::personas() const { return personas_; }
+QVariantMap AppController::personaDetail() const { return personaDetail_; }
+QString AppController::activePersona() const { return activePersona_; }
+bool AppController::personaLoading() const { return personaLoading_; }
+QString AppController::personaError() const { return personaError_; }
+void AppController::loadPersonas()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    personaLoading_ = true;
+    personaError_.clear();
+    emit personaChanged();
+    transport_->request(QStringLiteral("persona"), QStringLiteral("/api/persona"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            personaLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                personas_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+                activePersona_ = root.value(QStringLiteral("active")).toString();
+                if (personaDetail_.isEmpty() && !personas_.isEmpty())
+                {
+                    const QString first = personas_.first().toMap().value(QStringLiteral("name")).toString();
+                    if (!first.isEmpty()) selectPersona(first);
+                }
+            }
+            else
+            {
+                personaError_ = QStringLiteral("人设加载失败（%1）").arg(status);
+            }
+            emit personaChanged();
+        });
+}
+void AppController::selectPersona(const QString &name)
+{
+    if (!transport_ || accessToken_.isEmpty() || name.isEmpty()) return;
+    const QString path = QStringLiteral("/api/persona?name=%1&full=1").arg(QString::fromLatin1(QUrl::toPercentEncoding(name)));
+    transport_->request(QStringLiteral("persona"), path, QStringLiteral("GET"), accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                personaDetail_ = root.value(QStringLiteral("data")).toObject().toVariantMap();
+                emit personaChanged();
+            }
+        });
+}
+void AppController::activatePersona(const QString &name)
+{
+    if (!transport_ || accessToken_.isEmpty() || name.isEmpty()) return;
+    QJsonObject body; body[QStringLiteral("name")] = name;
+    transport_->request(QStringLiteral("persona"), QStringLiteral("/api/persona/activate"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &, const QString &) {
+            if (status >= 200 && status < 300) loadPersonas();
+            else { personaError_ = QStringLiteral("切换人设失败（%1）").arg(status); emit personaChanged(); }
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }
