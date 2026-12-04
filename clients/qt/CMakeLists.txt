@@ -7,7 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network Multimedia)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network Multimedia)
 find_package(Protobuf CONFIG REQUIRED)
 find_package(jyoushitou-commonnet CONFIG REQUIRED)
 set_property(TARGET jyoushitou::Net::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES "ws2_32;mswsock")
@@ -51,6 +51,7 @@ target_link_libraries(hoshinoumi-qt PRIVATE
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickControls2
+    Qt6::Widgets
     Qt6::Network
     Qt6::Multimedia
     ws2_32 mswsock

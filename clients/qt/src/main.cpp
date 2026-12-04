@@ -1,6 +1,9 @@
 #include "app_controller.h"
 
-#include <QGuiApplication>
+#include <QApplication>
+#include <QSystemTrayIcon>
+#include <QMenu>
+#include <QAction>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -13,7 +16,7 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
     qputenv("QSG_RHI_BACKEND", "d3d11");
@@ -22,7 +25,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(QStringLiteral("hoshinoumi.local"));
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
     QCoreApplication::setApplicationVersion(QStringLiteral("35.12.2.4"));
-    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qml/assets/hoshinoumi.png")));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/qml/assets/hoshinoumi.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -41,6 +44,36 @@ int main(int argc, char *argv[])
         Utils::Out::outMsg("[qt] rhi backend=" + std::to_string(static_cast<int>(window->rendererInterface()->graphicsApi())));
         Utils::Out::flush();
     }
+
+    QSystemTrayIcon *tray = new QSystemTrayIcon(QApplication::windowIcon(), &app);
+    tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
+    QMenu *trayMenu = new QMenu();
+    QAction *showAction = trayMenu->addAction(QStringLiteral("打开 Hoshinoumi"));
+    QAction *hideAction = trayMenu->addAction(QStringLiteral("隐藏窗口"));
+    trayMenu->addSeparator();
+    QAction *quitAction = trayMenu->addAction(QStringLiteral("退出"));
+    tray->setContextMenu(trayMenu);
+    QObject::connect(showAction, &QAction::triggered, &app, [window]() {
+        if (!window) return;
+        window->show();
+        window->raise();
+        window->requestActivate();
+    });
+    QObject::connect(hideAction, &QAction::triggered, &app, [window]() {
+        if (window) window->hide();
+    });
+    QObject::connect(quitAction, &QAction::triggered, &app, [tray, &app]() {
+        tray->hide();
+        app.quit();
+    });
+    QObject::connect(tray, &QSystemTrayIcon::activated, &app, [window](QSystemTrayIcon::ActivationReason reason) {
+        if (!window || (reason != QSystemTrayIcon::Trigger && reason != QSystemTrayIcon::DoubleClick)) return;
+        window->setVisible(!window->isVisible());
+        if (window->isVisible()) { window->raise(); window->requestActivate(); }
+    });
+    tray->show();
+    Utils::Out::outMsg("[qt] tray icon shown");
+    Utils::Out::flush();
 
     const QStringList args = app.arguments();
     if (args.contains(QStringLiteral("--settings-smoke")))
