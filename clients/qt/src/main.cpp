@@ -76,6 +76,12 @@ int main(int argc, char *argv[])
     Utils::Out::flush();
 
     const QStringList args = app.arguments();
+    Utils::Out::outMsg("[qt] args=" + args.join(QLatin1Char(' ')).toStdString());
+    Utils::Out::flush();
+    if (args.contains(QStringLiteral("--autostart-on")))
+        controller.setAutoStart(true);
+    if (args.contains(QStringLiteral("--autostart-off")))
+        controller.setAutoStart(false);
     if (args.contains(QStringLiteral("--settings-smoke")))
     {
         QTimer::singleShot(900, &app, [window]() {

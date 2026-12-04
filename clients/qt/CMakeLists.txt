@@ -54,7 +54,7 @@ target_link_libraries(hoshinoumi-qt PRIVATE
     Qt6::Widgets
     Qt6::Network
     Qt6::Multimedia
-    ws2_32 mswsock
+    ws2_32 mswsock advapi32
     protobuf::libprotobuf
     jyoushitou::Net::Client
     ws2_32 mswsock

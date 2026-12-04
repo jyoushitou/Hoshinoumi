@@ -30,6 +30,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendBase READ backendBase WRITE setBackendBase NOTIFY backendBaseChanged)
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
+    Q_PROPERTY(bool autoStart READ autoStart NOTIFY autoStartChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -80,6 +81,8 @@ public:
     QString backendBase() const;
     QString backendState() const;
     QString transportMode() const;
+    bool autoStart() const;
+    Q_INVOKABLE void setAutoStart(bool enabled);
     QString backendHost() const;
     QString backendResolved() const;
     QString backendDnsError() const;
@@ -157,6 +160,7 @@ signals:
     void backendBaseChanged();
     void backendStateChanged();
     void transportModeChanged();
+    void autoStartChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();

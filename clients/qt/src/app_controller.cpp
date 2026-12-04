@@ -16,6 +16,10 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QSettings>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 #include <QHostInfo>
 #include <QNetworkInterface>
 #include <QJsonArray>
@@ -177,6 +181,56 @@ QString AppController::httpBase() const
 QString AppController::backendBase() const { return backendBase_; }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+namespace {
+QString autoStartFile()
+{
+    const QString appData = qEnvironmentVariable("APPDATA");
+    return appData + QStringLiteral("\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Hoshinoumi.cmd");
+}
+}
+
+bool AppController::autoStart() const
+{
+#ifdef Q_OS_WIN
+    return QFileInfo::exists(autoStartFile());
+#else
+    return false;
+#endif
+}
+
+void AppController::setAutoStart(bool enabled)
+{
+#ifdef Q_OS_WIN
+    const QString path = autoStartFile();
+    bool ok = true;
+    if (enabled)
+    {
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+            ok = false;
+        else
+        {
+            QString exe = QCoreApplication::applicationFilePath();
+            exe.replace(QLatin1Char('/'), QLatin1Char('\\'));
+            const QByteArray content = QStringLiteral("@echo off\r\nstart \"\" \"%1\"\r\n").arg(exe).toUtf8();
+            ok = file.write(content) == content.size();
+            file.close();
+        }
+    }
+    else
+    {
+        ok = !QFileInfo::exists(path) || QFile::remove(path);
+    }
+    Utils::Out::outMsg("[qt] setAutoStart enabled=" + std::to_string(enabled ? 1 : 0) +
+                       " startup=" + std::to_string(ok ? 1 : 0));
+    Utils::Out::flush();
+    emit autoStartChanged();
+#else
+    Q_UNUSED(enabled);
+#endif
+}
+
 QString AppController::backendHost() const { return backendHost_; }
 QString AppController::backendResolved() const { return backendResolved_; }
 QString AppController::backendDnsError() const { return backendDnsError_; }
