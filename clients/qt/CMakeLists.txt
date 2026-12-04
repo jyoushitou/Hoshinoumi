@@ -41,6 +41,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/ChatPane.qml
         qml/components/ContextPane.qml
         qml/components/AgentRunPane.qml
+        qml/components/MemoryPane.qml
         qml/assets/hoshinoumi.svg
         qml/assets/hoshinoumi.png
 )

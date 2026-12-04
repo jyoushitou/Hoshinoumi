@@ -3,7 +3,8 @@ import QtQuick.Layouts
 
 Rectangle {
     id: rail
-    property string activeKey: "agent"
+    property string activeKey: "chat"
+    signal pageRequested(string key)
     color: "#ffffff"
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -45,6 +46,7 @@ Rectangle {
                         color: rail.activeKey === modelData.key ? "#1d4ed8" : "#7d8ca3"; font.pixelSize: 11; font.bold: true
                     }
                     HoverHandler { id: hover }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rail.pageRequested(modelData.key) }
                 }
                 Text {
                     anchors.left: parent.right; anchors.leftMargin: 3; anchors.verticalCenter: parent.verticalCenter

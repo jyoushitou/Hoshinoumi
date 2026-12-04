@@ -34,6 +34,10 @@ class AppController final : public QObject
     Q_PROPERTY(bool autoStart READ autoStart NOTIFY autoStartChanged)
     Q_PROPERTY(bool alwaysOnTop READ alwaysOnTop NOTIFY alwaysOnTopChanged)
     Q_PROPERTY(bool compactMode READ compactMode NOTIFY compactModeChanged)
+    Q_PROPERTY(QVariantList memoryItems READ memoryItems NOTIFY memoryChanged)
+    Q_PROPERTY(QVariantMap memoryProfile READ memoryProfile NOTIFY memoryChanged)
+    Q_PROPERTY(bool memoryLoading READ memoryLoading NOTIFY memoryChanged)
+    Q_PROPERTY(QString memoryError READ memoryError NOTIFY memoryChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -90,6 +94,13 @@ public:
     bool compactMode() const;
     Q_INVOKABLE void toggleAlwaysOnTop();
     Q_INVOKABLE void toggleCompactMode();
+    Q_INVOKABLE void loadMemories();
+    Q_INVOKABLE void setMemoryLongterm(int id, bool longterm);
+    Q_INVOKABLE void deleteMemory(int id);
+    QVariantList memoryItems() const;
+    QVariantMap memoryProfile() const;
+    bool memoryLoading() const;
+    QString memoryError() const;
     QString backendHost() const;
     QString backendResolved() const;
     QString backendDnsError() const;
@@ -171,6 +182,7 @@ signals:
     void autoStartChanged();
     void alwaysOnTopChanged();
     void compactModeChanged();
+    void memoryChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -235,6 +247,10 @@ private:
     bool alwaysOnTop_ = false;
     bool compactMode_ = false;
     QRect compactRestoreGeometry_;
+    QVariantList memoryItems_;
+    QVariantMap memoryProfile_;
+    bool memoryLoading_ = false;
+    QString memoryError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

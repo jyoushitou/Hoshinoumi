@@ -179,6 +179,50 @@ QString AppController::httpBase() const
     return base;
 }
 
+QVariantList AppController::memoryItems() const { return memoryItems_; }
+QVariantMap AppController::memoryProfile() const { return memoryProfile_; }
+bool AppController::memoryLoading() const { return memoryLoading_; }
+QString AppController::memoryError() const { return memoryError_; }
+void AppController::loadMemories()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    memoryLoading_ = true;
+    memoryError_.clear();
+    emit memoryChanged();
+    transport_->request(QStringLiteral("memory"), QStringLiteral("/api/memory"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(transport);
+            memoryLoading_ = false;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            if (status < 200 || status >= 300)
+            {
+                memoryError_ = QStringLiteral("记忆加载失败（%1）").arg(status);
+                emit memoryChanged();
+                return;
+            }
+            const QJsonObject nested = root.value(QStringLiteral("data")).toObject();
+            const QJsonObject data = nested.isEmpty() ? root : nested;
+            memoryItems_ = data.value(QStringLiteral("items")).toArray().toVariantList();
+            memoryProfile_ = data.value(QStringLiteral("profile")).toObject().toVariantMap();
+            emit memoryChanged();
+        });
+}
+void AppController::setMemoryLongterm(int id, bool longterm)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    QJsonObject body; body[QStringLiteral("longterm")] = longterm;
+    const QString path = QStringLiteral("/api/memory/items/%1").arg(id);
+    transport_->request(QStringLiteral("memory"), path, QStringLiteral("PATCH"), accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &, const QString &) { if (status >= 200 && status < 300) loadMemories(); });
+}
+void AppController::deleteMemory(int id)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    const QString path = QStringLiteral("/api/memory/items/%1").arg(id);
+    transport_->request(QStringLiteral("memory"), path, QStringLiteral("DELETE"), accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &, const QString &) { if (status >= 200 && status < 300) loadMemories(); });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }

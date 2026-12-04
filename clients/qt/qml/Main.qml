@@ -9,6 +9,7 @@ ApplicationWindow {
     property bool leftPaneOpen: true
     property bool rightPaneOpen: true
     property bool dualPane: false
+    property string activePage: "chat"
     width: 1440
     height: 900
     minimumWidth: 1180
@@ -92,6 +93,7 @@ ApplicationWindow {
         }
 
         RowLayout {
+            visible: root.activePage !== "memory"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -100,7 +102,11 @@ ApplicationWindow {
                 visible: !clientApp.compactMode
                 Layout.preferredWidth: clientApp.compactMode ? 0 : 56
                 Layout.fillHeight: true
-                activeKey: root.agentMode ? "agent" : "chat"
+                activeKey: root.activePage
+                onPageRequested: function(key) {
+                    root.activePage = key
+                    if (key === "memory") clientApp.loadMemories()
+                }
             }
 
             SplitView {
@@ -134,6 +140,12 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
+        }
+
+        MemoryPane {
+            visible: root.activePage === "memory"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
     }
 
