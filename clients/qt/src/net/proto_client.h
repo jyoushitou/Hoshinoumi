@@ -6,6 +6,8 @@
 #include <thread>
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/executor_work_guard.hpp>
+#include <atomic>
+#include <optional>
 
 class ProtoClient final : public QObject {
     Q_OBJECT
@@ -25,7 +27,8 @@ private:
     std::shared_ptr<Impl> impl_;
     std::thread ioThread_;
     boost::asio::io_context io_;
-    boost::asio::executor_work_guard<boost::asio::io_context::executor_type> guard_;
+    std::optional<boost::asio::executor_work_guard<boost::asio::io_context::executor_type>> guard_;
     QTimer heartbeat_;
     bool awaitingPong_ = false;
+    std::atomic<bool> ioRunning_{false};
 };

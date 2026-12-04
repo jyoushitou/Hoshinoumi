@@ -19,7 +19,7 @@ struct ProtoClient::Impl {
 
 ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_shared<Impl>()), guard_(boost::asio::make_work_guard(io_)) {
     impl_->owner = this;
-    ioThread_ = std::thread([this] { io_.run(); });
+    ioThread_ = std::thread([this] { ioRunning_ = true; io_.run(); ioRunning_ = false; });
     heartbeat_.setInterval(5000);
     connect(&heartbeat_, &QTimer::timeout, this, [this] {
         if (!impl_->ready || !impl_->client) return;
@@ -47,6 +47,8 @@ ProtoClient::~ProtoClient() {
     if (ioThread_.joinable()) ioThread_.join();
 }
 void ProtoClient::connectTo(const QString &host, quint16 port) {
+    impl_->ready = false;
+    impl_->awaitingPong = false;
     auto hf = std::make_unique<Net::Client::HandleFunction>(
         [impl = impl_](unsigned long long, std::string body) {
             Utils::Out::outMsg("[proto] recv len=" + std::to_string(body.size()));
@@ -89,6 +91,12 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
     impl_->client->setStartMessage("hoshinoumi-proto");
     impl_->client->Connect();
     Utils::Out::outMsg("[proto] connect issued");
+    QTimer::singleShot(3000, this, [this] {
+        if (!impl_->ready) {
+            Utils::Out::outMsg("[proto] connect timeout");
+            emit disconnected(QStringLiteral("proto connect timeout"));
+        }
+    });
 }
 QString ProtoClient::request(const QString &path, const QString &method, const QString &token,
                              const QString &device, const QString &paramsJson) {
