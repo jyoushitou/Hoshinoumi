@@ -62,7 +62,14 @@ Rectangle {
                 }
             }
         }
-        Item { Layout.fillWidth: true }
+        Item {
+            Layout.fillWidth: true
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton
+                onPressed: clientApp.startSystemMove()
+            }
+        }
 
         Text { visible: !clientApp.compactMode; text: clientApp.backendBase; color: "#a2b2c6"; font.pixelSize: 8; font.family: "Consolas" }
         Text { visible: !clientApp.compactMode; text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }

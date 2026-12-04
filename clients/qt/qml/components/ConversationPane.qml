@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls
 
 Rectangle {
     id: pane
@@ -110,53 +111,40 @@ Rectangle {
             Layout.bottomMargin: 4
         }
 
-        Repeater {
+        ListView {
+            Layout.leftMargin: 8; Layout.rightMargin: 8
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            spacing: 0
+            ScrollBar.vertical: ScrollBar {}
             model: clientApp.conversations
             delegate: Item {
-                Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.fillWidth: true; height: 45
+                width: ListView.view.width; height: 45
                 Rectangle {
                     anchors.fill: parent; radius: 9
                     color: clientApp.activeTarget === modelData.target_id ? "#eef4ff" : (hover.hovered ? "#f8fbff" : "transparent")
                     RowLayout { anchors.fill: parent; anchors.margins: 7; spacing: 8
-                        Rectangle {
-                            width: 30; height: 30; radius: 9
-                            color: modelData.type === "group" ? "#eef4ff" : "#dbeafe"
-                            Text {
-                                anchors.centerIn: parent
-                                text: String(modelData.name || "?").slice(0, 1)
-                                color: "#1d4ed8"; font.pixelSize: 11; font.bold: true
-                            }
+                        Rectangle { width: 30; height: 30; radius: 9; color: modelData.type === "group" ? "#eef4ff" : "#dbeafe"
+                            Text { anchors.centerIn: parent; text: String(modelData.name || "?").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
                         }
                         ColumnLayout { spacing: 1; Layout.fillWidth: true
-                            Text {
-                                text: String(modelData.name || modelData.target_id)
-                                color: "#1e3a5f"; font.pixelSize: 10; font.bold: true
-                                elide: Text.ElideRight; Layout.fillWidth: true
-                            }
-                            Text {
-                                text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊"))
-                                color: "#8a9bb0"; font.pixelSize: 8
-                                elide: Text.ElideRight; Layout.fillWidth: true
-                            }
+                            Text { text: String(modelData.name || modelData.target_id); color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊")); color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
                         }
                         ColumnLayout { spacing: 2
                             Text { text: String(modelData.updated_at || "").slice(11, 16); color: "#9aabc0"; font.pixelSize: 7 }
-                            Rectangle {
-                                visible: Number(modelData.unread || 0) > 0
-                                width: 15; height: 14; radius: 7; color: "#2563eb"
+                            Rectangle { visible: Number(modelData.unread || 0) > 0; width: 15; height: 14; radius: 7; color: "#2563eb"
                                 Text { anchors.centerIn: parent; text: String(modelData.unread); color: "#ffffff"; font.pixelSize: 7; font.bold: true }
                             }
                         }
                     }
                     HoverHandler { id: hover }
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: clientApp.selectConversation(String(modelData.target_id))
-                    }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.selectConversation(String(modelData.target_id)) }
                 }
             }
         }
+
         Text {
             visible: clientApp.conversationsLoading
             Layout.alignment: Qt.AlignHCenter
@@ -170,8 +158,6 @@ Rectangle {
             color: clientApp.conversationsError.length ? "#b91c1c" : "#9aabc0"
             font.pixelSize: 8; Layout.topMargin: 6
         }
-
-        Item { Layout.fillHeight: true }
 
         Rectangle {
             Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.fillWidth: true; height: 46; radius: 9
