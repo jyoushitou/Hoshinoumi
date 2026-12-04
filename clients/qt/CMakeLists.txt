@@ -44,6 +44,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/MemoryPane.qml
         qml/components/RelationPane.qml
         qml/components/SavingsPane.qml
+        qml/components/WeeklyPane.qml
         qml/assets/hoshinoumi.svg
         qml/assets/hoshinoumi.png
 )

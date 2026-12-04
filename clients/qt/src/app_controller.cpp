@@ -325,6 +325,45 @@ void AppController::loadSavings()
             emit savingsChanged();
         });
 }
+QVariantList AppController::weeklyWeeks() const { return weeklyWeeks_; }
+QVariantList AppController::weeklyCourses() const { return weeklyCourses_; }
+int AppController::weeklyWeek() const { return weeklyWeek_; }
+bool AppController::weeklyLoading() const { return weeklyLoading_; }
+QString AppController::weeklyError() const { return weeklyError_; }
+void AppController::loadWeeklyPlan(int week)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    if (week > 0) weeklyWeek_ = week;
+    weeklyLoading_ = true;
+    weeklyError_.clear();
+    emit weeklyChanged();
+    transport_->request(QStringLiteral("weekly"), QStringLiteral("/api/weekly-plan/weeks"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                weeklyWeeks_ = root.value(QStringLiteral("weeks")).toArray().toVariantList();
+            }
+            emit weeklyChanged();
+        });
+    const QString path = QStringLiteral("/api/weekly-plan?week=%1").arg(weeklyWeek_);
+    transport_->request(QStringLiteral("weekly"), path, QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            weeklyLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                weeklyCourses_ = root.value(QStringLiteral("courses")).toArray().toVariantList();
+            }
+            else
+            {
+                weeklyError_ = QStringLiteral("周计划加载失败（%1）").arg(status);
+            }
+            emit weeklyChanged();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }

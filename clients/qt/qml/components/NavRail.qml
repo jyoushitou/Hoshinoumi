@@ -29,6 +29,7 @@ Rectangle {
                 { key: "memory", icon: "M", title: "记忆" },
                 { key: "relation", icon: "R", title: "关系" },
                 { key: "savings", icon: "S", title: "存钱" },
+                { key: "weekly", icon: "W", title: "周计划" },
                 { key: "files", icon: "F", title: "文件" },
                 { key: "tools", icon: "G", title: "工具" }
             ]

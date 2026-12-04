@@ -50,6 +50,11 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantList savingsFixed READ savingsFixed NOTIFY savingsChanged)
     Q_PROPERTY(QVariantList savingsFunds READ savingsFunds NOTIFY savingsChanged)
     Q_PROPERTY(QVariantList savingsFrozen READ savingsFrozen NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList weeklyWeeks READ weeklyWeeks NOTIFY weeklyChanged)
+    Q_PROPERTY(QVariantList weeklyCourses READ weeklyCourses NOTIFY weeklyChanged)
+    Q_PROPERTY(int weeklyWeek READ weeklyWeek NOTIFY weeklyChanged)
+    Q_PROPERTY(bool weeklyLoading READ weeklyLoading NOTIFY weeklyChanged)
+    Q_PROPERTY(QString weeklyError READ weeklyError NOTIFY weeklyChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -119,6 +124,12 @@ public:
     QVariantList savingsFixed() const;
     QVariantList savingsFunds() const;
     QVariantList savingsFrozen() const;
+    Q_INVOKABLE void loadWeeklyPlan(int week = 0);
+    QVariantList weeklyWeeks() const;
+    QVariantList weeklyCourses() const;
+    int weeklyWeek() const;
+    bool weeklyLoading() const;
+    QString weeklyError() const;
     QVariantMap relationData() const;
     QVariantList relationEvents() const;
     bool relationLoading() const;
@@ -211,6 +222,7 @@ signals:
     void memoryChanged();
     void relationChanged();
     void savingsChanged();
+    void weeklyChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -291,6 +303,11 @@ private:
     QVariantList savingsFixed_;
     QVariantList savingsFunds_;
     QVariantList savingsFrozen_;
+    QVariantList weeklyWeeks_;
+    QVariantList weeklyCourses_;
+    int weeklyWeek_ = 1;
+    bool weeklyLoading_ = false;
+    QString weeklyError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

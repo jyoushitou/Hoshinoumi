@@ -93,7 +93,7 @@ ApplicationWindow {
         }
 
         RowLayout {
-            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings"
+            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings" && root.activePage !== "weekly"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -108,6 +108,7 @@ ApplicationWindow {
                     if (key === "memory") clientApp.loadMemories()
                     if (key === "relation") clientApp.loadRelation()
                     if (key === "savings") clientApp.loadSavings()
+                    if (key === "weekly") clientApp.loadWeeklyPlan()
                 }
             }
 
@@ -142,6 +143,12 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
+        }
+
+        WeeklyPane {
+            visible: root.activePage === "weekly"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         SavingsPane {
