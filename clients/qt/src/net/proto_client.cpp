@@ -23,15 +23,18 @@ ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_sha
     heartbeat_.setInterval(5000);
     connect(&heartbeat_, &QTimer::timeout, this, [this] {
         if (!impl_->ready || !impl_->client) return;
+        Utils::Out::outMsg("[proto] heartbeat tick");
         impl_->awaitingPong = true;
         if (!impl_->client->toSend(0, "ping")) {
             impl_->awaitingPong = false;
+            Utils::Out::outMsg("[proto] heartbeat send failed");
             emit disconnected(QStringLiteral("proto socket closed"));
             return;
         }
         QTimer::singleShot(4000, this, [this] {
             if (!impl_->awaitingPong) return;
             impl_->awaitingPong = false;
+            Utils::Out::outMsg("[proto] heartbeat timeout");
             emit disconnected(QStringLiteral("proto heartbeat timeout"));
         });
     });

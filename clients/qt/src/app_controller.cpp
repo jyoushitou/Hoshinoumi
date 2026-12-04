@@ -76,8 +76,18 @@ AppController::AppController(QObject *parent)
         }
     });
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
+    connect(&protoClient_, &ProtoClient::disconnected, this, [this](const QString &error) {
+        Utils::Out::outMsg("[proto] disconnected: " + error.toStdString());
+        if (accessToken_.isEmpty())
+            return;
+        transportMode_ = QStringLiteral("HTTP");
+        emit transportModeChanged();
+        scheduleProtoReconnect();
+    });
     transport_ = std::make_unique<TransportRouter>(&protoClient_, network_, this);
     transport_->setHttpBase(httpBase());
+    protoReconnectTimer_.setSingleShot(true);
+    connect(&protoReconnectTimer_, &QTimer::timeout, this, &AppController::connectProtoTransport);
 
     healthTimer_.setInterval(15000);
     connect(&healthTimer_, &QTimer::timeout, this, &AppController::refreshBackend);
