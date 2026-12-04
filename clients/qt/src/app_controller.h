@@ -42,6 +42,10 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantList relationEvents READ relationEvents NOTIFY relationChanged)
     Q_PROPERTY(bool relationLoading READ relationLoading NOTIFY relationChanged)
     Q_PROPERTY(QString relationError READ relationError NOTIFY relationChanged)
+    Q_PROPERTY(QVariantMap savingsOverview READ savingsOverview NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsGoals READ savingsGoals NOTIFY savingsChanged)
+    Q_PROPERTY(bool savingsLoading READ savingsLoading NOTIFY savingsChanged)
+    Q_PROPERTY(QString savingsError READ savingsError NOTIFY savingsChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -102,6 +106,11 @@ public:
     Q_INVOKABLE void setMemoryLongterm(int id, bool longterm);
     Q_INVOKABLE void deleteMemory(int id);
     Q_INVOKABLE void loadRelation();
+    Q_INVOKABLE void loadSavings();
+    QVariantMap savingsOverview() const;
+    QVariantList savingsGoals() const;
+    bool savingsLoading() const;
+    QString savingsError() const;
     QVariantMap relationData() const;
     QVariantList relationEvents() const;
     bool relationLoading() const;
@@ -193,6 +202,7 @@ signals:
     void compactModeChanged();
     void memoryChanged();
     void relationChanged();
+    void savingsChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -265,6 +275,10 @@ private:
     QVariantList relationEvents_;
     bool relationLoading_ = false;
     QString relationError_;
+    QVariantMap savingsOverview_;
+    QVariantList savingsGoals_;
+    bool savingsLoading_ = false;
+    QString savingsError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

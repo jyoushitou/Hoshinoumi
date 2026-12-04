@@ -84,6 +84,13 @@ int main(int argc, char *argv[])
         controller.setAutoStart(false);
     if (args.contains(QStringLiteral("--compact-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleCompactMode(); });
+    if (args.contains(QStringLiteral("--savings-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) window->setProperty("activePage", "savings");
+            controller.loadSavings();
+        });
+    }
     if (args.contains(QStringLiteral("--relation-smoke")))
     {
         QTimer::singleShot(700, &app, [window, &controller]() {

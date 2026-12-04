@@ -93,7 +93,7 @@ ApplicationWindow {
         }
 
         RowLayout {
-            visible: root.activePage !== "memory" && root.activePage !== "relation"
+            visible: root.activePage !== "memory" && root.activePage !== "relation" && root.activePage !== "savings"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -107,6 +107,7 @@ ApplicationWindow {
                     root.activePage = key
                     if (key === "memory") clientApp.loadMemories()
                     if (key === "relation") clientApp.loadRelation()
+                    if (key === "savings") clientApp.loadSavings()
                 }
             }
 
@@ -141,6 +142,12 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
+        }
+
+        SavingsPane {
+            visible: root.activePage === "savings"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         RelationPane {

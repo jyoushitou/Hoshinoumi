@@ -250,6 +250,37 @@ void AppController::loadRelation()
             emit relationChanged();
         });
 }
+QVariantMap AppController::savingsOverview() const { return savingsOverview_; }
+QVariantList AppController::savingsGoals() const { return savingsGoals_; }
+bool AppController::savingsLoading() const { return savingsLoading_; }
+QString AppController::savingsError() const { return savingsError_; }
+void AppController::loadSavings()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    savingsLoading_ = true;
+    savingsError_.clear();
+    emit savingsChanged();
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/overview"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+                savingsOverview_ = QJsonDocument::fromJson(json.toUtf8()).object().toVariantMap();
+            else
+                savingsError_ = QStringLiteral("存钱总览加载失败（%1）").arg(status);
+            savingsLoading_ = false;
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/goals"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsGoals_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            emit savingsChanged();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }
