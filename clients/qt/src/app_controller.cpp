@@ -223,6 +223,33 @@ void AppController::deleteMemory(int id)
     transport_->request(QStringLiteral("memory"), path, QStringLiteral("DELETE"), accessToken_, deviceId_, QJsonObject(),
         [this](int status, const QString &, const QString &, const QString &) { if (status >= 200 && status < 300) loadMemories(); });
 }
+QVariantMap AppController::relationData() const { return relationData_; }
+QVariantList AppController::relationEvents() const { return relationEvents_; }
+bool AppController::relationLoading() const { return relationLoading_; }
+QString AppController::relationError() const { return relationError_; }
+void AppController::loadRelation()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    relationLoading_ = true;
+    relationError_.clear();
+    emit relationChanged();
+    transport_->request(QStringLiteral("relation"), QStringLiteral("/api/relation"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &error, const QString &json, const QString &transport) {
+            Q_UNUSED(error); Q_UNUSED(transport);
+            relationLoading_ = false;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            if (status < 200 || status >= 300 || !root.value(QStringLiteral("ok")).toBool())
+            {
+                relationError_ = QStringLiteral("关系加载失败（%1）").arg(status);
+                emit relationChanged();
+                return;
+            }
+            relationData_ = root.toVariantMap();
+            relationEvents_ = root.value(QStringLiteral("events")).toArray().toVariantList();
+            emit relationChanged();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }

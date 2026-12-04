@@ -38,6 +38,10 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantMap memoryProfile READ memoryProfile NOTIFY memoryChanged)
     Q_PROPERTY(bool memoryLoading READ memoryLoading NOTIFY memoryChanged)
     Q_PROPERTY(QString memoryError READ memoryError NOTIFY memoryChanged)
+    Q_PROPERTY(QVariantMap relationData READ relationData NOTIFY relationChanged)
+    Q_PROPERTY(QVariantList relationEvents READ relationEvents NOTIFY relationChanged)
+    Q_PROPERTY(bool relationLoading READ relationLoading NOTIFY relationChanged)
+    Q_PROPERTY(QString relationError READ relationError NOTIFY relationChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -97,6 +101,11 @@ public:
     Q_INVOKABLE void loadMemories();
     Q_INVOKABLE void setMemoryLongterm(int id, bool longterm);
     Q_INVOKABLE void deleteMemory(int id);
+    Q_INVOKABLE void loadRelation();
+    QVariantMap relationData() const;
+    QVariantList relationEvents() const;
+    bool relationLoading() const;
+    QString relationError() const;
     QVariantList memoryItems() const;
     QVariantMap memoryProfile() const;
     bool memoryLoading() const;
@@ -183,6 +192,7 @@ signals:
     void alwaysOnTopChanged();
     void compactModeChanged();
     void memoryChanged();
+    void relationChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -251,6 +261,10 @@ private:
     QVariantMap memoryProfile_;
     bool memoryLoading_ = false;
     QString memoryError_;
+    QVariantMap relationData_;
+    QVariantList relationEvents_;
+    bool relationLoading_ = false;
+    QString relationError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

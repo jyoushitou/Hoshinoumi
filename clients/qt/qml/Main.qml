@@ -93,7 +93,7 @@ ApplicationWindow {
         }
 
         RowLayout {
-            visible: root.activePage !== "memory"
+            visible: root.activePage !== "memory" && root.activePage !== "relation"
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -106,6 +106,7 @@ ApplicationWindow {
                 onPageRequested: function(key) {
                     root.activePage = key
                     if (key === "memory") clientApp.loadMemories()
+                    if (key === "relation") clientApp.loadRelation()
                 }
             }
 
@@ -140,6 +141,12 @@ ApplicationWindow {
                     agentMode: root.agentMode
                 }
             }
+        }
+
+        RelationPane {
+            visible: root.activePage === "relation"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         MemoryPane {

@@ -27,6 +27,7 @@ Rectangle {
                 { key: "agent", icon: "A", title: "Agent" },
                 { key: "tasks", icon: "T", title: "任务" },
                 { key: "memory", icon: "M", title: "记忆" },
+                { key: "relation", icon: "R", title: "关系" },
                 { key: "files", icon: "F", title: "文件" },
                 { key: "tools", icon: "G", title: "工具" }
             ]
