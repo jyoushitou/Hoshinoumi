@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QTimer>
 #include <QString>
 #include <memory>
 #include <thread>
@@ -25,4 +26,6 @@ private:
     std::thread ioThread_;
     boost::asio::io_context io_;
     boost::asio::executor_work_guard<boost::asio::io_context::executor_type> guard_;
+    QTimer heartbeat_;
+    bool awaitingPong_ = false;
 };

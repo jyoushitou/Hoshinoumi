@@ -13,12 +13,29 @@ struct ProtoClient::Impl {
     std::shared_ptr<Net::Client::Client> client;
     QPointer<ProtoClient> owner;
     bool ready = false;
+    bool awaitingPong = false;
     std::vector<std::pair<QString, std::string>> queued;
 };
 
 ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_shared<Impl>()), guard_(boost::asio::make_work_guard(io_)) {
     impl_->owner = this;
     ioThread_ = std::thread([this] { io_.run(); });
+    heartbeat_.setInterval(5000);
+    connect(&heartbeat_, &QTimer::timeout, this, [this] {
+        if (!impl_->ready || !impl_->client) return;
+        impl_->awaitingPong = true;
+        if (!impl_->client->toSend(0, "ping")) {
+            impl_->awaitingPong = false;
+            emit disconnected(QStringLiteral("proto socket closed"));
+            return;
+        }
+        QTimer::singleShot(4000, this, [this] {
+            if (!impl_->awaitingPong) return;
+            impl_->awaitingPong = false;
+            emit disconnected(QStringLiteral("proto heartbeat timeout"));
+        });
+    });
+    heartbeat_.start();
 }
 ProtoClient::~ProtoClient() {
     guard_.reset();
@@ -30,6 +47,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
     auto hf = std::make_unique<Net::Client::HandleFunction>(
         [impl = impl_](unsigned long long, std::string body) {
             Utils::Out::outMsg("[proto] recv len=" + std::to_string(body.size()));
+            impl->awaitingPong = false;
             nao::v1::ClientResponse r;
             if (!r.ParseFromString(body)) {
                 Utils::Out::outMsg("[proto] parse failed len=" + std::to_string(body.size()));
@@ -38,6 +56,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
             Utils::Out::outMsg("[proto] response " + r.request_id() + " status=" + std::to_string(r.status()));
             if (r.request_id() == "__ready__") {
                 QMetaObject::invokeMethod(impl->owner.data(), [impl]() {
+                    const bool first = !impl->ready;
                     impl->ready = true;
                     for (auto &item : impl->queued)
                     {
@@ -45,7 +64,7 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
                         Utils::Out::outMsg("[proto] flush queued " + item.first.toStdString());
                     }
                     impl->queued.clear();
-                    if (impl->owner) emit impl->owner->connected();
+                    if (first && impl->owner) emit impl->owner->connected();
                 }, Qt::QueuedConnection);
                 return;
             }

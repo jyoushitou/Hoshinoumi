@@ -54,7 +54,10 @@ int main(int argc, char *argv[])
     if (shotAt >= 0 && shotAt + 1 < args.size())
     {
         const QString path = args.at(shotAt + 1);
-        const int delayMs = args.contains(QStringLiteral("--send-smoke")) ? 5000 : 2500;
+        int delayMs = args.contains(QStringLiteral("--send-smoke")) ? 5000 : 2500;
+        const int delayAt = args.indexOf(QStringLiteral("--screenshot-delay"));
+        if (delayAt >= 0 && delayAt + 1 < args.size())
+            delayMs = args.at(delayAt + 1).toInt();
         QTimer::singleShot(delayMs, &app, [window, path, &app]() {
             if (window)
                 window->grabWindow().save(path);
