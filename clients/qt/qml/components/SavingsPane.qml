@@ -65,22 +65,88 @@ Rectangle {
         Text { visible: clientApp.savingsLoading; text: "加载中…"; color: "#8a9bb0"; font.pixelSize: 9 }
         Text { visible: clientApp.savingsError.length > 0; text: clientApp.savingsError; color: "#b91c1c"; font.pixelSize: 9 }
 
-        Text { text: "目标"; color: "#526982"; font.pixelSize: 11; font.bold: true; Layout.topMargin: 4 }
-        Rectangle {
+        TabBar {
+            id: savingsTabs
             Layout.fillWidth: true
-            height: 90; radius: 10
-            color: "#ffffff"; border.color: "#e3ebf7"
-            Text {
-                anchors.centerIn: parent
-                text: clientApp.savingsGoals.length === 0 ? "还没有存钱目标" : ""
-                color: "#a2b2c6"; font.pixelSize: 9
-            }
+            TabButton { text: "账户" }
+            TabButton { text: "定期" }
+            TabButton { text: "基金" }
+            TabButton { text: "冻结" }
+        }
+
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: savingsTabs.currentIndex
+
             ListView {
-                anchors.fill: parent; anchors.margins: 8
-                model: clientApp.savingsGoals
-                delegate: Text { text: modelData.name || modelData.title || ""; color: "#314a65"; font.pixelSize: 9 }
+                clip: true; spacing: 6
+                model: clientApp.savingsAccounts
+                delegate: Rectangle {
+                    width: ListView.view.width; height: 52; radius: 9
+                    color: "#ffffff"; border.color: "#e3ebf7"
+                    RowLayout {
+                        anchors.fill: parent; anchors.margins: 12
+                        Text { text: modelData.account || ""; color: "#314a65"; font.pixelSize: 10; Layout.fillWidth: true }
+                        Text { text: "¥ " + Number((modelData.balance_cents || 0) / 100).toFixed(2); color: "#1e3a5f"; font.pixelSize: 12; font.bold: true }
+                    }
+                }
+            }
+
+            ListView {
+                clip: true; spacing: 6
+                model: clientApp.savingsFixed
+                delegate: Rectangle {
+                    width: ListView.view.width; height: 62; radius: 9
+                    color: "#ffffff"; border.color: "#e3ebf7"
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 10; spacing: 3
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text { text: modelData.name || "定期存款"; color: "#314a65"; font.pixelSize: 10; Layout.fillWidth: true }
+                            Text { text: modelData.status || ""; color: "#2563eb"; font.pixelSize: 8 }
+                        }
+                        Text {
+                            text: "本金 ¥ " + Number((modelData.principal_cents || 0) / 100).toFixed(2)
+                                  + " · 利率 " + Number((modelData.rate_bps || 0) / 100).toFixed(2) + "%"
+                                  + " · 到期 " + (modelData.matures_at || "")
+                            color: "#8a9bb0"; font.pixelSize: 8
+                        }
+                    }
+                }
+            }
+
+            ListView {
+                clip: true; spacing: 6
+                model: clientApp.savingsFunds
+                delegate: Rectangle {
+                    width: ListView.view.width; height: 62; radius: 9
+                    color: "#ffffff"; border.color: "#e3ebf7"
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 10; spacing: 3
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text { text: (modelData.name || "") + " " + (modelData.code || ""); color: "#314a65"; font.pixelSize: 10; Layout.fillWidth: true }
+                            Text { text: "¥ " + Number((modelData.value_cents || 0) / 100).toFixed(2); color: "#1e3a5f"; font.pixelSize: 11; font.bold: true }
+                        }
+                        Text { text: "份额 " + Number(modelData.shares || 0).toFixed(2) + " · " + (modelData.kind || "fund"); color: "#8a9bb0"; font.pixelSize: 8 }
+                    }
+                }
+            }
+
+            ListView {
+                clip: true; spacing: 6
+                model: clientApp.savingsFrozen
+                delegate: Rectangle {
+                    width: ListView.view.width; height: 52; radius: 9
+                    color: "#ffffff"; border.color: "#e3ebf7"
+                    Text {
+                        anchors.fill: parent; anchors.margins: 12
+                        text: (modelData.reason || modelData.name || "冻结") + "  ¥ " + Number((modelData.amount_cents || 0) / 100).toFixed(2)
+                        color: "#314a65"; font.pixelSize: 9
+                    }
+                }
             }
         }
-        Item { Layout.fillHeight: true }
     }
 }

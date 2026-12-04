@@ -254,6 +254,10 @@ QVariantMap AppController::savingsOverview() const { return savingsOverview_; }
 QVariantList AppController::savingsGoals() const { return savingsGoals_; }
 bool AppController::savingsLoading() const { return savingsLoading_; }
 QString AppController::savingsError() const { return savingsError_; }
+QVariantList AppController::savingsAccounts() const { return savingsAccounts_; }
+QVariantList AppController::savingsFixed() const { return savingsFixed_; }
+QVariantList AppController::savingsFunds() const { return savingsFunds_; }
+QVariantList AppController::savingsFrozen() const { return savingsFrozen_; }
 void AppController::loadSavings()
 {
     if (!transport_ || accessToken_.isEmpty()) return;
@@ -277,6 +281,46 @@ void AppController::loadSavings()
             {
                 const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
                 savingsGoals_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsAccounts_ = root.value(QStringLiteral("accounts")).toArray().toVariantList();
+            }
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/fixed"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsFixed_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/funds"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsFunds_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/frozen"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsFrozen_ = root.value(QStringLiteral("data")).toArray().toVariantList();
             }
             emit savingsChanged();
         });

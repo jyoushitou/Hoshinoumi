@@ -46,6 +46,10 @@ class AppController final : public QObject
     Q_PROPERTY(QVariantList savingsGoals READ savingsGoals NOTIFY savingsChanged)
     Q_PROPERTY(bool savingsLoading READ savingsLoading NOTIFY savingsChanged)
     Q_PROPERTY(QString savingsError READ savingsError NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsAccounts READ savingsAccounts NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsFixed READ savingsFixed NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsFunds READ savingsFunds NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsFrozen READ savingsFrozen NOTIFY savingsChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -111,6 +115,10 @@ public:
     QVariantList savingsGoals() const;
     bool savingsLoading() const;
     QString savingsError() const;
+    QVariantList savingsAccounts() const;
+    QVariantList savingsFixed() const;
+    QVariantList savingsFunds() const;
+    QVariantList savingsFrozen() const;
     QVariantMap relationData() const;
     QVariantList relationEvents() const;
     bool relationLoading() const;
@@ -279,6 +287,10 @@ private:
     QVariantList savingsGoals_;
     bool savingsLoading_ = false;
     QString savingsError_;
+    QVariantList savingsAccounts_;
+    QVariantList savingsFixed_;
+    QVariantList savingsFunds_;
+    QVariantList savingsFrozen_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;
