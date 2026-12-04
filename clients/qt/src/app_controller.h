@@ -55,6 +55,9 @@ class AppController final : public QObject
     Q_PROPERTY(int weeklyWeek READ weeklyWeek NOTIFY weeklyChanged)
     Q_PROPERTY(bool weeklyLoading READ weeklyLoading NOTIFY weeklyChanged)
     Q_PROPERTY(QString weeklyError READ weeklyError NOTIFY weeklyChanged)
+    Q_PROPERTY(QVariantMap infoData READ infoData NOTIFY infoChanged)
+    Q_PROPERTY(bool infoLoading READ infoLoading NOTIFY infoChanged)
+    Q_PROPERTY(QString infoError READ infoError NOTIFY infoChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -130,6 +133,10 @@ public:
     int weeklyWeek() const;
     bool weeklyLoading() const;
     QString weeklyError() const;
+    Q_INVOKABLE void loadInfo();
+    QVariantMap infoData() const;
+    bool infoLoading() const;
+    QString infoError() const;
     QVariantMap relationData() const;
     QVariantList relationEvents() const;
     bool relationLoading() const;
@@ -223,6 +230,7 @@ signals:
     void relationChanged();
     void savingsChanged();
     void weeklyChanged();
+    void infoChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -308,6 +316,9 @@ private:
     int weeklyWeek_ = 1;
     bool weeklyLoading_ = false;
     QString weeklyError_;
+    QVariantMap infoData_;
+    bool infoLoading_ = false;
+    QString infoError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

@@ -364,6 +364,30 @@ void AppController::loadWeeklyPlan(int week)
             emit weeklyChanged();
         });
 }
+QVariantMap AppController::infoData() const { return infoData_; }
+bool AppController::infoLoading() const { return infoLoading_; }
+QString AppController::infoError() const { return infoError_; }
+void AppController::loadInfo()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    infoLoading_ = true;
+    infoError_.clear();
+    emit infoChanged();
+    transport_->request(QStringLiteral("info"), QStringLiteral("/api/status"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            infoLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                infoData_ = QJsonDocument::fromJson(json.toUtf8()).object().toVariantMap();
+            }
+            else
+            {
+                infoError_ = QStringLiteral("信息加载失败（%1）").arg(status);
+            }
+            emit infoChanged();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }

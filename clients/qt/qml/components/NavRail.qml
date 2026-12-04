@@ -30,6 +30,7 @@ Rectangle {
                 { key: "relation", icon: "relation", title: "关系" },
                 { key: "savings", icon: "savings", title: "存钱" },
                 { key: "weekly", icon: "weekly", title: "周计划" },
+                { key: "info", icon: "info", title: "信息" },
                 { key: "files", icon: "data", title: "文件" },
                 { key: "tools", icon: "life", title: "工具" }
             ]
