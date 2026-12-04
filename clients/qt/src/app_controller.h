@@ -155,6 +155,7 @@ public slots:
     Q_INVOKABLE void loadGroupMembers();
     Q_INVOKABLE void retryFailed(const QString &messageId);
     Q_INVOKABLE void loadStickers();
+    Q_INVOKABLE void redownloadStickers();
     Q_INVOKABLE void sendSticker(const QString &dataUrl);
     Q_INVOKABLE void reportCapabilities();
     Q_INVOKABLE void minimizeWindow();
@@ -185,6 +186,9 @@ signals:
     void stickersChanged();
 
 private:
+    QString stickerCacheDir() const;
+    QString stickerCachePath(const QUrl &url) const;
+    void cleanupStickerCache();
     void finishHealth(QElapsedTimer timer, int httpStatus, const QString &error);
     void restoreSession();
     void finishLogin(QNetworkReply *reply);

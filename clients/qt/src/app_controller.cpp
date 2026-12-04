@@ -17,6 +17,7 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QSettings>
+#include <QCryptographicHash>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
@@ -1158,10 +1159,39 @@ void AppController::sendText(const QString &text)
         });
 }
 
+QString AppController::stickerCacheDir() const
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/stickers");
+    QDir().mkpath(dir);
+    return dir;
+}
+
+QString AppController::stickerCachePath(const QUrl &url) const
+{
+    const QByteArray hash = QCryptographicHash::hash(url.toString().toUtf8(), QCryptographicHash::Sha1).toHex();
+    QString suffix = url.fileName();
+    const int dot = suffix.lastIndexOf(QLatin1Char('.'));
+    suffix = dot >= 0 ? suffix.mid(dot) : QStringLiteral(".img");
+    if (suffix.size() > 6) suffix = QStringLiteral(".img");
+    return stickerCacheDir() + QLatin1Char('/') + QString::fromLatin1(hash) + suffix;
+}
+
+void AppController::cleanupStickerCache()
+{
+    const QDateTime cutoff = QDateTime::currentDateTime().addDays(-30);
+    const QDir dir(stickerCacheDir());
+    for (const QFileInfo &file : dir.entryInfoList(QDir::Files, QDir::Time))
+    {
+        if (file.lastModified() < cutoff)
+            QFile::remove(file.absoluteFilePath());
+    }
+}
+
 void AppController::loadStickers()
 {
     if (accessToken_.isEmpty())
         return;
+    cleanupStickerCache();
     QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/stickers")));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1174,14 +1204,55 @@ void AppController::loadStickers()
         for (const QJsonValue &value : rows)
         {
             const QJsonObject row = value.toObject();
+            const QString remote = row.value(QStringLiteral("url")).toString();
+            if (remote.isEmpty()) continue;
             QVariantMap item;
             item[QStringLiteral("id")] = row.value(QStringLiteral("id")).toString();
-            item[QStringLiteral("url")] = row.value(QStringLiteral("url")).toString();
+            item[QStringLiteral("remote_url")] = remote;
             item[QStringLiteral("tags")] = row.value(QStringLiteral("tags")).toString();
+            const QUrl url(remote);
+            const QString cached = (url.isLocalFile() || remote.startsWith(QStringLiteral("data:"))) ? QString() : stickerCachePath(url);
+            if (!cached.isEmpty() && QFileInfo::exists(cached) && QFileInfo(cached).lastModified() > QDateTime::currentDateTime().addDays(-30))
+                item[QStringLiteral("url")] = QUrl::fromLocalFile(cached).toString();
+            else
+                item[QStringLiteral("url")] = remote;
             stickers_.append(item);
+            if (!cached.isEmpty() && !QFileInfo::exists(cached))
+            {
+                const QString id = item.value(QStringLiteral("id")).toString();
+                QNetworkReply *download = network_->get(QNetworkRequest(url));
+                connect(download, &QNetworkReply::finished, this, [this, download, remote, cached, id]() {
+                    download->deleteLater();
+                    if (download->error() == QNetworkReply::NoError)
+                    {
+                        QSaveFile file(cached);
+                        if (file.open(QIODevice::WriteOnly) && file.write(download->readAll()) >= 0)
+                            file.commit();
+                    }
+                    for (int i = 0; i < stickers_.size(); ++i)
+                    {
+                        QVariantMap item = stickers_.at(i).toMap();
+                        if (item.value(QStringLiteral("remote_url")).toString() == remote)
+                        {
+                            item[QStringLiteral("url")] = QUrl::fromLocalFile(cached).toString();
+                            stickers_[i] = item;
+                            emit stickersChanged();
+                            break;
+                        }
+                    }
+                });
+            }
         }
         emit stickersChanged();
     });
+}
+
+void AppController::redownloadStickers()
+{
+    const QDir dir(stickerCacheDir());
+    for (const QFileInfo &file : dir.entryInfoList(QDir::Files))
+        QFile::remove(file.absoluteFilePath());
+    loadStickers();
 }
 
 void AppController::sendSticker(const QString &dataUrl)

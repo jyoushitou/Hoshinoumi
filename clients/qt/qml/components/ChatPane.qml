@@ -392,6 +392,21 @@ Rectangle {
         width: 420
         height: 360
         standardButtons: Dialog.Close
+        footer: Item {
+            height: 32
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                Text { text: "本地缓存保留 30 天"; color: "#9aabc0"; font.pixelSize: 7 }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "重新下载"
+                    font.pixelSize: 8
+                    onClicked: clientApp.redownloadStickers()
+                }
+            }
+        }
         contentItem: GridView {
             clip: true
             cellWidth: 84
