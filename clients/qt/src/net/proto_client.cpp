@@ -76,6 +76,7 @@ void ProtoClient::processBuffer() {
         Utils::Out::outMsg("[proto] recv " + resp.request_id() + " status=" + std::to_string(resp.status()));
         if (resp.request_id() == "__ready__") {
             connectTimeout_.stop();
+            const bool wasReady = ready_;
             ready_ = true;
             for (const auto &item : queued_)
                 sendFrame(1000, item.second);
