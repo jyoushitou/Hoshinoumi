@@ -36,6 +36,7 @@ class AppController final : public QObject
     Q_PROPERTY(bool compactMode READ compactMode NOTIFY compactModeChanged)
     Q_PROPERTY(QVariantList memoryItems READ memoryItems NOTIFY memoryChanged)
     Q_PROPERTY(QVariantMap memoryProfile READ memoryProfile NOTIFY memoryChanged)
+    Q_PROPERTY(QVariantMap memoryStats READ memoryStats NOTIFY memoryChanged)
     Q_PROPERTY(bool memoryLoading READ memoryLoading NOTIFY memoryChanged)
     Q_PROPERTY(QString memoryError READ memoryError NOTIFY memoryChanged)
     Q_PROPERTY(QVariantMap relationData READ relationData NOTIFY relationChanged)
@@ -156,6 +157,7 @@ public:
     QString relationError() const;
     QVariantList memoryItems() const;
     QVariantMap memoryProfile() const;
+    QVariantMap memoryStats() const;
     bool memoryLoading() const;
     QString memoryError() const;
     QString backendHost() const;
@@ -311,6 +313,7 @@ private:
     QRect compactRestoreGeometry_;
     QVariantList memoryItems_;
     QVariantMap memoryProfile_;
+    QVariantMap memoryStats_;
     bool memoryLoading_ = false;
     QString memoryError_;
     QVariantMap relationData_;

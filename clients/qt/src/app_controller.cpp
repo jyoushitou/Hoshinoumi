@@ -181,6 +181,7 @@ QString AppController::httpBase() const
 
 QVariantList AppController::memoryItems() const { return memoryItems_; }
 QVariantMap AppController::memoryProfile() const { return memoryProfile_; }
+QVariantMap AppController::memoryStats() const { return memoryStats_; }
 bool AppController::memoryLoading() const { return memoryLoading_; }
 QString AppController::memoryError() const { return memoryError_; }
 void AppController::loadMemories()
@@ -205,6 +206,7 @@ void AppController::loadMemories()
             const QJsonObject data = nested.isEmpty() ? root : nested;
             memoryItems_ = data.value(QStringLiteral("items")).toArray().toVariantList();
             memoryProfile_ = data.value(QStringLiteral("profile")).toObject().toVariantMap();
+            memoryStats_ = data.value(QStringLiteral("stats")).toObject().toVariantMap();
             emit memoryChanged();
         });
 }
