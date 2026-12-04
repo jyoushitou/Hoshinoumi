@@ -23,15 +23,15 @@ Rectangle {
         }
         Repeater {
             model: [
-                { key: "chat", icon: "C", title: "会话" },
-                { key: "agent", icon: "A", title: "Agent" },
-                { key: "tasks", icon: "T", title: "任务" },
-                { key: "memory", icon: "M", title: "记忆" },
-                { key: "relation", icon: "R", title: "关系" },
-                { key: "savings", icon: "S", title: "存钱" },
-                { key: "weekly", icon: "W", title: "周计划" },
-                { key: "files", icon: "F", title: "文件" },
-                { key: "tools", icon: "G", title: "工具" }
+                { key: "chat", icon: "chat", title: "会话" },
+                { key: "agent", icon: "work", title: "Agent" },
+                { key: "tasks", icon: "system", title: "任务" },
+                { key: "memory", icon: "memory", title: "记忆" },
+                { key: "relation", icon: "relation", title: "关系" },
+                { key: "savings", icon: "savings", title: "存钱" },
+                { key: "weekly", icon: "weekly", title: "周计划" },
+                { key: "files", icon: "data", title: "文件" },
+                { key: "tools", icon: "life", title: "工具" }
             ]
             Item {
                 Layout.alignment: Qt.AlignHCenter
@@ -44,9 +44,12 @@ Rectangle {
                         width: 3; height: 18; radius: 2; color: "#2563eb"
                         anchors.left: parent.left; anchors.leftMargin: -6; anchors.verticalCenter: parent.verticalCenter
                     }
-                    Text {
-                        anchors.centerIn: parent; text: modelData.icon
-                        color: rail.activeKey === modelData.key ? "#1d4ed8" : "#7d8ca3"; font.pixelSize: 11; font.bold: true
+                    Image {
+                        anchors.centerIn: parent
+                        width: 17; height: 17
+                        sourceSize.width: 34; sourceSize.height: 34
+                        smooth: true
+                        source: "qrc:/assets/nav/" + modelData.icon + (rail.activeKey === modelData.key ? "_on" : "") + ".svg"
                     }
                     HoverHandler { id: hover }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rail.pageRequested(modelData.key) }

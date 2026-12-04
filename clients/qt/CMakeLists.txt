@@ -13,6 +13,7 @@ find_package(jyoushitou-commonnet CONFIG REQUIRED)
 set_property(TARGET jyoushitou::Net::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES "ws2_32;mswsock")
 qt_standard_project_setup(REQUIRES 6.5)
 
+
 qt_add_executable(hoshinoumi-qt
     src/main.cpp
     src/app_controller.cpp
@@ -25,6 +26,19 @@ qt_add_executable(hoshinoumi-qt
     src/net/transport_router.cpp
     src/net/transport_router.h
 )
+
+if(WIN32)
+    get_filename_component(QT6_PREFIX "${Qt6_DIR}/../../.." ABSOLUTE)
+    add_custom_command(TARGET hoshinoumi-qt POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:hoshinoumi-qt>/imageformats"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${QT6_PREFIX}/plugins/imageformats/qsvg.dll"
+            "$<TARGET_FILE_DIR:hoshinoumi-qt>/imageformats/qsvg.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${QT6_PREFIX}/bin/Qt6Svg.dll"
+            "$<TARGET_FILE_DIR:hoshinoumi-qt>/Qt6Svg.dll"
+        VERBATIM)
+endif()
 
 qt_add_resources(hoshinoumi-qt "qml"
     PREFIX "/"
@@ -47,6 +61,24 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/WeeklyPane.qml
         qml/assets/hoshinoumi.svg
         qml/assets/hoshinoumi.png
+        qml/assets/nav/chat.svg
+        qml/assets/nav/chat_on.svg
+        qml/assets/nav/data.svg
+        qml/assets/nav/data_on.svg
+        qml/assets/nav/life.svg
+        qml/assets/nav/life_on.svg
+        qml/assets/nav/memory.svg
+        qml/assets/nav/memory_on.svg
+        qml/assets/nav/relation.svg
+        qml/assets/nav/relation_on.svg
+        qml/assets/nav/savings.svg
+        qml/assets/nav/savings_on.svg
+        qml/assets/nav/system.svg
+        qml/assets/nav/system_on.svg
+        qml/assets/nav/weekly.svg
+        qml/assets/nav/weekly_on.svg
+        qml/assets/nav/work.svg
+        qml/assets/nav/work_on.svg
 )
 
 target_link_libraries(hoshinoumi-qt PRIVATE
