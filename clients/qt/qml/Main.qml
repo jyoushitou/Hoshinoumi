@@ -6,6 +6,9 @@ import "components"
 
 ApplicationWindow {
     id: root
+    property bool leftPaneOpen: true
+    property bool rightPaneOpen: true
+    property bool dualPane: false
     width: 1440
     height: 900
     minimumWidth: 1180
@@ -75,6 +78,9 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             onSettingsRequested: root.settingsOpen = true
+            onToggleLeftRequested: root.leftPaneOpen = !root.leftPaneOpen
+            onToggleRightRequested: root.rightPaneOpen = !root.rightPaneOpen
+            onDualRequested: root.dualPane = !root.dualPane
             onMinimizeRequested: root.minimizeAnimated()
             onMaximizeRequested: root.maximizeAnimated()
             onCloseRequested: root.closeAnimated()
@@ -104,7 +110,7 @@ ApplicationWindow {
                 handle: SplitHandle {}
 
                 ConversationPane {
-                    visible: !clientApp.compactMode
+                    visible: !clientApp.compactMode && root.leftPaneOpen
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 440
                     SplitView.preferredWidth: 292
@@ -120,7 +126,7 @@ ApplicationWindow {
                 }
 
                 ContextPane {
-                    visible: !clientApp.compactMode
+                    visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480
                     SplitView.preferredWidth: 304

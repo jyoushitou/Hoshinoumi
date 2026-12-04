@@ -8,6 +8,9 @@ Rectangle {
     height: 34
     color: "#ffffff"
     signal settingsRequested()
+    signal toggleLeftRequested()
+    signal toggleRightRequested()
+    signal dualRequested()
     signal minimizeRequested()
     signal maximizeRequested()
     signal closeRequested()
@@ -88,6 +91,31 @@ Rectangle {
             Text { anchors.centerIn: parent; text: "退出"; color: logoutHover.hovered ? "#dc2626" : "#8a9bb0"; font.pixelSize: 8 }
             HoverHandler { id: logoutHover }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.logout() }
+        }
+
+        Item {
+            visible: clientApp.loggedIn && !clientApp.compactMode
+            width: 46; height: 32
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: sideHover.hovered ? "#eef4ff" : "transparent" }
+            Text { anchors.centerIn: parent; text: "侧栏"; color: "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: sideHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.toggleLeftRequested() }
+        }
+        Item {
+            visible: clientApp.loggedIn && !clientApp.compactMode
+            width: 46; height: 32
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: rightHover.hovered ? "#eef4ff" : "transparent" }
+            Text { anchors.centerIn: parent; text: "资料"; color: "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: rightHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.toggleRightRequested() }
+        }
+        Item {
+            visible: clientApp.loggedIn && !clientApp.compactMode
+            width: 46; height: 32
+            Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: dualHover.hovered ? "#eef4ff" : "transparent" }
+            Text { anchors.centerIn: parent; text: "双栏"; color: "#7d8ca3"; font.pixelSize: 7 }
+            HoverHandler { id: dualHover }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.dualRequested() }
         }
 
         Item {

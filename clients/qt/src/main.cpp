@@ -84,6 +84,8 @@ int main(int argc, char *argv[])
         controller.setAutoStart(false);
     if (args.contains(QStringLiteral("--compact-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleCompactMode(); });
+    if (args.contains(QStringLiteral("--dual-smoke")))
+        QTimer::singleShot(700, &app, [window]() { if (window) window->setProperty("dualPane", true); });
     if (args.contains(QStringLiteral("--pin-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleAlwaysOnTop(); });
     if (args.contains(QStringLiteral("--settings-smoke")))
