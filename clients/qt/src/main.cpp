@@ -84,6 +84,13 @@ int main(int argc, char *argv[])
         controller.setAutoStart(false);
     if (args.contains(QStringLiteral("--compact-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleCompactMode(); });
+    if (args.contains(QStringLiteral("--commands-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) window->setProperty("activePage", "commands");
+            controller.loadCommands();
+        });
+    }
     if (args.contains(QStringLiteral("--persona-smoke")))
     {
         QTimer::singleShot(700, &app, [window, &controller]() {

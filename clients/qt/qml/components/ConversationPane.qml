@@ -12,7 +12,7 @@ Rectangle {
             work: [["tasks", "任务"], ["logs", "运行日志"], ["files", "文件"]],
             data: [["memory", "记忆"], ["files", "文件"], ["relation", "关系"], ["savings", "存钱"], ["weekly", "周计划"]],
             life: [["persona", "人设"], ["savings", "存钱"], ["weekly", "周计划"], ["info", "信息"]],
-            system: [["info", "信息"], ["logs", "运行日志"], ["settings", "设置"]]
+            system: [["commands", "命令"], ["info", "信息"], ["logs", "运行日志"], ["settings", "设置"]]
         }
         return map[activeGroup] || map.chat
     }

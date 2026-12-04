@@ -448,6 +448,60 @@ void AppController::activatePersona(const QString &name)
             else { personaError_ = QStringLiteral("切换人设失败（%1）").arg(status); emit personaChanged(); }
         });
 }
+QVariantList AppController::commandCatalog() const { return commandCatalog_; }
+QString AppController::commandResult() const { return commandResult_; }
+bool AppController::commandLoading() const { return commandLoading_; }
+QString AppController::commandError() const { return commandError_; }
+void AppController::loadCommands()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    commandLoading_ = true;
+    commandError_.clear();
+    emit commandChanged();
+    transport_->request(QStringLiteral("commands"), QStringLiteral("/api/commands"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            commandLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                commandCatalog_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            else
+            {
+                commandError_ = QStringLiteral("命令目录加载失败（%1）").arg(status);
+            }
+            emit commandChanged();
+        });
+}
+void AppController::runCommand(const QString &command, const QString &argsText)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    QString raw = command.trimmed();
+    while (raw.startsWith(QLatin1Char('!'))) raw.remove(0, 1);
+    if (raw.isEmpty()) return;
+    QJsonArray args;
+    for (const QString &part : argsText.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+        args.append(part);
+    QJsonObject body;
+    body[QStringLiteral("command")] = raw;
+    body[QStringLiteral("args")] = args;
+    commandLoading_ = true;
+    commandError_.clear();
+    commandResult_.clear();
+    emit commandChanged();
+    transport_->request(QStringLiteral("commands"), QStringLiteral("/api/command"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            commandLoading_ = false;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            if (status >= 200 && status < 300 && root.value(QStringLiteral("success")).toBool())
+                commandResult_ = root.value(QStringLiteral("result")).toString();
+            else
+                commandError_ = root.value(QStringLiteral("message")).toString(root.value(QStringLiteral("error")).toString(QStringLiteral("命令执行失败")));
+            emit commandChanged();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }

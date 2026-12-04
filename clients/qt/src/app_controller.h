@@ -64,6 +64,10 @@ class AppController final : public QObject
     Q_PROPERTY(QString activePersona READ activePersona NOTIFY personaChanged)
     Q_PROPERTY(bool personaLoading READ personaLoading NOTIFY personaChanged)
     Q_PROPERTY(QString personaError READ personaError NOTIFY personaChanged)
+    Q_PROPERTY(QVariantList commandCatalog READ commandCatalog NOTIFY commandChanged)
+    Q_PROPERTY(QString commandResult READ commandResult NOTIFY commandChanged)
+    Q_PROPERTY(bool commandLoading READ commandLoading NOTIFY commandChanged)
+    Q_PROPERTY(QString commandError READ commandError NOTIFY commandChanged)
     Q_PROPERTY(QString backendHost READ backendHost NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendResolved READ backendResolved NOTIFY backendDnsChanged)
     Q_PROPERTY(QString backendDnsError READ backendDnsError NOTIFY backendDnsChanged)
@@ -151,6 +155,12 @@ public:
     QString activePersona() const;
     bool personaLoading() const;
     QString personaError() const;
+    Q_INVOKABLE void loadCommands();
+    Q_INVOKABLE void runCommand(const QString &command, const QString &argsText = QString());
+    QVariantList commandCatalog() const;
+    QString commandResult() const;
+    bool commandLoading() const;
+    QString commandError() const;
     QVariantMap relationData() const;
     QVariantList relationEvents() const;
     bool relationLoading() const;
@@ -247,6 +257,7 @@ signals:
     void weeklyChanged();
     void infoChanged();
     void personaChanged();
+    void commandChanged();
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -341,6 +352,10 @@ private:
     QString activePersona_;
     bool personaLoading_ = false;
     QString personaError_;
+    QVariantList commandCatalog_;
+    QString commandResult_;
+    bool commandLoading_ = false;
+    QString commandError_;
     QString accessToken_;
     QString refreshToken_;
     QString userQq_;

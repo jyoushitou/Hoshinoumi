@@ -20,6 +20,7 @@ ApplicationWindow {
         else if (key === "weekly") clientApp.loadWeeklyPlan()
         else if (key === "info") clientApp.loadInfo()
         else if (key === "persona") clientApp.loadPersonas()
+        else if (key === "commands") clientApp.loadCommands()
     }
     function openGroup(key) {
         root.activeGroup = key
@@ -156,6 +157,7 @@ ApplicationWindow {
                             if (root.activePage === "weekly") return 4
                             if (root.activePage === "info") return 5
                             if (root.activePage === "persona") return 6
+                            if (root.activePage === "commands") return 7
                             return 0
                         }
 
@@ -168,6 +170,7 @@ ApplicationWindow {
                         WeeklyPane {}
                         InfoPane {}
                         PersonaPane {}
+                        CommandPane {}
                     }
                 }
 
