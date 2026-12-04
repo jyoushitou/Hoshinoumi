@@ -15,6 +15,7 @@ struct ProtoClient::Impl {
     bool ready = false;
     bool awaitingPong = false;
     std::vector<std::pair<QString, std::string>> queued;
+    std::vector<std::shared_ptr<Net::Client::Client>> retired;
 };
 
 ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_shared<Impl>()), guard_(boost::asio::make_work_guard(io_)) {
@@ -35,6 +36,7 @@ ProtoClient::ProtoClient(QObject *parent) : QObject(parent), impl_(std::make_sha
             if (!impl_->awaitingPong) return;
             impl_->awaitingPong = false;
             Utils::Out::outMsg("[proto] heartbeat timeout");
+            Utils::Out::flush();
             emit disconnected(QStringLiteral("proto heartbeat timeout"));
         });
     });
@@ -85,15 +87,19 @@ void ProtoClient::connectTo(const QString &host, quint16 port) {
             if (impl->owner) emit impl->owner->disconnected(msg);
         }, Qt::QueuedConnection);
     });
+    if (impl_->client)
+        impl_->retired.push_back(impl_->client);
     impl_->client = std::make_shared<Net::Client::Client>(io_, std::move(hf),
         Net::Client::HostPort{host.toStdString(), std::to_string(port)}, std::move(cf), 1024 * 1024);
     impl_->ready = false;
     impl_->client->setStartMessage("hoshinoumi-proto");
     impl_->client->Connect();
     Utils::Out::outMsg("[proto] connect issued");
+    Utils::Out::flush();
     QTimer::singleShot(3000, this, [this] {
         if (!impl_->ready) {
             Utils::Out::outMsg("[proto] connect timeout");
+            Utils::Out::flush();
             emit disconnected(QStringLiteral("proto connect timeout"));
         }
     });

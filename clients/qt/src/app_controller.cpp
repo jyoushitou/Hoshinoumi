@@ -86,6 +86,7 @@ AppController::AppController(QObject *parent)
     connect(&protoClient_, &ProtoClient::response, this, &AppController::finishProtoLogin);
     connect(&protoClient_, &ProtoClient::disconnected, this, [this](const QString &error) {
         Utils::Out::outMsg("[proto] disconnected: " + error.toStdString());
+        Utils::Out::flush();
         if (accessToken_.isEmpty())
             return;
         transportMode_ = QStringLiteral("HTTP");
@@ -157,6 +158,7 @@ void AppController::scheduleProtoReconnect()
     protoReconnectTimer_.stop();
     const int delay = qMin(30000, 1000 * (1 << qMin(protoReconnectAttempt_, 4)));
     Utils::Out::outMsg("[proto] reconnect in " + std::to_string(delay) + "ms");
+    Utils::Out::flush();
     ++protoReconnectAttempt_;
     protoReconnectTimer_.start(delay);
 }
