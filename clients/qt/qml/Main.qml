@@ -10,6 +10,25 @@ ApplicationWindow {
     property bool rightPaneOpen: true
     property bool dualPane: false
     property string activePage: "chat"
+    property string activeGroup: "chat"
+    function openPage(key) {
+        root.activePage = key
+        if (key === "chat") return
+        if (key === "memory") clientApp.loadMemories()
+        else if (key === "relation") clientApp.loadRelation()
+        else if (key === "savings") clientApp.loadSavings()
+        else if (key === "weekly") clientApp.loadWeeklyPlan()
+        else if (key === "info") clientApp.loadInfo()
+        else if (key === "persona") clientApp.loadPersonas()
+    }
+    function openGroup(key) {
+        root.activeGroup = key
+        if (key === "chat") openPage("chat")
+        else if (key === "work") openPage("tasks")
+        else if (key === "data") openPage("memory")
+        else if (key === "life") openPage("savings")
+        else if (key === "system") openPage("info")
+    }
     width: 1440
     height: 900
     minimumWidth: 1180
@@ -101,16 +120,9 @@ ApplicationWindow {
                 visible: !clientApp.compactMode
                 Layout.preferredWidth: clientApp.compactMode ? 0 : 56
                 Layout.fillHeight: true
-                activeKey: root.activePage
-                onPageRequested: function(key) {
-                    root.activePage = key
-                    if (key === "memory") clientApp.loadMemories()
-                    if (key === "relation") clientApp.loadRelation()
-                    if (key === "savings") clientApp.loadSavings()
-                    if (key === "weekly") clientApp.loadWeeklyPlan()
-                    if (key === "info") clientApp.loadInfo()
-                    if (key === "persona") clientApp.loadPersonas()
-                }
+                activeKey: root.activeGroup
+                onGroupRequested: function(key) { root.openGroup(key) }
+                onSettingsRequested: root.settingsOpen = true
             }
 
             SplitView {
@@ -126,6 +138,8 @@ ApplicationWindow {
                     SplitView.preferredWidth: 292
                     SplitView.fillHeight: true
                     activeKey: root.activePage
+                    activeGroup: root.activeGroup
+                    onPageRequested: function(key) { root.openPage(key) }
                 }
 
                 Item {
@@ -158,6 +172,7 @@ ApplicationWindow {
                 }
 
                 ContextPane {
+                    onPageRequested: function(key) { root.openPage(key) }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480

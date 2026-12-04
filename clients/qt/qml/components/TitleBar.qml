@@ -68,7 +68,7 @@ Rectangle {
         Text { visible: !clientApp.compactMode; text: "Qt " + clientApp.qtVersion; color: "#b6c2d0"; font.pixelSize: 7; font.family: "Consolas" }
 
         Item {
-            visible: clientApp.loggedIn && !clientApp.compactMode
+            visible: false
             width: 44; height: 32
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4
@@ -81,7 +81,7 @@ Rectangle {
         }
 
         Item {
-            visible: clientApp.loggedIn && !clientApp.compactMode
+            visible: false
             width: 44; height: 32
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4
@@ -94,7 +94,7 @@ Rectangle {
         }
 
         Item {
-            visible: clientApp.loggedIn && !clientApp.compactMode
+            visible: false
             width: 46; height: 32
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: sideHover.hovered ? "#eef4ff" : "transparent" }
             Text { anchors.centerIn: parent; text: "侧栏"; color: "#7d8ca3"; font.pixelSize: 7 }
@@ -102,7 +102,7 @@ Rectangle {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.toggleLeftRequested() }
         }
         Item {
-            visible: clientApp.loggedIn && !clientApp.compactMode
+            visible: false
             width: 46; height: 32
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: rightHover.hovered ? "#eef4ff" : "transparent" }
             Text { anchors.centerIn: parent; text: "资料"; color: "#7d8ca3"; font.pixelSize: 7 }
@@ -110,7 +110,7 @@ Rectangle {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: bar.toggleRightRequested() }
         }
         Item {
-            visible: clientApp.loggedIn && !clientApp.compactMode
+            visible: false
             width: 46; height: 32
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: dualHover.hovered ? "#eef4ff" : "transparent" }
             Text { anchors.centerIn: parent; text: "双栏"; color: "#7d8ca3"; font.pixelSize: 7 }
@@ -119,7 +119,7 @@ Rectangle {
         }
 
         Item {
-            visible: clientApp.loggedIn
+            visible: false
             width: 46; height: 32
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: pinHover.hovered ? "#eef4ff" : "transparent" }
             Text { anchors.centerIn: parent; text: clientApp.alwaysOnTop ? "已置顶" : "置顶"; color: clientApp.alwaysOnTop ? "#2563eb" : "#7d8ca3"; font.pixelSize: 7 }
@@ -127,7 +127,7 @@ Rectangle {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.toggleAlwaysOnTop() }
         }
         Item {
-            visible: clientApp.loggedIn
+            visible: false
             width: 46; height: 32
             Rectangle { anchors.fill: parent; anchors.margins: 4; radius: 5; color: pipHover.hovered ? "#eef4ff" : "transparent" }
             Text { anchors.centerIn: parent; text: clientApp.compactMode ? "还原" : "小窗"; color: clientApp.compactMode ? "#2563eb" : "#7d8ca3"; font.pixelSize: 7 }

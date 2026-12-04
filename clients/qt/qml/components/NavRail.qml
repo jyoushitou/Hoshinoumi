@@ -4,7 +4,8 @@ import QtQuick.Layouts
 Rectangle {
     id: rail
     property string activeKey: "chat"
-    signal pageRequested(string key)
+    signal groupRequested(string key)
+    signal settingsRequested()
     color: "#ffffff"
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -23,17 +24,11 @@ Rectangle {
         }
         Repeater {
             model: [
-                { key: "chat", icon: "chat", title: "会话" },
-                { key: "agent", icon: "work", title: "Agent" },
-                { key: "tasks", icon: "system", title: "任务" },
-                { key: "memory", icon: "memory", title: "记忆" },
-                { key: "relation", icon: "relation", title: "关系" },
-                { key: "savings", icon: "savings", title: "存钱" },
-                { key: "weekly", icon: "weekly", title: "周计划" },
-                { key: "info", icon: "info", title: "信息" },
-                { key: "persona", icon: "persona", title: "人设" },
-                { key: "files", icon: "data", title: "文件" },
-                { key: "tools", icon: "life", title: "工具" }
+                { key: "chat", icon: "chat", title: "对话" },
+                { key: "work", icon: "work", title: "工作" },
+                { key: "data", icon: "data", title: "数据" },
+                { key: "life", icon: "life", title: "生活" },
+                { key: "system", icon: "system", title: "系统" }
             ]
             Item {
                 Layout.alignment: Qt.AlignHCenter
@@ -54,7 +49,7 @@ Rectangle {
                         source: "qrc:/assets/nav/" + modelData.icon + (rail.activeKey === modelData.key ? "_on" : "") + ".svg"
                     }
                     HoverHandler { id: hover }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rail.pageRequested(modelData.key) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rail.groupRequested(modelData.key) }
                 }
                 Text {
                     anchors.left: parent.right; anchors.leftMargin: 3; anchors.verticalCenter: parent.verticalCenter
@@ -93,6 +88,7 @@ Rectangle {
             Rectangle { width: 8; height: 8; radius: 4; color: "#1f9d6b"; border.color: "#ffffff"; border.width: 2
                 anchors.right: parent.right; anchors.rightMargin: -1; anchors.bottom: parent.bottom; anchors.bottomMargin: -1 }
             Layout.bottomMargin: 2
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: rail.settingsRequested() }
         }
     }
 }

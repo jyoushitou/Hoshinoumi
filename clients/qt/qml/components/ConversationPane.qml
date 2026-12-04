@@ -3,7 +3,20 @@ import QtQuick.Layouts
 
 Rectangle {
     id: pane
-    property string activeKey: "agent"
+    property string activeKey: "chat"
+    property string activeGroup: "chat"
+    signal pageRequested(string key)
+    property var groupPages: {
+        var map = {
+            chat: [["chat", "主页"], ["chat", "Chat"], ["code", "Code"], ["agent", "Agent"], ["shell", "Shell"], ["persona", "人设"]],
+            work: [["tasks", "任务"], ["logs", "运行日志"], ["files", "文件"]],
+            data: [["memory", "记忆"], ["files", "文件"], ["relation", "关系"], ["savings", "存钱"], ["weekly", "周计划"]],
+            life: [["persona", "人设"], ["savings", "存钱"], ["weekly", "周计划"], ["info", "信息"]],
+            system: [["info", "信息"], ["logs", "运行日志"], ["settings", "设置"]]
+        }
+        return map[activeGroup] || map.chat
+    }
+    property string groupTitle: activeGroup === "chat" ? "对话" : (activeGroup === "work" ? "工作" : (activeGroup === "data" ? "数据" : (activeGroup === "life" ? "生活" : "系统")))
     color: "#f8fbff"
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -25,21 +38,45 @@ Rectangle {
             }
         }
 
-        Rectangle {
-            Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.fillWidth: true; height: 36; radius: 10
-            color: "#ffffff"; border.color: "#dbe8ff"
-            RowLayout {
-                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 8; spacing: 7
-                Text { text: "⌕"; color: "#8a9bb0"; font.pixelSize: 15; font.bold: true }
-                Text { text: "搜索会话、运行或工具"; color: "#a2b2c6"; font.pixelSize: 9; Layout.fillWidth: true }
+        RowLayout {
+            Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.fillWidth: true
+            Layout.topMargin: 2
+            Text { text: pane.groupTitle; color: "#9aabc0"; font.pixelSize: 7; font.letterSpacing: 1.2 }
+            Item { Layout.fillWidth: true }
+            Text { text: pane.groupPages.length + " 个页面"; color: "#a2b2c6"; font.pixelSize: 7 }
+        }
+
+        ColumnLayout {
+            Layout.leftMargin: 8; Layout.rightMargin: 8; Layout.fillWidth: true
+            spacing: 1
+            Repeater {
+                model: pane.groupPages
                 Rectangle {
-                    width: 42; height: 21; radius: 6
-                    color: "#f8fbff"; border.color: "#e3ebf7"
-                    Text { anchors.centerIn: parent; text: "Ctrl K"; color: "#9aabc0"; font.pixelSize: 7; font.family: "Consolas" }
+                    Layout.fillWidth: true
+                    height: 29; radius: 6
+                    color: pane.activeKey === modelData[0] ? "#eef4ff" : (pageHover.hovered ? "#f4f9ff" : "transparent")
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 7
+                        Text {
+                            text: modelData[1]
+                            color: pane.activeKey === modelData[0] ? "#1d4ed8" : "#607795"
+                            font.pixelSize: 8
+                            font.bold: pane.activeKey === modelData[0]
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            visible: modelData[1] === "Agent" || modelData[1] === "Shell"
+                            text: "预览"; color: "#b7791f"; font.pixelSize: 6
+                            Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 4; color: "#fff8e6"; z: -1 }
+                        }
+                    }
+                    HoverHandler { id: pageHover }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pane.pageRequested(modelData[0]) }
                 }
             }
-            Layout.bottomMargin: 12
         }
+
+        Item { height: 5 }
 
         RowLayout {
             Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.fillWidth: true

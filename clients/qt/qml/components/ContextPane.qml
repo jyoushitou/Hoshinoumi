@@ -4,6 +4,7 @@ import QtQuick.Layouts
 Rectangle {
     id: pane
     property bool agentMode: true
+    signal pageRequested(string key)
     color: "#f8fbff"
     Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -62,6 +63,27 @@ Rectangle {
             }
             Rectangle { Layout.fillWidth: true; height: 4; radius: 2; color: "#e8effa"
                 Rectangle { width: parent.width * 0.39; height: 4; radius: 2; color: "#2563eb" }
+            }
+        }
+
+        RowLayout {
+            visible: !pane.agentMode
+            Layout.fillWidth: true
+            spacing: 5
+            Repeater {
+                model: [
+                    { key: "savings", label: "存钱" },
+                    { key: "memory", label: "记忆" },
+                    { key: "weekly", label: "周计划" },
+                    { key: "persona", label: "人设" }
+                ]
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 34; radius: 7
+                    color: "#ffffff"; border.color: "#e3ebf7"
+                    Text { anchors.centerIn: parent; text: modelData.label; color: "#526982"; font.pixelSize: 7 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pane.pageRequested(modelData.key) }
+                }
             }
         }
 
