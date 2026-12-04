@@ -19,9 +19,13 @@ Rectangle {
 
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
 
-    // 空白区域拖动窗口；右侧窗口控制按钮单独接收点击。
+    // 标题栏拖动热区（右侧窗口按钮除外）
     MouseArea {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: Math.max(0, parent.width - 140)
+        z: 5
         acceptedButtons: Qt.LeftButton
         onPressed: clientApp.startSystemMove()
     }

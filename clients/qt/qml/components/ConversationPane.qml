@@ -25,6 +25,19 @@ Rectangle {
         anchors.fill: parent
         spacing: 0
 
+    ScrollView {
+        id: sideScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        clip: true
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        contentWidth: availableWidth
+
+    ColumnLayout {
+        id: sideColumn
+        width: sideScroll.availableWidth
+        spacing: 0
+
         Item {
             Layout.fillWidth: true; height: 62
             RowLayout {
@@ -111,36 +124,37 @@ Rectangle {
             Layout.bottomMargin: 4
         }
 
-        ListView {
+        Column {
             Layout.leftMargin: 8; Layout.rightMargin: 8
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
+            height: 45 * clientApp.conversations.length
             spacing: 0
-            ScrollBar.vertical: ScrollBar {}
-            model: clientApp.conversations
-            delegate: Item {
-                width: ListView.view.width; height: 45
-                Rectangle {
-                    anchors.fill: parent; radius: 9
-                    color: clientApp.activeTarget === modelData.target_id ? "#eef4ff" : (hover.hovered ? "#f8fbff" : "transparent")
-                    RowLayout { anchors.fill: parent; anchors.margins: 7; spacing: 8
-                        Rectangle { width: 30; height: 30; radius: 9; color: modelData.type === "group" ? "#eef4ff" : "#dbeafe"
-                            Text { anchors.centerIn: parent; text: String(modelData.name || "?").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
-                        }
-                        ColumnLayout { spacing: 1; Layout.fillWidth: true
-                            Text { text: String(modelData.name || modelData.target_id); color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊")); color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
-                        }
-                        ColumnLayout { spacing: 2
-                            Text { text: String(modelData.updated_at || "").slice(11, 16); color: "#9aabc0"; font.pixelSize: 7 }
-                            Rectangle { visible: Number(modelData.unread || 0) > 0; width: 15; height: 14; radius: 7; color: "#2563eb"
-                                Text { anchors.centerIn: parent; text: String(modelData.unread); color: "#ffffff"; font.pixelSize: 7; font.bold: true }
+            Repeater {
+                model: clientApp.conversations
+                delegate: Item {
+                    width: parent.width
+                    height: 45
+                    Rectangle {
+                        anchors.fill: parent; radius: 9
+                        color: clientApp.activeTarget === modelData.target_id ? "#eef4ff" : (hover.hovered ? "#f8fbff" : "transparent")
+                        RowLayout { anchors.fill: parent; anchors.margins: 7; spacing: 8
+                            Rectangle { width: 30; height: 30; radius: 9; color: modelData.type === "group" ? "#eef4ff" : "#dbeafe"
+                                Text { anchors.centerIn: parent; text: String(modelData.name || "?").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
+                            }
+                            ColumnLayout { spacing: 1; Layout.fillWidth: true
+                                Text { text: String(modelData.name || modelData.target_id); color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Text { text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊")); color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
+                            }
+                            ColumnLayout { spacing: 2
+                                Text { text: String(modelData.updated_at || "").slice(11, 16); color: "#9aabc0"; font.pixelSize: 7 }
+                                Rectangle { visible: Number(modelData.unread || 0) > 0; width: 15; height: 14; radius: 7; color: "#2563eb"
+                                    Text { anchors.centerIn: parent; text: String(modelData.unread); color: "#ffffff"; font.pixelSize: 7; font.bold: true }
+                                }
                             }
                         }
+                        HoverHandler { id: hover }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.selectConversation(String(modelData.target_id)) }
                     }
-                    HoverHandler { id: hover }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.selectConversation(String(modelData.target_id)) }
                 }
             }
         }
@@ -159,7 +173,12 @@ Rectangle {
             font.pixelSize: 8; Layout.topMargin: 6
         }
 
-        Rectangle {
+
+    }
+
+    }
+
+            Rectangle {
             Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.fillWidth: true; height: 46; radius: 9
             color: "#ffffff"; border.color: "#e3ebf7"
             ColumnLayout { anchors.fill: parent; anchors.margins: 7; spacing: 1
@@ -173,5 +192,6 @@ Rectangle {
             }
         }
         Item { height: 9 }
+
     }
 }

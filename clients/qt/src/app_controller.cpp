@@ -2037,8 +2037,18 @@ void AppController::closeWindow()
 
 void AppController::startSystemMove()
 {
-    if (window_)
-        window_->startSystemMove();
+    if (!window_)
+        return;
+    if (window_->startSystemMove())
+        return;
+#ifdef Q_OS_WIN
+    HWND hwnd = reinterpret_cast<HWND>(window_->winId());
+    if (hwnd)
+    {
+        ReleaseCapture();
+        SendMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+    }
+#endif
 }
 
 void AppController::startSystemResize(const QString &edge)
