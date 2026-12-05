@@ -5,12 +5,13 @@ Rectangle {
     id: pane
     property bool agentMode: true
     property bool transparentBackground: false
+    property bool embedded: false
     signal pageRequested(string key)
     signal statusDetachRequested(real sceneX, real sceneY)
     signal statusDragMoved(real sceneX, real sceneY)
     signal statusDragFinished(real sceneX, real sceneY)
     color: transparentBackground ? "transparent" : "#f8fbff"
-    Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
+    Rectangle { visible: !pane.embedded; anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
     ColumnLayout {
         anchors.fill: parent
