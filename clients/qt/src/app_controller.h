@@ -161,6 +161,7 @@ public:
     Q_INVOKABLE void showDragPreview(const QString &kind, int x, int y);
     Q_INVOKABLE void moveDragPreview(int x, int y);
     Q_INVOKABLE void hideDragPreview();
+    Q_INVOKABLE void roundFloatingWindow(QObject *window, int radius);
     Q_INVOKABLE void loadCommands();
     Q_INVOKABLE void runCommand(const QString &command, const QString &argsText = QString());
     QVariantList commandCatalog() const;

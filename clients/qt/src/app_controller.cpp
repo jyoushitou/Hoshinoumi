@@ -7,6 +7,8 @@
 #include <QBuffer>
 #include <QCursor>
 #include <QWidget>
+#include <QQuickWindow>
+#include <QRegion>
 #include <QPainter>
 #include <QApplication>
 #include <QCoreApplication>
@@ -537,6 +539,29 @@ void AppController::hideDragPreview()
 {
     if (dragPreviewTimer_) dragPreviewTimer_->stop();
     if (dragPreview_) dragPreview_->hide();
+}
+
+void AppController::roundFloatingWindow(QObject *window, int radius)
+{
+    auto *qw = qobject_cast<QQuickWindow *>(window);
+    if (!qw || radius <= 0)
+        return;
+    const int w = qw->width();
+    const int h = qw->height();
+    QRegion mask(0, 0, w, h);
+    const int r = qMin(radius, qMin(w, h) / 2);
+    const QRect corners[4] = {
+        QRect(0, 0, r, r), QRect(w - r, 0, r, r),
+        QRect(0, h - r, r, r), QRect(w - r, h - r, r, r)
+    };
+    for (const QRect &c : corners)
+    {
+        QRegion square(c);
+        QRegion circle(c, QRegion::Ellipse);
+        mask -= square;
+        mask += (circle & square);
+    }
+    qw->setMask(mask);
 }
 
 QVariantList AppController::commandCatalog() const { return commandCatalog_; }
