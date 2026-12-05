@@ -107,9 +107,9 @@ Rectangle {
                                     }
                                     Text { text: modelData.prompt_excerpt || ""; color: "#8a9bb0"; font.pixelSize: 7; elide: Text.ElideRight; maximumLineCount: 1; Layout.fillWidth: true }
                                 }
-                                Button { flat: true; text: "预览"; font.pixelSize: 7; palette.buttonText: "#2563eb"; onClicked: clientApp.selectPersona(modelData.name) }
-                                Button { visible: !modelData.active; flat: true; text: "激活"; font.pixelSize: 7; palette.buttonText: "#2563eb"; onClicked: clientApp.activatePersona(modelData.name) }
-                                Button { flat: true; text: "导出"; font.pixelSize: 7; palette.buttonText: "#607795"; onClicked: { page.exportName = modelData.name; exportDialog.open() } }
+                                PersonaActionButton { text: "预览"; onClicked: clientApp.selectPersona(modelData.name) }
+                                PersonaActionButton { visible: !modelData.active; text: "激活"; onClicked: clientApp.activatePersona(modelData.name) }
+                                PersonaActionButton { text: "导出"; onClicked: { page.exportName = modelData.name; exportDialog.open() } }
                             }
                             MouseArea { anchors.fill: parent; z: -1; onClicked: clientApp.selectPersona(modelData.name) }
                         }

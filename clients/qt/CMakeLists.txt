@@ -63,6 +63,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/assets/hoshinoumi.png
         qml/components/InfoPane.qml
         qml/components/PersonaPane.qml
+        qml/components/PersonaActionButton.qml
         qml/components/CommandPane.qml
         qml/components/TasksPane.qml
         qml/components/DragPreview.qml
