@@ -54,11 +54,16 @@ Rectangle {
                     Layout.fillWidth: true
                     placeholderText: "命令，例如 status / persona nao"
                     font.pixelSize: 9
+                    color: "#314a65"
                     background: Rectangle { color: "transparent" }
                 }
                 Button {
                     text: "执行"
                     font.pixelSize: 8
+                    Layout.preferredWidth: 62
+                    Layout.preferredHeight: 30
+                    background: Rectangle { radius: 6; color: parent.down ? "#1d4ed8" : "#2563eb" }
+                    contentItem: Text { text: "执行"; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     onClicked: {
                         var parts = commandField.text.trim().split(/\s+/)
                         var cmd = parts.shift() || ""
@@ -93,15 +98,42 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             ComboBox {
-                Layout.preferredWidth: 120
+                id: groupBox
+                Layout.preferredWidth: 132
+                Layout.preferredHeight: 30
                 model: groups
+                font.pixelSize: 8
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: groupBox.activeFocus ? "#93b7fa" : "#dbe8ff" }
+                contentItem: Text { leftPadding: 9; text: groupBox.displayText; color: "#314a65"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
+                indicator: Text { x: groupBox.width - width - 9; y: (groupBox.height - height) / 2; text: "⌄"; color: "#607795"; font.pixelSize: 12 }
+                popup: Popup {
+                    y: groupBox.height + 4
+                    width: groupBox.width
+                    padding: 4
+                    background: Rectangle { radius: 8; color: "#ffffff"; border.color: "#c7dcff" }
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: groupBox.model
+                        delegate: ItemDelegate {
+                            width: groupBox.width - 8; height: 28
+                            contentItem: Text { text: modelData; color: highlighted ? "#2563eb" : "#526982"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
+                            highlighted: groupBox.highlightedIndex === index
+                            background: Rectangle { radius: 5; color: highlighted ? "#eef4ff" : "transparent" }
+                        }
+                    }
+                }
                 onActivated: filterGroup = currentText
             }
             TextField {
                 id: searchField
                 Layout.fillWidth: true
+                Layout.preferredHeight: 30
                 placeholderText: "搜索命令 / 说明"
                 font.pixelSize: 9
+                color: "#314a65"
+                leftPadding: 9; rightPadding: 9
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: searchField.activeFocus ? "#93b7fa" : "#dbe8ff" }
             }
             Text { text: visibleCommands.length + " 条"; color: "#9aabc0"; font.pixelSize: 8 }
         }
@@ -128,8 +160,8 @@ Rectangle {
                         Text { Layout.fillWidth: true; text: modelData.help || ""; color: "#526982"; font.pixelSize: 8; elide: Text.ElideRight }
                         Text { text: (modelData.group || "其他") + (modelData.owner ? " · owner" : ""); color: "#a2b2c6"; font.pixelSize: 7 }
                     }
-                    Button {
-                        flat: true; text: "填入"; font.pixelSize: 7; palette.buttonText: "#2563eb"
+                    PersonaActionButton {
+                        text: "填入"
                         onClicked: {
                             commandField.text = String(modelData.name || "").replace(/^!/, "")
                             commandField.forceActiveFocus()
