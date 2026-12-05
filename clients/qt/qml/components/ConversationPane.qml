@@ -6,12 +6,12 @@ Rectangle {
     id: pane
     property string activeKey: "chat"
     property string activeGroup: "chat"
-    property int subnavHeight: 210
+    property int subnavHeight: 240
     signal pageRequested(string key)
     signal settingsRequested()
     property var groupPages: {
         var map = {
-            chat: [["chat", "主页"], ["chat", "Chat"], ["code", "Code"], ["agent", "Agent"], ["shell", "Shell"], ["persona", "人设"]],
+            chat: [["home", "主页"], ["chat", "Chat"], ["code", "Code"], ["agent", "Agent"], ["shell", "Shell"], ["persona", "人设"]],
             work: [["tasks", "任务"], ["logs", "运行日志"], ["files", "文件"]],
             data: [["memory", "记忆"], ["files", "文件"], ["relation", "关系"], ["savings", "存钱"], ["weekly", "周计划"]],
             life: [["persona", "人设"], ["savings", "存钱"], ["weekly", "周计划"], ["info", "信息"]],
@@ -49,38 +49,44 @@ Rectangle {
             Layout.bottomMargin: 4
         }
 
-        Item {
+        ListView {
+            id: subnavList
             Layout.fillWidth: true
             Layout.preferredHeight: pane.subnavHeight
+            Layout.minimumHeight: Math.min(pane.subnavHeight, 120)
             clip: true
-            ColumnLayout {
-                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                anchors.leftMargin: 8; anchors.rightMargin: 8
-                spacing: 1
-                Repeater {
-                    model: pane.groupPages
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 29; radius: 6
-                        color: pane.activeKey === modelData[0] ? "#eef4ff" : (pageHover.hovered ? "#f4f9ff" : "transparent")
-                        RowLayout {
-                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 7
-                            Text {
-                                text: modelData[1]
-                                color: pane.activeKey === modelData[0] ? "#1d4ed8" : "#607795"
-                                font.pixelSize: 8
-                                font.bold: pane.activeKey === modelData[0]
-                            }
-                            Item { Layout.fillWidth: true }
-                            Text {
-                                visible: modelData[1] === "Agent" || modelData[1] === "Shell"
-                                text: "预览"; color: "#b7791f"; font.pixelSize: 6
-                                Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 4; color: "#fff8e6"; z: -1 }
-                            }
-                        }
-                        HoverHandler { id: pageHover }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pane.pageRequested(modelData[0]) }
+            spacing: 1
+            model: pane.groupPages
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+                width: 5
+                contentItem: Rectangle { implicitWidth: 4; radius: 2; color: "#c7d7ee" }
+                background: Rectangle { color: "transparent" }
+            }
+            delegate: Rectangle {
+                width: ListView.view.width
+                height: 29; radius: 6
+                color: pane.activeKey === modelData[0] ? "#eef4ff" : (pageHover.hovered ? "#f4f9ff" : "transparent")
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 12; spacing: 7
+                    Text {
+                        text: modelData[1]
+                        color: pane.activeKey === modelData[0] ? "#1d4ed8" : "#607795"
+                        font.pixelSize: 8
+                        font.bold: pane.activeKey === modelData[0]
                     }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        visible: modelData[1] === "Agent" || modelData[1] === "Shell"
+                        text: "预览"; color: "#b7791f"; font.pixelSize: 6
+                        Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 4; color: "#fff8e6"; z: -1 }
+                    }
+                }
+                HoverHandler { id: pageHover }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: pane.pageRequested(modelData[0])
                 }
             }
         }
