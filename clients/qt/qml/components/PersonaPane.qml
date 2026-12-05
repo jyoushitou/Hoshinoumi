@@ -25,6 +25,73 @@ Rectangle {
         onAccepted: clientApp.exportPersonaFile(page.exportName, selectedFile)
     }
 
+    Popup {
+        id: newDialog
+        modal: true
+        width: 560
+        height: 560
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
+        padding: 0
+        closePolicy: Popup.CloseOnEscape
+
+        background: Rectangle { radius: 10; color: "#ffffff"; border.color: "#dbe8ff" }
+        contentItem: ColumnLayout {
+            anchors.fill: parent; anchors.margins: 16; spacing: 8
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "新建人设卡"; color: "#1e3a5f"; font.pixelSize: 14; font.bold: true }
+                Item { Layout.fillWidth: true }
+                PersonaActionButton { text: "关闭"; onClicked: newDialog.close() }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+            Text { text: "标识 name（英文/数字/下划线）"; color: "#8a9bb0"; font.pixelSize: 8 }
+            TextField { id: newName; Layout.fillWidth: true; placeholderText: "例如 nao"; font.pixelSize: 9 }
+            Text { text: "显示名"; color: "#8a9bb0"; font.pixelSize: 8 }
+            TextField { id: newDisplay; Layout.fillWidth: true; placeholderText: "例如 友利奈绪"; font.pixelSize: 9 }
+            Text { text: "Prompt"; color: "#8a9bb0"; font.pixelSize: 8 }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 150
+                TextArea {
+                    id: newPrompt
+                    placeholderText: "人设 Prompt 正文…"
+                    wrapMode: TextArea.Wrap
+                    font.pixelSize: 9
+                }
+            }
+            Text { text: "补充 / 生活（可选）"; color: "#8a9bb0"; font.pixelSize: 8 }
+            RowLayout {
+                Layout.fillWidth: true
+                ScrollView {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 64
+                    TextArea { id: newSupplement; placeholderText: "补充"; wrapMode: TextArea.Wrap; font.pixelSize: 8 }
+                }
+                ScrollView {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 64
+                    TextArea { id: newLife; placeholderText: "生活"; wrapMode: TextArea.Wrap; font.pixelSize: 8 }
+                }
+            }
+            Item { Layout.fillHeight: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                PersonaActionButton { text: "取消"; onClicked: newDialog.close() }
+                Button {
+                    text: "创建"
+                    font.pixelSize: 8
+                    enabled: newName.text.trim().length > 0 && newPrompt.text.trim().length > 0
+                    onClicked: {
+                        clientApp.createPersona(newName.text, newDisplay.text, newPrompt.text, newSupplement.text, newLife.text)
+                        newDialog.close()
+                    }
+                }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 18
@@ -123,7 +190,7 @@ Rectangle {
                             text: "新建人设卡"; font.pixelSize: 7
                             Layout.preferredWidth: 86; Layout.preferredHeight: 26
                             background: Rectangle { radius: 5; color: "#ffffff"; border.color: "#dbe8ff" }
-                            onClicked: importDialog.open()
+                            onClicked: newDialog.open()
                         }
                         Button {
                             text: "导入"; font.pixelSize: 7

@@ -497,6 +497,29 @@ void AppController::importPersonaFile(const QUrl &url)
         });
 }
 
+void AppController::createPersona(const QString &name, const QString &display, const QString &prompt, const QString &supplement, const QString &life)
+{
+    QJsonObject data;
+    data[QStringLiteral("name")] = name.trimmed();
+    data[QStringLiteral("display")] = display.trimmed();
+    data[QStringLiteral("prompt")] = prompt.trimmed();
+    data[QStringLiteral("supplement")] = supplement.trimmed();
+    data[QStringLiteral("life")] = life.trimmed();
+    QJsonObject body;
+    body[QStringLiteral("data")] = data;
+    transport_->request(QStringLiteral("persona"), QStringLiteral("/api/persona/import"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300) { loadPersonas(); }
+            else
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                personaError_ = root.value(QStringLiteral("message")).toString(QStringLiteral("新建失败"));
+                emit personaChanged();
+            }
+        });
+}
+
 void AppController::exportPersonaFile(const QString &name, const QUrl &url)
 {
     const QString path = QStringLiteral("/api/persona/export?name=%1&format=json")

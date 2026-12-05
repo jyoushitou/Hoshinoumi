@@ -156,6 +156,7 @@ public:
     Q_INVOKABLE void selectPersona(const QString &name);
     Q_INVOKABLE void activatePersona(const QString &name);
     Q_INVOKABLE void importPersonaFile(const QUrl &url);
+    Q_INVOKABLE void createPersona(const QString &name, const QString &display, const QString &prompt, const QString &supplement, const QString &life);
     Q_INVOKABLE void exportPersonaFile(const QString &name, const QUrl &url);
     QVariantList personas() const;
     QVariantMap personaDetail() const;
