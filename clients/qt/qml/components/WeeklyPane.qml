@@ -55,8 +55,38 @@ Rectangle {
                 model: clientApp.weeklyWeeks.length > 0 ? clientApp.weeklyWeeks : [1]
                 displayText: "第 " + currentText + " 周"
                 font.pixelSize: 8
-                background: Rectangle { radius: 6; color: "#ffffff"; border.color: "#dbe8ff" }
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: weekBox.activeFocus ? "#93b7fa" : "#dbe8ff" }
                 contentItem: Text { leftPadding: 9; text: weekBox.displayText; color: "#314a65"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
+                indicator: Text {
+                    x: weekBox.width - width - 9
+                    y: (weekBox.height - height) / 2
+                    text: "⌄"
+                    color: "#607795"
+                    font.pixelSize: 12
+                }
+                popup: Popup {
+                    y: weekBox.height + 4
+                    width: weekBox.width
+                    padding: 4
+                    background: Rectangle { radius: 8; color: "#ffffff"; border.color: "#c7dcff" }
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: weekBox.model
+                        delegate: ItemDelegate {
+                            width: weekBox.width - 8
+                            height: 28
+                            contentItem: Text {
+                                text: "第 " + modelData + " 周"
+                                color: highlighted ? "#2563eb" : "#526982"
+                                font.pixelSize: 8
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            highlighted: weekBox.highlightedIndex === index
+                            background: Rectangle { radius: 5; color: highlighted ? "#eef4ff" : "transparent" }
+                        }
+                    }
+                }
                 onActivated: clientApp.loadWeeklyPlan(Number(currentText))
             }
             Item { Layout.fillWidth: true }
