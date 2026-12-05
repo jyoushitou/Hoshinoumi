@@ -26,15 +26,21 @@ Rectangle {
                 anchors.fill: parent; anchors.margins: 8; spacing: 6
                 ComboBox {
                     id: typeBox
-                    Layout.preferredWidth: 92
+                    Layout.preferredWidth: 96
+                    Layout.preferredHeight: 32
                     model: ["daily", "weekly", "once", "interval"]
                     font.pixelSize: 8
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: typeBox.activeFocus ? "#93b7fa" : "#dbe8ff" }
+                    contentItem: Text { leftPadding: 9; text: typeBox.displayText; color: "#314a65"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
                 }
                 TextField {
                     id: contentField
                     Layout.fillWidth: true
                     placeholderText: "任务内容，例如：提醒我喝水"
                     font.pixelSize: 9
+                    color: "#314a65"
+                    leftPadding: 9; rightPadding: 9
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: contentField.activeFocus ? "#93b7fa" : "#dbe8ff" }
                 }
                 TextField {
                     id: timeField
@@ -42,16 +48,26 @@ Rectangle {
                     text: "08:00"
                     placeholderText: "08:00"
                     font.pixelSize: 8
+                    color: "#314a65"
+                    leftPadding: 8; rightPadding: 8
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: timeField.activeFocus ? "#93b7fa" : "#dbe8ff" }
                 }
                 TextField {
                     id: weekdaysField
                     Layout.preferredWidth: 84
                     placeholderText: "1,3,5"
                     font.pixelSize: 8
+                    color: "#314a65"
+                    leftPadding: 8; rightPadding: 8
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: weekdaysField.activeFocus ? "#93b7fa" : "#dbe8ff" }
                 }
                 Button {
                     text: "新建"
                     font.pixelSize: 8
+                    Layout.preferredWidth: 62
+                    Layout.preferredHeight: 32
+                    background: Rectangle { radius: 6; color: parent.down ? "#1d4ed8" : "#2563eb" }
+                    contentItem: Text { text: "新建"; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     onClicked: {
                         if (contentField.text.trim().length === 0) return
                         clientApp.createTask(typeBox.currentText, contentField.text, timeField.text, weekdaysField.text)
@@ -91,15 +107,19 @@ Rectangle {
                     }
                     Switch {
                         checked: !!modelData.enabled
+                        palette.highlight: "#2563eb"
+                        palette.highlightedText: "#ffffff"
+                        palette.window: "#e3ebf7"
                         onToggled: clientApp.toggleTask(Number(modelData.id), checked)
                     }
-                    Button {
-                        flat: true; text: "立即运行"; font.pixelSize: 7; palette.buttonText: "#2563eb"
+                    PersonaActionButton {
+                        text: "立即运行"
                         enabled: !!modelData.enabled
+                        opacity: enabled ? 1 : 0.45
                         onClicked: clientApp.runTask(Number(modelData.id))
                     }
-                    Button {
-                        flat: true; text: "删除"; font.pixelSize: 7; palette.buttonText: "#b91c1c"
+                    PersonaActionButton {
+                        text: "删除"
                         onClicked: clientApp.deleteTask(Number(modelData.id))
                     }
                 }
