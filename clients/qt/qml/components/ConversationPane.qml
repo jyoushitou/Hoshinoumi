@@ -106,11 +106,14 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.SizeVerCursor
-                property real startY
+                property real startSceneY
                 property int startHeight
-                onPressed: function(mouse) { startY = mouse.y; startHeight = pane.subnavHeight }
+                preventStealing: true
+                onPressed: function(mouse) { startSceneY = mapToItem(null, mouse.x, mouse.y).y; startHeight = pane.subnavHeight }
                 onPositionChanged: function(mouse) {
-                    if (pressed) pane.subnavHeight = Math.max(100, Math.min(380, startHeight + (mouse.y - startY)))
+                    if (!pressed) return
+                    var nowY = mapToItem(null, mouse.x, mouse.y).y
+                    pane.subnavHeight = Math.max(100, Math.min(380, startHeight + (nowY - startSceneY)))
                 }
             }
         }
