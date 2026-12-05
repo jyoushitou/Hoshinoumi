@@ -184,6 +184,117 @@ portable 依赖 NSIS 解包，不推荐
 更新下载/安装/回退需要真实更新源联调
 ```
 
+### Web 浏览器端（Vue + Vite）
+
+开发模式：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon\integrations\web
+
+pnpm install
+pnpm dev
+```
+
+打开：
+
+```text
+http://127.0.0.1:27006
+```
+
+Vite 会把 `/api`、`/healthz`、`/readyz` 代理到：
+
+```text
+http://127.0.0.1:27005
+```
+
+生产构建：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon\integrations\web
+pnpm build
+```
+
+输出：
+
+```text
+integrations/web/dist/
+```
+
+Electron 加载的是这个 `dist/index.html`，所以启动 Electron 前必须先构建 Web。
+
+### Qt 原生客户端（Qt 6 + QML + C++）
+
+环境路径：
+
+```text
+Qt:      D:\path\QT\6.11.2\mingw_64
+MinGW:   D:\path\QT\Tools\mingw1310_64
+CMake:   E:\app\Cmake\bin\cmake.exe
+```
+
+首次配置：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon
+
+$env:PATH = 'D:\path\QT\6.11.2\mingw_64\bin;D:\path\QT\Tools\mingw1310_64\bin;D:\path\QT\Tools\Ninja;' + $env:PATH
+
+& 'E:\app\Cmake\bin\cmake.exe' --preset windows-mingw-qt -S clients/qt
+```
+
+日常增量构建：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon
+
+$env:PATH = 'D:\path\QT\6.11.2\mingw_64\bin;D:\path\QT\Tools\mingw1310_64\bin;D:\path\QT\Tools\Ninja;' + $env:PATH
+
+& 'E:\app\Cmake\bin\cmake.exe' --build clients/qt/build-mingw
+```
+
+启动：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon
+
+$env:PATH = 'D:\path\QT\6.11.2\mingw_64\bin;D:\path\QT\Tools\mingw1310_64\bin;' + $env:PATH
+.\clients\qt\build-mingw\hoshinoumi-qt.exe
+```
+
+不要直接双击 exe；PATH 里没有 Qt DLL 时会静默退出。新增 QML 文件时，必须同步加到 `clients/qt/CMakeLists.txt` 的资源列表。
+
+### 客户端启动顺序
+
+```text
+1. worker（run.py）
+2. gateway（27005 / 27008）
+3. Web dev / Electron / Qt
+```
+
+确认后端：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:27005/readyz
+# {"ok":true,"backend":"backend ok"}
+```
+
+基础启动命令：
+
+```powershell
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon
+
+# 终端 1：worker
+.venv\Scripts\python.exe checks\env_check.py
+.venv\Scripts\python.exe run.py
+```
+
+```powershell
+# 终端 2：gateway
+cd D:\Desktop\Desktop\develop\NapCat+Pyhon
+$env:PATH = 'D:\vcpkg\installed\x64-windows\bin;' + $env:PATH
+.\gateway\build\Release\rec_gateway.exe --config config\gateway.json
+```
+
 ### 它不是什么
 
 | 不是 | 说明 |
