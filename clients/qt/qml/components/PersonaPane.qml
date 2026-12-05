@@ -174,7 +174,45 @@ Rectangle {
             }
         }
 
-        Item { Layout.fillHeight: true }
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: 9
+            color: "#ffffff"; border.color: "#e3ebf7"
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 14; spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "人设卡完整信息"; color: "#314a65"; font.pixelSize: 11; font.bold: true }
+                    Item { Layout.fillWidth: true }
+                    Text { text: clientApp.personaDetail.display || clientApp.personaDetail.name || "—"; color: "#a2b2c6"; font.pixelSize: 8 }
+                }
+                Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentWidth: width
+                    contentHeight: fullColumn.height
+                    clip: true
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ColumnLayout {
+                        id: fullColumn
+                        width: parent.width
+                        spacing: 6
+                        Text { text: "Prompt"; color: "#9aabc0"; font.pixelSize: 8 }
+                        Text { Layout.fillWidth: true; text: clientApp.personaDetail.prompt || "—"; color: "#314a65"; font.pixelSize: 8; wrapMode: Text.Wrap; lineHeight: 1.35 }
+                        Text { text: "补充"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
+                        Text { Layout.fillWidth: true; text: clientApp.personaDetail.supplement || "—"; color: "#526982"; font.pixelSize: 8; wrapMode: Text.Wrap; lineHeight: 1.35 }
+                        Text { text: "生活"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
+                        Text { Layout.fillWidth: true; text: clientApp.personaDetail.life || "—"; color: "#526982"; font.pixelSize: 8; wrapMode: Text.Wrap; lineHeight: 1.35 }
+                        Text { text: "状态 JSON"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
+                        Text { Layout.fillWidth: true; text: JSON.stringify(clientApp.personaDetail.state || {}, null, 2); color: "#526982"; font.pixelSize: 7; font.family: "Consolas"; wrapMode: Text.Wrap }
+                        Text { text: "语音 JSON"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
+                        Text { Layout.fillWidth: true; text: JSON.stringify(clientApp.personaDetail.voice || {}, null, 2); color: "#526982"; font.pixelSize: 7; font.family: "Consolas"; wrapMode: Text.Wrap }
+                    }
+                }
+            }
+        }
 
         Text { visible: clientApp.personaLoading; text: "加载中…"; color: "#8a9bb0"; font.pixelSize: 9 }
         Text { visible: clientApp.personaError.length > 0; text: clientApp.personaError; color: "#b91c1c"; font.pixelSize: 9 }
