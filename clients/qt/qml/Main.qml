@@ -170,8 +170,7 @@ ApplicationWindow {
                             onDetachRequested: function(sceneX, sceneY) { clientApp.showDragPreview("chat", root.x + sceneX, root.y + sceneY) }
                             onDetachMoved: function(sceneX, sceneY) { clientApp.moveDragPreview(root.x + sceneX, root.y + sceneY) }
                             onDetachFinished: function(sceneX, sceneY) {
-                                clientApp.hideDragPreview()
-                                floatingChat.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
+                                // 松手由 C++ 全局鼠标轮询统一处理
                             }
                         }
                         MemoryPane {}
@@ -189,8 +188,7 @@ ApplicationWindow {
                     onStatusDetachRequested: function(sceneX, sceneY) { clientApp.showDragPreview("status", root.x + sceneX, root.y + sceneY) }
                     onStatusDragMoved: function(sceneX, sceneY) { clientApp.moveDragPreview(root.x + sceneX, root.y + sceneY) }
                     onStatusDragFinished: function(sceneX, sceneY) {
-                        clientApp.hideDragPreview()
-                        floatingStatus.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
+                        // 松手由 C++ 全局鼠标轮询统一处理
                     }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
@@ -219,6 +217,14 @@ ApplicationWindow {
             } else if (restoreRightPane) {
                 root.rightPaneOpen = true
             }
+        }
+    }
+
+    Connections {
+        target: clientApp
+        function onDragPreviewFinished(kind, x, y) {
+            if (kind === "chat") floatingChat.openAt(x, y)
+            else floatingStatus.openAt(x, y)
         }
     }
 

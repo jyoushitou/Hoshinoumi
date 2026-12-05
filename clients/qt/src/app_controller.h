@@ -264,6 +264,7 @@ signals:
     void infoChanged();
     void personaChanged();
     void commandChanged();
+    void dragPreviewFinished(const QString &kind, int x, int y);
     void backendDnsChanged();
     void capabilitiesChanged();
     void authChanged();
@@ -282,6 +283,7 @@ private:
     QQmlEngine *qmlEngine_ = nullptr;
     QWidget *dragPreview_ = nullptr;
     QTimer *dragPreviewTimer_ = nullptr;
+    QString dragPreviewKind_;
     QString stickerCacheDir() const;
     QString stickerCachePath(const QUrl &url) const;
     void cleanupStickerCache();
