@@ -34,6 +34,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
     Q_PROPERTY(QString transportEndpoint READ transportEndpoint NOTIFY transportModeChanged)
+    Q_PROPERTY(int protoPort READ protoPort WRITE setProtoPort NOTIFY protoPortChanged)
     Q_PROPERTY(bool autoStart READ autoStart NOTIFY autoStartChanged)
     Q_PROPERTY(bool alwaysOnTop READ alwaysOnTop NOTIFY alwaysOnTopChanged)
     Q_PROPERTY(bool compactMode READ compactMode NOTIFY compactModeChanged)
@@ -125,6 +126,8 @@ public:
     QString backendState() const;
     QString transportMode() const;
     QString transportEndpoint() const;
+    int protoPort() const;
+    void setProtoPort(int port);
     bool autoStart() const;
     Q_INVOKABLE void setAutoStart(bool enabled);
     bool alwaysOnTop() const;
@@ -271,6 +274,7 @@ signals:
     void backendBaseChanged();
     void backendStateChanged();
     void transportModeChanged();
+    void protoPortChanged();
     void autoStartChanged();
     void alwaysOnTopChanged();
     void compactModeChanged();
@@ -348,6 +352,7 @@ private:
     QString deviceName_;
     QString platform_;
     QString backendBase_;
+    int protoPort_ = 27008;
     bool alwaysOnTop_ = false;
     bool compactMode_ = false;
     QRect compactRestoreGeometry_;

@@ -65,7 +65,22 @@ Rectangle {
                 selectByMouse: true
                 background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
             }
-            Text { text: "HTTP 27005 · Proto 27008（这里填 HTTP 地址）"; color: "#a2b2c6"; font.pixelSize: 7 }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "Proto 端口"; color: "#8a9bb0"; font.pixelSize: 7; Layout.topMargin: 4 }
+                Item { Layout.fillWidth: true }
+                TextField {
+                    id: protoField
+                    Layout.preferredWidth: 90
+                    text: String(clientApp.protoPort)
+                    font.pixelSize: 9
+                    color: "#314a65"
+                    horizontalAlignment: TextInput.AlignHCenter
+                    validator: IntValidator { bottom: 1; top: 65535 }
+                    background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
+                }
+            }
+            Text { text: "HTTP 用于登录与降级；Proto 优先，失败自动降级 HTTP"; color: "#a2b2c6"; font.pixelSize: 7 }
 
             Text { text: "QQ"; color: "#8a9bb0"; font.pixelSize: 7 }
             TextField {
@@ -122,6 +137,7 @@ Rectangle {
                 color: clientApp.authBusy ? "#93b7fa" : "#2563eb"
                 function login() {
                     if (clientApp.authBusy) return
+                    clientApp.protoPort = parseInt(protoField.text) || 27008
                     clientApp.backendBase = backendField.text.trim()
                     clientApp.login(qqField.text.trim(), passwordField.text, setupField.text.trim())
                 }

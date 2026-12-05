@@ -71,6 +71,8 @@ AppController::AppController(QObject *parent)
         saveSettings();
     }
     backendBase_ = normalizedBase(settings_.value(QStringLiteral("client/backend_base")).toString(QString::fromLatin1(kDefaultBackend)));
+    protoPort_ = settings_.value(QStringLiteral("client/proto_port")).toInt(27008);
+    if (protoPort_ <= 0 || protoPort_ > 65535) protoPort_ = 27008;
     resolveBackendHost();
 
     endpointId_ = settings_.value(QStringLiteral("realtime/endpoint_id")).toInt();
@@ -162,7 +164,7 @@ void AppController::connectProtoTransport()
     if (host.isEmpty())
         return;
     Utils::Out::outMsg("[proto] connect attempt");
-    protoClient_.connectTo(host, 27008);
+    protoClient_.connectTo(host, static_cast<quint16>(protoPort_));
 }
 
 void AppController::scheduleProtoReconnect()
@@ -178,7 +180,7 @@ void AppController::scheduleProtoReconnect()
 QString AppController::httpBase() const
 {
     QUrl url(backendBase_);
-    if (url.port() == 27008)
+    if (url.port() == protoPort_)
         url.setPort(27005);
     QString base = url.toString();
     while (base.endsWith(QLatin1Char('/')))
@@ -812,11 +814,22 @@ void AppController::toggleCompactMode()
 }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+int AppController::protoPort() const { return protoPort_; }
+void AppController::setProtoPort(int port)
+{
+    if (port <= 0 || port > 65535 || port == protoPort_) return;
+    protoPort_ = port;
+    settings_.insert(QStringLiteral("client/proto_port"), protoPort_);
+    saveSettings();
+    emit protoPortChanged();
+    emit transportModeChanged();
+}
+
 QString AppController::transportEndpoint() const
 {
     QUrl url(backendBase_);
     if (transportMode_ == QStringLiteral("Proto"))
-        url.setPort(27008);
+        url.setPort(protoPort_);
     return url.toString();
 }
 namespace {
@@ -2452,11 +2465,5 @@ QString AppController::normalizedBase(const QString &value) const
         base.chop(1);
     if (!base.isEmpty() && !base.contains(QStringLiteral("://")))
         base.prepend(QStringLiteral("http://"));
-    QUrl url(base);
-    if (url.isValid() && url.port() == 27008)
-    {
-        url.setPort(27005);
-        base = url.toString();
-    }
     return base;
 }
