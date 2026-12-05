@@ -5,6 +5,7 @@ Rectangle {
     id: pane
     property bool agentMode: true
     signal pageRequested(string key)
+    signal statusDetachRequested(real sceneX, real sceneY)
     color: "#f8fbff"
     Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -24,6 +25,21 @@ Rectangle {
                     Text { text: "关系 · 熟 · 记忆同步"; color: "#8a9bb0"; font.pixelSize: 7 }
                 }
                 Rectangle { width: 7; height: 7; radius: 4; color: "#1f9d6b" }
+            }
+            MouseArea {
+                anchors.fill: parent
+                property point startPoint
+                property bool detaching: false
+                onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); detaching = false }
+                onPositionChanged: function(mouse) {
+                    if (!pressed || detaching) return
+                    var now = mapToItem(null, mouse.x, mouse.y)
+                    if (Math.abs(now.x - startPoint.x) + Math.abs(now.y - startPoint.y) > 12) {
+                        detaching = true
+                        pane.statusDetachRequested(now.x, now.y)
+                    }
+                }
+                onReleased: detaching = false
             }
         }
 

@@ -11,6 +11,10 @@ ApplicationWindow {
     property bool dualPane: false
     property string activePage: "chat"
     property string activeGroup: "chat"
+    property bool floatSmoke: false
+    property bool statusFloatSmoke: false
+    onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
+    onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
     function openPage(key) {
         root.activePage = key
         if (key === "chat") return
@@ -163,6 +167,9 @@ ApplicationWindow {
 
                         ChatPane {
                             agentMode: root.agentMode
+                            onDetachRequested: function(sceneX, sceneY) {
+                                floatingChat.openAt(root.x + sceneX, root.y + sceneY)
+                            }
                         }
                         MemoryPane {}
                         RelationPane {}
@@ -176,6 +183,7 @@ ApplicationWindow {
 
                 ContextPane {
                     onPageRequested: function(key) { root.openPage(key) }
+                    onStatusDetachRequested: function(sceneX, sceneY) { floatingStatus.openAt(root.x + sceneX, root.y + sceneY) }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480
@@ -188,6 +196,9 @@ ApplicationWindow {
     }
 
     }
+
+    FloatingChatWindow { id: floatingChat }
+    FloatingStatusWindow { id: floatingStatus }
 
     Rectangle {
         id: pushToast

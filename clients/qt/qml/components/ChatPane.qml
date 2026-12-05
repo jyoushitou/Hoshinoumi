@@ -8,6 +8,8 @@ Rectangle {
     id: pane
     property bool agentMode: false
     property bool searchOpen: false
+    signal detachRequested(real sceneX, real sceneY)
+    property bool detaching: false
     color: "#ffffff"
 
     function sendCurrent() {
@@ -51,6 +53,25 @@ Rectangle {
                         Text { text: "Chat"; color: pane.agentMode ? "#607795" : "#2563eb"; font.pixelSize: 8; font.bold: !pane.agentMode }
                         Text { text: "·"; color: "#cbd5e1"; font.pixelSize: 8 }
                         Text { text: "Agent"; color: pane.agentMode ? "#2563eb" : "#607795"; font.pixelSize: 8; font.bold: pane.agentMode }
+                    }
+                }
+                Rectangle {
+                    width: 44; height: 27; radius: 8; color: "#f8fbff"; border.color: "#e3ebf7"
+                    Text { anchors.centerIn: parent; text: "拖出"; color: "#607795"; font.pixelSize: 7 }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        property point startPoint
+                        onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); pane.detaching = false }
+                        onPositionChanged: function(mouse) {
+                            if (!pressed || pane.detaching) return
+                            var now = mapToItem(null, mouse.x, mouse.y)
+                            if (Math.abs(now.x - startPoint.x) + Math.abs(now.y - startPoint.y) > 12) {
+                                pane.detaching = true
+                                pane.detachRequested(now.x, now.y)
+                            }
+                        }
+                        onReleased: pane.detaching = false
                     }
                 }
                 Rectangle {
