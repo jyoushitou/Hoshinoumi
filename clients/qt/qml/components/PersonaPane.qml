@@ -93,13 +93,16 @@ Rectangle {
                         delegate: Rectangle {
                             width: ListView.view.width
                             height: 60; radius: 8
-                            color: modelData.active ? "#f8fbff" : "#ffffff"
-                            border.color: modelData.active ? "#c7dcff" : "#e9eef6"
+                            color: modelData.active ? "#f8fbff" : (rowHover.hovered ? "#f8fbff" : "#ffffff")
+                            border.color: modelData.active ? "#c7dcff" : (rowHover.hovered ? "#dbe8ff" : "#e9eef6")
+                            Behavior on color { ColorAnimation { duration: 120 } }
+                            Behavior on border.color { ColorAnimation { duration: 120 } }
                             RowLayout {
                                 anchors.fill: parent; anchors.margins: 9; spacing: 8
                                 Rectangle { width: 32; height: 32; radius: 9; color: "#e8f1ff"
                                     Text { anchors.centerIn: parent; text: String(modelData.display || modelData.name || "友").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 12; font.bold: true }
                                 }
+                                HoverHandler { id: rowHover }
                                 ColumnLayout { Layout.fillWidth: true; spacing: 2
                                     RowLayout {
                                         Text { text: (modelData.display || modelData.name) + " · " + modelData.name; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true }
