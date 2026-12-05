@@ -15,10 +15,6 @@ ApplicationWindow {
     property bool statusFloatSmoke: false
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
-    property string dragGhostKind: ""
-    function dragGhostShow(kind, sx, sy) { dragGhostKind = kind }
-    function dragGhostMove(sx, sy) { }
-    function dragGhostHide() { dragGhostKind = "" }
     function openPage(key) {
         root.activePage = key
         if (key === "chat") return
@@ -171,10 +167,10 @@ ApplicationWindow {
 
                         ChatPane {
                             agentMode: root.agentMode
-                            onDetachRequested: function(sceneX, sceneY) { root.dragGhostShow("chat", sceneX, sceneY) }
-                            onDetachMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
+                            onDetachRequested: function(sceneX, sceneY) { clientApp.showDragPreview("chat", root.x + sceneX, root.y + sceneY) }
+                            onDetachMoved: function(sceneX, sceneY) { clientApp.moveDragPreview(root.x + sceneX, root.y + sceneY) }
                             onDetachFinished: function(sceneX, sceneY) {
-                                root.dragGhostHide()
+                                clientApp.hideDragPreview()
                                 floatingChat.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
                             }
                         }
@@ -190,10 +186,10 @@ ApplicationWindow {
 
                 ContextPane {
                     onPageRequested: function(key) { root.openPage(key) }
-                    onStatusDetachRequested: function(sceneX, sceneY) { root.dragGhostShow("status", sceneX, sceneY) }
-                    onStatusDragMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
+                    onStatusDetachRequested: function(sceneX, sceneY) { clientApp.showDragPreview("status", root.x + sceneX, root.y + sceneY) }
+                    onStatusDragMoved: function(sceneX, sceneY) { clientApp.moveDragPreview(root.x + sceneX, root.y + sceneY) }
                     onStatusDragFinished: function(sceneX, sceneY) {
-                        root.dragGhostHide()
+                        clientApp.hideDragPreview()
                         floatingStatus.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
                     }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane

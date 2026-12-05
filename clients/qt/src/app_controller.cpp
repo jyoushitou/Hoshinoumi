@@ -5,6 +5,10 @@
 #include <QAudioFormat>
 #include <QAudioSource>
 #include <QBuffer>
+#include <QCursor>
+#include <QWidget>
+#include <QPainter>
+#include <QApplication>
 #include <QCoreApplication>
 #include <QMediaDevices>
 #include <QClipboard>
@@ -449,6 +453,69 @@ void AppController::activatePersona(const QString &name)
         });
 }
 QPoint AppController::cursorPos() const { return QCursor::pos(); }
+
+namespace {
+class DragPreviewWidget : public QWidget
+{
+public:
+    explicit DragPreviewWidget(QWidget *parent = nullptr) : QWidget(parent)
+    {
+        setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint | Qt::WindowTransparentForInput
+                       | Qt::WindowDoesNotAcceptFocus | Qt::WindowStaysOnTopHint);
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        resize(310, 92);
+    }
+    void setLabel(const QString &label) { label_ = label; update(); }
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        QRectF card(1, 1, width() - 2, height() - 2);
+        p.setPen(QPen(QColor("#93b7fa"), 1.2));
+        p.setBrush(QColor("#f8fbff"));
+        p.drawRoundedRect(card, 10, 10);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor("#dbeafe"));
+        p.drawRoundedRect(QRectF(12, 12, 32, 32), 9, 9);
+        p.setPen(QColor("#1d4ed8"));
+        QFont f = p.font(); f.setPixelSize(12); f.setBold(true); p.setFont(f);
+        p.drawText(QRectF(12, 12, 32, 32), Qt::AlignCenter, QStringLiteral("友"));
+        p.setPen(QColor("#1e3a5f"));
+        f.setPixelSize(10); f.setBold(true); p.setFont(f);
+        p.drawText(QRectF(54, 16, 244, 20), Qt::AlignLeft | Qt::AlignVCenter, label_);
+        p.setPen(QColor("#8a9bb0"));
+        f.setPixelSize(8); f.setBold(false); p.setFont(f);
+        p.drawText(QRectF(54, 40, 244, 16), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("拖动中，松手后创建悬浮窗"));
+    }
+private:
+    QString label_;
+};
+}
+
+void AppController::showDragPreview(const QString &kind, int x, int y)
+{
+    if (!dragPreview_)
+        dragPreview_ = new DragPreviewWidget();
+    static_cast<DragPreviewWidget *>(dragPreview_)->setLabel(
+        kind == QStringLiteral("chat") ? QStringLiteral("聊天 · 松手成为独立窗口")
+                                       : QStringLiteral("状态卡 · 松手成为独立窗口"));
+    dragPreview_->move(x, y);
+    dragPreview_->show();
+    dragPreview_->raise();
+}
+
+void AppController::moveDragPreview(int x, int y)
+{
+    if (dragPreview_ && dragPreview_->isVisible())
+        dragPreview_->move(x, y);
+}
+
+void AppController::hideDragPreview()
+{
+    if (dragPreview_) dragPreview_->hide();
+}
 
 QVariantList AppController::commandCatalog() const { return commandCatalog_; }
 QString AppController::commandResult() const { return commandResult_; }

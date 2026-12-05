@@ -16,6 +16,8 @@ class QNetworkReply;
 class QWindow;
 class QAudioSource;
 class QBuffer;
+class QQmlEngine;
+class QWidget;
 
 /// v35.11.0.1 客户端骨架控制器。
 /// 只做窗口控制、设备 profile、能力描述和 gateway 健康探测；
@@ -156,6 +158,9 @@ public:
     bool personaLoading() const;
     QString personaError() const;
     Q_INVOKABLE QPoint cursorPos() const;
+    Q_INVOKABLE void showDragPreview(const QString &kind, int x, int y);
+    Q_INVOKABLE void moveDragPreview(int x, int y);
+    Q_INVOKABLE void hideDragPreview();
     Q_INVOKABLE void loadCommands();
     Q_INVOKABLE void runCommand(const QString &command, const QString &argsText = QString());
     QVariantList commandCatalog() const;
@@ -274,6 +279,8 @@ signals:
     void stickersChanged();
 
 private:
+    QQmlEngine *qmlEngine_ = nullptr;
+    QWidget *dragPreview_ = nullptr;
     QString stickerCacheDir() const;
     QString stickerCachePath(const QUrl &url) const;
     void cleanupStickerCache();

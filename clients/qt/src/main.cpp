@@ -84,6 +84,8 @@ int main(int argc, char *argv[])
         controller.setAutoStart(false);
     if (args.contains(QStringLiteral("--compact-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleCompactMode(); });
+    if (args.contains(QStringLiteral("--preview-smoke")))
+        QTimer::singleShot(900, &app, [&controller]() { controller.showDragPreview(QStringLiteral("status"), 1100, 500); });
     if (args.contains(QStringLiteral("--ghost-smoke")))
         QTimer::singleShot(900, &app, [window]() { if (window) window->setProperty("ghostSmoke", true); });
     if (args.contains(QStringLiteral("--status-float-smoke")))
