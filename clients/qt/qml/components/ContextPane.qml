@@ -7,6 +7,7 @@ Rectangle {
     signal pageRequested(string key)
     signal statusDetachRequested(real sceneX, real sceneY)
     signal statusDragMoved(real sceneX, real sceneY)
+    signal statusDragFinished(real sceneX, real sceneY)
     color: "#f8fbff"
     Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -30,8 +31,9 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 property point startPoint
+                property point lastPoint
                 property bool detaching: false
-                onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); detaching = false }
+                onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); lastPoint = startPoint; detaching = false }
                 onPositionChanged: function(mouse) {
                     if (!pressed || detaching) return
                     var now = mapToItem(null, mouse.x, mouse.y)
@@ -41,8 +43,11 @@ Rectangle {
                     } else if (detaching) {
                         pane.statusDragMoved(now.x, now.y)
                     }
+                    lastPoint = now
                 }
-                onReleased: detaching = false
+                onReleased: {
+                    if (detaching) { detaching = false; pane.statusDragFinished(lastPoint.x, lastPoint.y) }
+                }
             }
         }
 

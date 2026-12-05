@@ -17,19 +17,34 @@ Window {
         x = Math.max(0, sceneX)
         y = Math.max(0, sceneY)
     }
-    function openAt(sceneX, sceneY) {
+    function beginDrag(sceneX, sceneY) {
+        dragging = true
         follow(sceneX, sceneY)
-        show()
-        raise()
+        surface.opacity = 0
+        surface.scale = 0.97
+        show(); raise()
+        intro.restart()
+    }
+    function endDrag(sceneX, sceneY) {
+        follow(sceneX, sceneY)
+        dragging = false
         requestActivate()
+    }
+    function openAt(sceneX, sceneY) {
+        beginDrag(sceneX, sceneY)
+        Qt.callLater(function() { dragging = false; requestActivate() })
     }
 
     Rectangle {
+        id: surface
         anchors.fill: parent
         radius: 12
         color: "#ffffff"
         border.color: "#c7dcff"
         clip: true
+        opacity: 1
+        scale: 1
+        transformOrigin: Item.Center
 
         ColumnLayout {
             anchors.fill: parent
@@ -129,5 +144,10 @@ Window {
                 }
             }
         }
+    }
+    ParallelAnimation {
+        id: intro
+        NumberAnimation { target: surface; property: "opacity"; from: 0; to: 1; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { target: surface; property: "scale"; from: 0.97; to: 1; duration: 180; easing.type: Easing.OutCubic }
     }
 }

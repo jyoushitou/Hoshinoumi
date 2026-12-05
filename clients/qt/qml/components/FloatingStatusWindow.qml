@@ -10,24 +10,44 @@ Window {
     minimumHeight: 420
     visible: false
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    property bool dragging: false
+    flags: dragging
+        ? (Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus)
+        : (Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
 
     function follow(sceneX, sceneY) {
         x = Math.max(0, sceneX)
         y = Math.max(0, sceneY)
     }
-    function openAt(sceneX, sceneY) {
+    function beginDrag(sceneX, sceneY) {
         clientApp.loadRelation()
+        dragging = true
         follow(sceneX, sceneY)
-        show(); raise(); requestActivate()
+        surface.opacity = 0
+        surface.scale = 0.97
+        show(); raise()
+        intro.restart()
+    }
+    function endDrag(sceneX, sceneY) {
+        follow(sceneX, sceneY)
+        dragging = false
+        requestActivate()
+    }
+    function openAt(sceneX, sceneY) {
+        beginDrag(sceneX, sceneY)
+        Qt.callLater(function() { dragging = false; requestActivate() })
     }
 
     Rectangle {
+        id: surface
         anchors.fill: parent
         radius: 12
         color: "#f8fbff"
         border.color: "#c7dcff"
         clip: true
+        opacity: 1
+        scale: 1
+        transformOrigin: Item.Center
 
         ContextPane {
             anchors.fill: parent
@@ -64,5 +84,10 @@ Window {
             z: 9
             onPressed: win.startSystemMove()
         }
+    }
+    ParallelAnimation {
+        id: intro
+        NumberAnimation { target: surface; property: "opacity"; from: 0; to: 1; duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { target: surface; property: "scale"; from: 0.97; to: 1; duration: 180; easing.type: Easing.OutCubic }
     }
 }

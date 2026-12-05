@@ -10,6 +10,7 @@ Rectangle {
     property bool searchOpen: false
     signal detachRequested(real sceneX, real sceneY)
     signal detachMoved(real sceneX, real sceneY)
+    signal detachFinished(real sceneX, real sceneY)
     property bool detaching: false
     color: "#ffffff"
 
@@ -63,7 +64,8 @@ Rectangle {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         property point startPoint
-                        onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); pane.detaching = false }
+                        property point lastPoint
+                        onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); lastPoint = startPoint; pane.detaching = false }
                         onPositionChanged: function(mouse) {
                             if (!pressed || pane.detaching) return
                             var now = mapToItem(null, mouse.x, mouse.y)
@@ -73,8 +75,11 @@ Rectangle {
                             } else if (pane.detaching) {
                                 pane.detachMoved(now.x, now.y)
                             }
+                            lastPoint = now
                         }
-                        onReleased: pane.detaching = false
+                        onReleased: {
+                            if (pane.detaching) { pane.detaching = false; pane.detachFinished(lastPoint.x, lastPoint.y) }
+                        }
                     }
                 }
                 Rectangle {

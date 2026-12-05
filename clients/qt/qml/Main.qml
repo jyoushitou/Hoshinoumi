@@ -168,10 +168,13 @@ ApplicationWindow {
                         ChatPane {
                             agentMode: root.agentMode
                             onDetachRequested: function(sceneX, sceneY) {
-                                floatingChat.openAt(root.x + sceneX, root.y + sceneY)
+                                floatingChat.beginDrag(root.x + sceneX, root.y + sceneY)
                             }
                             onDetachMoved: function(sceneX, sceneY) {
                                 floatingChat.follow(root.x + sceneX, root.y + sceneY)
+                            }
+                            onDetachFinished: function(sceneX, sceneY) {
+                                floatingChat.endDrag(root.x + sceneX, root.y + sceneY)
                             }
                         }
                         MemoryPane {}
@@ -186,8 +189,9 @@ ApplicationWindow {
 
                 ContextPane {
                     onPageRequested: function(key) { root.openPage(key) }
-                    onStatusDetachRequested: function(sceneX, sceneY) { floatingStatus.openAt(root.x + sceneX, root.y + sceneY) }
+                    onStatusDetachRequested: function(sceneX, sceneY) { floatingStatus.beginDrag(root.x + sceneX, root.y + sceneY) }
                     onStatusDragMoved: function(sceneX, sceneY) { floatingStatus.follow(root.x + sceneX, root.y + sceneY) }
+                    onStatusDragFinished: function(sceneX, sceneY) { floatingStatus.endDrag(root.x + sceneX, root.y + sceneY) }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480
