@@ -170,6 +170,9 @@ ApplicationWindow {
                             onDetachRequested: function(sceneX, sceneY) {
                                 floatingChat.openAt(root.x + sceneX, root.y + sceneY)
                             }
+                            onDetachMoved: function(sceneX, sceneY) {
+                                floatingChat.follow(root.x + sceneX, root.y + sceneY)
+                            }
                         }
                         MemoryPane {}
                         RelationPane {}
@@ -184,6 +187,7 @@ ApplicationWindow {
                 ContextPane {
                     onPageRequested: function(key) { root.openPage(key) }
                     onStatusDetachRequested: function(sceneX, sceneY) { floatingStatus.openAt(root.x + sceneX, root.y + sceneY) }
+                    onStatusDragMoved: function(sceneX, sceneY) { floatingStatus.follow(root.x + sceneX, root.y + sceneY) }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480

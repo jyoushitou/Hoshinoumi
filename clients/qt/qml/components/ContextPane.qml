@@ -6,6 +6,7 @@ Rectangle {
     property bool agentMode: true
     signal pageRequested(string key)
     signal statusDetachRequested(real sceneX, real sceneY)
+    signal statusDragMoved(real sceneX, real sceneY)
     color: "#f8fbff"
     Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
@@ -37,6 +38,8 @@ Rectangle {
                     if (Math.abs(now.x - startPoint.x) + Math.abs(now.y - startPoint.y) > 12) {
                         detaching = true
                         pane.statusDetachRequested(now.x, now.y)
+                    } else if (detaching) {
+                        pane.statusDragMoved(now.x, now.y)
                     }
                 }
                 onReleased: detaching = false

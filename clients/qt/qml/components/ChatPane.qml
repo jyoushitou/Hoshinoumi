@@ -9,6 +9,7 @@ Rectangle {
     property bool agentMode: false
     property bool searchOpen: false
     signal detachRequested(real sceneX, real sceneY)
+    signal detachMoved(real sceneX, real sceneY)
     property bool detaching: false
     color: "#ffffff"
 
@@ -69,6 +70,8 @@ Rectangle {
                             if (Math.abs(now.x - startPoint.x) + Math.abs(now.y - startPoint.y) > 12) {
                                 pane.detaching = true
                                 pane.detachRequested(now.x, now.y)
+                            } else if (pane.detaching) {
+                                pane.detachMoved(now.x, now.y)
                             }
                         }
                         onReleased: pane.detaching = false

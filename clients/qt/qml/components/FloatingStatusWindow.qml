@@ -12,10 +12,13 @@ Window {
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
 
+    function follow(sceneX, sceneY) {
+        x = Math.max(0, sceneX - 40)
+        y = Math.max(0, sceneY - 20)
+    }
     function openAt(sceneX, sceneY) {
         clientApp.loadRelation()
-        x = Math.min(900, Math.max(20, sceneX - 40))
-        y = Math.min(500, Math.max(20, sceneY - 20))
+        follow(sceneX, sceneY)
         show(); raise(); requestActivate()
     }
 

@@ -13,9 +13,12 @@ Window {
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
 
+    function follow(sceneX, sceneY) {
+        x = Math.max(0, sceneX - 40)
+        y = Math.max(0, sceneY - 20)
+    }
     function openAt(sceneX, sceneY) {
-        x = Math.max(20, sceneX - 40)
-        y = Math.max(20, sceneY - 20)
+        follow(sceneX, sceneY)
         show()
         raise()
         requestActivate()
