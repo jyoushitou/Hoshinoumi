@@ -106,10 +106,25 @@ Rectangle {
                         }
                     }
                     Switch {
+                        id: control
                         checked: !!modelData.enabled
-                        palette.highlight: "#2563eb"
-                        palette.highlightedText: "#ffffff"
-                        palette.window: "#e3ebf7"
+                        implicitWidth: 42
+                        implicitHeight: 24
+                        indicator: Rectangle {
+                            id: track
+                            x: 0
+                            y: (parent.height - height) / 2
+                            width: 38; height: 22; radius: 11
+                            color: control.checked ? "#2563eb" : "#dbe8ff"
+                            Behavior on color { ColorAnimation { duration: 140 } }
+                            Rectangle {
+                                width: 18; height: 18; radius: 9
+                                y: 2
+                                x: control.checked ? track.width - width - 2 : 2
+                                color: "#ffffff"
+                                Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            }
+                        }
                         onToggled: clientApp.toggleTask(Number(modelData.id), checked)
                     }
                     PersonaActionButton {
