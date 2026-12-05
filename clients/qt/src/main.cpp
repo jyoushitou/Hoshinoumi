@@ -1,6 +1,7 @@
 #include "app_controller.h"
 
 #include <QApplication>
+#include <QQuickWindow>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QAction>
@@ -16,6 +17,7 @@
 
 int main(int argc, char *argv[])
 {
+    QQuickWindow::setDefaultAlphaBuffer(true);
     QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);

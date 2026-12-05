@@ -30,10 +30,6 @@ Window {
         dragging = false
         requestActivate()
     }
-    onVisibleChanged: if (visible) clientApp.roundFloatingWindow(win, 12)
-    onWidthChanged: if (visible) clientApp.roundFloatingWindow(win, 12)
-    onHeightChanged: if (visible) clientApp.roundFloatingWindow(win, 12)
-
     function openAt(sceneX, sceneY) {
         follow(sceneX, sceneY)
         surface.opacity = 0
