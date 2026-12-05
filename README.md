@@ -666,14 +666,30 @@ v34.1.0.0   次版本
 
 ```
 项目根/
-├── bot/            机器人代码（分层包）
+├── bot/            机器人代码（分层包：chat / ai / memory / life / schedule）
 ├── gateway/        C++ 网关（v26.4，CommonNet + Docker）
-├── tests/           功能测试（分模块 + 冒烟，9963 条）
-├── checks/          前置环境监测 + 迁移检查（37 条，与 bot 同级）
-├── scripts/         迁移 / 打包 / 发布 / 自检脚本
-├── docs/            版本计划、架构图、数据库设计、发布清单
-├── personas/        角色卡（可换人设）
-├── release/         打包与发布产物（不进版本库）
+├── clients/        客户端
+│   ├── qt/         Qt 6 / QML / C++ 原生客户端（v35.13.2.8）
+│   ├── electron/   Electron 桌面套壳（v35.6）
+│   ├── android/    Android 客户端
+│   ├── proto-sdk/  C++ Proto SDK
+│   └── archive/    已停用客户端归档
+├── integrations/
+│   └── web/        Vue 3 + Vite Web 前端（v35.5）
+├── proto/          Proto 协议与生成代码
+├── plugins/        DSH / 编辑器插件
+├── tests/          功能测试（分模块 + 冒烟，13,140+ 条）
+├── checks/         前置环境监测 + 迁移检查
+├── scripts/        迁移 / 打包 / 发布 / 自检脚本
+├── docs/           版本计划、架构图、数据库设计、发布清单
+│   ├── design/     界面设计稿（qt/v1、logo 等）
+│   └── versions/   版本索引与归档
+├── deploy/         生产部署配置
+├── config/         运行时配置
+├── personas/       角色卡（可换人设）
+├── data/           本地数据（不进版本库）
+├── logs/           运行日志（不进版本库）
+├── release/        打包与发布产物（不进版本库）
 ├── config.example.json   配置模板
 ├── config.local.json    真实配置（不进版本库）
 ├── nao_run.py       nao-run 启动器
@@ -682,20 +698,36 @@ v34.1.0.0   次版本
 └── run.py           兼容入口（仍可用）
 ```
 
-`release/` 里放所有交付物：
+`clients/` 里当前可构建的客户端：
+
+```text
+clients/qt/         Qt 原生客户端，构建见本文「Qt 原生客户端」
+clients/electron/   Electron 套壳，构建见本文「桌面客户端」
+integrations/web/   Web 前端，pnpm dev / pnpm build
+```
+
+`release/` 里放交付物，版本号按实际发布版本生成：
 
 ```
 release/
-  REC-v35.2.1.0-bundle.bundle  git 包（传服务器用）
-  REC-v35.2.1.0-src.zip        源码包（给别人）
-  REC-v35.2.1.0-full.zip       整包（带依赖，可选）
-  REC-v35.2.1.0-exe[.exe]      单文件可执行（可选）
-  REC-v35.2.1.0-docker.tar.gz  后端 Docker 镜像（可选）
-  REC-v35.2.1.0-gateway-docker.tar.gz  网关 Docker 镜像
-  REC-v35.2.1.0-SHA256SUMS.txt 校验和
-  # v19.5.7 及更早的 REC-v19.5.7-* / nao-v* 产物保留，不删除
-  # 历史 nao-v* / nao-bot-* 产物保留，不再由脚本生成
-  old/                      历史包（保留最近 5 个，其余归档到这里）
+  REC-<version>-bundle.bundle      git 包（传服务器用）
+  REC-<version>-src.zip            源码包（给别人）
+  REC-<version>-full.zip           整包（带依赖，可选）
+  REC-<version>-exe[.exe]          单文件可执行（可选）
+  REC-<version>-docker.tar.gz      后端 Docker 镜像（可选）
+  REC-<version>-gateway-docker.tar.gz  网关 Docker 镜像
+  REC-<version>-SHA256SUMS.txt     校验和
+  old/                             历史包（保留最近 5 个）
+```
+
+构建目录不提交：
+
+```text
+clients/qt/build-mingw/
+clients/electron/dist/
+integrations/web/dist/
+integrations/web/node_modules/
+.venv/
 ```
 
 一键跑测试：
