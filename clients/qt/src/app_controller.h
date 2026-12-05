@@ -281,6 +281,7 @@ signals:
 private:
     QQmlEngine *qmlEngine_ = nullptr;
     QWidget *dragPreview_ = nullptr;
+    QTimer *dragPreviewTimer_ = nullptr;
     QString stickerCacheDir() const;
     QString stickerCachePath(const QUrl &url) const;
     void cleanupStickerCache();

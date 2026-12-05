@@ -501,19 +501,31 @@ void AppController::showDragPreview(const QString &kind, int x, int y)
     static_cast<DragPreviewWidget *>(dragPreview_)->setLabel(
         kind == QStringLiteral("chat") ? QStringLiteral("聊天 · 松手成为独立窗口")
                                        : QStringLiteral("状态卡 · 松手成为独立窗口"));
-    dragPreview_->move(x, y);
+    if (!dragPreviewTimer_)
+    {
+        dragPreviewTimer_ = new QTimer(this);
+        dragPreviewTimer_->setInterval(16);
+        QObject::connect(dragPreviewTimer_, &QTimer::timeout, this, [this]() {
+            if (dragPreview_ && dragPreview_->isVisible())
+                dragPreview_->move(QCursor::pos() + QPoint(12, 12));
+        });
+    }
+    dragPreview_->move(QCursor::pos() + QPoint(12, 12));
     dragPreview_->show();
     dragPreview_->raise();
+    dragPreviewTimer_->start();
 }
 
 void AppController::moveDragPreview(int x, int y)
 {
+    Q_UNUSED(x); Q_UNUSED(y);
     if (dragPreview_ && dragPreview_->isVisible())
-        dragPreview_->move(x, y);
+        dragPreview_->move(QCursor::pos() + QPoint(12, 12));
 }
 
 void AppController::hideDragPreview()
 {
+    if (dragPreviewTimer_) dragPreviewTimer_->stop();
     if (dragPreview_) dragPreview_->hide();
 }
 
