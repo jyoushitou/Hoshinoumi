@@ -1,9 +1,29 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 Rectangle {
+    id: page
     color: "#f2f7fd"
+    property string exportName: ""
+
+    FileDialog {
+        id: importDialog
+        title: "导入人设卡 JSON"
+        nameFilters: ["JSON (*.json)"]
+        fileMode: FileDialog.OpenFile
+        onAccepted: clientApp.importPersonaFile(selectedFile)
+    }
+    FileDialog {
+        id: exportDialog
+        title: "导出人设卡"
+        fileMode: FileDialog.SaveFile
+        nameFilters: ["JSON (*.json)"]
+        defaultSuffix: "json"
+        currentFile: "file:///" + (page.exportName || "persona") + ".json"
+        onAccepted: clientApp.exportPersonaFile(page.exportName, selectedFile)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -12,85 +32,149 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "人设"; color: "#1e3a5f"; font.pixelSize: 20; font.bold: true }
-            Text { text: clientApp.personas.length + " 张"; color: "#8a9bb0"; font.pixelSize: 9 }
+            Rectangle { width: 38; height: 38; radius: 10; color: "#dbeafe"
+                Text { anchors.centerIn: parent; text: "P"; color: "#1d4ed8"; font.pixelSize: 15; font.bold: true }
+            }
+            ColumnLayout { spacing: 1
+                Text { text: "人设"; color: "#1e3a5f"; font.pixelSize: 18; font.bold: true }
+                Text { text: "人设卡 / 导入 / 激活"; color: "#8a9bb0"; font.pixelSize: 8 }
+            }
             Item { Layout.fillWidth: true }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadPersonas() }
+            Button {
+                text: "导入"
+                font.pixelSize: 8
+                padding: 8
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: "#c7dcff" }
+                onClicked: importDialog.open()
+            }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Button {
+                text: "导入人设卡 JSON"
+                font.pixelSize: 8
+                palette.buttonText: "#ffffff"
+                background: Rectangle { radius: 6; color: "#2563eb" }
+                onClicked: importDialog.open()
+            }
+            Item { Layout.fillWidth: true }
+            Text { text: "只读预览 · 仅 owner 可激活 / 导入"; color: "#a2b2c6"; font.pixelSize: 7 }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 390
+            Layout.alignment: Qt.AlignTop
             spacing: 10
 
             Rectangle {
-                Layout.preferredWidth: 270
-                Layout.fillHeight: true
-                radius: 10
+                Layout.fillWidth: true
+                Layout.preferredWidth: 620
+                Layout.preferredHeight: 390
+                Layout.fillHeight: false
+                radius: 9
                 color: "#ffffff"; border.color: "#e3ebf7"
-                ListView {
-                    anchors.fill: parent; anchors.margins: 8
-                    clip: true; spacing: 5
-                    model: clientApp.personas
-                    delegate: Rectangle {
-                        width: ListView.view.width; height: 58; radius: 8
-                        color: clientApp.personaDetail.name === modelData.name ? "#eef4ff" : "transparent"
-                        border.color: modelData.active ? "#c7dcff" : "transparent"
-                        ColumnLayout {
-                            anchors.fill: parent; anchors.margins: 8; spacing: 2
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 14; spacing: 8
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: "人设卡"; color: "#314a65"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Text { text: clientApp.personas.length + " 个"; color: "#a2b2c6"; font.pixelSize: 8 }
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 5
+                        model: clientApp.personas
+                        delegate: Rectangle {
+                            width: ListView.view.width
+                            height: 60; radius: 8
+                            color: modelData.active ? "#f8fbff" : "#ffffff"
+                            border.color: modelData.active ? "#c7dcff" : "#e9eef6"
                             RowLayout {
-                                Layout.fillWidth: true
-                                Text { text: modelData.display || modelData.name; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
-                                Text { visible: modelData.active; text: "使用中"; color: "#2563eb"; font.pixelSize: 7 }
+                                anchors.fill: parent; anchors.margins: 9; spacing: 8
+                                Rectangle { width: 32; height: 32; radius: 9; color: "#e8f1ff"
+                                    Text { anchors.centerIn: parent; text: String(modelData.display || modelData.name || "友").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 12; font.bold: true }
+                                }
+                                ColumnLayout { Layout.fillWidth: true; spacing: 2
+                                    RowLayout {
+                                        Text { text: (modelData.display || modelData.name) + " · " + modelData.name; color: "#1e3a5f"; font.pixelSize: 10; font.bold: true }
+                                        Text { visible: modelData.active; text: "使用中"; color: "#2563eb"; font.pixelSize: 7 }
+                                    }
+                                    Text { text: modelData.prompt_excerpt || ""; color: "#8a9bb0"; font.pixelSize: 7; elide: Text.ElideRight; maximumLineCount: 1; Layout.fillWidth: true }
+                                }
+                                Button { flat: true; text: "预览"; font.pixelSize: 7; palette.buttonText: "#2563eb"; onClicked: clientApp.selectPersona(modelData.name) }
+                                Button { visible: !modelData.active; flat: true; text: "激活"; font.pixelSize: 7; palette.buttonText: "#2563eb"; onClicked: clientApp.activatePersona(modelData.name) }
+                                Button { flat: true; text: "导出"; font.pixelSize: 7; palette.buttonText: "#607795"; onClicked: { page.exportName = modelData.name; exportDialog.open() } }
                             }
-                            Text { text: modelData.prompt_excerpt || ""; color: "#8a9bb0"; font.pixelSize: 7; elide: Text.ElideRight; Layout.fillWidth: true }
+                            MouseArea { anchors.fill: parent; z: -1; onClicked: clientApp.selectPersona(modelData.name) }
                         }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.selectPersona(modelData.name) }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Button {
+                            text: "新建人设卡"; font.pixelSize: 7
+                            Layout.preferredWidth: 86; Layout.preferredHeight: 26
+                            background: Rectangle { radius: 5; color: "#ffffff"; border.color: "#dbe8ff" }
+                            onClicked: importDialog.open()
+                        }
+                        Button {
+                            text: "导入"; font.pixelSize: 7
+                            Layout.preferredWidth: 56; Layout.preferredHeight: 26
+                            background: Rectangle { radius: 5; color: "#ffffff"; border.color: "#dbe8ff" }
+                            onClicked: importDialog.open()
+                        }
+                        Item { Layout.fillWidth: true }
                     }
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: 10
+                Layout.preferredWidth: 420
+                Layout.preferredHeight: 390
+                Layout.fillHeight: false
+                radius: 9
                 color: "#ffffff"; border.color: "#e3ebf7"
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 14; spacing: 8
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: clientApp.personaDetail.display || clientApp.personaDetail.name || "选择一个人设"; color: "#1e3a5f"; font.pixelSize: 15; font.bold: true }
-                        Text { text: clientApp.personaDetail.name || ""; color: "#a2b2c6"; font.pixelSize: 8 }
+                        Text { text: "当前人设详情"; color: "#314a65"; font.pixelSize: 11; font.bold: true }
                         Item { Layout.fillWidth: true }
-                        Button {
-                            text: clientApp.activePersona === clientApp.personaDetail.name ? "当前使用" : "设为当前"
-                            enabled: clientApp.activePersona !== clientApp.personaDetail.name && !!clientApp.personaDetail.name
-                            font.pixelSize: 8
-                            onClicked: clientApp.activatePersona(clientApp.personaDetail.name)
-                        }
+                        Text { text: clientApp.personaDetail.name || "—"; color: "#a2b2c6"; font.pixelSize: 8 }
                     }
-                    Flickable {
+                    Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                    Text { text: "风格"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                    Text { Layout.fillWidth: true; text: "口语 · 简短 · 行动回复"; color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                    Text { text: "文件"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                    Text {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        contentWidth: width
-                        contentHeight: detailColumn.height
-                        clip: true
-                        ScrollBar.vertical: ScrollBar {}
-                        ColumnLayout {
-                            id: detailColumn
-                            width: parent.width
-                            spacing: 8
-                            Text { text: "Prompt"; color: "#9aabc0"; font.pixelSize: 8 }
-                            Text { Layout.fillWidth: true; text: clientApp.personaDetail.prompt || ""; color: "#314a65"; font.pixelSize: 9; wrapMode: Text.Wrap }
-                            Text { text: "补充"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
-                            Text { Layout.fillWidth: true; text: clientApp.personaDetail.supplement || "—"; color: "#526982"; font.pixelSize: 9; wrapMode: Text.Wrap }
-                            Text { text: "生活"; color: "#9aabc0"; font.pixelSize: 8; Layout.topMargin: 4 }
-                            Text { Layout.fillWidth: true; text: clientApp.personaDetail.life || "—"; color: "#526982"; font.pixelSize: 9; wrapMode: Text.Wrap }
+                        text: {
+                            var f = clientApp.personaDetail.files || {}
+                            var names = []
+                            for (var k in f) if (f[k]) names.push(k)
+                            return names.length ? names.join(" / ") : "prompt / life / supplement / state / voice"
                         }
+                        color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                    Text { text: "数据源"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                    Text { Layout.fillWidth: true; text: "/api/persona · schema 35 · 当前激活 " + (clientApp.activePersona || "—"); color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+                    Text { text: "可见性"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                    Text { Layout.fillWidth: true; text: "只读预览 · 仅 owner 可激活 / 导入"; color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap }
+                    Item { Layout.fillHeight: true }
                 }
             }
         }
+
+        Item { Layout.fillHeight: true }
 
         Text { visible: clientApp.personaLoading; text: "加载中…"; color: "#8a9bb0"; font.pixelSize: 9 }
         Text { visible: clientApp.personaError.length > 0; text: clientApp.personaError; color: "#b91c1c"; font.pixelSize: 9 }

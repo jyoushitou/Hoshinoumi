@@ -6,6 +6,7 @@
 #include <QAudioSource>
 #include <QBuffer>
 #include <QCursor>
+#include <QFile>
 #include <QWidget>
 #include <QQuickWindow>
 #include <QRegion>
@@ -452,6 +453,53 @@ void AppController::activatePersona(const QString &name)
         [this](int status, const QString &, const QString &, const QString &) {
             if (status >= 200 && status < 300) loadPersonas();
             else { personaError_ = QStringLiteral("切换人设失败（%1）").arg(status); emit personaChanged(); }
+        });
+}
+
+void AppController::importPersonaFile(const QUrl &url)
+{
+    QFile file(url.toLocalFile());
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        personaError_ = QStringLiteral("无法读取人设文件");
+        emit personaChanged();
+        return;
+    }
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    {
+        personaError_ = QStringLiteral("人设 JSON 格式错误");
+        emit personaChanged();
+        return;
+    }
+    QJsonObject body;
+    body[QStringLiteral("data")] = doc.object();
+    transport_->request(QStringLiteral("persona"), QStringLiteral("/api/persona/import"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300) loadPersonas();
+            else
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                personaError_ = root.value(QStringLiteral("message")).toString(QStringLiteral("导入失败"));
+                emit personaChanged();
+            }
+        });
+}
+
+void AppController::exportPersonaFile(const QString &name, const QUrl &url)
+{
+    const QString path = QStringLiteral("/api/persona/export?name=%1&format=json")
+        .arg(QString::fromLatin1(QUrl::toPercentEncoding(name)));
+    transport_->request(QStringLiteral("persona"), path, QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [url](int status, const QString &, const QString &json, const QString &) {
+            if (status < 200 || status >= 300) return;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            QFile out(url.toLocalFile());
+            if (out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                out.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
         });
 }
 QPoint AppController::cursorPos() const { return QCursor::pos(); }
