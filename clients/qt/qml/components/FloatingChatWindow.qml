@@ -31,8 +31,11 @@ Window {
         requestActivate()
     }
     function openAt(sceneX, sceneY) {
-        beginDrag(sceneX, sceneY)
-        Qt.callLater(function() { dragging = false; requestActivate() })
+        follow(sceneX, sceneY)
+        surface.opacity = 0
+        surface.scale = 0.97
+        show(); raise(); requestActivate()
+        intro.restart()
     }
 
     Rectangle {

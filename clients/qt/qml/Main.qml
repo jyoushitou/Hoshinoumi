@@ -15,6 +15,17 @@ ApplicationWindow {
     property bool statusFloatSmoke: false
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
+    property string dragGhostKind: ""
+    function dragGhostShow(kind, sx, sy) {
+        dragGhostKind = kind
+        dragGhost.visible = true
+        dragGhostMove(sx, sy)
+    }
+    function dragGhostMove(sx, sy) {
+        dragGhost.x = Math.max(0, Math.min(root.width - dragGhost.width, sx + 12))
+        dragGhost.y = Math.max(0, Math.min(root.height - dragGhost.height, sy + 12))
+    }
+    function dragGhostHide() { dragGhost.visible = false; dragGhostKind = "" }
     function openPage(key) {
         root.activePage = key
         if (key === "chat") return
@@ -167,14 +178,11 @@ ApplicationWindow {
 
                         ChatPane {
                             agentMode: root.agentMode
-                            onDetachRequested: function(sceneX, sceneY) {
-                                floatingChat.beginDrag(root.x + sceneX, root.y + sceneY)
-                            }
-                            onDetachMoved: function(sceneX, sceneY) {
-                                floatingChat.follow(root.x + sceneX, root.y + sceneY)
-                            }
+                            onDetachRequested: function(sceneX, sceneY) { root.dragGhostShow("chat", sceneX, sceneY) }
+                            onDetachMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
                             onDetachFinished: function(sceneX, sceneY) {
-                                floatingChat.endDrag(root.x + sceneX, root.y + sceneY)
+                                root.dragGhostHide()
+                                floatingChat.openAt(root.x + sceneX, root.y + sceneY)
                             }
                         }
                         MemoryPane {}
@@ -189,9 +197,12 @@ ApplicationWindow {
 
                 ContextPane {
                     onPageRequested: function(key) { root.openPage(key) }
-                    onStatusDetachRequested: function(sceneX, sceneY) { floatingStatus.beginDrag(root.x + sceneX, root.y + sceneY) }
-                    onStatusDragMoved: function(sceneX, sceneY) { floatingStatus.follow(root.x + sceneX, root.y + sceneY) }
-                    onStatusDragFinished: function(sceneX, sceneY) { floatingStatus.endDrag(root.x + sceneX, root.y + sceneY) }
+                    onStatusDetachRequested: function(sceneX, sceneY) { root.dragGhostShow("status", sceneX, sceneY) }
+                    onStatusDragMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
+                    onStatusDragFinished: function(sceneX, sceneY) {
+                        root.dragGhostHide()
+                        floatingStatus.openAt(root.x + sceneX, root.y + sceneY)
+                    }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
                     SplitView.maximumWidth: 480
@@ -203,6 +214,28 @@ ApplicationWindow {
         }
     }
 
+    }
+
+    Rectangle {
+        id: dragGhost
+        visible: false
+        z: 500
+        width: 238
+        height: 84
+        radius: 10
+        color: "#f8fbff"
+        border.color: "#93b7fa"
+        opacity: 0.92
+        RowLayout {
+            anchors.fill: parent; anchors.margins: 10; spacing: 8
+            Rectangle { width: 32; height: 32; radius: 9; color: "#dbeafe"
+                Text { anchors.centerIn: parent; text: "友"; color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
+            }
+            ColumnLayout { spacing: 2
+                Text { text: root.dragGhostKind === "chat" ? "聊天 · 松手成为独立窗口" : "状态卡 · 松手成为独立窗口"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                Text { text: "拖动中，松手后创建悬浮窗"; color: "#8a9bb0"; font.pixelSize: 7 }
+            }
+        }
     }
 
     FloatingChatWindow {

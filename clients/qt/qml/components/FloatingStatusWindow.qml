@@ -10,10 +10,7 @@ Window {
     minimumHeight: 420
     visible: false
     color: "transparent"
-    property bool dragging: false
-    flags: dragging
-        ? (Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus)
-        : (Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
 
     function follow(sceneX, sceneY) {
         x = Math.max(0, sceneX)
@@ -34,8 +31,11 @@ Window {
         requestActivate()
     }
     function openAt(sceneX, sceneY) {
-        beginDrag(sceneX, sceneY)
-        Qt.callLater(function() { dragging = false; requestActivate() })
+        follow(sceneX, sceneY)
+        surface.opacity = 0
+        surface.scale = 0.97
+        show(); raise(); requestActivate()
+        intro.restart()
     }
 
     Rectangle {
