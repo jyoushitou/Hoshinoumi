@@ -2452,5 +2452,11 @@ QString AppController::normalizedBase(const QString &value) const
         base.chop(1);
     if (!base.isEmpty() && !base.contains(QStringLiteral("://")))
         base.prepend(QStringLiteral("http://"));
+    QUrl url(base);
+    if (url.isValid() && url.port() == 27008)
+    {
+        url.setPort(27005);
+        base = url.toString();
+    }
     return base;
 }

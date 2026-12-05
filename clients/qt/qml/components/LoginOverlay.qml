@@ -55,7 +55,7 @@ Rectangle {
                 color: "#8a9bb0"; font.pixelSize: 8; wrapMode: Text.Wrap; Layout.fillWidth: true; lineHeight: 1.5
             }
 
-            Text { text: "后端"; color: "#8a9bb0"; font.pixelSize: 7; Layout.topMargin: 5 }
+            Text { text: "后端 HTTP"; color: "#8a9bb0"; font.pixelSize: 7; Layout.topMargin: 5 }
             TextField {
                 id: backendField
                 Layout.fillWidth: true
@@ -65,6 +65,7 @@ Rectangle {
                 selectByMouse: true
                 background: Rectangle { radius: 7; color: "#f8fbff"; border.color: "#dbe8ff" }
             }
+            Text { text: "HTTP 27005 · Proto 27008（这里填 HTTP 地址）"; color: "#a2b2c6"; font.pixelSize: 7 }
 
             Text { text: "QQ"; color: "#8a9bb0"; font.pixelSize: 7 }
             TextField {
