@@ -45,6 +45,8 @@ Window {
         color: "#f8fbff"
         border.color: "#c7dcff"
         clip: true
+        antialiasing: true
+        smooth: true
         opacity: 1
         scale: 1
         transformOrigin: Item.Center
