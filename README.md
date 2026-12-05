@@ -2,10 +2,10 @@
   <img src="docs/design/logo/hoshinoumi.svg" width="96" height="96" alt="Hoshinoumi Logo">
 </p>
 
-# Hoshinoumi（REC） v35.2.25.1
+# Hoshinoumi（REC） v35.13.2.8
 
-> 后端 **v35.2.25.1** · 网关 **v26.4.0** · 桌面客户端 **v35.6 Electron**（8+4+body TCP / protobuf / 模糊指令）
-> v35.2.25.1 是当前仓库版本；v26 已封板。**v25 之后普通版本只切 worker，热更前提是 worker 归 supervisor 管**；策略见 [HOT-UPDATE-POLICY.md](docs/HOT-UPDATE-POLICY.md)，部署见 [DEPLOY-v26.md](docs/DEPLOY-v26.md)。
+> 后端 **v35.2.25.1** · 网关 **v26.4.0** · Qt **v35.13.2.8** · Electron **v35.6**（8+4+body TCP / protobuf / 模糊指令）
+> v35.13.2.8 是当前 Qt 客户端版本；后端仍为 v35.2.25.1，v26 网关已封板。**v25 之后普通版本只切 worker，热更前提是 worker 归 supervisor 管**；策略见 [HOT-UPDATE-POLICY.md](docs/HOT-UPDATE-POLICY.md)，部署见 [DEPLOY-v26.md](docs/DEPLOY-v26.md)。
 >
 > 状态规则：**下一个大版本进入试运行，则上一个大版本视为完成。**
 >
@@ -22,8 +22,8 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![Backend](https://img.shields.io/badge/Backend-v35.2.25.1-yellow)
 ![Gateway](https://img.shields.io/badge/Gateway-v26.4.0-blue)
-![Version](https://img.shields.io/badge/Version-v35.2.25.1-orange)
-![Desktop](https://img.shields.io/badge/Desktop-v35.6%20Electron-4C6FFF)
+![Version](https://img.shields.io/badge/Version-v35.13.2.8-orange)
+![Desktop](https://img.shields.io/badge/Desktop-Qt%20v35.13.2.8%20%7C%20Electron%20v35.6-4C6FFF)
 ![Tests](https://img.shields.io/badge/Tests-13%2C140%2B%20passing-brightgreen)
 
 > **Hoshinoumi（REC，记录）** · 友利奈绪 · 星之海学园学生会室
@@ -111,7 +111,7 @@ NapCat/WS 3001
 | 存储 | MySQL 8（默认）/ SQLite 自动回退；schema 35 |
 | 模型 | DeepSeek 主模型，豆包兜底；失败降级不伪造回复 |
 
-当前后端版本是 **v35.2.25.1**，schema **35**。桌面客户端已切到 **Electron v35.6**（内置 Chromium）；VS Code 插件已交付；Web 继续走 v35.5，Qt / Android 等仍在后续计划；浏览器端见 [v35.23.md](docs/versions/v35.23.md)（Chromium 外壳 + 奈绪挂件，规划中）。
+当前后端版本是 **v35.2.25.1**，schema **35**。桌面客户端已切到 **Electron v35.6**（内置 Chromium）；Qt 原生客户端 **v35.13.2.8** 已接主要页面；VS Code 插件已交付；Web 继续走 v35.5，Android 仍在后续计划；浏览器端见 [v35.23.md](docs/versions/v35.23.md)（Chromium 外壳 + 奈绪挂件，规划中）。
 
 ### 桌面客户端（Electron v35.6）
 
