@@ -14,6 +14,7 @@ Window {
     function openAt(sceneX, sceneY) {
         x = Math.max(20, sceneX - 40)
         y = Math.max(20, sceneY - 20)
+        clientApp.loadRelation()
         show(); raise(); requestActivate()
     }
 

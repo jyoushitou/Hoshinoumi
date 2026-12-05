@@ -197,8 +197,22 @@ ApplicationWindow {
 
     }
 
-    FloatingChatWindow { id: floatingChat }
-    FloatingStatusWindow { id: floatingStatus }
+    FloatingChatWindow {
+        id: floatingChat
+        onVisibleChanged: if (visible) root.rightPaneOpen = false
+    }
+    FloatingStatusWindow {
+        id: floatingStatus
+        property bool restoreRightPane: false
+        onVisibleChanged: {
+            if (visible) {
+                restoreRightPane = root.rightPaneOpen
+                root.rightPaneOpen = false
+            } else if (restoreRightPane) {
+                root.rightPaneOpen = true
+            }
+        }
+    }
 
     Rectangle {
         id: pushToast
