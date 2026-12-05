@@ -31,6 +31,17 @@ Rectangle {
         Layout.fillHeight: true
         clip: true
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        ScrollBar.vertical: ScrollBar {
+            id: sideScrollBar
+            policy: ScrollBar.AlwaysOn
+            width: 5
+            contentItem: Rectangle {
+                implicitWidth: 4
+                radius: 2
+                color: sideScrollBar.pressed ? "#2563eb" : "#c7d7ee"
+            }
+            background: Rectangle { color: "transparent" }
+        }
         contentWidth: availableWidth
 
     ColumnLayout {
