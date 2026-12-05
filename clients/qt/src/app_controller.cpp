@@ -465,16 +465,25 @@ void AppController::importPersonaFile(const QUrl &url)
         emit personaChanged();
         return;
     }
-    QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
-    {
-        personaError_ = QStringLiteral("人设 JSON 格式错误");
-        emit personaChanged();
-        return;
-    }
+    const QByteArray raw = file.readAll();
     QJsonObject body;
-    body[QStringLiteral("data")] = doc.object();
+    // 自定义人设包是 zip（.hoshinoumi.persona）；JSON 卡直接按 data 导入
+    if (raw.startsWith("PK") || file.fileName().endsWith(QStringLiteral(".persona"), Qt::CaseInsensitive))
+    {
+        body[QStringLiteral("package_base64")] = QString::fromLatin1(raw.toBase64());
+    }
+    else
+    {
+        QJsonParseError err{};
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isObject())
+        {
+            personaError_ = QStringLiteral("人设 JSON 格式错误");
+            emit personaChanged();
+            return;
+        }
+        body[QStringLiteral("data")] = doc.object();
+    }
     transport_->request(QStringLiteral("persona"), QStringLiteral("/api/persona/import"), QStringLiteral("POST"),
                         accessToken_, deviceId_, body,
         [this](int status, const QString &, const QString &json, const QString &) {

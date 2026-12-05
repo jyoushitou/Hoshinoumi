@@ -10,8 +10,8 @@ Rectangle {
 
     FileDialog {
         id: importDialog
-        title: "导入人设卡 JSON"
-        nameFilters: ["JSON (*.json)"]
+        title: "导入人设卡"
+        nameFilters: ["人设卡包 (*.hoshinoumi.persona *.persona)", "JSON (*.json)"]
         fileMode: FileDialog.OpenFile
         onAccepted: clientApp.importPersonaFile(selectedFile)
     }
@@ -52,7 +52,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Button {
-                text: "导入人设卡 JSON"
+                text: "导入人设卡"
                 font.pixelSize: 8
                 palette.buttonText: "#ffffff"
                 background: Rectangle { radius: 6; color: "#2563eb" }
