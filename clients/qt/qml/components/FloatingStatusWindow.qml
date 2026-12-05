@@ -13,8 +13,8 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
 
     function follow(sceneX, sceneY) {
-        x = Math.max(0, sceneX - 40)
-        y = Math.max(0, sceneY - 20)
+        x = Math.max(0, sceneX)
+        y = Math.max(0, sceneY)
     }
     function openAt(sceneX, sceneY) {
         clientApp.loadRelation()
