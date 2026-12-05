@@ -60,7 +60,7 @@ Rectangle {
                 }
                 Text {
                     id: statusText
-                    text: clientApp.backendState + (clientApp.backendOnline ? " · " + clientApp.latencyMs + "ms" : "") + " · " + clientApp.transportMode
+                    text: "Chat · " + clientApp.backendState + (clientApp.backendOnline ? " · " + clientApp.latencyMs + "ms" : "") + " · " + clientApp.transportMode
                     color: clientApp.backendOnline ? "#168b63" : "#9a5b13"
                     font.pixelSize: 8
                 }

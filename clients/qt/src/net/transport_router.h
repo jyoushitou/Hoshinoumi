@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QVariant>
 #include <QJsonObject>
+#include <QElapsedTimer>
 #include <functional>
 #include <memory>
 class ProtoClient;
@@ -20,9 +21,12 @@ public:
                     const QJsonObject &body, Callback callback);
 private:
     struct Pending { QString feature; QString path; QString method; QString token; QString device;
-                     QJsonObject body; Callback callback; };
+                     QJsonObject body; Callback callback; QElapsedTimer timer; };
     void fallback(const QString &id);
     void finish(const QString &id, int status, const QString &error, const QString &json, const QString &transport);
+signals:
+    void featureStatusChanged(const QString &feature, const QString &transport, int status, int latencyMs);
+private:
     ProtoClient *proto_;
     QNetworkAccessManager *http_;
     QString base_;

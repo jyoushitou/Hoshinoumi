@@ -20,6 +20,7 @@ Rectangle {
                 onActivated: clientApp.loadWeeklyPlan(Number(currentText))
             }
             Item { Layout.fillWidth: true }
+            ConnectionBadge { feature: "weekly"; label: "周计划" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadWeeklyPlan() }
         }
 

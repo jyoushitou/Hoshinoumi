@@ -38,6 +38,7 @@ Rectangle {
             Text { text: "命令"; color: "#1e3a5f"; font.pixelSize: 20; font.bold: true }
             Text { text: clientApp.commandCatalog.length + " 个"; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
+            ConnectionBadge { feature: "commands"; label: "命令" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadCommands() }
         }
 

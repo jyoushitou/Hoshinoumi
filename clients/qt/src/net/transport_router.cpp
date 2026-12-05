@@ -24,22 +24,27 @@ QString TransportRouter::request(const QString &feature, const QString &path, co
     const QString id = proto_ ? proto_->request(path, method, token, device,
         body.isEmpty() ? QString() : QJsonDocument(body).toJson(QJsonDocument::Compact)) : QString();
     if (id.isEmpty()) {
-        Pending p{feature, path, method, token, device, body, callback};
+        Pending p{feature, path, method, token, device, body, callback, {}};
+        p.timer.start();
         pending_.insert(QStringLiteral("http:") + path + QString::number(quintptr(this)), p);
         fallback(QStringLiteral("http:") + path + QString::number(quintptr(this)));
         return QString();
     }
-    pending_.insert(id, Pending{feature, path, method, token, device, body, callback});
+    Pending pending{feature, path, method, token, device, body, callback, {}};
+    pending.timer.start();
+    pending_.insert(id, pending);
     QTimer::singleShot(8000, this, [this, id] { if (pending_.contains(id)) fallback(id); });
     return id;
 }
 void TransportRouter::finish(const QString &id, int status, const QString &error, const QString &json, const QString &transport) {
     auto it = pending_.find(id);
     if (it == pending_.end()) return;
-    auto cb = it->callback;
+    const Pending p = it.value();
+    const int ms = p.timer.isValid() ? int(p.timer.elapsed()) : 0;
     pending_.erase(it);
+    emit featureStatusChanged(p.feature, transport, status, ms);
     Utils::Out::outMsg("[router] finish " + id.toStdString() + " status=" + std::to_string(status) + " via=" + transport.toStdString());
-    if (cb) cb(status, error, json, transport);
+    if (p.callback) p.callback(status, error, json, transport);
 }
 void TransportRouter::fallback(const QString &id) {
     auto it = pending_.find(id);
@@ -53,10 +58,13 @@ void TransportRouter::fallback(const QString &id) {
     if (!p.device.isEmpty()) req.setRawHeader("x-device-id", p.device.toUtf8());
     QNetworkReply *reply = http_->sendCustomRequest(req, p.method.toUtf8(),
         QJsonDocument(p.body).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [reply, cb = p.callback]() {
+    const QString feature = p.feature;
+    const QElapsedTimer timer = p.timer;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, cb = p.callback, feature, timer]() {
         reply->deleteLater();
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QByteArray raw = reply->readAll();
+        emit featureStatusChanged(feature, QStringLiteral("HTTP"), status, timer.isValid() ? int(timer.elapsed()) : 0);
         if (cb) cb(status, reply->errorString(), QString::fromUtf8(raw), QStringLiteral("HTTP"));
     });
 }

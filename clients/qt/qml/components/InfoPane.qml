@@ -21,6 +21,7 @@ Rectangle {
             Layout.fillWidth: true
             Text { text: "信息"; color: "#1e3a5f"; font.pixelSize: 20; font.bold: true }
             Item { Layout.fillWidth: true }
+            ConnectionBadge { feature: "info"; label: "信息" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadInfo() }
         }
 

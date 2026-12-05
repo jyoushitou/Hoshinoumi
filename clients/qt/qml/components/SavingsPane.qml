@@ -14,6 +14,7 @@ Rectangle {
             Layout.fillWidth: true
             Text { text: "存钱"; color: "#1e3a5f"; font.pixelSize: 20; font.bold: true }
             Item { Layout.fillWidth: true }
+            ConnectionBadge { feature: "savings"; label: "存钱" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadSavings() }
         }
 

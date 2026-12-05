@@ -108,6 +108,16 @@ AppController::AppController(QObject *parent)
         scheduleProtoReconnect();
     });
     transport_ = std::make_unique<TransportRouter>(&protoClient_, network_, this);
+    connect(transport_.get(), &TransportRouter::featureStatusChanged, this,
+        [this](const QString &feature, const QString &transport, int status, int latency) {
+            QVariantMap info;
+            info[QStringLiteral("transport")] = transport;
+            info[QStringLiteral("status")] = status;
+            info[QStringLiteral("latency")] = latency;
+            info[QStringLiteral("ok")] = status >= 200 && status < 300;
+            featureTransport_[feature] = info;
+            emit featureTransportChanged();
+        });
     transport_->setHttpBase(httpBase());
     protoReconnectTimer_.setSingleShot(true);
     connect(&protoReconnectTimer_, &QTimer::timeout, this, &AppController::connectProtoTransport);
@@ -815,6 +825,17 @@ void AppController::toggleCompactMode()
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
 int AppController::protoPort() const { return protoPort_; }
+QVariantMap AppController::featureTransports() const
+{
+    QVariantMap out;
+    for (auto it = featureTransport_.cbegin(); it != featureTransport_.cend(); ++it)
+        out.insert(it.key(), it.value());
+    return out;
+}
+QVariantMap AppController::featureTransportInfo(const QString &feature) const
+{
+    return featureTransport_.value(feature);
+}
 void AppController::setProtoPort(int port)
 {
     if (port <= 0 || port > 65535 || port == protoPort_) return;

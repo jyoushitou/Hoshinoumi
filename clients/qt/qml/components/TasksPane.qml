@@ -15,6 +15,7 @@ Rectangle {
             Text { text: "定时任务"; color: "#1e3a5f"; font.pixelSize: 20; font.bold: true }
             Text { text: clientApp.tasks.length + " 条"; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
+            ConnectionBadge { feature: "cron"; label: "定时" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadTasks() }
         }
 
