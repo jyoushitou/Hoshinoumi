@@ -13,6 +13,8 @@ ApplicationWindow {
     property string activeGroup: "chat"
     property bool floatSmoke: false
     property bool statusFloatSmoke: false
+    property bool ghostSmoke: false
+    onGhostSmokeChanged: if (ghostSmoke) dragGhostWindow.showAt(root.x + root.width - 120, root.y + 120)
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
     property string dragGhostKind: ""

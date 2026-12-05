@@ -3,11 +3,12 @@ import QtQuick.Window
 
 Window {
     id: ghost
-    width: 238
-    height: 84
+    width: 310
+    height: 92
     visible: false
     color: "transparent"
-    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+    transientParent: null
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
 
     property string label: "状态卡 · 松手成为独立窗口"
 
@@ -39,7 +40,7 @@ Window {
             }
             Column {
                 spacing: 2
-                Text { text: ghost.label; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
+                Text { width: 250; text: ghost.label; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true; elide: Text.ElideRight }
                 Text { text: "拖动中，松手后创建悬浮窗"; color: "#8a9bb0"; font.pixelSize: 7 }
             }
         }
