@@ -25,6 +25,7 @@ ApplicationWindow {
         else if (key === "info") clientApp.loadInfo()
         else if (key === "persona") clientApp.loadPersonas()
         else if (key === "commands") clientApp.loadCommands()
+        else if (key === "tasks") clientApp.loadTasks()
     }
     function openGroup(key) {
         root.activeGroup = key
@@ -162,6 +163,7 @@ ApplicationWindow {
                             if (root.activePage === "info") return 5
                             if (root.activePage === "persona") return 6
                             if (root.activePage === "commands") return 7
+                            if (root.activePage === "tasks") return 8
                             return 0
                         }
 
@@ -180,6 +182,7 @@ ApplicationWindow {
                         InfoPane {}
                         PersonaPane {}
                         CommandPane {}
+                        TasksPane {}
                     }
                 }
 

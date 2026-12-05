@@ -67,6 +67,9 @@ class AppController final : public QObject
     Q_PROPERTY(bool personaLoading READ personaLoading NOTIFY personaChanged)
     Q_PROPERTY(QString personaError READ personaError NOTIFY personaChanged)
     Q_PROPERTY(QVariantList commandCatalog READ commandCatalog NOTIFY commandChanged)
+    Q_PROPERTY(QVariantList tasks READ tasks NOTIFY tasksChanged)
+    Q_PROPERTY(bool tasksLoading READ tasksLoading NOTIFY tasksChanged)
+    Q_PROPERTY(QString tasksError READ tasksError NOTIFY tasksChanged)
     Q_PROPERTY(QString commandResult READ commandResult NOTIFY commandChanged)
     Q_PROPERTY(bool commandLoading READ commandLoading NOTIFY commandChanged)
     Q_PROPERTY(QString commandError READ commandError NOTIFY commandChanged)
@@ -163,6 +166,14 @@ public:
     Q_INVOKABLE void hideDragPreview();
     Q_INVOKABLE void roundFloatingWindow(QObject *window, int radius);
     Q_INVOKABLE void loadCommands();
+    Q_INVOKABLE void loadTasks();
+    Q_INVOKABLE void createTask(const QString &type, const QString &content, const QString &atTime, const QString &weekdays = QString());
+    Q_INVOKABLE void toggleTask(int id, bool enabled);
+    Q_INVOKABLE void runTask(int id);
+    Q_INVOKABLE void deleteTask(int id);
+    QVariantList tasks() const;
+    bool tasksLoading() const;
+    QString tasksError() const;
     Q_INVOKABLE void runCommand(const QString &command, const QString &argsText = QString());
     QVariantList commandCatalog() const;
     QString commandResult() const;
@@ -265,6 +276,7 @@ signals:
     void infoChanged();
     void personaChanged();
     void commandChanged();
+    void tasksChanged();
     void dragPreviewFinished(const QString &kind, int x, int y);
     void backendDnsChanged();
     void capabilitiesChanged();
@@ -365,6 +377,9 @@ private:
     bool personaLoading_ = false;
     QString personaError_;
     QVariantList commandCatalog_;
+    QVariantList tasks_;
+    bool tasksLoading_ = false;
+    QString tasksError_;
     QString commandResult_;
     bool commandLoading_ = false;
     QString commandError_;

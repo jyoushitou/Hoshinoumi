@@ -94,6 +94,13 @@ int main(int argc, char *argv[])
         QTimer::singleShot(900, &app, [window]() { if (window) window->setProperty("statusFloatSmoke", true); });
     if (args.contains(QStringLiteral("--float-smoke")))
         QTimer::singleShot(900, &app, [window]() { if (window) window->setProperty("floatSmoke", true); });
+    if (args.contains(QStringLiteral("--tasks-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) window->setProperty("activePage", "tasks");
+            controller.loadTasks();
+        });
+    }
     if (args.contains(QStringLiteral("--commands-smoke")))
     {
         QTimer::singleShot(700, &app, [window, &controller]() {

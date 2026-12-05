@@ -618,6 +618,86 @@ void AppController::runCommand(const QString &command, const QString &argsText)
             emit commandChanged();
         });
 }
+QVariantList AppController::tasks() const { return tasks_; }
+bool AppController::tasksLoading() const { return tasksLoading_; }
+QString AppController::tasksError() const { return tasksError_; }
+void AppController::loadTasks()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    tasksLoading_ = true;
+    tasksError_.clear();
+    emit tasksChanged();
+    transport_->request(QStringLiteral("cron"), QStringLiteral("/api/cron"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            tasksLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                tasks_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+            }
+            else tasksError_ = QStringLiteral("定时任务加载失败（%1）").arg(status);
+            emit tasksChanged();
+        });
+}
+void AppController::createTask(const QString &type, const QString &content, const QString &atTime, const QString &weekdays)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    QJsonObject body;
+    body[QStringLiteral("schedule_type")] = type;
+    body[QStringLiteral("content")] = content.trimmed();
+    body[QStringLiteral("at_time")] = atTime.trimmed();
+    if (!weekdays.trimmed().isEmpty()) body[QStringLiteral("weekdays")] = weekdays.trimmed();
+    tasksLoading_ = true;
+    tasksError_.clear();
+    emit tasksChanged();
+    transport_->request(QStringLiteral("cron"), QStringLiteral("/api/cron"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            tasksLoading_ = false;
+            if (status >= 200 && status < 300) loadTasks();
+            else
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                tasksError_ = root.value(QStringLiteral("error")).toString(QStringLiteral("创建失败"));
+                emit tasksChanged();
+            }
+        });
+}
+void AppController::toggleTask(int id, bool enabled)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    QJsonObject body;
+    body[QStringLiteral("enabled")] = enabled;
+    transport_->request(QStringLiteral("cron"), QStringLiteral("/api/cron/%1").arg(id), QStringLiteral("PATCH"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &, const QString &) {
+            if (status >= 200 && status < 300) loadTasks();
+        });
+}
+void AppController::runTask(int id)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    transport_->request(QStringLiteral("cron"), QStringLiteral("/api/cron/%1/run").arg(id), QStringLiteral("POST"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status < 200 || status >= 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                tasksError_ = root.value(QStringLiteral("message")).toString(QStringLiteral("运行失败"));
+                emit tasksChanged();
+            }
+        });
+}
+void AppController::deleteTask(int id)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    transport_->request(QStringLiteral("cron"), QStringLiteral("/api/cron/%1").arg(id), QStringLiteral("DELETE"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &, const QString &) {
+            if (status >= 200 && status < 300) loadTasks();
+        });
+}
 QString AppController::backendBase() const { return backendBase_; }
 bool AppController::alwaysOnTop() const { return alwaysOnTop_; }
 bool AppController::compactMode() const { return compactMode_; }
