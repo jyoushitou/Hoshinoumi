@@ -50,6 +50,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString relationError READ relationError NOTIFY relationChanged)
     Q_PROPERTY(QVariantMap savingsOverview READ savingsOverview NOTIFY savingsChanged)
     Q_PROPERTY(QVariantList savingsGoals READ savingsGoals NOTIFY savingsChanged)
+    Q_PROPERTY(QVariantList savingsMonthly READ savingsMonthly NOTIFY savingsChanged)
     Q_PROPERTY(bool savingsLoading READ savingsLoading NOTIFY savingsChanged)
     Q_PROPERTY(QString savingsError READ savingsError NOTIFY savingsChanged)
     Q_PROPERTY(QVariantList savingsAccounts READ savingsAccounts NOTIFY savingsChanged)
@@ -144,6 +145,7 @@ public:
     Q_INVOKABLE void loadSavings();
     QVariantMap savingsOverview() const;
     QVariantList savingsGoals() const;
+    QVariantList savingsMonthly() const;
     bool savingsLoading() const;
     QString savingsError() const;
     QVariantList savingsAccounts() const;
@@ -372,6 +374,7 @@ private:
     QString relationError_;
     QVariantMap savingsOverview_;
     QVariantList savingsGoals_;
+    QVariantList savingsMonthly_;
     bool savingsLoading_ = false;
     QString savingsError_;
     QVariantList savingsAccounts_;

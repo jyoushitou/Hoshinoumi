@@ -273,6 +273,7 @@ void AppController::loadRelation()
 }
 QVariantMap AppController::savingsOverview() const { return savingsOverview_; }
 QVariantList AppController::savingsGoals() const { return savingsGoals_; }
+QVariantList AppController::savingsMonthly() const { return savingsMonthly_; }
 bool AppController::savingsLoading() const { return savingsLoading_; }
 QString AppController::savingsError() const { return savingsError_; }
 QVariantList AppController::savingsAccounts() const { return savingsAccounts_; }
@@ -303,6 +304,14 @@ void AppController::loadSavings()
                 const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
                 savingsGoals_ = root.value(QStringLiteral("data")).toArray().toVariantList();
             }
+            emit savingsChanged();
+        });
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/monthly"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status < 200 || status >= 300) return;
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            savingsMonthly_ = root.value(QStringLiteral("data")).toArray().toVariantList();
             emit savingsChanged();
         });
     transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings"), QStringLiteral("GET"),

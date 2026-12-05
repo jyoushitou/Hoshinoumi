@@ -68,10 +68,10 @@ Rectangle {
             spacing: 10
             Repeater {
                 model: [
-                    { label: "可用", value: clientApp.savingsOverview.available_cents || 0, dot: "#2563eb" },
-                    { label: "定期", value: clientApp.savingsOverview.fixed_cents || 0, dot: "#7c3aed" },
-                    { label: "基金", value: clientApp.savingsOverview.funds_cents || 0, dot: "#0891b2" },
-                    { label: "冻结", value: clientApp.savingsOverview.frozen_cents || 0, dot: "#d97706" }
+                    { label: "可用余额", value: clientApp.savingsOverview.available_cents || 0, dot: "#2563eb" },
+                    { label: "冻结 / 预留", value: clientApp.savingsOverview.frozen_cents || 0, dot: "#d97706" },
+                    { label: "定期存款", value: clientApp.savingsOverview.fixed_cents || 0, dot: "#7c3aed" },
+                    { label: "总资产", value: clientApp.savingsOverview.total_cents || 0, dot: "#0891b2" }
                 ]
                 Rectangle {
                     Layout.fillWidth: true
@@ -84,6 +84,117 @@ Rectangle {
                             spacing: 2
                             Text { text: modelData.label; color: "#9aabc0"; font.pixelSize: 8 }
                             Text { text: money(modelData.value); color: "#1e3a5f"; font.pixelSize: 13; font.bold: true }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 214
+            radius: 10
+            color: "#ffffff"; border.color: "#e3ebf7"
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 14; spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "每月流水"; color: "#314a65"; font.pixelSize: 10; font.bold: true }
+                    Text { text: "近 6 月"; color: "#a2b2c6"; font.pixelSize: 7 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: "收入 / 支出 / 结余"; color: "#a2b2c6"; font.pixelSize: 7 }
+                }
+                Canvas {
+                    id: flowCanvas
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    property var rows: clientApp.savingsMonthly
+                    onRowsChanged: requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        var pad = 18
+                        var plotW = width - pad * 2
+                        var plotH = height - 30
+                        if (!rows || rows.length === 0) {
+                            ctx.fillStyle = "#a2b2c6"
+                            ctx.font = "10px sans-serif"
+                            ctx.fillText("暂无流水数据", pad, height / 2)
+                            return
+                        }
+                        var maxV = 1
+                        for (var i = 0; i < rows.length; ++i)
+                            maxV = Math.max(maxV, Number(rows[i].income_cents || 0), Number(rows[i].expense_cents || 0))
+                        var gap = plotW / rows.length
+                        var barW = Math.max(4, gap * 0.18)
+                        ctx.strokeStyle = "#eef3fb"; ctx.lineWidth = 1
+                        for (var g = 0; g <= 3; ++g) {
+                            var gy = pad + plotH * g / 3
+                            ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(width - pad, gy); ctx.stroke()
+                        }
+                        var points = []
+                        for (var j = 0; j < rows.length; ++j) {
+                            var cx = pad + gap * j + gap / 2
+                            var ih = plotH * Number(rows[j].income_cents || 0) / maxV
+                            var eh = plotH * Number(rows[j].expense_cents || 0) / maxV
+                            ctx.fillStyle = "#3b82f6"
+                            ctx.fillRect(cx - barW - 2, pad + plotH - ih, barW, ih)
+                            ctx.fillStyle = "#fca5a5"
+                            ctx.fillRect(cx + 2, pad + plotH - eh, barW, eh)
+                            var net = Number(rows[j].income_cents || 0) - Number(rows[j].expense_cents || 0)
+                            points.push({ x: cx, y: pad + plotH - (net > 0 ? Math.min(plotH, plotH * net / maxV) : 0) })
+                            ctx.fillStyle = "#a2b2c6"
+                            ctx.font = "8px sans-serif"
+                            ctx.fillText(String(rows[j].month || "").slice(5), cx - 6, height - 4)
+                        }
+                        ctx.strokeStyle = "#1f9d6b"; ctx.lineWidth = 1.5
+                        ctx.beginPath()
+                        for (var k = 0; k < points.length; ++k) {
+                            if (k === 0) ctx.moveTo(points[k].x, points[k].y)
+                            else ctx.lineTo(points[k].x, points[k].y)
+                        }
+                        ctx.stroke()
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 128
+            radius: 10
+            color: "#ffffff"; border.color: "#e3ebf7"
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 14; spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "存钱目标"; color: "#314a65"; font.pixelSize: 10; font.bold: true }
+                    Text { text: clientApp.savingsGoals.length + " 个"; color: "#a2b2c6"; font.pixelSize: 7 }
+                    Item { Layout.fillWidth: true }
+                }
+                Text {
+                    visible: clientApp.savingsGoals.length === 0
+                    text: "暂无存钱目标"
+                    color: "#a2b2c6"; font.pixelSize: 9
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: clientApp.savingsGoals
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 66; radius: 8
+                            color: "#f8fbff"; border.color: "#dbe8ff"
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 9; spacing: 3
+                                Text { text: modelData.name || "目标"; color: "#314a65"; font.pixelSize: 9; font.bold: true }
+                                Text { text: "¥ " + Number((modelData.saved_cents || 0) / 100).toFixed(2) + " / ¥ " + Number((modelData.target_cents || 0) / 100).toFixed(2); color: "#2563eb"; font.pixelSize: 9 }
+                                Rectangle {
+                                    Layout.fillWidth: true; height: 4; radius: 2; color: "#e8effa"
+                                    Rectangle { width: parent.width * Math.min(1, Number(modelData.saved_cents || 0) / Math.max(1, Number(modelData.target_cents || 1))); height: parent.height; radius: 2; color: "#2563eb" }
+                                }
+                            }
                         }
                     }
                 }
