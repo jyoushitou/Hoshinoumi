@@ -143,6 +143,7 @@ public:
     Q_INVOKABLE void deleteMemory(int id);
     Q_INVOKABLE void loadRelation();
     Q_INVOKABLE void loadSavings();
+    Q_INVOKABLE void addSavingsEntry(const QString &kind, const QString &account, const QString &amount, const QString &category, const QString &note);
     QVariantMap savingsOverview() const;
     QVariantList savingsGoals() const;
     QVariantList savingsMonthly() const;

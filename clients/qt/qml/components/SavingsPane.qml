@@ -7,6 +7,76 @@ Rectangle {
 
     function money(cents) { return "¥ " + Number((cents || 0) / 100).toFixed(2) }
 
+    Popup {
+        id: addDialog
+        modal: true
+        width: 420
+        height: 360
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
+        padding: 0
+        background: Rectangle { radius: 10; color: "#f8fbff"; border.color: "#c7dcff" }
+        contentItem: ColumnLayout {
+            anchors.fill: parent; anchors.margins: 16; spacing: 7
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "记一笔"; color: "#1e3a5f"; font.pixelSize: 14; font.bold: true }
+                Item { Layout.fillWidth: true }
+                PersonaActionButton { text: "关闭"; onClicked: addDialog.close() }
+            }
+            Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
+            Text { text: "类型"; color: "#8a9bb0"; font.pixelSize: 8 }
+            ComboBox {
+                id: addKind
+                Layout.fillWidth: true
+                model: ["expense", "income", "saving"]
+                font.pixelSize: 8
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: "#dbe8ff" }
+            }
+            Text { text: "账户"; color: "#8a9bb0"; font.pixelSize: 8 }
+            TextField {
+                id: addAccount
+                Layout.fillWidth: true
+                placeholderText: "银行卡 / 微信 / 支付宝 / 现金"
+                font.pixelSize: 9
+                color: "#314a65"
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: addAccount.activeFocus ? "#93b7fa" : "#dbe8ff" }
+            }
+            Text { text: "金额（元）"; color: "#8a9bb0"; font.pixelSize: 8 }
+            TextField {
+                id: addAmount
+                Layout.fillWidth: true
+                placeholderText: "例如 25.50"
+                font.pixelSize: 9
+                color: "#314a65"
+                validator: DoubleValidator { bottom: 0.01; decimals: 2 }
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: addAmount.activeFocus ? "#93b7fa" : "#dbe8ff" }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                TextField { id: addCategory; Layout.fillWidth: true; placeholderText: "分类（可选）"; font.pixelSize: 8; background: Rectangle { radius: 6; color: "#ffffff"; border.color: "#dbe8ff" } }
+                TextField { id: addNote; Layout.fillWidth: true; placeholderText: "备注（可选）"; font.pixelSize: 8; background: Rectangle { radius: 6; color: "#ffffff"; border.color: "#dbe8ff" } }
+            }
+            Item { Layout.fillHeight: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: "保存"
+                    Layout.preferredWidth: 70; Layout.preferredHeight: 28
+                    enabled: addAccount.text.trim().length > 0 && addAmount.text.trim().length > 0
+                    background: Rectangle { radius: 6; color: parent.enabled ? "#2563eb" : "#a9c6f5" }
+                    contentItem: Text { text: "保存"; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    onClicked: {
+                        clientApp.addSavingsEntry(addKind.currentText, addAccount.text, addAmount.text, addCategory.text, addNote.text)
+                        addAccount.text = ""; addAmount.text = ""; addCategory.text = ""; addNote.text = ""
+                        addDialog.close()
+                    }
+                }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 18
@@ -20,6 +90,7 @@ Rectangle {
                 Text { text: "资产总览 / 账户 / 定期 / 基金"; color: "#8a9bb0"; font.pixelSize: 8 }
             }
             Item { Layout.fillWidth: true }
+            PersonaActionButton { text: "记一笔"; onClicked: addDialog.open() }
             ConnectionBadge { feature: "savings"; label: "存钱" }
             Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadSavings() }
         }

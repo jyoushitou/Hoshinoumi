@@ -280,6 +280,28 @@ QVariantList AppController::savingsAccounts() const { return savingsAccounts_; }
 QVariantList AppController::savingsFixed() const { return savingsFixed_; }
 QVariantList AppController::savingsFunds() const { return savingsFunds_; }
 QVariantList AppController::savingsFrozen() const { return savingsFrozen_; }
+void AppController::addSavingsEntry(const QString &kind, const QString &account, const QString &amount, const QString &category, const QString &note)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    QJsonObject body;
+    body[QStringLiteral("kind")] = kind;
+    body[QStringLiteral("account")] = account.trimmed();
+    body[QStringLiteral("amount")] = amount.trimmed();
+    body[QStringLiteral("category")] = category.trimmed();
+    body[QStringLiteral("note")] = note.trimmed();
+    transport_->request(QStringLiteral("savings"), QStringLiteral("/api/savings/entries"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300) loadSavings();
+            else
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                savingsError_ = root.value(QStringLiteral("message")).toString(QStringLiteral("记账失败"));
+                emit savingsChanged();
+            }
+        });
+}
+
 void AppController::loadSavings()
 {
     if (!transport_ || accessToken_.isEmpty()) return;
