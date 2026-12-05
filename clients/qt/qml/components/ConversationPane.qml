@@ -6,7 +6,7 @@ Rectangle {
     id: pane
     property string activeKey: "chat"
     property string activeGroup: "chat"
-    property int subnavHeight: 240
+    property int subnavHeight: 86
     signal pageRequested(string key)
     signal settingsRequested()
     property var groupPages: {
@@ -57,7 +57,7 @@ Rectangle {
             id: subnavList
             Layout.fillWidth: true
             Layout.preferredHeight: pane.subnavHeight
-            Layout.minimumHeight: Math.min(pane.subnavHeight, 120)
+            Layout.minimumHeight: Math.min(pane.subnavHeight, 80)
             clip: true
             spacing: 1
             model: pane.groupPages
@@ -117,7 +117,7 @@ Rectangle {
                 onPositionChanged: function(mouse) {
                     if (!pressed) return
                     var nowY = mapToItem(null, mouse.x, mouse.y).y
-                    pane.subnavHeight = Math.max(100, Math.min(380, startHeight + (nowY - startSceneY)))
+                    pane.subnavHeight = Math.max(80, Math.min(380, startHeight + (nowY - startSceneY)))
                 }
             }
         }
