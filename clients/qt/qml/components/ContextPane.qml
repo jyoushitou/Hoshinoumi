@@ -30,6 +30,7 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
+                cursorShape: detaching ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 property point startPoint
                 property point lastPoint
                 property bool detaching: false

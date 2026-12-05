@@ -155,6 +155,7 @@ public:
     QString activePersona() const;
     bool personaLoading() const;
     QString personaError() const;
+    Q_INVOKABLE QPoint cursorPos() const;
     Q_INVOKABLE void loadCommands();
     Q_INVOKABLE void runCommand(const QString &command, const QString &argsText = QString());
     QVariantList commandCatalog() const;

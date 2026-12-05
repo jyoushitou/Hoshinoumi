@@ -13,20 +13,12 @@ ApplicationWindow {
     property string activeGroup: "chat"
     property bool floatSmoke: false
     property bool statusFloatSmoke: false
-    property bool ghostSmoke: false
-    onGhostSmokeChanged: if (ghostSmoke) dragGhostWindow.showAt(root.x + root.width - 120, root.y + 120)
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
     property string dragGhostKind: ""
-    function dragGhostShow(kind, sx, sy) {
-        dragGhostKind = kind
-        dragGhostWindow.label = kind === "chat" ? "聊天 · 松手成为独立窗口" : "状态卡 · 松手成为独立窗口"
-        dragGhostWindow.showAt(root.x + sx + 12, root.y + sy + 12)
-    }
-    function dragGhostMove(sx, sy) {
-        dragGhostWindow.follow(root.x + sx + 12, root.y + sy + 12)
-    }
-    function dragGhostHide() { dragGhostWindow.hideGhost(); dragGhostKind = "" }
+    function dragGhostShow(kind, sx, sy) { dragGhostKind = kind }
+    function dragGhostMove(sx, sy) { }
+    function dragGhostHide() { dragGhostKind = "" }
     function openPage(key) {
         root.activePage = key
         if (key === "chat") return
@@ -183,7 +175,7 @@ ApplicationWindow {
                             onDetachMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
                             onDetachFinished: function(sceneX, sceneY) {
                                 root.dragGhostHide()
-                                floatingChat.openAt(root.x + sceneX, root.y + sceneY)
+                                floatingChat.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
                             }
                         }
                         MemoryPane {}
@@ -202,7 +194,7 @@ ApplicationWindow {
                     onStatusDragMoved: function(sceneX, sceneY) { root.dragGhostMove(sceneX, sceneY) }
                     onStatusDragFinished: function(sceneX, sceneY) {
                         root.dragGhostHide()
-                        floatingStatus.openAt(root.x + sceneX, root.y + sceneY)
+                        floatingStatus.openAt(clientApp.cursorPos().x, clientApp.cursorPos().y)
                     }
                     visible: !clientApp.compactMode && root.rightPaneOpen && !root.dualPane
                     SplitView.minimumWidth: clientApp.compactMode ? 0 : 220
@@ -216,30 +208,6 @@ ApplicationWindow {
     }
 
     }
-
-    Rectangle {
-        id: dragGhost
-        visible: false
-        z: 500
-        width: 238
-        height: 84
-        radius: 10
-        color: "#f8fbff"
-        border.color: "#93b7fa"
-        opacity: 0.92
-        RowLayout {
-            anchors.fill: parent; anchors.margins: 10; spacing: 8
-            Rectangle { width: 32; height: 32; radius: 9; color: "#dbeafe"
-                Text { anchors.centerIn: parent; text: "友"; color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
-            }
-            ColumnLayout { spacing: 2
-                Text { text: root.dragGhostKind === "chat" ? "聊天 · 松手成为独立窗口" : "状态卡 · 松手成为独立窗口"; color: "#1e3a5f"; font.pixelSize: 9; font.bold: true }
-                Text { text: "拖动中，松手后创建悬浮窗"; color: "#8a9bb0"; font.pixelSize: 7 }
-            }
-        }
-    }
-
-    DragGhostWindow { id: dragGhostWindow }
 
     FloatingChatWindow {
         id: floatingChat

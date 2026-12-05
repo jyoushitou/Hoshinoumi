@@ -62,7 +62,7 @@ Rectangle {
                     Text { anchors.centerIn: parent; text: "拖出"; color: "#607795"; font.pixelSize: 7 }
                     MouseArea {
                         anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: pane.detaching ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         property point startPoint
                         property point lastPoint
                         onPressed: function(mouse) { startPoint = mapToItem(null, mouse.x, mouse.y); lastPoint = startPoint; pane.detaching = false }

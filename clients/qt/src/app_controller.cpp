@@ -448,6 +448,8 @@ void AppController::activatePersona(const QString &name)
             else { personaError_ = QStringLiteral("切换人设失败（%1）").arg(status); emit personaChanged(); }
         });
 }
+QPoint AppController::cursorPos() const { return QCursor::pos(); }
+
 QVariantList AppController::commandCatalog() const { return commandCatalog_; }
 QString AppController::commandResult() const { return commandResult_; }
 bool AppController::commandLoading() const { return commandLoading_; }
