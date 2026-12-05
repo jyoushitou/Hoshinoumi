@@ -18,14 +18,13 @@ ApplicationWindow {
     property string dragGhostKind: ""
     function dragGhostShow(kind, sx, sy) {
         dragGhostKind = kind
-        dragGhost.visible = true
-        dragGhostMove(sx, sy)
+        dragGhostWindow.label = kind === "chat" ? "聊天 · 松手成为独立窗口" : "状态卡 · 松手成为独立窗口"
+        dragGhostWindow.showAt(root.x + sx + 12, root.y + sy + 12)
     }
     function dragGhostMove(sx, sy) {
-        dragGhost.x = Math.max(0, Math.min(root.width - dragGhost.width, sx + 12))
-        dragGhost.y = Math.max(0, Math.min(root.height - dragGhost.height, sy + 12))
+        dragGhostWindow.follow(root.x + sx + 12, root.y + sy + 12)
     }
-    function dragGhostHide() { dragGhost.visible = false; dragGhostKind = "" }
+    function dragGhostHide() { dragGhostWindow.hideGhost(); dragGhostKind = "" }
     function openPage(key) {
         root.activePage = key
         if (key === "chat") return
@@ -237,6 +236,8 @@ ApplicationWindow {
             }
         }
     }
+
+    DragGhostWindow { id: dragGhostWindow }
 
     FloatingChatWindow {
         id: floatingChat
