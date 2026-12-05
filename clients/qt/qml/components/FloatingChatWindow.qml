@@ -10,7 +10,7 @@ Window {
     minimumWidth: 300
     minimumHeight: 360
     visible: false
-    color: "transparent"
+    color: "#00000000"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
 
     function follow(sceneX, sceneY) {
@@ -43,7 +43,7 @@ Window {
         anchors.fill: parent
         radius: 12
         color: "#ffffff"
-        border.color: "#c7dcff"
+        border.width: 0
         clip: true
         antialiasing: true
         smooth: true
@@ -58,7 +58,7 @@ Window {
             Rectangle {
                 Layout.fillWidth: true
                 height: 44
-                color: "transparent"
+                color: "#00000000"
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 8
@@ -122,7 +122,7 @@ Window {
             Rectangle {
                 Layout.fillWidth: true
                 height: 54
-                color: "transparent"
+                color: "#00000000"
                 Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: "#e3ebf7" }
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 8; spacing: 7

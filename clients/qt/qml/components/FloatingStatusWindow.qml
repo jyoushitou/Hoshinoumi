@@ -9,8 +9,8 @@ Window {
     minimumWidth: 240
     minimumHeight: 420
     visible: false
-    color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+    color: "#00000000"
+    flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.NoDropShadowWindowHint
 
     function follow(sceneX, sceneY) {
         x = Math.max(0, sceneX)
@@ -43,7 +43,7 @@ Window {
         anchors.fill: parent
         radius: 12
         color: "#f8fbff"
-        border.color: "#c7dcff"
+        border.width: 0
         clip: true
         antialiasing: true
         smooth: true
