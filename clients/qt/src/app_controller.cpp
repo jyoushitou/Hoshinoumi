@@ -812,6 +812,13 @@ void AppController::toggleCompactMode()
 }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+QString AppController::transportEndpoint() const
+{
+    QUrl url(backendBase_);
+    if (transportMode_ == QStringLiteral("Proto"))
+        url.setPort(27008);
+    return url.toString();
+}
 namespace {
 QString autoStartFile()
 {
