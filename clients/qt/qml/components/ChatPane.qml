@@ -14,6 +14,17 @@ Rectangle {
     property bool detaching: false
     color: "#ffffff"
 
+    function cleanMessage(value) {
+        var t = String(value || "")
+        var markers = ["关键词搜索图片用", "事件摘要", "关键词提炼", "标签：", "标签:"]
+        var cut = t.length
+        for (var i = 0; i < markers.length; ++i) {
+            var at = t.indexOf(markers[i])
+            if (at >= 0 && at < cut) cut = at
+        }
+        return t.slice(0, cut).trim()
+    }
+
     function sendCurrent() {
         if (clientApp.sending) return
         const text = composer.text.trim()
@@ -272,7 +283,7 @@ Rectangle {
                                     id: textItem
                                     anchors.centerIn: parent
                                     width: Math.min(410, implicitWidth)
-                                    text: modelData.recalled ? (modelData.recall_notice || "[消息已撤回]") : modelData.content
+                                    text: modelData.recalled ? (modelData.recall_notice || "[消息已撤回]") : pane.cleanMessage(modelData.content)
                                     color: modelData.recalled ? "#9aabc0" : (modelData.role === "user" ? "#ffffff" : "#314a65")
                                     font.pixelSize: 10
                                     font.italic: modelData.recalled

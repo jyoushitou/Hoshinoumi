@@ -13,6 +13,16 @@ Window {
     color: "#00000000"
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
 
+    function cleanMessage(value) {
+        var t = String(value || "")
+        var markers = ["关键词搜索图片用", "事件摘要", "关键词提炼", "标签：", "标签:"]
+        var cut = t.length
+        for (var i = 0; i < markers.length; ++i) {
+            var at = t.indexOf(markers[i])
+            if (at >= 0 && at < cut) cut = at
+        }
+        return t.slice(0, cut).trim()
+    }
     function follow(sceneX, sceneY) {
         x = Math.max(0, sceneX)
         y = Math.max(0, sceneY)
@@ -110,7 +120,7 @@ Window {
                             id: textItem
                             anchors.centerIn: parent
                             width: Math.min(260, implicitWidth)
-                            text: modelData.content || ""
+                            text: win.cleanMessage(modelData.content)
                             color: modelData.role === "user" ? "#ffffff" : "#314a65"
                             font.pixelSize: 9
                             wrapMode: Text.Wrap
