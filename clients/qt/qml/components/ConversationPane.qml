@@ -19,6 +19,10 @@ Rectangle {
         }
         return map[activeGroup] || map.chat
     }
+    function previewText(value) {
+        var t = String(value || "").replace(/\s+/g, " ").trim()
+        return t.length > 10 ? t.slice(0, 10) + "…" : t
+    }
     property string groupTitle: activeGroup === "chat" ? "对话" : (activeGroup === "work" ? "工作" : (activeGroup === "data" ? "数据" : (activeGroup === "life" ? "生活" : "系统")))
     color: "#f8fbff"
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: "#e3ebf7" }
@@ -144,8 +148,8 @@ Rectangle {
                             Text { anchors.centerIn: parent; text: String(modelData.name || "?").slice(0, 1); color: "#1d4ed8"; font.pixelSize: 11; font.bold: true }
                         }
                         ColumnLayout { spacing: 1; Layout.fillWidth: true
-                            Text { text: String(modelData.name || modelData.target_id); color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { text: String(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊")); color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { text: String(modelData.name || modelData.target_id); color: "#1e3a5f"; font.pixelSize: 10; font.bold: true; elide: Text.ElideRight; maximumLineCount: 1; Layout.fillWidth: true }
+                            Text { text: pane.previewText(modelData.last_message || (modelData.type === "group" ? "群聊" : "私聊")); color: "#8a9bb0"; font.pixelSize: 8; elide: Text.ElideRight; maximumLineCount: 1; wrapMode: Text.NoWrap; Layout.fillWidth: true }
                         }
                         ColumnLayout { spacing: 2
                             Text { text: String(modelData.updated_at || "").slice(11, 16); color: "#9aabc0"; font.pixelSize: 7 }
