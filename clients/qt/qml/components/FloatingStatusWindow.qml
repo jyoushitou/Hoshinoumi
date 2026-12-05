@@ -53,6 +53,7 @@ Window {
             anchors.fill: parent
             anchors.margins: 0
             agentMode: false
+            transparentBackground: true
             onPageRequested: function(key) {
                 if (key === "memory") clientApp.loadMemories()
                 else if (key === "relation") clientApp.loadRelation()

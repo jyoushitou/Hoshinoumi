@@ -4,11 +4,12 @@ import QtQuick.Layouts
 Rectangle {
     id: pane
     property bool agentMode: true
+    property bool transparentBackground: false
     signal pageRequested(string key)
     signal statusDetachRequested(real sceneX, real sceneY)
     signal statusDragMoved(real sceneX, real sceneY)
     signal statusDragFinished(real sceneX, real sceneY)
-    color: "#f8fbff"
+    color: transparentBackground ? "transparent" : "#f8fbff"
     Rectangle { anchors.left: parent.left; width: 1; height: parent.height; color: "#e3ebf7" }
 
     ColumnLayout {

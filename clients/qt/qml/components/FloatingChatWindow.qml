@@ -56,7 +56,7 @@ Window {
             Rectangle {
                 Layout.fillWidth: true
                 height: 44
-                color: "#f8fbff"
+                color: "transparent"
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#e3ebf7" }
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 8
@@ -120,7 +120,7 @@ Window {
             Rectangle {
                 Layout.fillWidth: true
                 height: 54
-                color: "#ffffff"
+                color: "transparent"
                 Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: "#e3ebf7" }
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 8; spacing: 7
