@@ -7,6 +7,8 @@ Rectangle {
     id: page
     color: "#f2f7fd"
     property string exportName: ""
+    property bool newSmoke: false
+    onNewSmokeChanged: if (newSmoke) newDialog.open()
 
     FileDialog {
         id: importDialog
@@ -29,13 +31,13 @@ Rectangle {
         id: newDialog
         modal: true
         width: 560
-        height: 560
+        height: 620
         x: (parent.width - width) / 2
         y: (parent.height - height) / 2
         padding: 0
         closePolicy: Popup.CloseOnEscape
 
-        background: Rectangle { radius: 10; color: "#ffffff"; border.color: "#dbe8ff" }
+        background: Rectangle { radius: 10; color: "#f8fbff"; border.color: "#c7dcff" }
         contentItem: ColumnLayout {
             anchors.fill: parent; anchors.margins: 16; spacing: 8
             RowLayout {
@@ -46,18 +48,40 @@ Rectangle {
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
             Text { text: "标识 name（英文/数字/下划线）"; color: "#8a9bb0"; font.pixelSize: 8 }
-            TextField { id: newName; Layout.fillWidth: true; placeholderText: "例如 nao"; font.pixelSize: 9 }
+            TextField {
+                id: newName
+                Layout.fillWidth: true
+                placeholderText: "例如 nao"
+                font.pixelSize: 9
+                color: "#314a65"
+                leftPadding: 9; rightPadding: 9
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: newName.activeFocus ? "#93b7fa" : "#dbe8ff" }
+            }
             Text { text: "显示名"; color: "#8a9bb0"; font.pixelSize: 8 }
-            TextField { id: newDisplay; Layout.fillWidth: true; placeholderText: "例如 友利奈绪"; font.pixelSize: 9 }
+            TextField {
+                id: newDisplay
+                Layout.fillWidth: true
+                placeholderText: "例如 友利奈绪"
+                font.pixelSize: 9
+                color: "#314a65"
+                leftPadding: 9; rightPadding: 9
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: newDisplay.activeFocus ? "#93b7fa" : "#dbe8ff" }
+            }
             Text { text: "Prompt"; color: "#8a9bb0"; font.pixelSize: 8 }
             ScrollView {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 150
+                Layout.preferredHeight: 180
+                Layout.minimumHeight: 180
+                Layout.maximumHeight: 180
+                clip: true
+                background: Rectangle { radius: 6; color: "#ffffff"; border.color: newPrompt.activeFocus ? "#93b7fa" : "#dbe8ff" }
                 TextArea {
                     id: newPrompt
                     placeholderText: "人设 Prompt 正文…"
                     wrapMode: TextArea.Wrap
                     font.pixelSize: 9
+                    color: "#314a65"
+                    background: Rectangle { color: "transparent" }
                 }
             }
             Text { text: "补充 / 生活（可选）"; color: "#8a9bb0"; font.pixelSize: 8 }
@@ -65,13 +89,21 @@ Rectangle {
                 Layout.fillWidth: true
                 ScrollView {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 64
-                    TextArea { id: newSupplement; placeholderText: "补充"; wrapMode: TextArea.Wrap; font.pixelSize: 8 }
+                    Layout.preferredHeight: 72
+                    Layout.minimumHeight: 72
+                    Layout.maximumHeight: 72
+                    clip: true
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: newSupplement.activeFocus ? "#93b7fa" : "#dbe8ff" }
+                    TextArea { id: newSupplement; placeholderText: "补充"; wrapMode: TextArea.Wrap; font.pixelSize: 8; color: "#314a65"; background: Rectangle { color: "transparent" } }
                 }
                 ScrollView {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 64
-                    TextArea { id: newLife; placeholderText: "生活"; wrapMode: TextArea.Wrap; font.pixelSize: 8 }
+                    Layout.preferredHeight: 72
+                    Layout.minimumHeight: 72
+                    Layout.maximumHeight: 72
+                    clip: true
+                    background: Rectangle { radius: 6; color: "#ffffff"; border.color: newLife.activeFocus ? "#93b7fa" : "#dbe8ff" }
+                    TextArea { id: newLife; placeholderText: "生活"; wrapMode: TextArea.Wrap; font.pixelSize: 8; color: "#314a65"; background: Rectangle { color: "transparent" } }
                 }
             }
             Item { Layout.fillHeight: true }
@@ -82,7 +114,10 @@ Rectangle {
                 Button {
                     text: "创建"
                     font.pixelSize: 8
+                    Layout.preferredWidth: 72; Layout.preferredHeight: 28
                     enabled: newName.text.trim().length > 0 && newPrompt.text.trim().length > 0
+                    background: Rectangle { radius: 6; color: parent.enabled ? (parent.down ? "#1d4ed8" : "#2563eb") : "#a9c6f5" }
+                    contentItem: Text { text: "创建"; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     onClicked: {
                         clientApp.createPersona(newName.text, newDisplay.text, newPrompt.text, newSupplement.text, newLife.text)
                         newDialog.close()

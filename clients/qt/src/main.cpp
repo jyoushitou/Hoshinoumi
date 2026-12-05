@@ -108,6 +108,13 @@ int main(int argc, char *argv[])
             controller.loadCommands();
         });
     }
+    if (args.contains(QStringLiteral("--persona-new-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) { window->setProperty("activePage", "persona"); window->setProperty("personaNewSmoke", true); }
+            controller.loadPersonas();
+        });
+    }
     if (args.contains(QStringLiteral("--persona-smoke")))
     {
         QTimer::singleShot(700, &app, [window, &controller]() {

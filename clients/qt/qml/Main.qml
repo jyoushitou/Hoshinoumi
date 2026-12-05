@@ -13,6 +13,7 @@ ApplicationWindow {
     property string activeGroup: "chat"
     property bool floatSmoke: false
     property bool statusFloatSmoke: false
+    property bool personaNewSmoke: false
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
     function openPage(key) {
@@ -180,7 +181,7 @@ ApplicationWindow {
                         SavingsPane {}
                         WeeklyPane {}
                         InfoPane {}
-                        PersonaPane {}
+                        PersonaPane { newSmoke: root.personaNewSmoke }
                         CommandPane {}
                         TasksPane {}
                     }
