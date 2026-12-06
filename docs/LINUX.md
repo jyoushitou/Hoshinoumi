@@ -48,5 +48,6 @@ QT_QPA_PLATFORM=wayland ./clients/qt/build-linux/hoshinoumi-qt
 - Wayland 下窗口拖动依赖 `QWindow::startSystemMove()`，由 compositor 决定；不支持的 compositor 需要鼠标按住标题栏移动。
 - Wayland 无全局窗口坐标，悬浮窗的绝对定位可能受 compositor 限制。
 - 开机自启写 XDG autostart：`~/.config/autostart/hoshinoumi-qt.desktop`。
-- 托盘需要桌面环境支持 StatusNotifier / AppIndicator；无托盘时窗口仍可用。
-- 后续 v35.13.3.2 补托盘 / XDG 自启 / D-Bus 通知，v35.13.3.3 补 Portal 文件选择 / 密钥环 / 单实例，v35.13.3.4 补 AppImage / deb / rpm。
+- 托盘需要桌面环境支持 StatusNotifier / AppIndicator；无托盘时窗口仍可用，状态会写 `trayAvailable=false`。
+- 系统通知走 `org.freedesktop.Notifications` D-Bus；没有通知服务时回退托盘气泡。
+- 后续 v35.13.3.2 补托盘 / XDG 自启 / D-Bus 通知（代码已加，待真机），v35.13.3.3 补 Portal 文件选择 / 密钥环 / 单实例，v35.13.3.4 补 AppImage / deb / rpm。

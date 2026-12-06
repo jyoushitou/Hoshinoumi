@@ -1011,6 +1011,13 @@ QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
 QString AppController::displayServer() const { return QGuiApplication::platformName(); }
 QVariantMap AppController::screenInfo() const { return screenInfo_; }
+bool AppController::trayAvailable() const { return trayAvailable_; }
+void AppController::setTrayAvailable(bool available)
+{
+    if (trayAvailable_ == available) return;
+    trayAvailable_ = available;
+    emit trayAvailableChanged();
+}
 void AppController::updateScreenInfo()
 {
     QVariantMap info;
@@ -2482,7 +2489,10 @@ void AppController::finishDelivery(QNetworkReply *reply)
         const QJsonObject payload = QJsonDocument::fromJson(row.value(QStringLiteral("payload_json")).toString().toUtf8()).object();
         const QString text = payload.value(QStringLiteral("text")).toString();
         if (!text.isEmpty())
+        {
             lastPush_ = text;
+            emit notificationRequested(QStringLiteral("Hoshinoumi"), text);
+        }
         QJsonObject ack;
         ack[QStringLiteral("message_id")] = row.value(QStringLiteral("message_id")).toString();
         ack[QStringLiteral("endpoint_token")] = endpointToken_;
@@ -2722,8 +2732,8 @@ QJsonObject AppController::profile() const
     QJsonObject supports;
     supports[QStringLiteral("frameless")] = true;
     supports[QStringLiteral("sse")] = false;
-    supports[QStringLiteral("tray")] = false;
-    supports[QStringLiteral("notifications")] = false;
+    supports[QStringLiteral("tray")] = trayAvailable_;
+    supports[QStringLiteral("notifications")] = true;
     supports[QStringLiteral("system_move")] = true;
 
     QJsonObject data;

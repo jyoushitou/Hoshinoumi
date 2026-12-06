@@ -3,6 +3,10 @@
 #include <QApplication>
 #include <QQuickWindow>
 #include <QSystemTrayIcon>
+#ifdef Q_OS_UNIX
+#include <QDBusConnection>
+#include <QDBusMessage>
+#endif
 #include <QMenu>
 #include <QAction>
 #include <QIcon>
@@ -49,35 +53,65 @@ int main(int argc, char *argv[])
         Utils::Out::flush();
     }
 
-    QSystemTrayIcon *tray = new QSystemTrayIcon(QApplication::windowIcon(), &app);
-    tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
-    QMenu *trayMenu = new QMenu();
-    QAction *showAction = trayMenu->addAction(QStringLiteral("打开 Hoshinoumi"));
-    QAction *hideAction = trayMenu->addAction(QStringLiteral("隐藏窗口"));
-    trayMenu->addSeparator();
-    QAction *quitAction = trayMenu->addAction(QStringLiteral("退出"));
-    tray->setContextMenu(trayMenu);
-    QObject::connect(showAction, &QAction::triggered, &app, [window]() {
-        if (!window) return;
-        window->show();
-        window->raise();
-        window->requestActivate();
-    });
-    QObject::connect(hideAction, &QAction::triggered, &app, [window]() {
-        if (window) window->hide();
-    });
-    QObject::connect(quitAction, &QAction::triggered, &app, [tray, &app]() {
-        tray->hide();
-        app.quit();
-    });
-    QObject::connect(tray, &QSystemTrayIcon::activated, &app, [window](QSystemTrayIcon::ActivationReason reason) {
-        if (!window || (reason != QSystemTrayIcon::Trigger && reason != QSystemTrayIcon::DoubleClick)) return;
-        window->setVisible(!window->isVisible());
-        if (window->isVisible()) { window->raise(); window->requestActivate(); }
-    });
-    tray->show();
-    Utils::Out::outMsg("[qt] tray icon shown");
+    QSystemTrayIcon *tray = nullptr;
+    if (QSystemTrayIcon::isSystemTrayAvailable())
+    {
+        tray = new QSystemTrayIcon(QApplication::windowIcon(), &app);
+        tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
+        QMenu *trayMenu = new QMenu();
+        QAction *showAction = trayMenu->addAction(QStringLiteral("打开 Hoshinoumi"));
+        QAction *hideAction = trayMenu->addAction(QStringLiteral("隐藏窗口"));
+        trayMenu->addSeparator();
+        QAction *quitAction = trayMenu->addAction(QStringLiteral("退出"));
+        tray->setContextMenu(trayMenu);
+        QObject::connect(showAction, &QAction::triggered, &app, [window]() {
+            if (!window) return;
+            window->show();
+            window->raise();
+            window->requestActivate();
+        });
+        QObject::connect(hideAction, &QAction::triggered, &app, [window]() {
+            if (window) window->hide();
+        });
+        QObject::connect(quitAction, &QAction::triggered, &app, [tray, &app]() {
+            if (tray) tray->hide();
+            app.quit();
+        });
+        QObject::connect(tray, &QSystemTrayIcon::activated, &app, [window](QSystemTrayIcon::ActivationReason reason) {
+            if (!window || (reason != QSystemTrayIcon::Trigger && reason != QSystemTrayIcon::DoubleClick)) return;
+            window->setVisible(!window->isVisible());
+            if (window->isVisible()) { window->raise(); window->requestActivate(); }
+        });
+        tray->show();
+        Utils::Out::outMsg("[qt] tray icon shown");
+    }
+    else
+    {
+        Utils::Out::outMsg("[qt] system tray unavailable, continue without tray");
+    }
     Utils::Out::flush();
+    controller.setTrayAvailable(tray != nullptr);
+
+    QObject::connect(&controller, &AppController::notificationRequested, &app,
+        [tray](const QString &title, const QString &body) {
+#ifdef Q_OS_UNIX
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (bus.isConnected())
+        {
+            QDBusMessage msg = QDBusMessage::createMethodCall(
+                QStringLiteral("org.freedesktop.Notifications"),
+                QStringLiteral("/org/freedesktop/Notifications"),
+                QStringLiteral("org.freedesktop.Notifications"),
+                QStringLiteral("Notify"));
+            msg << QStringLiteral("Hoshinoumi") << 0u << QStringLiteral("dialog-information")
+                << title << body << QStringList() << QVariantMap() << 5000;
+            bus.call(msg, QDBus::NoBlock);
+            return;
+        }
+#endif
+        if (tray)
+            tray->showMessage(title, body, QSystemTrayIcon::Information, 5000);
+    });
 
     const QStringList args = app.arguments();
     Utils::Out::outMsg("[qt] args=" + args.join(QLatin1Char(' ')).toStdString());

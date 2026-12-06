@@ -35,6 +35,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
     Q_PROPERTY(QString displayServer READ displayServer CONSTANT)
     Q_PROPERTY(QVariantMap screenInfo READ screenInfo NOTIFY screenInfoChanged)
+    Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
     Q_PROPERTY(QString transportEndpoint READ transportEndpoint NOTIFY transportModeChanged)
     Q_PROPERTY(int protoPort READ protoPort WRITE setProtoPort NOTIFY protoPortChanged)
     Q_PROPERTY(QVariantMap featureTransports READ featureTransports NOTIFY featureTransportChanged)
@@ -139,6 +140,8 @@ public:
     QString transportMode() const;
     QString displayServer() const;
     QVariantMap screenInfo() const;
+    bool trayAvailable() const;
+    void setTrayAvailable(bool available);
     QString transportEndpoint() const;
     int protoPort() const;
     QVariantMap featureTransports() const;
@@ -309,6 +312,8 @@ signals:
     void protoPortChanged();
     void featureTransportChanged();
     void screenInfoChanged();
+    void trayAvailableChanged();
+    void notificationRequested(const QString &title, const QString &body);
     void autoStartChanged();
     void alwaysOnTopChanged();
     void compactModeChanged();
@@ -496,6 +501,7 @@ private:
     QString recordError_;
     ProtoClient protoClient_;
     QVariantMap screenInfo_;
+    bool trayAvailable_ = false;
     void updateScreenInfo();
     void restoreWindowGeometry();
     void saveWindowGeometry();

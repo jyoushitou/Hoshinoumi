@@ -85,6 +85,7 @@ Rectangle {
                     Text { text: clientApp.backendBase + " · schema 35"; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
                     Text { text: "传输            " + clientApp.transportMode + " · " + clientApp.transportEndpoint; color: "#526982"; font.pixelSize: 8 }
                     Text { text: "实时            " + clientApp.realtimeState; color: "#526982"; font.pixelSize: 8 }
+                    Text { text: "托盘 / 通知     " + (clientApp.trayAvailable ? "可用" : "不可用") + " / D-Bus"; color: "#526982"; font.pixelSize: 8 }
                     Text { text: "设备            " + clientApp.deviceId.substring(0, 12) + "…"; color: "#8a9bb0"; font.pixelSize: 8; font.family: "Consolas" }
                     Item { Layout.fillHeight: true }
                     RowLayout {
