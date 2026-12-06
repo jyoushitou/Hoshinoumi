@@ -19,6 +19,7 @@ int main(int argc, char *argv[])
 {
     QQuickWindow::setDefaultAlphaBuffer(true);
     QApplication app(argc, argv);
+    QGuiApplication::setDesktopFileName(QStringLiteral("hoshinoumi-qt"));
 #ifdef Q_OS_WIN
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
     qputenv("QSG_RHI_BACKEND", "d3d11");

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hoshinoumi
+GenericName=AI Companion
+Comment=Hoshinoumi desktop client
+Exec=hoshinoumi-qt
+Icon=hoshinoumi
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=true
+StartupWMClass=HoshinoumiQt

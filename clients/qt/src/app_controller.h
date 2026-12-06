@@ -33,6 +33,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendBase READ backendBase WRITE setBackendBase NOTIFY backendBaseChanged)
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
+    Q_PROPERTY(QString displayServer READ displayServer CONSTANT)
     Q_PROPERTY(QString transportEndpoint READ transportEndpoint NOTIFY transportModeChanged)
     Q_PROPERTY(int protoPort READ protoPort WRITE setProtoPort NOTIFY protoPortChanged)
     Q_PROPERTY(QVariantMap featureTransports READ featureTransports NOTIFY featureTransportChanged)
@@ -135,6 +136,7 @@ public:
     QString backendBase() const;
     QString backendState() const;
     QString transportMode() const;
+    QString displayServer() const;
     QString transportEndpoint() const;
     int protoPort() const;
     QVariantMap featureTransports() const;

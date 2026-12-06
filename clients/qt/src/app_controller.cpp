@@ -47,6 +47,8 @@
 #include <QUrlQuery>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QGuiApplication>
+#include <QStandardPaths>
 #include <QUuid>
 #include <QWindow>
 #include <QDebug>
@@ -1005,6 +1007,7 @@ void AppController::toggleCompactMode()
 }
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
+QString AppController::displayServer() const { return QGuiApplication::platformName(); }
 int AppController::protoPort() const { return protoPort_; }
 QVariantMap AppController::featureTransports() const
 {
@@ -1037,18 +1040,19 @@ QString AppController::transportEndpoint() const
 namespace {
 QString autoStartFile()
 {
+#ifdef Q_OS_WIN
     const QString appData = qEnvironmentVariable("APPDATA");
     return appData + QStringLiteral("\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Hoshinoumi.cmd");
+#else
+    return QStandardPaths::writableLocation(QStandardPaths::ConfigLocation)
+        + QStringLiteral("/autostart/hoshinoumi-qt.desktop");
+#endif
 }
 }
 
 bool AppController::autoStart() const
 {
-#ifdef Q_OS_WIN
     return QFileInfo::exists(autoStartFile());
-#else
-    return false;
-#endif
 }
 
 void AppController::setAutoStart(bool enabled)
@@ -1067,6 +1071,35 @@ void AppController::setAutoStart(bool enabled)
             QString exe = QCoreApplication::applicationFilePath();
             exe.replace(QLatin1Char('/'), QLatin1Char('\\'));
             const QByteArray content = QStringLiteral("@echo off\r\nstart \"\" \"%1\"\r\n").arg(exe).toUtf8();
+            ok = file.write(content) == content.size();
+            file.close();
+        }
+    }
+    else
+    {
+        ok = !QFileInfo::exists(path) || QFile::remove(path);
+    }
+    Utils::Out::outMsg("[qt] setAutoStart enabled=" + std::to_string(enabled ? 1 : 0) +
+                       " startup=" + std::to_string(ok ? 1 : 0));
+    Utils::Out::flush();
+    emit autoStartChanged();
+#elif defined(Q_OS_UNIX)
+    const QString path = autoStartFile();
+    bool ok = true;
+    if (enabled)
+    {
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+            ok = false;
+        else
+        {
+            const QByteArray content = QStringLiteral(
+                "[Desktop Entry]\n"
+                "Type=Application\n"
+                "Name=Hoshinoumi\n"
+                "Exec=\"%1\"\n"
+                "X-GNOME-Autostart-enabled=true\n").arg(QCoreApplication::applicationFilePath()).toUtf8();
             ok = file.write(content) == content.size();
             file.close();
         }

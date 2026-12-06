@@ -10,7 +10,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network Multimedia)
 find_package(Protobuf CONFIG REQUIRED)
 find_package(jyoushitou-commonnet CONFIG REQUIRED)
-set_property(TARGET jyoushitou::Net::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES "ws2_32;mswsock")
+if(WIN32)
+    set_property(TARGET jyoushitou::Net::Core APPEND PROPERTY INTERFACE_LINK_LIBRARIES "ws2_32;mswsock")
+endif()
 qt_standard_project_setup(REQUIRES 6.5)
 
 
@@ -106,10 +108,8 @@ target_link_libraries(hoshinoumi-qt PRIVATE
     Qt6::Widgets
     Qt6::Network
     Qt6::Multimedia
-    ws2_32 mswsock advapi32
     protobuf::libprotobuf
     jyoushitou::Net::Client
-    ws2_32 mswsock
 )
 target_include_directories(hoshinoumi-qt PRIVATE src/proto)
 
@@ -121,12 +121,20 @@ if(WIN32)
         COMMENT "Copy native share helper")
     target_sources(hoshinoumi-qt PRIVATE app.rc)
     set_source_files_properties(app.rc PROPERTIES COMPILE_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(hoshinoumi-qt PRIVATE crypt32 dwmapi)
+    target_link_libraries(hoshinoumi-qt PRIVATE crypt32 dwmapi advapi32 ws2_32 mswsock)
+elseif(UNIX AND NOT APPLE)
+    find_package(Threads REQUIRED)
+    target_link_libraries(hoshinoumi-qt PRIVATE Threads::Threads)
 endif()
 
-set_target_properties(hoshinoumi-qt PROPERTIES
-    WIN32_EXECUTABLE TRUE
-    MACOSX_BUNDLE TRUE
-)
+if(WIN32)
+    set_target_properties(hoshinoumi-qt PROPERTIES WIN32_EXECUTABLE TRUE)
+elseif(APPLE)
+    set_target_properties(hoshinoumi-qt PROPERTIES MACOSX_BUNDLE TRUE)
+endif()
+
+if(UNIX AND NOT APPLE)
+    install(FILES packaging/linux/hoshinoumi-qt.desktop DESTINATION share/applications)
+endif()
 
 install(TARGETS hoshinoumi-qt RUNTIME DESTINATION .)

@@ -1,0 +1,45 @@
+# Linux（X11 / Wayland）构建与运行
+
+状态：v35.13.3.0 代码层支持已加，尚未在 Linux 真机验收。
+
+## 依赖
+
+```bash
+# Debian / Ubuntu
+sudo apt install build-essential cmake ninja-build protobuf-compiler libprotobuf-dev \
+  qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev \
+  qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+  libxcb-cursor0
+```
+
+CommonNet 由 vcpkg / Conan 提供，需要能 `find_package(jyoushitou-commonnet CONFIG REQUIRED)`。
+
+## 构建
+
+```bash
+cmake -S clients/qt -B clients/qt/build-linux -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake
+cmake --build clients/qt/build-linux
+```
+
+## 启动
+
+```bash
+# Wayland（默认）
+./clients/qt/build-linux/hoshinoumi-qt
+
+# 强制 X11
+QT_QPA_PLATFORM=xcb ./clients/qt/build-linux/hoshinoumi-qt
+
+# 强制 Wayland
+QT_QPA_PLATFORM=wayland ./clients/qt/build-linux/hoshinoumi-qt
+```
+
+## 说明
+
+- Wayland 下窗口拖动依赖 `QWindow::startSystemMove()`，由 compositor 决定；不支持的 compositor 需要鼠标按住标题栏移动。
+- Wayland 无全局窗口坐标，悬浮窗的绝对定位可能受 compositor 限制。
+- 开机自启写 XDG autostart：`~/.config/autostart/hoshinoumi-qt.desktop`。
+- 托盘需要桌面环境支持 StatusNotifier / AppIndicator；无托盘时窗口仍可用。
+- 后续 v35.13.3.2 补托盘 / XDG 自启 / D-Bus 通知，v35.13.3.3 补 Portal 文件选择 / 密钥环 / 单实例，v35.13.3.4 补 AppImage / deb / rpm。
