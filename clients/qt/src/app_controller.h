@@ -72,6 +72,11 @@ class AppController final : public QObject
     Q_PROPERTY(QString personaError READ personaError NOTIFY personaChanged)
     Q_PROPERTY(QVariantList commandCatalog READ commandCatalog NOTIFY commandChanged)
     Q_PROPERTY(QVariantList tasks READ tasks NOTIFY tasksChanged)
+    Q_PROPERTY(QVariantList files READ files NOTIFY filesChanged)
+    Q_PROPERTY(bool filesLoading READ filesLoading NOTIFY filesChanged)
+    Q_PROPERTY(QString filesError READ filesError NOTIFY filesChanged)
+    Q_PROPERTY(qint64 filesUsed READ filesUsed NOTIFY filesChanged)
+    Q_PROPERTY(qint64 filesQuota READ filesQuota NOTIFY filesChanged)
     Q_PROPERTY(QVariantList logs READ logs NOTIFY logsChanged)
     Q_PROPERTY(bool logsLoading READ logsLoading NOTIFY logsChanged)
     Q_PROPERTY(QString logsError READ logsError NOTIFY logsChanged)
@@ -185,6 +190,16 @@ public:
     Q_INVOKABLE void loadCommands();
     Q_INVOKABLE void loadTasks();
     Q_INVOKABLE void loadLogs(int limit = 100);
+    Q_INVOKABLE void loadFiles();
+    Q_INVOKABLE void uploadFile(const QUrl &url);
+    Q_INVOKABLE void downloadFile(int id, const QUrl &url);
+    Q_INVOKABLE void deleteFile(int id);
+    Q_INVOKABLE void shareFile(int id);
+    QVariantList files() const;
+    bool filesLoading() const;
+    QString filesError() const;
+    qint64 filesUsed() const;
+    qint64 filesQuota() const;
     QVariantList logs() const;
     bool logsLoading() const;
     QString logsError() const;
@@ -301,6 +316,7 @@ signals:
     void commandChanged();
     void tasksChanged();
     void logsChanged();
+    void filesChanged();
     void dragPreviewFinished(const QString &kind, int x, int y);
     void backendDnsChanged();
     void capabilitiesChanged();
@@ -404,6 +420,11 @@ private:
     bool personaLoading_ = false;
     QString personaError_;
     QVariantList commandCatalog_;
+    QVariantList files_;
+    bool filesLoading_ = false;
+    QString filesError_;
+    qint64 filesUsed_ = 0;
+    qint64 filesQuota_ = 0;
     QVariantList logs_;
     bool logsLoading_ = false;
     QString logsError_;

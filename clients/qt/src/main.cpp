@@ -94,6 +94,13 @@ int main(int argc, char *argv[])
         QTimer::singleShot(900, &app, [window]() { if (window) window->setProperty("statusFloatSmoke", true); });
     if (args.contains(QStringLiteral("--float-smoke")))
         QTimer::singleShot(900, &app, [window]() { if (window) window->setProperty("floatSmoke", true); });
+    if (args.contains(QStringLiteral("--files-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) window->setProperty("activePage", "files");
+            controller.loadFiles();
+        });
+    }
     if (args.contains(QStringLiteral("--settings-smoke")))
     {
         QTimer::singleShot(700, &app, [window]() { if (window) window->setProperty("activePage", "settings"); });
@@ -172,6 +179,13 @@ int main(int argc, char *argv[])
         QTimer::singleShot(700, &app, [window]() { if (window) window->setProperty("dualPane", true); });
     if (args.contains(QStringLiteral("--pin-smoke")))
         QTimer::singleShot(700, &app, [&controller]() { controller.toggleAlwaysOnTop(); });
+    if (args.contains(QStringLiteral("--files-smoke")))
+    {
+        QTimer::singleShot(700, &app, [window, &controller]() {
+            if (window) window->setProperty("activePage", "files");
+            controller.loadFiles();
+        });
+    }
     if (args.contains(QStringLiteral("--settings-smoke")))
     {
         QTimer::singleShot(900, &app, [window]() {

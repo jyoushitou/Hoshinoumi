@@ -7,6 +7,10 @@
 #include <QBuffer>
 #include <QCursor>
 #include <QFile>
+#include <QFileInfo>
+#include <QMimeDatabase>
+#include <QNetworkRequest>
+#include <QNetworkReply>
 #include <QWidget>
 #include <QQuickWindow>
 #include <QRegion>
@@ -21,6 +25,10 @@
 #include <QMimeData>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QMimeDatabase>
+#include <QNetworkRequest>
+#include <QNetworkReply>
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QSettings>
@@ -741,6 +749,125 @@ void AppController::runCommand(const QString &command, const QString &argsText)
             emit commandChanged();
         });
 }
+QVariantList AppController::files() const { return files_; }
+bool AppController::filesLoading() const { return filesLoading_; }
+QString AppController::filesError() const { return filesError_; }
+qint64 AppController::filesUsed() const { return filesUsed_; }
+qint64 AppController::filesQuota() const { return filesQuota_; }
+void AppController::loadFiles()
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    filesLoading_ = true;
+    filesError_.clear();
+    emit filesChanged();
+    transport_->request(QStringLiteral("files"), QStringLiteral("/api/files"), QStringLiteral("GET"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            filesLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                files_ = root.value(QStringLiteral("data")).toArray().toVariantList();
+                filesUsed_ = root.value(QStringLiteral("used")).toVariant().toLongLong();
+                filesQuota_ = root.value(QStringLiteral("quota")).toVariant().toLongLong();
+            }
+            else filesError_ = QStringLiteral("文件列表加载失败（%1）").arg(status);
+            emit filesChanged();
+        });
+}
+void AppController::uploadFile(const QUrl &url)
+{
+    QFile file(url.toLocalFile());
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        filesError_ = QStringLiteral("无法读取文件");
+        emit filesChanged();
+        return;
+    }
+    const QByteArray data = file.readAll();
+    if (data.isEmpty() || data.size() > 30 * 1024 * 1024)
+    {
+        filesError_ = QStringLiteral("文件为空或超过 30 MB");
+        emit filesChanged();
+        return;
+    }
+    QJsonObject init;
+    init[QStringLiteral("name")] = QFileInfo(file).fileName();
+    init[QStringLiteral("size")] = data.size();
+    init[QStringLiteral("mime")] = QMimeDatabase().mimeTypeForFile(QFileInfo(file)).name();
+    filesLoading_ = true;
+    filesError_.clear();
+    emit filesChanged();
+    transport_->request(QStringLiteral("files"), QStringLiteral("/api/files/init"), QStringLiteral("POST"),
+                        accessToken_, deviceId_, init,
+        [this, data](int status, const QString &, const QString &json, const QString &) {
+            const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+            const QString id = root.value(QStringLiteral("id")).toString();
+            if (status < 200 || status >= 300 || id.isEmpty())
+            {
+                filesLoading_ = false;
+                filesError_ = root.value(QStringLiteral("message")).toString(QStringLiteral("上传初始化失败"));
+                emit filesChanged();
+                return;
+            }
+            const int chunkSize = qMax(65536, root.value(QStringLiteral("chunk_size")).toInt(4 * 1024 * 1024));
+            auto send = std::make_shared<std::function<void(int)>>();
+            *send = [this, data, id, chunkSize, send](int offset) {
+                if (offset >= data.size())
+                {
+                    transport_->request(QStringLiteral("files"), QStringLiteral("/api/files/%1/complete").arg(id),
+                                        QStringLiteral("POST"), accessToken_, deviceId_, QJsonObject(),
+                        [this](int st, const QString &, const QString &, const QString &) {
+                            filesLoading_ = false;
+                            if (st >= 200 && st < 300) loadFiles();
+                            else { filesError_ = QStringLiteral("上传完成失败"); emit filesChanged(); }
+                        });
+                    return;
+                }
+                const QByteArray chunk = data.mid(offset, chunkSize);
+                QJsonObject body;
+                body[QStringLiteral("offset")] = offset;
+                body[QStringLiteral("data_base64")] = QString::fromLatin1(chunk.toBase64());
+                transport_->request(QStringLiteral("files"), QStringLiteral("/api/files/%1/chunk").arg(id),
+                                    QStringLiteral("PUT"), accessToken_, deviceId_, body,
+                    [this, offset, chunk, send](int st, const QString &, const QString &, const QString &) {
+                        if (st >= 200 && st < 300) { (*send)(offset + chunk.size()); }
+                        else { filesLoading_ = false; filesError_ = QStringLiteral("分片上传失败"); emit filesChanged(); }
+                    });
+            };
+            (*send)(0);
+        });
+}
+void AppController::downloadFile(int id, const QUrl &url)
+{
+    const QString path = url.toLocalFile();
+    QNetworkRequest req(QUrl(httpBase() + QStringLiteral("/api/files/%1/download").arg(id)));
+    req.setRawHeader("Authorization", ("Bearer " + accessToken_).toUtf8());
+    QNetworkReply *reply = network_->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, path]() {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) return;
+        QFile out(path);
+        if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) out.write(reply->readAll());
+    });
+}
+void AppController::deleteFile(int id)
+{
+    transport_->request(QStringLiteral("files"), QStringLiteral("/api/files/%1").arg(id), QStringLiteral("DELETE"),
+                        accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &, const QString &) { if (status >= 200 && status < 300) loadFiles(); });
+}
+void AppController::shareFile(int id)
+{
+    QJsonObject body;
+    body[QStringLiteral("expires_hours")] = 24;
+    transport_->request(QStringLiteral("files"), QStringLiteral("/api/files/%1/share").arg(id), QStringLiteral("POST"),
+                        accessToken_, deviceId_, body,
+        [this](int status, const QString &, const QString &json, const QString &) {
+            if (status >= 200 && status < 300) { Q_UNUSED(json); loadFiles(); }
+        });
+}
+
 QVariantList AppController::logs() const { return logs_; }
 bool AppController::logsLoading() const { return logsLoading_; }
 QString AppController::logsError() const { return logsError_; }

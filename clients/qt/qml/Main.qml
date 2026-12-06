@@ -29,6 +29,7 @@ ApplicationWindow {
         else if (key === "tasks") clientApp.loadTasks()
         else if (key === "logs") clientApp.loadLogs(100)
         else if (key === "settings") {}
+        else if (key === "files") clientApp.loadFiles()
     }
     function openGroup(key) {
         root.activeGroup = key
@@ -168,6 +169,7 @@ ApplicationWindow {
                             if (root.activePage === "tasks") return 8
                             if (root.activePage === "logs") return 9
                             if (root.activePage === "settings") return 10
+                            if (root.activePage === "files") return 11
                             return 0
                         }
 
@@ -189,6 +191,7 @@ ApplicationWindow {
                         TasksPane {}
                         LogsPane {}
                         SettingsPane { onPageRequested: function(key) { root.openPage(key) } }
+                        FilesPane {}
                     }
                 }
 
