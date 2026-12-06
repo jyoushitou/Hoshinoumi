@@ -36,6 +36,13 @@ QT_QPA_PLATFORM=xcb ./clients/qt/build-linux/hoshinoumi-qt
 QT_QPA_PLATFORM=wayland ./clients/qt/build-linux/hoshinoumi-qt
 ```
 
+## HiDPI / 多显示器
+
+- Qt 6 默认启用高 DPI 缩放；客户端设置 `PassThrough` 舍入策略，支持 125% / 150% 等分数缩放。
+- 窗口位置会写入 `window/geometry`，下次启动恢复；如果保存位置不在任何屏幕内，会移回主屏中心。
+- 设置页显示当前屏幕名、分辨率、DPR、显示服务器（xcb / wayland）。
+- Wayland 下窗口绝对坐标受 compositor 限制，恢复位置可能被忽略。
+
 ## 说明
 
 - Wayland 下窗口拖动依赖 `QWindow::startSystemMove()`，由 compositor 决定；不支持的 compositor 需要鼠标按住标题栏移动。

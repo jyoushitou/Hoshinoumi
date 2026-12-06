@@ -18,6 +18,7 @@
 int main(int argc, char *argv[])
 {
     QQuickWindow::setDefaultAlphaBuffer(true);
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QApplication app(argc, argv);
     QGuiApplication::setDesktopFileName(QStringLiteral("hoshinoumi-qt"));
 #ifdef Q_OS_WIN

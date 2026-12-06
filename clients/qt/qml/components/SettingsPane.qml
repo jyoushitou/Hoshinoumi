@@ -135,6 +135,14 @@ Rectangle {
                     Text { text: "主题            浅色"; color: "#526982"; font.pixelSize: 8 }
                     Text { text: "Qt UI          " + clientApp.appVersion; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
                     Text { text: "Qt             " + clientApp.qtVersion; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
+                    Text { text: "显示服务器     " + clientApp.displayServer; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
+                    Text {
+                        text: "屏幕            " + (clientApp.screenInfo.name || "—")
+                              + " · " + (clientApp.screenInfo.width || 0) + "×" + (clientApp.screenInfo.height || 0)
+                              + " · DPR " + Number(clientApp.screenInfo.dpr || 1).toFixed(2)
+                        color: "#526982"; font.pixelSize: 8; font.family: "Consolas"
+                        elide: Text.ElideRight; Layout.fillWidth: true
+                    }
                     Text { text: "设置文件       " + clientApp.settingsPath; color: "#8a9bb0"; font.pixelSize: 7; font.family: "Consolas"; elide: Text.ElideMiddle; Layout.fillWidth: true }
                     Item { Layout.fillHeight: true }
                 }

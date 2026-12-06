@@ -456,7 +456,7 @@
 | v35.13.2.10 | 设置 / 快捷入口 | ✅ 登录/连接/外观/版本/快捷入口 |
 | v35.13.2.11 | 文件页 / 上传下载 | ✅ 列表/分片上传/下载/分享/删除 |
 | v35.13.3.0 | Linux X11 / Wayland | 🟡 CMake/X11-Wayland基础/XDG自启已加，待Linux真机 |
-| v35.13.3.1 | Linux HiDPI / 多显示器 | ⬜ |
+| v35.13.3.1 | Linux HiDPI / 多显示器 | 🟡 PassThrough/几何恢复/屏幕信息已加，待Linux真机 |
 | v35.13.3.2 | Linux 托盘 / XDG 自启 / D-Bus 通知 | ⬜ |
 | v35.13.3.3 | Linux Portal 文件选择 / 密钥环 / 单实例 | ⬜ |
 | v35.13.3.4 | Linux AppImage / deb / rpm 打包 | ⬜ |

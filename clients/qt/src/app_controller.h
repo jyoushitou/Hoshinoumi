@@ -34,6 +34,7 @@ class AppController final : public QObject
     Q_PROPERTY(QString backendState READ backendState NOTIFY backendStateChanged)
     Q_PROPERTY(QString transportMode READ transportMode NOTIFY transportModeChanged)
     Q_PROPERTY(QString displayServer READ displayServer CONSTANT)
+    Q_PROPERTY(QVariantMap screenInfo READ screenInfo NOTIFY screenInfoChanged)
     Q_PROPERTY(QString transportEndpoint READ transportEndpoint NOTIFY transportModeChanged)
     Q_PROPERTY(int protoPort READ protoPort WRITE setProtoPort NOTIFY protoPortChanged)
     Q_PROPERTY(QVariantMap featureTransports READ featureTransports NOTIFY featureTransportChanged)
@@ -137,6 +138,7 @@ public:
     QString backendState() const;
     QString transportMode() const;
     QString displayServer() const;
+    QVariantMap screenInfo() const;
     QString transportEndpoint() const;
     int protoPort() const;
     QVariantMap featureTransports() const;
@@ -306,6 +308,7 @@ signals:
     void transportModeChanged();
     void protoPortChanged();
     void featureTransportChanged();
+    void screenInfoChanged();
     void autoStartChanged();
     void alwaysOnTopChanged();
     void compactModeChanged();
@@ -492,6 +495,10 @@ private:
     bool recording_ = false;
     QString recordError_;
     ProtoClient protoClient_;
+    QVariantMap screenInfo_;
+    void updateScreenInfo();
+    void restoreWindowGeometry();
+    void saveWindowGeometry();
     std::unique_ptr<TransportRouter> transport_;
     QTimer protoReconnectTimer_;
     int protoReconnectAttempt_ = 0;

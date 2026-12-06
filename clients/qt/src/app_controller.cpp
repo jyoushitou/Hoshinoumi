@@ -22,6 +22,7 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QGuiApplication>
+#include <QScreen>
 #include <QMimeData>
 #include <QDir>
 #include <QFile>
@@ -48,6 +49,7 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QGuiApplication>
+#include <QScreen>
 #include <QStandardPaths>
 #include <QUuid>
 #include <QWindow>
@@ -1008,6 +1010,23 @@ void AppController::toggleCompactMode()
 QString AppController::backendState() const { return backendState_; }
 QString AppController::transportMode() const { return transportMode_; }
 QString AppController::displayServer() const { return QGuiApplication::platformName(); }
+QVariantMap AppController::screenInfo() const { return screenInfo_; }
+void AppController::updateScreenInfo()
+{
+    QVariantMap info;
+    QScreen *screen = window_ ? window_->screen() : QGuiApplication::primaryScreen();
+    if (!screen) screen = QGuiApplication::primaryScreen();
+    if (screen)
+    {
+        info[QStringLiteral("name")] = screen->name();
+        info[QStringLiteral("dpr")] = screen->devicePixelRatio();
+        info[QStringLiteral("width")] = screen->geometry().width();
+        info[QStringLiteral("height")] = screen->geometry().height();
+        info[QStringLiteral("logicalDpi")] = screen->logicalDotsPerInch();
+        info[QStringLiteral("physicalDpi")] = screen->physicalDotsPerInch();
+    }
+    if (info != screenInfo_) { screenInfo_ = info; emit screenInfoChanged(); }
+}
 int AppController::protoPort() const { return protoPort_; }
 QVariantMap AppController::featureTransports() const
 {
@@ -1184,6 +1203,26 @@ void AppController::setBackendBase(const QString &value)
 void AppController::setWindow(QWindow *window)
 {
     window_ = window;
+    if (window_)
+    {
+        restoreWindowGeometry();
+        connect(window_, &QWindow::screenChanged, this, [this](QScreen *) {
+            updateScreenInfo();
+            if (!window_) return;
+            QScreen *screen = window_->screen();
+            if (screen)
+            {
+                const QRect avail = screen->availableGeometry();
+                QRect geo = window_->geometry();
+                if (!avail.intersects(geo))
+                {
+                    geo.moveCenter(avail.center());
+                    window_->setGeometry(geo);
+                }
+            }
+        });
+        updateScreenInfo();
+    }
 #ifdef Q_OS_WIN
     if (window_)
     {
@@ -2558,8 +2597,39 @@ void AppController::toggleMaximize()
         window_->showMaximized();
 }
 
+void AppController::restoreWindowGeometry()
+{
+    if (!window_) return;
+    const QJsonArray arr = settings_.value(QStringLiteral("window/geometry")).toArray();
+    if (arr.size() != 4) return;
+    QRect geo(arr[0].toInt(), arr[1].toInt(), arr[2].toInt(), arr[3].toInt());
+    if (geo.width() < 640 || geo.height() < 480) return;
+    bool visible = false;
+    for (QScreen *screen : QGuiApplication::screens())
+        if (screen->availableGeometry().intersects(geo)) { visible = true; break; }
+    if (!visible)
+    {
+        if (QScreen *primary = QGuiApplication::primaryScreen())
+        {
+            const QRect avail = primary->availableGeometry();
+            geo.moveCenter(avail.center());
+        }
+    }
+    window_->setGeometry(geo);
+}
+
+void AppController::saveWindowGeometry()
+{
+    if (!window_ || window_->visibility() == QWindow::Maximized) return;
+    const QRect geo = window_->geometry();
+    QJsonArray arr{geo.x(), geo.y(), geo.width(), geo.height()};
+    settings_.insert(QStringLiteral("window/geometry"), arr);
+    saveSettings();
+}
+
 void AppController::closeWindow()
 {
+    saveWindowGeometry();
     if (window_)
         window_->close();
     else
