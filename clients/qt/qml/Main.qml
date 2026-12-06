@@ -28,6 +28,7 @@ ApplicationWindow {
         else if (key === "commands") clientApp.loadCommands()
         else if (key === "tasks") clientApp.loadTasks()
         else if (key === "logs") clientApp.loadLogs(100)
+        else if (key === "settings") {}
     }
     function openGroup(key) {
         root.activeGroup = key
@@ -47,7 +48,6 @@ ApplicationWindow {
     flags: Qt.Window | Qt.FramelessWindowHint
 
     property bool agentMode: false
-    property bool settingsOpen: false
 
 
     function minimizeAnimated() {
@@ -105,7 +105,7 @@ ApplicationWindow {
             z: 120
             Layout.fillWidth: true
             Layout.preferredHeight: 34
-            onSettingsRequested: root.settingsOpen = true
+            onSettingsRequested: root.openPage("settings")
             onToggleLeftRequested: root.leftPaneOpen = !root.leftPaneOpen
             onToggleRightRequested: root.rightPaneOpen = !root.rightPaneOpen
             onDualRequested: root.dualPane = !root.dualPane
@@ -130,7 +130,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 activeKey: root.activeGroup
                 onGroupRequested: function(key) { root.openGroup(key) }
-                onSettingsRequested: root.settingsOpen = true
+                onSettingsRequested: root.openPage("settings")
             }
 
             SplitView {
@@ -167,6 +167,7 @@ ApplicationWindow {
                             if (root.activePage === "commands") return 7
                             if (root.activePage === "tasks") return 8
                             if (root.activePage === "logs") return 9
+                            if (root.activePage === "settings") return 10
                             return 0
                         }
 
@@ -187,6 +188,7 @@ ApplicationWindow {
                         CommandPane {}
                         TasksPane {}
                         LogsPane {}
+                        SettingsPane { onPageRequested: function(key) { root.openPage(key) } }
                     }
                 }
 
@@ -267,13 +269,6 @@ ApplicationWindow {
     LoginOverlay {
         anchors.fill: parent
         z: 100
-    }
-
-    SettingsOverlay {
-        anchors.fill: parent
-        z: 110
-        open: root.settingsOpen
-        onCloseRequested: root.settingsOpen = false
     }
 
     // 无边框窗口的系统缩放入口。骨架先保证边缘能拖，细节在 Q1 继续补。

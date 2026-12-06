@@ -68,6 +68,7 @@ qt_add_resources(hoshinoumi-qt "qml"
         qml/components/CommandPane.qml
         qml/components/TasksPane.qml
         qml/components/LogsPane.qml
+        qml/components/SettingsPane.qml
         qml/components/DragPreview.qml
         qml/components/FloatingChatWindow.qml
         qml/components/FloatingStatusWindow.qml
