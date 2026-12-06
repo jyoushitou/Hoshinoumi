@@ -27,6 +27,7 @@ ApplicationWindow {
         else if (key === "persona") clientApp.loadPersonas()
         else if (key === "commands") clientApp.loadCommands()
         else if (key === "tasks") clientApp.loadTasks()
+        else if (key === "logs") clientApp.loadLogs(100)
     }
     function openGroup(key) {
         root.activeGroup = key
@@ -165,6 +166,7 @@ ApplicationWindow {
                             if (root.activePage === "persona") return 6
                             if (root.activePage === "commands") return 7
                             if (root.activePage === "tasks") return 8
+                            if (root.activePage === "logs") return 9
                             return 0
                         }
 
@@ -184,6 +186,7 @@ ApplicationWindow {
                         PersonaPane { newSmoke: root.personaNewSmoke }
                         CommandPane {}
                         TasksPane {}
+                        LogsPane {}
                     }
                 }
 

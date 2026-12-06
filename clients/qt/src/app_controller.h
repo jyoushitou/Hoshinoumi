@@ -72,6 +72,9 @@ class AppController final : public QObject
     Q_PROPERTY(QString personaError READ personaError NOTIFY personaChanged)
     Q_PROPERTY(QVariantList commandCatalog READ commandCatalog NOTIFY commandChanged)
     Q_PROPERTY(QVariantList tasks READ tasks NOTIFY tasksChanged)
+    Q_PROPERTY(QVariantList logs READ logs NOTIFY logsChanged)
+    Q_PROPERTY(bool logsLoading READ logsLoading NOTIFY logsChanged)
+    Q_PROPERTY(QString logsError READ logsError NOTIFY logsChanged)
     Q_PROPERTY(bool tasksLoading READ tasksLoading NOTIFY tasksChanged)
     Q_PROPERTY(QString tasksError READ tasksError NOTIFY tasksChanged)
     Q_PROPERTY(QString commandResult READ commandResult NOTIFY commandChanged)
@@ -181,6 +184,10 @@ public:
     Q_INVOKABLE void roundFloatingWindow(QObject *window, int radius);
     Q_INVOKABLE void loadCommands();
     Q_INVOKABLE void loadTasks();
+    Q_INVOKABLE void loadLogs(int limit = 100);
+    QVariantList logs() const;
+    bool logsLoading() const;
+    QString logsError() const;
     Q_INVOKABLE void createTask(const QString &type, const QString &content, const QString &atTime, const QString &weekdays = QString());
     Q_INVOKABLE void toggleTask(int id, bool enabled);
     Q_INVOKABLE void runTask(int id);
@@ -293,6 +300,7 @@ signals:
     void personaChanged();
     void commandChanged();
     void tasksChanged();
+    void logsChanged();
     void dragPreviewFinished(const QString &kind, int x, int y);
     void backendDnsChanged();
     void capabilitiesChanged();
@@ -396,6 +404,9 @@ private:
     bool personaLoading_ = false;
     QString personaError_;
     QVariantList commandCatalog_;
+    QVariantList logs_;
+    bool logsLoading_ = false;
+    QString logsError_;
     QVariantList tasks_;
     bool tasksLoading_ = false;
     QString tasksError_;

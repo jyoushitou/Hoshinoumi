@@ -741,6 +741,29 @@ void AppController::runCommand(const QString &command, const QString &argsText)
             emit commandChanged();
         });
 }
+QVariantList AppController::logs() const { return logs_; }
+bool AppController::logsLoading() const { return logsLoading_; }
+QString AppController::logsError() const { return logsError_; }
+void AppController::loadLogs(int limit)
+{
+    if (!transport_ || accessToken_.isEmpty()) return;
+    logsLoading_ = true;
+    logsError_.clear();
+    emit logsChanged();
+    const QString path = QStringLiteral("/api/logs?limit=%1").arg(qBound(1, limit, 100));
+    transport_->request(QStringLiteral("logs"), path, QStringLiteral("GET"), accessToken_, deviceId_, QJsonObject(),
+        [this](int status, const QString &, const QString &json, const QString &) {
+            logsLoading_ = false;
+            if (status >= 200 && status < 300)
+            {
+                const QJsonObject root = QJsonDocument::fromJson(json.toUtf8()).object();
+                logs_ = root.value(QStringLiteral("logs")).toArray().toVariantList();
+            }
+            else logsError_ = QStringLiteral("日志加载失败（%1）").arg(status);
+            emit logsChanged();
+        });
+}
+
 QVariantList AppController::tasks() const { return tasks_; }
 bool AppController::tasksLoading() const { return tasksLoading_; }
 QString AppController::tasksError() const { return tasksError_; }
