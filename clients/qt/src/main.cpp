@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(QStringLiteral("hoshinoumi.local"));
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
     QCoreApplication::setApplicationVersion(QStringLiteral("35.13.4.1"));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/qml/assets/hoshinoumi.png")));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/assets/hoshinoumi.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -143,6 +143,7 @@ int main(int argc, char *argv[])
             window->setVisible(!window->isVisible());
             if (window->isVisible()) { window->raise(); window->requestActivate(); }
         });
+        app.setQuitOnLastWindowClosed(false);
         tray->show();
         Utils::Out::outMsg("[qt] tray icon shown");
     }
