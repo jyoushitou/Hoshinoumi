@@ -36,6 +36,8 @@ class AppController final : public QObject
     Q_PROPERTY(QString displayServer READ displayServer CONSTANT)
     Q_PROPERTY(QVariantMap screenInfo READ screenInfo NOTIFY screenInfoChanged)
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
+    Q_PROPERTY(int firstFrameMs READ firstFrameMs NOTIFY startupChanged)
+    Q_PROPERTY(bool effectsEnabled READ effectsEnabled NOTIFY startupChanged)
     Q_PROPERTY(QString transportEndpoint READ transportEndpoint NOTIFY transportModeChanged)
     Q_PROPERTY(int protoPort READ protoPort WRITE setProtoPort NOTIFY protoPortChanged)
     Q_PROPERTY(QVariantMap featureTransports READ featureTransports NOTIFY featureTransportChanged)
@@ -142,6 +144,10 @@ public:
     QVariantMap screenInfo() const;
     bool trayAvailable() const;
     void setTrayAvailable(bool available);
+    int firstFrameMs() const;
+    void setFirstFrameMs(int ms);
+    bool effectsEnabled() const;
+    void setEffectsEnabled(bool enabled);
     QString transportEndpoint() const;
     int protoPort() const;
     QVariantMap featureTransports() const;
@@ -313,6 +319,7 @@ signals:
     void featureTransportChanged();
     void screenInfoChanged();
     void trayAvailableChanged();
+    void startupChanged();
     void notificationRequested(const QString &title, const QString &body);
     void autoStartChanged();
     void alwaysOnTopChanged();
@@ -502,6 +509,8 @@ private:
     ProtoClient protoClient_;
     QVariantMap screenInfo_;
     bool trayAvailable_ = false;
+    int firstFrameMs_ = 0;
+    bool effectsEnabled_ = true;
     void updateScreenInfo();
     void restoreWindowGeometry();
     void saveWindowGeometry();

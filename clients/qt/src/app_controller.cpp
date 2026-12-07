@@ -1012,6 +1012,20 @@ QString AppController::transportMode() const { return transportMode_; }
 QString AppController::displayServer() const { return QGuiApplication::platformName(); }
 QVariantMap AppController::screenInfo() const { return screenInfo_; }
 bool AppController::trayAvailable() const { return trayAvailable_; }
+int AppController::firstFrameMs() const { return firstFrameMs_; }
+void AppController::setFirstFrameMs(int ms)
+{
+    if (ms <= 0 || firstFrameMs_ > 0) return;
+    firstFrameMs_ = ms;
+    emit startupChanged();
+}
+bool AppController::effectsEnabled() const { return effectsEnabled_; }
+void AppController::setEffectsEnabled(bool enabled)
+{
+    if (effectsEnabled_ == enabled) return;
+    effectsEnabled_ = enabled;
+    emit startupChanged();
+}
 void AppController::setTrayAvailable(bool available)
 {
     if (trayAvailable_ == available) return;

@@ -14,9 +14,13 @@ ApplicationWindow {
     property bool floatSmoke: false
     property bool statusFloatSmoke: false
     property bool personaNewSmoke: false
+    property var pageCache: ({})
     onFloatSmokeChanged: if (floatSmoke) floatingChat.openAt(root.x + 220, root.y + 180)
     onStatusFloatSmokeChanged: if (statusFloatSmoke) floatingStatus.openAt(root.x + 900, root.y + 180)
     function openPage(key) {
+        var cache = root.pageCache
+        cache[key] = true
+        root.pageCache = cache
         root.activePage = key
         if (key === "chat") return
         if (key === "memory") clientApp.loadMemories()
@@ -181,17 +185,17 @@ ApplicationWindow {
                                 // 松手由 C++ 全局鼠标轮询统一处理
                             }
                         }
-                        MemoryPane {}
-                        RelationPane {}
-                        SavingsPane {}
-                        WeeklyPane {}
-                        InfoPane {}
-                        PersonaPane { newSmoke: root.personaNewSmoke }
-                        CommandPane {}
-                        TasksPane {}
-                        LogsPane {}
-                        SettingsPane { onPageRequested: function(key) { root.openPage(key) } }
-                        FilesPane {}
+                        Loader { active: root.activePage === "memory" || root.pageCache["memory"] === true; asynchronous: true; source: "qrc:/components/MemoryPane.qml" }
+                        Loader { active: root.activePage === "relation" || root.pageCache["relation"] === true; asynchronous: true; source: "qrc:/components/RelationPane.qml" }
+                        Loader { active: root.activePage === "savings" || root.pageCache["savings"] === true; asynchronous: true; source: "qrc:/components/SavingsPane.qml" }
+                        Loader { active: root.activePage === "weekly" || root.pageCache["weekly"] === true; asynchronous: true; source: "qrc:/components/WeeklyPane.qml" }
+                        Loader { active: root.activePage === "info" || root.pageCache["info"] === true; asynchronous: true; source: "qrc:/components/InfoPane.qml" }
+                        Loader { active: root.activePage === "persona" || root.pageCache["persona"] === true; asynchronous: true; source: "qrc:/components/PersonaPane.qml" }
+                        Loader { active: root.activePage === "commands" || root.pageCache["commands"] === true; asynchronous: true; source: "qrc:/components/CommandPane.qml" }
+                        Loader { active: root.activePage === "tasks" || root.pageCache["tasks"] === true; asynchronous: true; source: "qrc:/components/TasksPane.qml" }
+                        Loader { active: root.activePage === "logs" || root.pageCache["logs"] === true; asynchronous: true; source: "qrc:/components/LogsPane.qml" }
+                        Loader { active: root.activePage === "settings" || root.pageCache["settings"] === true; asynchronous: true; source: "qrc:/components/SettingsPane.qml" }
+                        Loader { active: root.activePage === "files" || root.pageCache["files"] === true; asynchronous: true; source: "qrc:/components/FilesPane.qml" }
                     }
                 }
 

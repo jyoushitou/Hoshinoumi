@@ -16,7 +16,7 @@ Rectangle {
         radius: 14
         color: "#ffffff"
         border.color: "#dbe8ff"
-        layer.enabled: true
+        layer.enabled: clientApp.effectsEnabled && clientApp.firstFrameMs > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#182a4a55"

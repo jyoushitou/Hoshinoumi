@@ -134,6 +134,8 @@ Rectangle {
                     Text { text: "外观与版本"; color: "#314a65"; font.pixelSize: 10; font.bold: true }
                     Rectangle { Layout.fillWidth: true; height: 1; color: "#eef3fb" }
                     Text { text: "主题            浅色"; color: "#526982"; font.pixelSize: 8 }
+                    Text { text: "首帧            " + (clientApp.firstFrameMs > 0 ? clientApp.firstFrameMs + " ms" : "测量中…"); color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
+                    Text { text: "特效            " + (clientApp.effectsEnabled ? "全开" : "已降级"); color: clientApp.effectsEnabled ? "#526982" : "#b45309"; font.pixelSize: 8 }
                     Text { text: "Qt UI          " + clientApp.appVersion; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
                     Text { text: "Qt             " + clientApp.qtVersion; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
                     Text { text: "显示服务器     " + clientApp.displayServer; color: "#526982"; font.pixelSize: 8; font.family: "Consolas" }
