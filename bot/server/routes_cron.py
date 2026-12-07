@@ -122,12 +122,10 @@ async def handle_run(request):
     if not int(task.get("enabled") or 0):
         return json_response({"ok": False, "error": "disabled", "message": "任务已停用"}, 409)
     from ..core import state as cfg
-    if not cfg.active_ws_qq or getattr(cfg.active_ws_qq, "closed", False):
-        return json_response({"ok": False, "error": "qq_offline",
-                              "message": "NapCat / QQ 未连接，无法发送提醒"}, 409)
+    qq_online = bool(cfg.active_ws_qq and not getattr(cfg.active_ws_qq, "closed", False))
     try:
         from ..scheduler.dispatcher import get_scheduler
         get_scheduler().submit("cron_task", f"cron-manual:{task_id}:{uuid.uuid4().hex}", args=(task_id,))
     except Exception as exc:
         return json_response({"ok": False, "error": "run_failed", "message": str(exc)}, 500)
-    return json_response({"ok": True, "queued": True, "task_id": task_id})
+    return json_response({"ok": True, "queued": True, "task_id": task_id, "qq_online": qq_online})

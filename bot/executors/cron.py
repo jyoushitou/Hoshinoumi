@@ -105,6 +105,11 @@ async def handle_cron_task(ev):
     # scene:xxx → 交给场景执行器（带提示词/配图），不是念一句话
     if content.startswith("scene:"):
         scene = content.split(":", 1)[1].strip()
+        from ..core import state as cfg_scene
+        if not cfg_scene.active_ws_qq or getattr(cfg_scene.active_ws_qq, "closed", False):
+            ok = _fanout_to_clients(task_id, str(task.get("target_id") or cfg_scene.MASTER_QQ), scene) > 0
+            _mark(task_id, ok=ok)
+            return {"ok": ok, "scene": scene, "client_fallback": True}
         try:
             from .schedule import handle_schedule_scene
 
@@ -136,6 +141,11 @@ async def handle_cron_task(ev):
             _mark(task_id, ok=False)
             return {"ok": False, "reason": "空回复"}
 
+        if not cfg.active_ws_qq or getattr(cfg.active_ws_qq, "closed", False):
+            _fanout_to_clients(task_id, target, rep)
+            _mark(task_id, ok=True)
+            return {"ok": True, "task_id": task_id, "client_fallback": True}
+
         await send_short_reply(target, rep, cfg.active_ws_qq, target)
         try:
             from ..infra import repo_reminders
@@ -149,6 +159,24 @@ async def handle_cron_task(ev):
         log_err(f"[定时] 任务 {task_id} 执行失败: {e}")
         _mark(task_id, ok=False)
         return {"ok": False, "reason": "执行失败"}
+
+
+def _fanout_to_clients(task_id, target, text):
+    """NapCat 不在线时，把提醒投递到自有客户端（DeliveryHub + reminders）。"""
+    text = str(text or "").strip()
+    if not text:
+        return 0
+    try:
+        from ..delivery import hub
+        from ..infra import repo_reminders, tenant
+        uid = str(tenant.owner_id())
+        n = hub.fanout_text(uid, str(target), text, "private", message_id=f"cron:{task_id}:{int(time.time())}")
+        repo_reminders.create(str(target), text, source_id=task_id)
+        log_system(f"[定时] QQ 离线，已推送自有客户端 {n} 个 endpoint：{text[:20]}")
+        return n
+    except Exception as e:
+        log_err(f"[定时] 自有客户端推送失败({task_id}): {e}")
+        return 0
 
 
 def _mark(task_id, ok=True):
