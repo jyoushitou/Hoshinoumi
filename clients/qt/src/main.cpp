@@ -119,9 +119,10 @@ int main(int argc, char *argv[])
     QSystemTrayIcon *tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable())
     {
-        QIcon trayIcon(QStringLiteral(":/assets/hoshinoumi.png"));
-        if (trayIcon.isNull()) trayIcon = QApplication::windowIcon();
-        if (trayIcon.isNull())
+        QIcon trayIcon;
+        QPixmap source(QStringLiteral(":/assets/hoshinoumi.png"));
+        if (source.isNull()) source = QApplication::windowIcon().pixmap(32, 32);
+        if (source.isNull())
         {
             QPixmap pixmap(32, 32);
             pixmap.fill(Qt::transparent);
@@ -137,8 +138,10 @@ int main(int argc, char *argv[])
             painter.setFont(font);
             painter.drawText(pixmap.rect(), Qt::AlignCenter, QStringLiteral("H"));
             painter.end();
-            trayIcon = QIcon(pixmap);
+            source = pixmap;
         }
+        for (int size : {16, 24, 32, 48})
+            trayIcon.addPixmap(source.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         Utils::Out::outMsg("[qt] tray icon null=" + std::to_string(trayIcon.isNull() ? 1 : 0));
         tray = new QSystemTrayIcon(trayIcon, &app);
         tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
@@ -168,7 +171,14 @@ int main(int argc, char *argv[])
         });
         app.setQuitOnLastWindowClosed(false);
         tray->show();
-        Utils::Out::outMsg("[qt] tray icon shown");
+        Utils::Out::outMsg("[qt] tray available=" + std::to_string(QSystemTrayIcon::isSystemTrayAvailable() ? 1 : 0)
+                           + " visible=" + std::to_string(tray->isVisible() ? 1 : 0));
+        QTimer::singleShot(1500, tray, [tray]() {
+            tray->hide();
+            tray->show();
+            Utils::Out::outMsg("[qt] tray re-register visible=" + std::to_string(tray->isVisible() ? 1 : 0));
+            Utils::Out::flush();
+        });
     }
     else
     {
