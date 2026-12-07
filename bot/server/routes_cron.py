@@ -2,6 +2,8 @@
 # Web / 手机 / 套壳共用：列表、增、改、删、启停、立即运行。
 from __future__ import annotations
 
+import uuid
+
 from aiohttp import web
 
 from ..infra import tenant
@@ -119,9 +121,13 @@ async def handle_run(request):
         return json_response({"ok": False, "error": "task_not_found"}, 404)
     if not int(task.get("enabled") or 0):
         return json_response({"ok": False, "error": "disabled", "message": "任务已停用"}, 409)
+    from ..core import state as cfg
+    if not cfg.active_ws_qq or getattr(cfg.active_ws_qq, "closed", False):
+        return json_response({"ok": False, "error": "qq_offline",
+                              "message": "NapCat / QQ 未连接，无法发送提醒"}, 409)
     try:
         from ..scheduler.dispatcher import get_scheduler
-        get_scheduler().submit("cron_task", f"cron-manual:{task_id}", args=(task_id,))
+        get_scheduler().submit("cron_task", f"cron-manual:{task_id}:{uuid.uuid4().hex}", args=(task_id,))
     except Exception as exc:
         return json_response({"ok": False, "error": "run_failed", "message": str(exc)}, 500)
     return json_response({"ok": True, "queued": True, "task_id": task_id})
