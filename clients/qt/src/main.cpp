@@ -17,6 +17,10 @@
 #include <QSGRendererInterface>
 #include "Utils.h"
 #include <QTimer>
+#include <QLockFile>
+#include <QLocalServer>
+#include <QLocalSocket>
+#include <QDir>
 #include <QImage>
 
 int main(int argc, char *argv[])
@@ -47,6 +51,36 @@ int main(int argc, char *argv[])
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     controller.setWindow(window);
+
+    // 单实例：第二个进程拉起已有窗口后直接退出
+    QLockFile singleLock(QDir::temp().filePath(QStringLiteral("hoshinoumi-qt.lock")));
+    singleLock.setStaleLockTime(0);
+    if (!singleLock.tryLock(100))
+    {
+        QLocalSocket socket;
+        socket.connectToServer(QStringLiteral("hoshinoumi-qt-single"));
+        if (socket.waitForConnected(500))
+        {
+            socket.write("show");
+            socket.waitForBytesWritten(500);
+        }
+        return 0;
+    }
+    QLocalServer singleServer;
+    QLocalServer::removeServer(QStringLiteral("hoshinoumi-qt-single"));
+    if (singleServer.listen(QStringLiteral("hoshinoumi-qt-single")))
+    {
+        QObject::connect(&singleServer, &QLocalServer::newConnection, &app, [&singleServer, window]() {
+            while (QLocalSocket *client = singleServer.nextPendingConnection())
+            {
+                client->deleteLater();
+                if (!window) continue;
+                window->show();
+                window->raise();
+                window->requestActivate();
+            }
+        });
+    }
     if (window && window->rendererInterface())
     {
         Utils::Out::outMsg("[qt] rhi backend=" + std::to_string(static_cast<int>(window->rendererInterface()->graphicsApi())));
