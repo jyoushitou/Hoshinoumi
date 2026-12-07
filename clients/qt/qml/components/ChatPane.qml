@@ -215,7 +215,7 @@ Rectangle {
                 Component.onCompleted: positionViewAtEnd()
                 delegate: Item {
                     width: messageList.width
-                    height: bubble.height + 28
+                    height: Math.max(contentColumn.height, 24) + 14
                     Row {
                         layoutDirection: modelData.role === "user" ? Qt.RightToLeft : Qt.LeftToRight
                         anchors.right: modelData.role === "user" ? parent.right : undefined
@@ -234,7 +234,9 @@ Rectangle {
                             }
                         }
                         Column {
+                            id: contentColumn
                             spacing: 2
+                            width: bubble.width > 0 ? bubble.width : 160
                             Image {
                                 visible: !modelData.recalled && modelData.image_url && modelData.image_url.length > 0
                                 source: modelData.image_url || ""
@@ -291,9 +293,12 @@ Rectangle {
                                 }
                             }
                             Text {
+                                width: parent.width
                                 text: modelData.pending ? "发送中…" : (modelData.failed ? "发送失败" : String(modelData.created_at || "").slice(11, 16) + (modelData.role === "user" ? " · 已读" : ""))
                                 color: modelData.failed ? "#b91c1c" : "#a2b2c6"; font.pixelSize: 7
-                                anchors.right: modelData.role === "user" ? parent.right : undefined
+                                horizontalAlignment: modelData.role === "user" ? Text.AlignRight : Text.AlignLeft
+                                elide: Text.ElideLeft
+                                maximumLineCount: 1
                             }
                             Menu {
                                 id: messageMenu
