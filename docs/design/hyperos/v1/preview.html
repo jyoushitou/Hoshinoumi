@@ -622,7 +622,7 @@ button{font:inherit;color:inherit}
 
         <!-- chat -->
         <section class="view" data-view="chat">
-          <button class="back" onclick="go('home')">‹ 首页</button>
+          <button class="back" onclick="leaveChat()">‹ 返回</button>
           <div class="hello">
             <div class="hello-left">
               <div class="avatar">友</div>
@@ -656,13 +656,14 @@ button{font:inherit;color:inherit}
 
         <!-- companion hub -->
         <section class="view" data-view="companion">
-          <div class="page-title"><h2>陪伴</h2><p>关于奈绪的记忆、关系、人设与日记</p></div>
+          <div class="page-title"><h2>陪伴</h2><p>聊天、记忆、关系、人设与日记</p></div>
           <div class="hub-hero">
             <small>COMPANION</small>
             <h3>她记得你们之间的事</h3>
-            <p>长期记忆、关系变化、人设和日记都在这里。只对你可见。</p>
+            <p>聊天、长期记忆、关系变化、人设和日记都在这里。只对你可见。</p>
           </div>
-          <div class="dir-grid">
+          <div class="dir-grid five">
+            <button class="dir-card" data-go="chat" style="animation-delay:.01s"><span class="dir-icon">◉</span><b>聊天</b><small>会话 · 记忆同步</small><span class="chev">›</span></button>
             <button class="dir-card" data-go="memory" style="animation-delay:.02s"><span class="dir-icon">◍</span><b>记忆</b><small>62 条 · 长期 8</small><span class="chev">›</span></button>
             <button class="dir-card violet" data-go="relation" style="animation-delay:.06s"><span class="dir-icon">♡</span><b>关系</b><small>亲密度 0.82 · 熟</small><span class="chev">›</span></button>
             <button class="dir-card mint" data-go="persona" style="animation-delay:.1s"><span class="dir-icon">◎</span><b>人设</b><small>2 张卡 · nao 使用中</small><span class="chev">›</span></button>
@@ -1086,7 +1087,7 @@ const list = document.getElementById('screenList');
 const names = {
   home:['首页','概览 / 继续聊天 / 快捷'],
   chat:['聊天','会话 / 记忆 / 发送'],
-  companion:['陪伴','记忆 / 关系 / 人设 / 日记'],
+  companion:['陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],
   life:['生活','存钱 / 周计划 / 信息'],
   tools:['工具','命令 / 插件 / 下载 / 定时 / 日志'],
   me:['我的','设置 / 设备 / 缓存'],
@@ -1105,8 +1106,8 @@ const names = {
   settings:['设置','外观 / 通知 / 隐私'],
   device:['设备与连接','Proto / 会话']
 };
-const groupOf={home:'home',chat:'home',companion:'companion',memory:'companion',relation:'companion',persona:'companion',diary:'companion',life:'life',savings:'life',weekly:'life',info:'life',tools:'tools',commands:'tools',plugins:'tools',downloads:'tools',tasks:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
-const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 信息'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
+const groupOf={home:'home',chat:'companion',companion:'companion',memory:'companion',relation:'companion',persona:'companion',diary:'companion',life:'life',savings:'life',weekly:'life',info:'life',tools:'tools',commands:'tools',plugins:'tools',downloads:'tools',tasks:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
+const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 信息'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
 const sideIcon={home:'⌂',companion:'♡',life:'¥',tools:'⌘',me:'J'};
 side.forEach(([key,title,desc])=>{
   const b=document.createElement('button');
@@ -1116,9 +1117,11 @@ side.forEach(([key,title,desc])=>{
   b.onclick=()=>go(key);
   list.appendChild(b);
 });
-let current='chat';
+let current='home';
+let chatFrom='home';
 function go(name){
   if(!names[name]) return;
+  if(name==='chat' && current!=='chat') chatFrom=current;
   current=name;
   views.forEach(v=>v.classList.toggle('active',v.dataset.view===name));
   const group=groupOf[name]||name;
@@ -1128,6 +1131,7 @@ function go(name){
   const composer=document.querySelector('.composer');
   if(composer) composer.style.display=name==='chat'?'flex':'none';
 }
+function leaveChat(){ go(chatFrom || 'home') }
 navs.forEach(n=>n.onclick=()=>go(n.dataset.nav));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  document.querySelectorAll('#screenList [data-link]').forEach(b=>b.onclick=()=>go(b.dataset.link));
@@ -1195,7 +1199,7 @@ dark.onclick=toggleDark; darkSwitch.onclick=toggleDark;
 
 // auto demo
 let demoTimer=null, demoIndex=0;
-const demoOrder=['home','chat','companion','memory','diary','life','savings','tools','plugins','me','settings'];
+const demoOrder=['home','companion','chat','memory','diary','life','savings','tools','plugins','me','settings'];
 const autoBtn=document.getElementById('autoDemo');
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;autoBtn.textContent='自动演示';autoBtn.classList.remove('ghost')}}
 function startDemo(){
