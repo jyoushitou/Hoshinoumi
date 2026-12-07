@@ -29,7 +29,7 @@ Rectangle {
             Text { text: (clientApp.memoryStats.total || clientApp.memoryItems.length) + " 条"; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
             ConnectionBadge { feature: "memory"; label: "记忆" }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadMemories() }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadMemories() }
         }
 
         RowLayout {

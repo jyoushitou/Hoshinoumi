@@ -92,7 +92,7 @@ Rectangle {
             Item { Layout.fillWidth: true }
             PersonaActionButton { text: "记一笔"; onClicked: addDialog.open() }
             ConnectionBadge { feature: "savings"; label: "存钱" }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadSavings() }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadSavings() }
         }
 
         Rectangle {

@@ -60,7 +60,7 @@ Rectangle {
                 }
                 onToggled: page.autoRefresh = checked
             }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadLogs(100) }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadLogs(100) }
         }
 
         RowLayout {

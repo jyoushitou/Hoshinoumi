@@ -16,7 +16,7 @@ Rectangle {
             Text { text: clientApp.relationData.target_id || ""; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
             ConnectionBadge { feature: "relation"; label: "关系" }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadRelation() }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadRelation() }
         }
 
         Rectangle {

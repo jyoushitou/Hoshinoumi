@@ -52,7 +52,7 @@ Rectangle {
                 contentItem: Text { text: parent.text; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 onClicked: uploadDialog.open()
             }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadFiles() }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadFiles() }
         }
 
         Rectangle {

@@ -16,7 +16,7 @@ Rectangle {
             Text { text: clientApp.tasks.length + " 条"; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
             ConnectionBadge { feature: "cron"; label: "定时" }
-            Button { flat: true; text: "刷新"; font.pixelSize: 9; palette.buttonText: "#2563eb"; onClicked: clientApp.loadTasks() }
+            PersonaActionButton { text: "刷新"; onClicked: clientApp.loadTasks() }
         }
 
         Rectangle {
@@ -27,12 +27,30 @@ Rectangle {
                 anchors.fill: parent; anchors.margins: 8; spacing: 6
                 ComboBox {
                     id: typeBox
-                    Layout.preferredWidth: 96
+                    Layout.preferredWidth: 108
                     Layout.preferredHeight: 32
                     model: ["daily", "weekly", "once", "interval"]
                     font.pixelSize: 8
                     background: Rectangle { radius: 6; color: "#ffffff"; border.color: typeBox.activeFocus ? "#93b7fa" : "#dbe8ff" }
                     contentItem: Text { leftPadding: 9; text: typeBox.displayText; color: "#314a65"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
+                    indicator: Text { x: typeBox.width - width - 9; y: (typeBox.height - height) / 2; text: "⌄"; color: "#607795"; font.pixelSize: 12 }
+                    popup: Popup {
+                        y: typeBox.height + 4
+                        width: typeBox.width
+                        padding: 4
+                        background: Rectangle { radius: 8; color: "#ffffff"; border.color: "#c7dcff" }
+                        contentItem: ListView {
+                            clip: true
+                            implicitHeight: contentHeight
+                            model: typeBox.model
+                            delegate: ItemDelegate {
+                                width: typeBox.width - 8; height: 28
+                                contentItem: Text { text: modelData; color: highlighted ? "#2563eb" : "#526982"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
+                                highlighted: typeBox.highlightedIndex === index
+                                background: Rectangle { radius: 5; color: highlighted ? "#eef4ff" : "transparent" }
+                            }
+                        }
+                    }
                 }
                 TextField {
                     id: contentField
