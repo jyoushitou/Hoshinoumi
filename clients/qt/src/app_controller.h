@@ -470,6 +470,8 @@ private:
     QNetworkReply *streamReply_ = nullptr;
     QByteArray streamBuffer_;
     QTimer streamRetry_;
+    QTimer streamPollTimer_;
+    int streamPollAttempts_ = 0;
     QString endpointToken_;
     int endpointId_ = 0;
     int afterId_ = 0;

@@ -140,6 +140,8 @@ AppController::AppController(QObject *parent)
 
     streamRetry_.setSingleShot(true);
     connect(&streamRetry_, &QTimer::timeout, this, &AppController::startRealtime);
+    streamPollTimer_.setInterval(1200);
+    connect(&streamPollTimer_, &QTimer::timeout, this, &AppController::recoverStream);
 
     recordTimer_.setSingleShot(true);
     connect(&recordTimer_, &QTimer::timeout, this, &AppController::toggleRecording);
@@ -1682,9 +1684,21 @@ void AppController::loadOlderHistory()
 
 void AppController::recoverStream()
 {
-    // SSE 重连后只补一次当前 job 状态，不恢复高频轮询
     if (streamJob_.isEmpty())
+    {
+        streamPollTimer_.stop();
         return;
+    }
+    if (++streamPollAttempts_ > 60)
+    {
+        streamPollTimer_.stop();
+        sending_ = false;
+        streamJob_.clear();
+        sendError_ = QStringLiteral("回复生成超时，请重试");
+        emit messagesChanged();
+        emit sendStateChanged();
+        return;
+    }
     QNetworkRequest request(QUrl(httpBase() + QStringLiteral("/api/chat/stream/%1").arg(streamJob_)));
     request.setRawHeader("Authorization", authHeader().toUtf8());
     request.setRawHeader("x-device-id", deviceId_.toUtf8());
@@ -1714,6 +1728,7 @@ void AppController::recoverStream()
             if (!error.isEmpty())
                 sendError_ = error;
             sending_ = false;
+            streamPollTimer_.stop();
             streamJob_.clear();
             emit sendStateChanged();
             loadHistory(activeTarget_);
@@ -2046,6 +2061,7 @@ void AppController::sendText(const QString &text)
             if (status < 200 || status >= 300 || streamJob_.isEmpty())
             {
                 sending_ = false;
+                streamPollTimer_.stop();
                 for (int i = 0; i < messages_.size(); ++i)
                 {
                     QVariantMap item = messages_.at(i).toMap();
@@ -2062,6 +2078,8 @@ void AppController::sendText(const QString &text)
                 emit sendStateChanged();
                 return;
             }
+            streamPollAttempts_ = 0;
+            streamPollTimer_.start();
             QVariantMap partial;
             partial[QStringLiteral("id")] = QStringLiteral("stream-") + streamJob_;
             partial[QStringLiteral("role")] = QStringLiteral("assistant");
@@ -2447,6 +2465,7 @@ void AppController::readEventStream()
                         if (!error.isEmpty())
                             sendError_ = error;
                         sending_ = false;
+                        streamPollTimer_.stop();
                         streamJob_.clear();
                         emit sendStateChanged();
                         loadHistory(activeTarget_);
