@@ -11,6 +11,8 @@ Button {
     implicitWidth: Math.max(44, contentItem.implicitWidth + 16)
     implicitHeight: 24
     font.pixelSize: 7
+    Accessible.role: Accessible.Button
+    Accessible.name: text
     scale: control.down ? 0.94 : (control.hovered ? 1.04 : 1.0)
     transformOrigin: Item.Center
 

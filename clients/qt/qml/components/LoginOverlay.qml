@@ -58,6 +58,7 @@ Rectangle {
             Text { text: "后端 HTTP"; color: "#8a9bb0"; font.pixelSize: 7; Layout.topMargin: 5 }
             TextField {
                 id: backendField
+                Accessible.name: "后端 HTTP 地址"
                 Layout.fillWidth: true
                 text: clientApp.backendBase
                 font.pixelSize: 9
@@ -85,6 +86,7 @@ Rectangle {
             Text { text: "QQ"; color: "#8a9bb0"; font.pixelSize: 7 }
             TextField {
                 id: qqField
+                Accessible.name: "QQ 号"
                 Layout.fillWidth: true
                 placeholderText: "82289153"
                 font.pixelSize: 10
@@ -96,6 +98,7 @@ Rectangle {
             Text { text: "密码"; color: "#8a9bb0"; font.pixelSize: 7 }
             TextField {
                 id: passwordField
+                Accessible.name: "密码"
                 Layout.fillWidth: true
                 placeholderText: "至少 8 位"
                 echoMode: TextInput.Password
@@ -130,6 +133,8 @@ Rectangle {
 
             Rectangle {
                 id: loginButton
+                Accessible.role: Accessible.Button
+                Accessible.name: clientApp.needsSetup ? "首次设置并登录" : "登录"
                 Layout.fillWidth: true
                 Layout.topMargin: 5
                 height: 34

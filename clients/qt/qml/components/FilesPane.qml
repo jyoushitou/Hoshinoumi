@@ -43,6 +43,8 @@ Rectangle {
             ConnectionBadge { feature: "files"; label: "文件" }
             Button {
                 text: clientApp.filesLoading ? "上传中…" : "上传"
+                Accessible.role: Accessible.Button
+                Accessible.name: "上传文件"
                 font.pixelSize: 8
                 enabled: !clientApp.filesLoading
                 Layout.preferredWidth: 64; Layout.preferredHeight: 30

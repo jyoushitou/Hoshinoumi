@@ -33,6 +33,8 @@ Rectangle {
             Item {
                 Layout.alignment: Qt.AlignHCenter
                 width: 52; height: 42
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.title
                 Rectangle {
                     width: 40; height: 40; radius: 9; anchors.centerIn: parent
                     color: rail.activeKey === modelData.key ? "#eef4ff" : (hover.hovered ? "#f4f9ff" : "transparent")

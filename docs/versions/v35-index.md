@@ -461,7 +461,7 @@
 | v35.13.3.3 | Linux Portal 文件选择 / 密钥环 / 单实例 | 🟡 Portal说明/secret-tool密钥环/单实例已加，待Linux真机 |
 | v35.13.3.4 | Linux AppImage / deb / rpm 打包 | 🟡 CPack/AppImage脚本已加，待Linux产出 |
 | v35.13.4.0 | 启动性能 / 首帧 / 特效降级 | ✅ 懒加载页面/首帧 1675ms/阴影延后 |
-| v35.13.4.1 | 内存 / 包体 / 无障碍 / 发布 | ⬜ |
+| v35.13.4.1 | 内存 / 包体 / 无障碍 / 发布 | 🟡 Win便携包54MB/a11y已加；Linux未产出 |
 
 ## v35.14 HyperOS 4（63 个）
 
