@@ -19,14 +19,107 @@
 #include <QSGRendererInterface>
 #include "Utils.h"
 #include <QTimer>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <shellapi.h>
+#endif
 #include <QLockFile>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QDir>
 #include <QStandardPaths>
 #include <QElapsedTimer>
+#ifdef Q_OS_WIN
+#include <QAbstractNativeEventFilter>
+#endif
 #include <memory>
 #include <QImage>
+
+
+#ifdef Q_OS_WIN
+namespace {
+QQuickWindow *g_trayWindow = nullptr;
+QApplication *g_trayApp = nullptr;
+UINT g_trayMessage = WM_APP + 88;
+HWND g_trayHwnd = nullptr;
+HICON g_trayIcon = nullptr;
+NOTIFYICONDATAW g_trayData{};
+
+void trayToggleWindow()
+{
+    if (!g_trayWindow) return;
+    g_trayWindow->setVisible(!g_trayWindow->isVisible());
+    if (g_trayWindow->isVisible()) { g_trayWindow->raise(); g_trayWindow->requestActivate(); }
+}
+
+void trayAction(UINT action)
+{
+    if (action == WM_LBUTTONUP || action == WM_LBUTTONDBLCLK) { trayToggleWindow(); return; }
+    if (action != WM_RBUTTONUP) return;
+    HMENU menu = CreatePopupMenu();
+    AppendMenuW(menu, MF_STRING, 1, L"打开 Hoshinoumi");
+    AppendMenuW(menu, MF_STRING, 2, L"隐藏窗口");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, 3, L"退出");
+    POINT pt{};
+    GetCursorPos(&pt);
+    SetForegroundWindow(g_trayHwnd);
+    const int cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON,
+                                  pt.x, pt.y, 0, g_trayHwnd, nullptr);
+    DestroyMenu(menu);
+    if (cmd == 1 && g_trayWindow) { g_trayWindow->show(); g_trayWindow->raise(); g_trayWindow->requestActivate(); }
+    else if (cmd == 2 && g_trayWindow) g_trayWindow->hide();
+    else if (cmd == 3 && g_trayApp) g_trayApp->quit();
+}
+
+class TrayEventFilter final : public QAbstractNativeEventFilter
+{
+public:
+    bool nativeEventFilter(const QByteArray &, void *message, qintptr *) override
+    {
+        MSG *msg = static_cast<MSG *>(message);
+        if (msg && msg->message == g_trayMessage)
+        {
+            trayAction(LOWORD(msg->lParam));
+            return true;
+        }
+        return false;
+    }
+};
+TrayEventFilter *g_trayFilter = nullptr;
+
+bool createNativeTray(QQuickWindow *window, QApplication *app)
+{
+    if (!window || !app) return false;
+    g_trayWindow = window;
+    g_trayApp = app;
+    g_trayHwnd = reinterpret_cast<HWND>(window->winId());
+    if (!g_trayHwnd) return false;
+
+    if (!g_trayFilter)
+    {
+        g_trayFilter = new TrayEventFilter();
+        app->installNativeEventFilter(g_trayFilter);
+    }
+    const std::wstring exe = QCoreApplication::applicationFilePath().toStdWString();
+    ExtractIconExW(exe.c_str(), 0, nullptr, &g_trayIcon, 1);
+    if (!g_trayIcon) g_trayIcon = LoadIconW(nullptr, IDI_APPLICATION);
+
+    ZeroMemory(&g_trayData, sizeof(g_trayData));
+    g_trayData.cbSize = sizeof(g_trayData);
+    g_trayData.hWnd = g_trayHwnd;
+    g_trayData.uID = 1;
+    g_trayData.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    g_trayData.uCallbackMessage = g_trayMessage;
+    g_trayData.hIcon = g_trayIcon;
+    wcscpy_s(g_trayData.szTip, L"Hoshinoumi");
+    const BOOL added = Shell_NotifyIconW(NIM_ADD, &g_trayData);
+    if (!added)
+        Utils::Out::outMsg("[qt] Shell_NotifyIcon failed error=" + std::to_string(GetLastError()));
+    return added == TRUE;
+}
+}
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -117,33 +210,26 @@ int main(int argc, char *argv[])
     }
 
     QSystemTrayIcon *tray = nullptr;
+#ifdef Q_OS_WIN
+    const bool nativeTray = createNativeTray(window, &app);
+    controller.setTrayAvailable(nativeTray);
+    if (nativeTray)
+    {
+        app.setQuitOnLastWindowClosed(false);
+        Utils::Out::outMsg("[qt] native tray shown");
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, [&app]() {
+            if (g_trayHwnd) Shell_NotifyIconW(NIM_DELETE, &g_trayData);
+            if (g_trayFilter) { app.removeNativeEventFilter(g_trayFilter); delete g_trayFilter; g_trayFilter = nullptr; }
+        });
+    }
+    else
+    {
+        Utils::Out::outMsg("[qt] native tray failed");
+    }
+#else
     if (QSystemTrayIcon::isSystemTrayAvailable())
     {
-        QIcon trayIcon;
-        QPixmap source(QStringLiteral(":/assets/hoshinoumi.png"));
-        if (source.isNull()) source = QApplication::windowIcon().pixmap(32, 32);
-        if (source.isNull())
-        {
-            QPixmap pixmap(32, 32);
-            pixmap.fill(Qt::transparent);
-            QPainter painter(&pixmap);
-            painter.setRenderHint(QPainter::Antialiasing);
-            painter.setBrush(QColor("#2563eb"));
-            painter.setPen(Qt::NoPen);
-            painter.drawEllipse(1, 1, 30, 30);
-            painter.setPen(Qt::white);
-            QFont font = painter.font();
-            font.setPixelSize(17);
-            font.setBold(true);
-            painter.setFont(font);
-            painter.drawText(pixmap.rect(), Qt::AlignCenter, QStringLiteral("H"));
-            painter.end();
-            source = pixmap;
-        }
-        for (int size : {16, 24, 32, 48})
-            trayIcon.addPixmap(source.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        Utils::Out::outMsg("[qt] tray icon null=" + std::to_string(trayIcon.isNull() ? 1 : 0));
-        tray = new QSystemTrayIcon(trayIcon, &app);
+        tray = new QSystemTrayIcon(QApplication::windowIcon(), &app);
         tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
         QMenu *trayMenu = new QMenu();
         QAction *showAction = trayMenu->addAction(QStringLiteral("打开 Hoshinoumi"));
@@ -153,17 +239,10 @@ int main(int argc, char *argv[])
         tray->setContextMenu(trayMenu);
         QObject::connect(showAction, &QAction::triggered, &app, [window]() {
             if (!window) return;
-            window->show();
-            window->raise();
-            window->requestActivate();
+            window->show(); window->raise(); window->requestActivate();
         });
-        QObject::connect(hideAction, &QAction::triggered, &app, [window]() {
-            if (window) window->hide();
-        });
-        QObject::connect(quitAction, &QAction::triggered, &app, [tray, &app]() {
-            if (tray) tray->hide();
-            app.quit();
-        });
+        QObject::connect(hideAction, &QAction::triggered, &app, [window]() { if (window) window->hide(); });
+        QObject::connect(quitAction, &QAction::triggered, &app, [tray, &app]() { if (tray) tray->hide(); app.quit(); });
         QObject::connect(tray, &QSystemTrayIcon::activated, &app, [window](QSystemTrayIcon::ActivationReason reason) {
             if (!window || (reason != QSystemTrayIcon::Trigger && reason != QSystemTrayIcon::DoubleClick)) return;
             window->setVisible(!window->isVisible());
@@ -171,21 +250,16 @@ int main(int argc, char *argv[])
         });
         app.setQuitOnLastWindowClosed(false);
         tray->show();
-        Utils::Out::outMsg("[qt] tray available=" + std::to_string(QSystemTrayIcon::isSystemTrayAvailable() ? 1 : 0)
-                           + " visible=" + std::to_string(tray->isVisible() ? 1 : 0));
-        QTimer::singleShot(1500, tray, [tray]() {
-            tray->hide();
-            tray->show();
-            Utils::Out::outMsg("[qt] tray re-register visible=" + std::to_string(tray->isVisible() ? 1 : 0));
-            Utils::Out::flush();
-        });
+        controller.setTrayAvailable(true);
+        Utils::Out::outMsg("[qt] tray icon shown");
     }
     else
     {
-        Utils::Out::outMsg("[qt] system tray unavailable, continue without tray");
+        controller.setTrayAvailable(false);
+        Utils::Out::outMsg("[qt] system tray unavailable");
     }
+#endif
     Utils::Out::flush();
-    controller.setTrayAvailable(tray != nullptr);
 
     QObject::connect(&controller, &AppController::notificationRequested, &app,
         [tray](const QString &title, const QString &body) {
