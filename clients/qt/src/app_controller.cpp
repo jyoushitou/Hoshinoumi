@@ -2583,6 +2583,11 @@ void AppController::finishHealth(QElapsedTimer timer, int httpStatus, const QStr
 
     if (!ok && !error.isEmpty())
         backendState_ = QStringLiteral("未连接");
+    if (healthOk && !protoClient_.ready())
+    {
+        protoReconnectTimer_.stop();
+        connectProtoTransport();
+    }
     if (changed)
         emit backendStateChanged();
     else if (ok)
