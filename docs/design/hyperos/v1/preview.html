@@ -236,7 +236,7 @@ button{font:inherit;color:inherit}
   border-radius:23px;background:rgba(255,255,255,.78);
   border:1px solid rgba(255,255,255,.95);
   backdrop-filter:blur(24px);box-shadow:0 18px 42px rgba(18,32,64,.16);
-  display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:5px;
+  display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:5px;
 }
 .nav{
   height:52px;border:0;background:transparent;border-radius:17px;cursor:pointer;
@@ -244,10 +244,10 @@ button{font:inherit;color:inherit}
   position:relative;transition:color .25s var(--ease);
 }
 .nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav span{font-size:8px;font-weight:600}
+.nav span{font-size:7.5px;font-weight:600}
 .nav.active{color:#1d4ed8}
 .nav.active:before{
-  content:"";position:absolute;inset:5px 12px;border-radius:15px;background:#eef4ff;z-index:-1;
+  content:"";position:absolute;inset:5px 5px;border-radius:15px;background:#eef4ff;z-index:-1;
   animation:navPop .35s var(--ease);
 }
 @keyframes navPop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
@@ -416,6 +416,65 @@ button{font:inherit;color:inherit}
 .screen.dark .mem-pill{background:rgba(37,99,235,.16)}
 .screen.dark .hello{background:linear-gradient(180deg,var(--bg) 68%,transparent)}
 
+
+/* hubs / directories */
+.hub-hero{
+  border-radius:24px;padding:17px;margin-bottom:12px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#eef4ff,#f6f0ff);border:1px solid rgba(37,99,235,.1);
+}
+.hub-hero:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-45px;top:-55px;background:rgba(124,58,237,.1)}
+.hub-hero small{font-size:8px;color:#2563eb;font-weight:700;letter-spacing:.4px}
+.hub-hero h3{font-size:15px;margin:6px 0 4px;letter-spacing:-.3px}
+.hub-hero p{margin:0;font-size:9px;line-height:1.65;color:var(--text-2);max-width:88%}
+.dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dir-card{
+  position:relative;border:1px solid var(--line);background:var(--surface);border-radius:19px;
+  min-height:108px;padding:13px;text-align:left;cursor:pointer;color:var(--text-2);
+  display:flex;flex-direction:column;gap:3px;overflow:hidden;
+  transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;
+  animation:viewIn .5s var(--ease) both;
+}
+.dir-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-soft);border-color:#c7dcff}
+.dir-card:active{transform:scale(.98)}
+.dir-card .dir-icon{
+  width:31px;height:31px;border-radius:11px;background:#eef4ff;color:#2563eb;
+  display:grid;place-items:center;font-size:14px;font-weight:700;margin-bottom:6px;
+}
+.dir-card.violet .dir-icon{background:#f3edff;color:#7c3aed}
+.dir-card.mint .dir-icon{background:#e9fbf3;color:#0f9f76}
+.dir-card.amber .dir-icon{background:#fff7e8;color:#b45309}
+.dir-card b{font-size:11px;color:var(--text);font-weight:700;line-height:1.35}
+.dir-card small{font-size:8px;color:var(--sub);line-height:1.5}
+.dir-card .chev{position:absolute;right:12px;bottom:12px;font-size:11px;color:#a2b2c6}
+.life-grid .dir-card:nth-child(3){grid-column:span 2;min-height:82px;flex-direction:row;align-items:center;gap:11px}
+.life-grid .dir-card:nth-child(3) .dir-icon{margin:0;flex:none}
+.life-grid .dir-card:nth-child(3) b{margin-left:0}
+.back{
+  border:0;background:transparent;color:#2563eb;font-size:9px;font-weight:650;
+  padding:5px 0 8px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;
+}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 4px}
+.subhead .crumb{font-size:8px;color:var(--sub)}
+.detail-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:9.5px;color:var(--text-2)}
+.detail-line:last-child{border-bottom:0}
+.detail-line b{color:var(--text);font-size:10px}
+.detail-line small{display:block;color:var(--sub);font-size:8px;margin-top:2px}
+.logbox{background:#0d1420;border-radius:14px;padding:10px;font-family:Consolas,monospace;font-size:7.5px;line-height:1.8;color:#9fb0c8;max-height:300px;overflow:auto}
+.logbox .t{color:#64748b}.logbox .ok{color:#5eead4}.logbox .warn{color:#fbbf24}.logbox .bad{color:#fb7185}
+.file-row{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}
+.file-row:last-child{border-bottom:0}
+.file-ico{width:30px;height:30px;border-radius:10px;background:#eef4ff;color:#2563eb;display:grid;place-items:center;font-size:11px;flex:none}
+.file-row b{font-size:9.5px;display:block}
+.file-row small{font-size:7.5px;color:var(--sub);display:block;margin-top:2px}
+.file-row .size{margin-left:auto;font-size:7.5px;color:var(--sub)}
+.task-card{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;margin-bottom:7px}
+.task-card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-card b{font-size:10px}
+.task-card p{margin:4px 0 0;font-size:8px;color:var(--sub);line-height:1.5}
+.small-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;font-size:7.5px;color:#2563eb;cursor:pointer}
+.settings-group{margin-bottom:9px}
+.settings-group .card{padding:4px 13px}
+.settings-group h4{font-size:9px;color:var(--sub);margin:0 0 6px 3px;font-weight:600;letter-spacing:.3px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
   .meta{display:none}
@@ -493,9 +552,74 @@ button{font:inherit;color:inherit}
 
         </section>
 
+        <!-- companion hub -->
+        <section class="view" data-view="companion">
+          <div class="page-title"><h2>陪伴</h2><p>关于奈绪的记忆、关系与人设</p></div>
+          <div class="hub-hero">
+            <small>COMPANION</small>
+            <h3>她记得你们之间的事</h3>
+            <p>长期记忆、关系变化、人设状态都在这里。只对你可见。</p>
+          </div>
+          <div class="dir-grid">
+            <button class="dir-card" data-go="memory" style="animation-delay:.02s"><span class="dir-icon">◍</span><b>记忆</b><small>62 条 · 长期 8</small><span class="chev">›</span></button>
+            <button class="dir-card violet" data-go="relation" style="animation-delay:.06s"><span class="dir-icon">♡</span><b>关系</b><small>亲密度 0.82 · 熟</small><span class="chev">›</span></button>
+            <button class="dir-card mint" data-go="persona" style="animation-delay:.1s"><span class="dir-icon">◎</span><b>人设</b><small>2 张卡 · nao 使用中</small><span class="chev">›</span></button>
+            <button class="dir-card amber" data-go="settings" style="animation-delay:.14s"><span class="dir-icon">◐</span><b>隐私</b><small>仅 owner 可见</small><span class="chev">›</span></button>
+          </div>
+          <div class="section-head"><h3>最近</h3><span>全部</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>一起改方案</b><small>关系 +0.03 · 今天 20:12</small></div><span class="tag mint">关系</span></div>
+            <div class="detail-line"><div><b>方案汇报通过</b><small>长期记忆 · 11/19</small></div><span class="tag">记忆</span></div>
+            <div class="detail-line"><div><b>人设 nao 激活</b><small>15 岁 · 口语风格</small></div><span class="tag violet">人设</span></div>
+          </div>
+        </section>
+
+        <!-- life hub -->
+        <section class="view" data-view="life">
+          <div class="page-title"><h2>生活</h2><p>钱、时间和今天的信息</p></div>
+          <div class="hub-hero" style="background:linear-gradient(135deg,#e9fbf3,#eef4ff);border-color:rgba(15,159,118,.12)">
+            <small style="color:#0f9f76">DAILY LIFE</small>
+            <h3>把日子过明白</h3>
+            <p>存钱、课表、信息摘要。数据来自本地后端，不经过第三方。</p>
+          </div>
+          <div class="dir-grid life-grid">
+            <button class="dir-card mint" data-go="savings"><span class="dir-icon">¥</span><b>存钱</b><small>总资产 ¥12,100</small><span class="chev">›</span></button>
+            <button class="dir-card" data-go="weekly"><span class="dir-icon">▦</span><b>周计划</b><small>第 48 周 · 6 节</small><span class="chev">›</span></button>
+            <button class="dir-card violet" data-go="info"><span class="dir-icon">◔</span><b>信息</b><small>天气 / 日程 / 今日摘要</small><span class="chev">›</span></button>
+          </div>
+          <div class="section-head"><h3>今日</h3><span>11/19</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>本月结余</b><small>收入 - 支出</small></div><b style="color:#0f9f76">+¥2,770</b></div>
+            <div class="detail-line"><div><b>下一节课</b><small>高等数学 · 教三 201</small></div><span style="font-size:8px;color:var(--sub)">周一 08:00</span></div>
+            <div class="detail-line"><div><b>天气</b><small>多云 · 12°C</small></div><span style="font-size:8px;color:var(--sub)">适合喝热的</span></div>
+          </div>
+        </section>
+
+        <!-- tools hub -->
+        <section class="view" data-view="tools">
+          <div class="page-title"><h2>工具</h2><p>命令、文件、日志和自动化</p></div>
+          <div class="hub-hero" style="background:linear-gradient(135deg,#f3edff,#eef4ff);border-color:rgba(124,58,237,.12)">
+            <small style="color:#7c3aed">WORKBENCH</small>
+            <h3>把重复的事交出去</h3>
+            <p>命令面板、定时任务、文件管理、运行日志。高级操作集中在这里。</p>
+          </div>
+          <div class="dir-grid">
+            <button class="dir-card violet" data-go="commands"><span class="dir-icon">⌘</span><b>命令</b><small>51 个 · 8 组</small><span class="chev">›</span></button>
+            <button class="dir-card" data-go="tasks"><span class="dir-icon">◷</span><b>定时</b><small>7 个 · 全部启用</small><span class="chev">›</span></button>
+            <button class="dir-card mint" data-go="files"><span class="dir-icon">▤</span><b>文件</b><small>12 个 · 84 MB</small><span class="chev">›</span></button>
+            <button class="dir-card amber" data-go="logs"><span class="dir-icon">≡</span><b>运行日志</b><small>实时 · Proto 24ms</small><span class="chev">›</span></button>
+          </div>
+          <div class="section-head"><h3>最近使用</h3><span>清空</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>!status</b><small>运行状态 · 今天 20:41</small></div><span class="tag">命令</span></div>
+            <div class="detail-line"><div><b>催睡觉</b><small>每天 23:00 · 已启用</small></div><span class="tag mint">定时</span></div>
+            <div class="detail-line"><div><b>运行日志</b><small>Proto · 24ms · schema 35</small></div><span class="tag violet">日志</span></div>
+          </div>
+        </section>
+
         <!-- memory -->
         <section class="view" data-view="memory">
-          <div class="page-title"><h2>记忆</h2><p>记忆本 / 关键词 / 关系 · 62 条</p></div>
+          <button class="back" onclick="go('companion')">‹ 陪伴</button><div class="page-title"><h2>记忆</h2><p>记忆本 / 关键词 / 关系 · 62 条</p></div>
           <div class="grid-2">
             <div class="stat"><small>记忆总数</small><b>62</b><p>全部条目</p></div>
             <div class="stat"><small>长期记忆</small><b>8</b><p>已写入</p></div>
@@ -525,7 +649,7 @@ button{font:inherit;color:inherit}
 
         <!-- relation -->
         <section class="view" data-view="relation">
-          <div class="page-title"><h2>关系</h2><p>亲密度 / 档位 / 最近变化</p></div>
+          <button class="back" onclick="go('companion')">‹ 陪伴</button><div class="page-title"><h2>关系</h2><p>亲密度 / 档位 / 最近变化</p></div>
           <div class="relation-hero">
             <div class="relation-top">
               <div><h3>友利奈绪 · 对你</h3><b>0.82</b><div style="font-size:9px;opacity:.82;margin-top:2px">关系档位 · 熟 · 最近在一起改方案</div></div>
@@ -551,7 +675,7 @@ button{font:inherit;color:inherit}
 
         <!-- savings -->
         <section class="view" data-view="savings">
-          <div class="page-title"><h2>存钱</h2><p>资产总览 / 账户 / 目标</p></div>
+          <button class="back" onclick="go('life')">‹ 生活</button><div class="page-title"><h2>存钱</h2><p>资产总览 / 账户 / 目标</p></div>
           <div class="total">
             <small>总资产</small>
             <h3>¥ 12,100.00</h3>
@@ -582,7 +706,7 @@ button{font:inherit;color:inherit}
 
         <!-- weekly -->
         <section class="view" data-view="weekly">
-          <div class="page-title"><h2>周计划</h2><p>第 48 周 · 课程 / 节次</p></div>
+          <button class="back" onclick="go('life')">‹ 生活</button><div class="page-title"><h2>周计划</h2><p>第 48 周 · 课程 / 节次</p></div>
           <div class="week-stats">
             <div class="stat"><small>当前周</small><b>48 周</b><p>ISO 年周</p></div>
             <div class="stat"><small>课程</small><b>3 门</b><p>本周</p></div>
@@ -608,7 +732,7 @@ button{font:inherit;color:inherit}
 
         <!-- persona -->
         <section class="view" data-view="persona">
-          <div class="page-title"><h2>人设</h2><p>人设卡 / 导入 / 激活</p></div>
+          <button class="back" onclick="go('companion')">‹ 陪伴</button><div class="page-title"><h2>人设</h2><p>人设卡 / 导入 / 激活</p></div>
           <div class="card">
             <div class="persona-card active" data-persona="nao">
               <div class="avatar">友</div>
@@ -634,9 +758,135 @@ button{font:inherit;color:inherit}
           </div>
         </section>
 
-        <!-- me -->
+        <!-- info detail -->
+        <section class="view" data-view="info">
+          <button class="back" onclick="go('life')">‹ 生活</button>
+          <div class="page-title"><h2>信息</h2><p>天气 / 日程 / 当前状态</p></div>
+          <div class="grid-2">
+            <div class="stat"><small>天气</small><b>12°</b><p>多云 · 适合喝热的</p></div>
+            <div class="stat"><small>日程</small><b>2 项</b><p>今天剩余</p></div>
+            <div class="stat"><small>精力</small><b>0.70</b><p>中等</p></div>
+            <div class="stat"><small>心情</small><b>平静</b><p>最近 24h</p></div>
+          </div>
+          <div class="section-head"><h3>今日摘要</h3><span>自动生成</span></div>
+          <div class="card"><p style="margin:0;font-size:10px;line-height:1.8;color:var(--text-2)">上午有高等数学，下午没有课。方案已经过了，晚上可以早点休息。天气转凉，出门记得加外套。</p></div>
+          <div class="section-head"><h3>即将到来</h3><span>2 项</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>高等数学</b><small>周一 08:00 · 教三 201</small></div><span class="tag blue">课程</span></div>
+            <div class="detail-line"><div><b>催睡觉</b><small>今天 23:00 · 每天</small></div><span class="tag mint">提醒</span></div>
+          </div>
+        </section>
+
+        <!-- commands detail -->
+        <section class="view" data-view="commands">
+          <button class="back" onclick="go('tools')">‹ 工具</button>
+          <div class="page-title"><h2>命令</h2><p>51 个 · 按类型折叠</p></div>
+          <div class="card" style="padding:10px">
+            <div style="display:flex;gap:6px;align-items:center"><span style="color:#2563eb;font-weight:800">!</span><span style="font-size:9px;color:var(--sub)">输入命令，例如 status</span><button class="small-btn" style="margin-left:auto;background:#2563eb;color:#fff;border-color:#2563eb">执行</button></div>
+          </div>
+          <div class="section-head"><h3>命令分组</h3><span>全部展开</span></div>
+          <div class="card" style="padding:4px 13px">
+            <div class="detail-line"><div><b>基础</b><small>15 条</small></div><span style="color:var(--sub)">›</span></div>
+            <div class="detail-line"><div><b>记忆</b><small>8 条</small></div><span style="color:var(--sub)">›</span></div>
+            <div class="detail-line"><div><b>媒体</b><small>8 条</small></div><span style="color:var(--sub)">›</span></div>
+            <div class="detail-line"><div><b>配置</b><small>6 条</small></div><span style="color:var(--sub)">›</span></div>
+            <div class="detail-line"><div><b>其他</b><small>4 条</small></div><span style="color:var(--sub)">›</span></div>
+          </div>
+          <div class="section-head"><h3>最近执行</h3><span>清空</span></div>
+          <div class="card"><div class="detail-line"><div><b>!status</b><small>200 · Proto 21ms</small></div><span class="tag mint">成功</span></div><div class="detail-line"><div><b>!event</b><small>返回 2 条情绪记录</small></div><span class="tag mint">成功</span></div></div>
+        </section>
+
+        <!-- tasks detail -->
+        <section class="view" data-view="tasks">
+          <button class="back" onclick="go('tools')">‹ 工具</button>
+          <div class="page-title"><h2>定时</h2><p>7 个任务 · 全部启用</p></div>
+          <div class="card" style="padding:11px;margin-bottom:10px">
+            <div style="display:flex;gap:6px;align-items:center"><span class="pill" style="padding:5px 8px">daily</span><span style="font-size:9px;color:var(--sub);flex:1">任务内容</span><button class="small-btn" style="background:#2563eb;color:#fff;border-color:#2563eb">新建</button></div>
+          </div>
+          <div class="task-card"><div class="top"><b>催起床</b><span class="switch on"></span></div><p>下次 2026-12-08 07:31 · 上次 12-05</p><div style="display:flex;gap:6px;margin-top:8px"><span class="tag">daily</span><span class="small-btn" style="margin-left:auto">立即运行</span><span class="small-btn">删除</span></div></div>
+          <div class="task-card"><div class="top"><b>催睡觉</b><span class="switch on"></span></div><p>下次 2026-12-07 23:00 · 上次 12-03</p><div style="display:flex;gap:6px;margin-top:8px"><span class="tag">daily</span><span class="small-btn" style="margin-left:auto">立即运行</span><span class="small-btn">删除</span></div></div>
+          <div class="task-card"><div class="top"><b>提醒点外卖</b><span class="switch on"></span></div><p>10:40 · 下次 2026-12-08 10:42</p><div style="display:flex;gap:6px;margin-top:8px"><span class="tag">daily</span><span class="small-btn" style="margin-left:auto">立即运行</span><span class="small-btn">删除</span></div></div>
+          <div class="task-card"><div class="top"><b>周日复盘</b><span class="switch on"></span></div><p>21:00 · 下次 2026-12-13</p><div style="display:flex;gap:6px;margin-top:8px"><span class="tag violet">weekly</span><span class="small-btn" style="margin-left:auto">立即运行</span><span class="small-btn">删除</span></div></div>
+        </section>
+
+        <!-- files detail -->
+        <section class="view" data-view="files">
+          <button class="back" onclick="go('tools')">‹ 工具</button>
+          <div class="page-title"><h2>文件</h2><p>本地 / 上传 / 下载</p></div>
+          <div class="grid-2"><div class="stat"><small>文件</small><b>12</b><p>84 MB</p></div><div class="stat"><small>最近上传</small><b>3</b><p>今天</p></div></div>
+          <div class="section-head"><h3>全部文件</h3><span>+ 上传</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="file-row"><div class="file-ico">PDF</div><div><b>方案汇报.pdf</b><small>今天 20:14 · 私聊</small></div><span class="size">2.4 MB</span></div>
+            <div class="file-row"><div class="file-ico" style="background:#f3edff;color:#7c3aed">PNG</div><div><b>课表截图.png</b><small>昨天 22:08</small></div><span class="size">840 KB</span></div>
+            <div class="file-row"><div class="file-ico" style="background:#e9fbf3;color:#0f9f76">ZIP</div><div><b>备份-2026-12-06.zip</b><small>12/06 · 自动备份</small></div><span class="size">48 MB</span></div>
+            <div class="file-row"><div class="file-ico" style="background:#fff7e8;color:#b45309">JSON</div><div><b>persona-nao.json</b><small>12/05 · 人设导入</small></div><span class="size">36 KB</span></div>
+          </div>
+        </section>
+
+        <!-- logs detail -->
+        <section class="view" data-view="logs">
+          <button class="back" onclick="go('tools')">‹ 工具</button>
+          <div class="page-title"><h2>运行日志</h2><p>实时 / 200 行</p></div>
+          <div style="display:flex;gap:6px;margin-bottom:9px"><span class="pill"><span class="dot"></span>Proto 24ms</span><span class="pill">schema 35</span><span class="pill" style="margin-left:auto">刷新</span></div>
+          <div class="logbox">
+            <div><span class="t">21:03:12</span> <span class="ok">[router]</span> finish 20d4... via=Proto</div>
+            <div><span class="t">21:03:12</span> <span class="ok">[proto]</span> recv __ready__ status=200</div>
+            <div><span class="t">21:03:08</span> <span class="ok">[proto]</span> heartbeat</div>
+            <div><span class="t">21:02:44</span> <span class="warn">[cron]</span> manual run queued task=8</div>
+            <div><span class="t">21:02:44</span> <span class="ok">[cron]</span> QQ offline, fanout clients=1</div>
+            <div><span class="t">21:02:31</span> <span class="ok">[router]</span> request history /api/history</div>
+            <div><span class="t">21:02:31</span> <span class="bad">[warn]</span> history cursor empty</div>
+          </div>
+          <div class="section-head"><h3>筛选</h3><span>全部</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">Proto</span><span class="pill">Router</span><span class="pill">Cron</span><span class="pill">错误</span></div>
+        </section>
+
+        <!-- settings detail -->
+        <section class="view" data-view="settings">
+          <button class="back" onclick="go('me')">‹ 我的</button>
+          <div class="page-title"><h2>设置</h2><p>外观 / 通知 / 隐私</p></div>
+          <div class="settings-group"><h4>外观</h4><div class="card">
+            <div class="setting"><span>深色模式</span><span class="switch" id="darkSwitch"></span></div>
+            <div class="setting"><span>跟随系统</span><span class="switch on"></span></div>
+            <div class="setting"><span>大字体</span><span class="switch"></span></div>
+            <div class="setting"><span>动效</span><span style="font-size:8px;color:var(--sub)">完整</span></div>
+          </div></div>
+          <div class="settings-group"><h4>通知</h4><div class="card">
+            <div class="setting"><span>定时提醒</span><span class="switch on"></span></div>
+            <div class="setting"><span>QQ 离线时推送客户端</span><span class="switch on"></span></div>
+            <div class="setting"><span>声音</span><span class="switch"></span></div>
+          </div></div>
+          <div class="settings-group"><h4>隐私</h4><div class="card">
+            <div class="setting"><span>关系 / 记忆仅 owner</span><span class="tag mint">开启</span></div>
+            <div class="setting"><span>本地缓存</span><span style="font-size:8px;color:var(--sub)">84 MB</span></div>
+            <div class="setting"><span>清除聊天缓存</span><span style="font-size:8px;color:#b91c1c">清除</span></div>
+          </div></div>
+          <div class="settings-group"><h4>关于</h4><div class="card">
+            <div class="setting"><span>Hoshinoumi</span><span style="font-size:8px;color:var(--sub)">v35.14 · HyperOS 4</span></div>
+            <div class="setting"><span>设计稿</span><span style="font-size:8px;color:var(--sub)">Design Preview v1</span></div>
+          </div></div>
+        </section>
+
+        <!-- device detail -->
+        <section class="view" data-view="device">
+          <button class="back" onclick="go('me')">‹ 我的</button>
+          <div class="page-title"><h2>设备与连接</h2><p>当前设备 / 传输 / 会话</p></div>
+          <div class="card">
+            <div class="detail-line"><div><b>后端</b><small>127.0.0.1:27005</small></div><span class="tag mint">已连接</span></div>
+            <div class="detail-line"><div><b>传输</b><small>Proto · 27008</small></div><b style="color:#0f9f76">24ms</b></div>
+            <div class="detail-line"><div><b>设备</b><small>778e2d99 · HyperOS 4</small></div><span style="font-size:8px;color:var(--sub)">本机</span></div>
+            <div class="detail-line"><div><b>Schema</b><small>35</small></div><span style="font-size:8px;color:var(--sub)">v35.2.25.1</span></div>
+          </div>
+          <div class="section-head"><h3>其他设备</h3><span>2 台</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>Qt 桌面端</b><small>Windows · 35.13.4.1</small></div><span class="tag">在线</span></div>
+            <div class="detail-line"><div><b>Web</b><small>Chrome · 35.5</small></div><span style="font-size:8px;color:var(--sub)">2 天前</span></div>
+          </div>
+        </section>
+
+        <!-- me hub -->
         <section class="view" data-view="me">
-          <div class="page-title"><h2>我的</h2><p>连接 / 外观 / 快捷入口</p></div>
+          <div class="page-title"><h2>我的</h2><p>账号 / 设置 / 设备</p></div>
           <div class="profile">
             <div style="display:flex;gap:11px;align-items:center;position:relative;z-index:1">
               <div class="avatar">J</div>
@@ -650,17 +900,17 @@ button{font:inherit;color:inherit}
               <div><div style="font-size:17px;font-weight:800">6d</div><div style="font-size:7px;opacity:.7">陪伴</div></div>
             </div>
           </div>
-          <div class="card" style="margin-top:10px">
+          <div class="dir-grid" style="margin-top:10px">
+            <button class="dir-card" data-go="settings"><span class="dir-icon">⚙</span><b>设置</b><small>外观 / 通知 / 隐私</small><span class="chev">›</span></button>
+            <button class="dir-card violet" data-go="device"><span class="dir-icon">⌁</span><b>设备与连接</b><small>Proto 24ms · 2 台</small><span class="chev">›</span></button>
+            <button class="dir-card mint" data-go="settings"><span class="dir-icon">◔</span><b>通知与隐私</b><small>提醒 / 仅 owner 可见</small><span class="chev">›</span></button>
+            <button class="dir-card amber" data-go="settings"><span class="dir-icon">◐</span><b>关于</b><small>v35.14 · HyperOS 4</small><span class="chev">›</span></button>
+          </div>
+          <div class="section-head"><h3>同步状态</h3><span>正常</span></div>
+          <div class="card">
             <div class="setting"><span>后端连接</span><span style="font-size:9px;color:var(--mint)">已连接 · 24ms</span></div>
             <div class="setting"><span>传输</span><span style="font-size:9px">Proto · 127.0.0.1:27008</span></div>
-            <div class="setting"><span>深色模式</span><span class="switch" id="darkSwitch"></span></div>
-            <div class="setting"><span>紧凑窗口</span><span class="switch on"></span></div>
-            <div class="setting"><span>开机自启</span><span class="switch on"></span></div>
-          </div>
-          <div class="section-head"><h3>快捷入口</h3><span>编辑</span></div>
-          <div class="quick-grid">
-            <button data-go="memory"><i>◍</i>记忆</button><button data-go="relation"><i>♡</i>关系</button><button data-go="savings"><i>¥</i>存钱</button><button data-go="weekly"><i>▦</i>周计划</button>
-            <button data-go="persona"><i>◎</i>人设</button><button data-go="chat"><i>⌘</i>命令</button><button data-go="chat"><i>▤</i>日志</button><button data-go="me"><i>⚙</i>设置</button>
+            <div class="setting"><span>最近同步</span><span style="font-size:9px;color:var(--sub)">刚刚</span></div>
           </div>
           <div style="text-align:center;color:var(--sub);font-size:8px;margin:22px 0 6px">Hoshinoumi · HyperOS 4 · Design Preview v1</div>
         </section>
@@ -673,8 +923,9 @@ button{font:inherit;color:inherit}
 
       <nav class="dock">
         <button class="nav active" data-nav="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg><span>Chat</span></button>
-        <button class="nav" data-nav="memory"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg><span>记忆</span></button>
-        <button class="nav" data-nav="savings"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4zM4 10h16"/><circle cx="8" cy="14" r="1" fill="currentColor"/></svg><span>存钱</span></button>
+        <button class="nav" data-nav="companion"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.2-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.8-7 9-7 9z"/></svg><span>陪伴</span></button>
+        <button class="nav" data-nav="life"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>生活</span></button>
+        <button class="nav" data-nav="tools"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>工具</span></button>
         <button class="nav" data-nav="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg><span>我的</span></button>
       </nav>
 
@@ -683,10 +934,10 @@ button{font:inherit;color:inherit}
         <div class="sheet-bar"></div>
         <h4>想做什么？</h4>
         <div class="sheet-grid">
-          <button data-go="memory"><b>记忆</b>查最近记住的事</button>
-          <button data-go="savings"><b>存钱</b>看资产与目标</button>
-          <button data-go="weekly"><b>周计划</b>本周课表</button>
-          <button data-go="persona"><b>人设</b>切换当前角色</button>
+          <button data-go="companion"><b>陪伴</b>记忆 / 关系 / 人设</button>
+          <button data-go="life"><b>生活</b>存钱 / 周计划 / 信息</button>
+          <button data-go="tools"><b>工具</b>命令 / 定时 / 文件 / 日志</button>
+          <button data-go="me"><b>我的</b>设置 / 设备 / 缓存</button>
         </div>
       </div>
     </div>
@@ -700,18 +951,31 @@ const navs = [...document.querySelectorAll('[data-nav]')];
 const list = document.getElementById('screenList');
 const names = {
   chat:['Chat','会话 / 记忆 / 发送'],
+  companion:['陪伴','记忆 / 关系 / 人设'],
+  life:['生活','存钱 / 周计划 / 信息'],
+  tools:['工具','命令 / 定时 / 文件 / 日志'],
+  me:['我的','设置 / 设备 / 缓存'],
   memory:['记忆','记忆本 / 关键词'],
   relation:['关系','亲密度 / 变化'],
+  persona:['人设','角色卡 / 激活'],
   savings:['存钱','资产 / 流水 / 目标'],
   weekly:['周计划','课表 / 节次'],
-  persona:['人设','角色卡 / 激活'],
-  me:['我的','连接 / 外观 / 快捷']
+  info:['信息','天气 / 日程 / 状态'],
+  commands:['命令','51 个 · 8 组'],
+  tasks:['定时','7 个任务'],
+  files:['文件','12 个 · 84 MB'],
+  logs:['运行日志','实时 / Proto'],
+  settings:['设置','外观 / 通知 / 隐私'],
+  device:['设备与连接','Proto / 会话']
 };
-Object.entries(names).forEach(([key,[title,desc]])=>{
+const groupOf={chat:'chat',companion:'companion',memory:'companion',relation:'companion',persona:'companion',life:'life',savings:'life',weekly:'life',info:'life',tools:'tools',commands:'tools',tasks:'tools',files:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
+const side=[['chat','Chat','会话 / 记忆 / 发送'],['companion','陪伴','记忆 / 关系 / 人设'],['life','生活','存钱 / 周计划 / 信息'],['tools','工具','命令 / 定时 / 文件 / 日志'],['me','我的','设置 / 设备 / 缓存']];
+const sideIcon={chat:'C',companion:'♡',life:'¥',tools:'⌘',me:'J'};
+side.forEach(([key,title,desc])=>{
   const b=document.createElement('button');
   b.className='screen-link'+(key==='chat'?' active':'');
   b.dataset.link=key;
-  b.innerHTML=`<i>${key==='chat'?'C':key==='memory'?'M':key==='relation'?'R':key==='savings'?'¥':key==='weekly'?'W':key==='persona'?'P':'J'}</i><span><b>${title}</b><small>${desc}</small></span>`;
+  b.innerHTML=`<i>${sideIcon[key]}</i><span><b>${title}</b><small>${desc}</small></span>`;
   b.onclick=()=>go(key);
   list.appendChild(b);
 });
@@ -720,8 +984,9 @@ function go(name){
   if(!names[name]) return;
   current=name;
   views.forEach(v=>v.classList.toggle('active',v.dataset.view===name));
-  navs.forEach(n=>n.classList.toggle('active',n.dataset.nav===name));
-  document.querySelectorAll('[data-link]').forEach(b=>b.classList.toggle('active',b.dataset.link===name));
+  const group=groupOf[name]||name;
+  navs.forEach(n=>n.classList.toggle('active',n.dataset.nav===group));
+  document.querySelectorAll('[data-link]').forEach(b=>b.classList.toggle('active',b.dataset.link===group));
   closeSheet();
   const composer=document.querySelector('.composer');
   if(composer) composer.style.display=name==='chat'?'flex':'none';
@@ -793,7 +1058,7 @@ dark.onclick=toggleDark; darkSwitch.onclick=toggleDark;
 
 // auto demo
 let demoTimer=null, demoIndex=0;
-const demoOrder=['chat','memory','relation','savings','weekly','persona','me'];
+const demoOrder=['chat','companion','memory','life','savings','tools','commands','me','settings'];
 const autoBtn=document.getElementById('autoDemo');
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;autoBtn.textContent='自动演示';autoBtn.classList.remove('ghost')}}
 function startDemo(){
