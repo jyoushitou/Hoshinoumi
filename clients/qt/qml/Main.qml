@@ -122,6 +122,15 @@ ApplicationWindow {
             visible: !clientApp.compactMode
             Layout.fillWidth: true
             Layout.preferredHeight: 28
+            onActionRequested: function(action) {
+                if (action === "toggleLeft") root.leftPaneOpen = !root.leftPaneOpen
+                else if (action === "toggleRight") root.rightPaneOpen = !root.rightPaneOpen
+                else if (action === "dual") root.dualPane = !root.dualPane
+                else if (action === "compact") clientApp.toggleCompactMode()
+                else if (action === "logout") clientApp.logout()
+                else if (action === "home") root.openPage("chat")
+                else root.openPage(action)
+            }
         }
 
         RowLayout {
