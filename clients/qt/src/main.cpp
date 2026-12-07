@@ -10,6 +10,8 @@
 #include <QMenu>
 #include <QAction>
 #include <QIcon>
+#include <QPixmap>
+#include <QPainter>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -117,7 +119,28 @@ int main(int argc, char *argv[])
     QSystemTrayIcon *tray = nullptr;
     if (QSystemTrayIcon::isSystemTrayAvailable())
     {
-        tray = new QSystemTrayIcon(QApplication::windowIcon(), &app);
+        QIcon trayIcon(QStringLiteral(":/assets/hoshinoumi.png"));
+        if (trayIcon.isNull()) trayIcon = QApplication::windowIcon();
+        if (trayIcon.isNull())
+        {
+            QPixmap pixmap(32, 32);
+            pixmap.fill(Qt::transparent);
+            QPainter painter(&pixmap);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setBrush(QColor("#2563eb"));
+            painter.setPen(Qt::NoPen);
+            painter.drawEllipse(1, 1, 30, 30);
+            painter.setPen(Qt::white);
+            QFont font = painter.font();
+            font.setPixelSize(17);
+            font.setBold(true);
+            painter.setFont(font);
+            painter.drawText(pixmap.rect(), Qt::AlignCenter, QStringLiteral("H"));
+            painter.end();
+            trayIcon = QIcon(pixmap);
+        }
+        Utils::Out::outMsg("[qt] tray icon null=" + std::to_string(trayIcon.isNull() ? 1 : 0));
+        tray = new QSystemTrayIcon(trayIcon, &app);
         tray->setToolTip(QStringLiteral("Hoshinoumi · Qt"));
         QMenu *trayMenu = new QMenu();
         QAction *showAction = trayMenu->addAction(QStringLiteral("打开 Hoshinoumi"));
