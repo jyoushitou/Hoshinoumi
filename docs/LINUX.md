@@ -50,6 +50,25 @@ QT_QPA_PLATFORM=wayland ./clients/qt/build-linux/hoshinoumi-qt
 - 单实例：`$TMPDIR/hoshinoumi-qt.lock` + `hoshinoumi-qt-single` 本地 socket；第二次启动会唤起已有窗口并退出。
 - 设置页会显示当前密钥后端（DPAPI / Linux Secret Service / 文件 Base64）。
 
+## 打包
+
+deb / rpm：
+
+```bash
+./clients/qt/packaging/linux/build-deb-rpm.sh
+```
+
+输出在 `clients/qt/build-linux/*.deb`、`*.rpm`。使用 CPack，依赖由 `shlibdeps` / RPM autoreq 自动补。
+
+AppImage：
+
+```bash
+export APPIMAGETOOL=/path/to/appimagetool
+./clients/qt/packaging/linux/build-appimage.sh
+```
+
+输出 `clients/qt/build-linux/Hoshinoumi-x86_64.AppImage`。AppImage 需要 `appimagetool`，脚本不会自动下载。
+
 ## 说明
 
 - Wayland 下窗口拖动依赖 `QWindow::startSystemMove()`，由 compositor 决定；不支持的 compositor 需要鼠标按住标题栏移动。
