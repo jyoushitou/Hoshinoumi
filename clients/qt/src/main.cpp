@@ -21,10 +21,15 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QDir>
+#include <QStandardPaths>
+#include <QElapsedTimer>
+#include <memory>
 #include <QImage>
 
 int main(int argc, char *argv[])
 {
+    QElapsedTimer startupTimer;
+    startupTimer.start();
     QQuickWindow::setDefaultAlphaBuffer(true);
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QApplication app(argc, argv);
@@ -36,7 +41,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("Hoshinoumi"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("hoshinoumi.local"));
     QCoreApplication::setApplicationName(QStringLiteral("HoshinoumiQt"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("35.12.2.4"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("35.13.4.1"));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/qml/assets/hoshinoumi.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
@@ -52,9 +57,31 @@ int main(int argc, char *argv[])
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     controller.setWindow(window);
 
+    const QStringList startupArgs = app.arguments();
+    bool lowEffects = startupArgs.contains(QStringLiteral("--low-effects"))
+        || qEnvironmentVariable("HOSHINOUMI_LOW_EFFECTS") == QStringLiteral("1");
+    const QString rhi = qEnvironmentVariable("QSG_RHI_BACKEND").toLower();
+    if (rhi.contains(QStringLiteral("software")) || qEnvironmentVariable("QT_QUICK_BACKEND") == QStringLiteral("software"))
+        lowEffects = true;
+    controller.setEffectsEnabled(!lowEffects);
+
+    auto firstFrame = std::make_shared<bool>(false);
+    QObject::connect(window, &QQuickWindow::frameSwapped, &app, [&controller, firstFrame, &startupTimer]() {
+        if (*firstFrame) return;
+        *firstFrame = true;
+        const int ms = int(startupTimer.elapsed());
+        controller.setFirstFrameMs(ms);
+        Utils::Out::outMsg("[qt] first frame " + std::to_string(ms) + "ms");
+        Utils::Out::flush();
+    });
+
     // 单实例：第二个进程拉起已有窗口后直接退出
-    QLockFile singleLock(QDir::temp().filePath(QStringLiteral("hoshinoumi-qt.lock")));
-    singleLock.setStaleLockTime(0);
+    const QString lockDir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    QDir().mkpath(lockDir);
+    QLockFile singleLock(lockDir + QStringLiteral("/instance.lock"));
+    singleLock.setStaleLockTime(30000);
+    Utils::Out::outMsg("[qt] single-instance lock attempt");
+    Utils::Out::flush();
     if (!singleLock.tryLock(100))
     {
         QLocalSocket socket;
