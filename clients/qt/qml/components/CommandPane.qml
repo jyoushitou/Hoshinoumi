@@ -87,26 +87,32 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 96
+            Layout.preferredHeight: 200
             radius: 9
             color: "#ffffff"; border.color: "#e3ebf7"
             ColumnLayout {
-                anchors.fill: parent; anchors.margins: 10; spacing: 3
-                Text { text: "执行结果"; color: "#9aabc0"; font.pixelSize: 7 }
-                Flickable {
+                anchors.fill: parent; anchors.margins: 10; spacing: 4
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: "执行结果"; color: "#9aabc0"; font.pixelSize: 7 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: clientApp.commandResult.length > 0 ? clientApp.commandResult.split("\n").length + " 行" : ""; color: "#b6c2d0"; font.pixelSize: 7 }
+                }
+                ScrollView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    contentWidth: width
-                    contentHeight: resultText.height
                     clip: true
-                    Text {
-                        id: resultText
-                        width: parent.width
-                        text: clientApp.commandResult || (clientApp.commandLoading ? "执行中…" : "执行结果会显示在这里")
-                        color: clientApp.commandError.length > 0 ? "#b91c1c" : "#314a65"
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    TextArea {
+                        id: resultArea
+                        readOnly: true
+                        selectByMouse: true
+                        wrapMode: TextArea.Wrap
                         font.family: "Consolas"
                         font.pixelSize: 9
-                        wrapMode: Text.Wrap
+                        color: clientApp.commandError.length > 0 ? "#b91c1c" : "#314a65"
+                        text: clientApp.commandResult || (clientApp.commandLoading ? "执行中…" : "执行结果会显示在这里")
+                        background: Rectangle { color: "transparent" }
                     }
                 }
             }
