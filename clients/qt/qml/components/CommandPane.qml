@@ -30,7 +30,7 @@ Rectangle {
     function toggleGroup(groupName) {
         var next = {}
         for (var key in collapsedGroups) next[key] = collapsedGroups[key]
-        next[groupName] = !(collapsedGroups[groupName] === false)
+        next[groupName] = collapsedGroups[groupName] === false
         collapsedGroups = next
     }
     function setAll(open) {
@@ -136,7 +136,10 @@ Rectangle {
             delegate: Column {
                 width: ListView.view.width
                 spacing: 0
-                property bool open: page.expanded(modelData.name)
+                property bool open: {
+                    var dependency = page.collapsedGroups
+                    return page.expanded(modelData.name)
+                }
                 height: groupHeader.height + (open ? groupItems.height : 0)
 
                 Rectangle {
