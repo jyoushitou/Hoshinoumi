@@ -159,7 +159,14 @@ Rectangle {
                         }
                     }
                     HoverHandler { id: hover }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: clientApp.selectConversation(String(modelData.target_id)) }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            pane.pageRequested("chat")
+                            clientApp.selectConversation(String(modelData.target_id))
+                        }
+                    }
                 }
             }
         }
