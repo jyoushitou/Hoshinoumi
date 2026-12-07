@@ -3,29 +3,40 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 Rectangle {
+    id: page
     color: "#f2f7fd"
-
-    property string filterGroup: "全部"
+    property var collapsedGroups: ({})
     property var groups: {
-        var set = ["全部"]
-        var src = clientApp.commandCatalog || []
-        for (var i = 0; i < src.length; ++i) {
-            var g = String(src[i].group || "其他")
-            if (set.indexOf(g) < 0) set.push(g)
-        }
-        return set
-    }
-    property var visibleCommands: {
         var src = clientApp.commandCatalog || []
         var q = searchField.text.trim().toLowerCase()
-        var out = []
+        var map = {}
         for (var i = 0; i < src.length; ++i) {
             var row = src[i]
-            if (filterGroup !== "全部" && String(row.group || "其他") !== filterGroup) continue
             if (q.length > 0 && (String(row.name || "") + " " + String(row.help || "")).toLowerCase().indexOf(q) < 0) continue
-            out.push(row)
+            var g = String(row.group || "其他")
+            if (!map[g]) map[g] = { name: g, items: [] }
+            map[g].items.push(row)
         }
+        var out = []
+        for (var key in map) out.push(map[key])
+        out.sort(function(a, b) { return a.name.localeCompare(b.name) })
         return out
+    }
+
+    function expanded(groupName) {
+        if (searchField.text.trim().length > 0) return true
+        return collapsedGroups[groupName] === false
+    }
+    function toggleGroup(groupName) {
+        var next = {}
+        for (var key in collapsedGroups) next[key] = collapsedGroups[key]
+        next[groupName] = !(collapsedGroups[groupName] === false)
+        collapsedGroups = next
+    }
+    function setAll(open) {
+        var next = {}
+        for (var i = 0; i < groups.length; ++i) next[groups[i].name] = !open
+        collapsedGroups = next
     }
 
     ColumnLayout {
@@ -39,6 +50,8 @@ Rectangle {
             Text { text: clientApp.commandCatalog.length + " 个"; color: "#8a9bb0"; font.pixelSize: 9 }
             Item { Layout.fillWidth: true }
             ConnectionBadge { feature: "commands"; label: "命令" }
+            PersonaActionButton { text: "全部展开"; onClicked: page.setAll(true) }
+            PersonaActionButton { text: "全部折叠"; onClicked: page.setAll(false) }
             PersonaActionButton { text: "刷新"; onClicked: clientApp.loadCommands() }
         }
 
@@ -60,8 +73,7 @@ Rectangle {
                 Button {
                     text: "执行"
                     font.pixelSize: 8
-                    Layout.preferredWidth: 62
-                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 62; Layout.preferredHeight: 30
                     background: Rectangle { radius: 6; color: parent.down ? "#1d4ed8" : "#2563eb" }
                     contentItem: Text { text: "执行"; color: "#ffffff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                     onClicked: {
@@ -75,56 +87,33 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 110
+            Layout.preferredHeight: 96
             radius: 9
             color: "#ffffff"; border.color: "#e3ebf7"
-            Flickable {
-                anchors.fill: parent; anchors.margins: 10
-                contentWidth: width
-                contentHeight: resultText.height
-                clip: true
-                Text {
-                    id: resultText
-                    width: parent.width
-                    text: clientApp.commandResult || (clientApp.commandLoading ? "执行中…" : "执行结果会显示在这里")
-                    color: clientApp.commandError.length > 0 ? "#b91c1c" : "#314a65"
-                    font.family: "Consolas"
-                    font.pixelSize: 9
-                    wrapMode: Text.Wrap
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 10; spacing: 3
+                Text { text: "执行结果"; color: "#9aabc0"; font.pixelSize: 7 }
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentWidth: width
+                    contentHeight: resultText.height
+                    clip: true
+                    Text {
+                        id: resultText
+                        width: parent.width
+                        text: clientApp.commandResult || (clientApp.commandLoading ? "执行中…" : "执行结果会显示在这里")
+                        color: clientApp.commandError.length > 0 ? "#b91c1c" : "#314a65"
+                        font.family: "Consolas"
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                    }
                 }
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            ComboBox {
-                id: groupBox
-                Layout.preferredWidth: 132
-                Layout.preferredHeight: 30
-                model: groups
-                font.pixelSize: 8
-                background: Rectangle { radius: 6; color: "#ffffff"; border.color: groupBox.activeFocus ? "#93b7fa" : "#dbe8ff" }
-                contentItem: Text { leftPadding: 9; text: groupBox.displayText; color: "#314a65"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
-                indicator: Text { x: groupBox.width - width - 9; y: (groupBox.height - height) / 2; text: "⌄"; color: "#607795"; font.pixelSize: 12 }
-                popup: Popup {
-                    y: groupBox.height + 4
-                    width: groupBox.width
-                    padding: 4
-                    background: Rectangle { radius: 8; color: "#ffffff"; border.color: "#c7dcff" }
-                    contentItem: ListView {
-                        clip: true
-                        implicitHeight: contentHeight
-                        model: groupBox.model
-                        delegate: ItemDelegate {
-                            width: groupBox.width - 8; height: 28
-                            contentItem: Text { text: modelData; color: highlighted ? "#2563eb" : "#526982"; font.pixelSize: 8; verticalAlignment: Text.AlignVCenter }
-                            highlighted: groupBox.highlightedIndex === index
-                            background: Rectangle { radius: 5; color: highlighted ? "#eef4ff" : "transparent" }
-                        }
-                    }
-                }
-                onActivated: filterGroup = currentText
-            }
             TextField {
                 id: searchField
                 Layout.fillWidth: true
@@ -135,36 +124,61 @@ Rectangle {
                 leftPadding: 9; rightPadding: 9
                 background: Rectangle { radius: 6; color: "#ffffff"; border.color: searchField.activeFocus ? "#93b7fa" : "#dbe8ff" }
             }
-            Text { text: visibleCommands.length + " 条"; color: "#9aabc0"; font.pixelSize: 8 }
+            Text { text: groups.length + " 组"; color: "#9aabc0"; font.pixelSize: 8 }
         }
 
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 5
-            model: visibleCommands
-            delegate: Rectangle {
+            spacing: 6
+            model: groups
+            delegate: Column {
                 width: ListView.view.width
-                height: 50; radius: 8
-                color: "#ffffff"; border.color: "#e3ebf7"
-                RowLayout {
-                    anchors.fill: parent; anchors.margins: 10; spacing: 10
-                    Text {
-                        Layout.preferredWidth: 150
-                        text: modelData.name || ""
-                        color: "#2563eb"; font.pixelSize: 9; font.bold: true
+                spacing: 0
+                property bool open: page.expanded(modelData.name)
+                height: groupHeader.height + (open ? groupItems.height : 0)
+
+                Rectangle {
+                    id: groupHeader
+                    width: parent.width; height: 40; radius: 8
+                    color: "#ffffff"; border.color: "#dbe8ff"
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 8
+                        Text { text: open ? "▾" : "▸"; color: "#2563eb"; font.pixelSize: 11 }
+                        Text { text: modelData.name; color: "#314a65"; font.pixelSize: 10; font.bold: true }
+                        Text { text: modelData.items.length + " 条"; color: "#a2b2c6"; font.pixelSize: 8 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: "点击" + (open ? "折叠" : "展开"); color: "#a2b2c6"; font.pixelSize: 7 }
                     }
-                    ColumnLayout {
-                        Layout.fillWidth: true; spacing: 2
-                        Text { Layout.fillWidth: true; text: modelData.help || ""; color: "#526982"; font.pixelSize: 8; elide: Text.ElideRight }
-                        Text { text: (modelData.group || "其他") + (modelData.owner ? " · owner" : ""); color: "#a2b2c6"; font.pixelSize: 7 }
-                    }
-                    PersonaActionButton {
-                        text: "填入"
-                        onClicked: {
-                            commandField.text = String(modelData.name || "").replace(/^!/, "")
-                            commandField.forceActiveFocus()
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.toggleGroup(modelData.name) }
+                }
+
+                Column {
+                    id: groupItems
+                    width: parent.width
+                    visible: open
+                    topPadding: 5
+                    Repeater {
+                        model: modelData.items
+                        Rectangle {
+                            width: groupItems.width; height: 48; radius: 7
+                            color: "#fbfdff"; border.color: "#eef3fb"
+                            RowLayout {
+                                anchors.fill: parent; anchors.margins: 9; spacing: 9
+                                Text { Layout.preferredWidth: 150; text: modelData.name || ""; color: "#2563eb"; font.pixelSize: 9; font.bold: true }
+                                ColumnLayout { Layout.fillWidth: true; spacing: 1
+                                    Text { Layout.fillWidth: true; text: modelData.help || ""; color: "#526982"; font.pixelSize: 8; elide: Text.ElideRight }
+                                    Text { text: (modelData.group || "其他") + (modelData.owner ? " · owner" : ""); color: "#a2b2c6"; font.pixelSize: 7 }
+                                }
+                                PersonaActionButton {
+                                    text: "填入"
+                                    onClicked: {
+                                        commandField.text = String(modelData.name || "").replace(/^!/, "")
+                                        commandField.forceActiveFocus()
+                                    }
+                                }
+                            }
                         }
                     }
                 }
