@@ -464,6 +464,35 @@ button{font:inherit;color:inherit}
 .home-conv b{display:block;font-size:9.5px}
 .home-conv small{display:block;font-size:7.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .home-conv .avatar{width:32px;height:32px;border-radius:11px;font-size:11px}
+
+/* calories */
+.cal-hero{
+  border-radius:26px;padding:17px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#7c2d12,#ea580c 55%,#f59e0b);
+  box-shadow:0 18px 38px rgba(154,52,18,.25);
+}
+.cal-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-85px;top:-105px;background:rgba(255,255,255,.12)}
+.cal-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.cal-top small{font-size:8px;opacity:.8;letter-spacing:.5px}
+.cal-top h3{font-size:30px;letter-spacing:-1px;margin:3px 0 2px}
+.cal-top p{margin:0;font-size:8px;opacity:.8}
+.cal-ring{
+  width:88px;height:88px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(#fff 0 79%,rgba(255,255,255,.22) 79% 100%);position:relative;
+}
+.cal-ring:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#c2410c}
+.cal-ring span{position:relative;z-index:1;font-size:13px;font-weight:800;text-align:center;line-height:1.2}
+.cal-ring span small{display:block;font-size:6.5px;font-weight:500;opacity:.75}
+.cal-macros{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px;position:relative;z-index:1}
+.cal-macros div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:7px}
+.cal-macros small{display:block;font-size:6.5px;opacity:.75}
+.cal-macros b{display:block;font-size:11px;margin-top:2px}
+.meal-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.meal-row:last-child{border-bottom:0}
+.meal-ico{width:31px;height:31px;border-radius:10px;background:#fff7e8;color:#b45309;display:grid;place-items:center;font-size:13px;flex:none}
+.meal-row b{display:block;font-size:9.5px}
+.meal-row small{display:block;font-size:7.5px;color:var(--sub);margin-top:2px}
+.meal-row .kcal{margin-left:auto;font-size:9px;font-weight:700;color:#b45309}
 /* hubs / directories */
 .hub-hero{
   border-radius:24px;padding:17px;margin-bottom:12px;position:relative;overflow:hidden;
@@ -679,22 +708,24 @@ button{font:inherit;color:inherit}
 
         <!-- life hub -->
         <section class="view" data-view="life">
-          <div class="page-title"><h2>生活</h2><p>钱、时间和今天的信息</p></div>
+          <div class="page-title"><h2>生活</h2><p>钱、时间、信息和热量</p></div>
           <div class="hub-hero" style="background:linear-gradient(135deg,#e9fbf3,#eef4ff);border-color:rgba(15,159,118,.12)">
             <small style="color:#0f9f76">DAILY LIFE</small>
             <h3>把日子过明白</h3>
-            <p>存钱、课表、信息摘要。数据来自本地后端，不经过第三方。</p>
+            <p>存钱、课表、信息摘要和今日热量。数据来自本地后端，不经过第三方。</p>
           </div>
-          <div class="dir-grid life-grid">
+          <div class="dir-grid">
             <button class="dir-card mint" data-go="savings"><span class="dir-icon">¥</span><b>存钱</b><small>总资产 ¥12,100</small><span class="chev">›</span></button>
             <button class="dir-card" data-go="weekly"><span class="dir-icon">▦</span><b>周计划</b><small>第 48 周 · 6 节</small><span class="chev">›</span></button>
             <button class="dir-card violet" data-go="info"><span class="dir-icon">◔</span><b>信息</b><small>天气 / 日程 / 今日摘要</small><span class="chev">›</span></button>
+            <button class="dir-card amber" data-go="calories"><span class="dir-icon">♨</span><b>热量</b><small>1,420 / 1,800 kcal</small><span class="chev">›</span></button>
           </div>
           <div class="section-head"><h3>今日</h3><span>11/19</span></div>
           <div class="card">
             <div class="detail-line"><div><b>本月结余</b><small>收入 - 支出</small></div><b style="color:#0f9f76">+¥2,770</b></div>
             <div class="detail-line"><div><b>下一节课</b><small>高等数学 · 教三 201</small></div><span style="font-size:8px;color:var(--sub)">周一 08:00</span></div>
             <div class="detail-line"><div><b>天气</b><small>多云 · 12°C</small></div><span style="font-size:8px;color:var(--sub)">适合喝热的</span></div>
+            <div class="detail-line"><div><b>热量</b><small>摄入 1,420 · 消耗 240 kcal</small></div><b style="color:#d97706">剩余 380</b></div>
           </div>
         </section>
 
@@ -860,6 +891,38 @@ button{font:inherit;color:inherit}
             <button class="btn" style="flex:1;border-radius:14px;font-size:9px;padding:11px">导入人设卡</button>
             <button class="btn ghost" style="flex:1;border-radius:14px;font-size:9px;padding:11px;background:var(--surface);color:var(--text-2);border-color:var(--line)">导入 JSON</button>
           </div>
+        </section>
+
+        <!-- calories detail -->
+        <section class="view" data-view="calories">
+          <button class="back" onclick="go('life')">‹ 生活</button>
+          <div class="page-title"><h2>热量</h2><p>今日摄入 / 消耗 / 三餐</p></div>
+          <div class="cal-hero">
+            <div class="cal-top">
+              <div><small>TODAY · 11/19</small><h3>1,420</h3><p>目标 1,800 kcal · 还可摄入 380</p></div>
+              <div class="cal-ring"><span>79%<small>已完成</small></span></div>
+            </div>
+            <div class="cal-macros">
+              <div><small>蛋白质</small><b>86 g</b></div>
+              <div><small>碳水</small><b>160 g</b></div>
+              <div><small>脂肪</small><b>42 g</b></div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:9px">
+            <div class="stat"><small>摄入</small><b>1,420</b><p>kcal</p></div>
+            <div class="stat"><small>运动消耗</small><b style="color:#0f9f76">240</b><p>kcal</p></div>
+          </div>
+          <div class="section-head"><h3>今日三餐</h3><span>+ 记一笔</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="meal-row"><div class="meal-ico">☀</div><div><b>早餐</b><small>豆浆 / 鸡蛋 / 全麦面包</small></div><span class="kcal">380</span></div>
+            <div class="meal-row"><div class="meal-ico">◐</div><div><b>午餐</b><small>米饭 / 鸡胸 / 西兰花</small></div><span class="kcal">620</span></div>
+            <div class="meal-row"><div class="meal-ico">☾</div><div><b>晚餐</b><small>热汤面 / 青菜</small></div><span class="kcal">420</span></div>
+            <div class="meal-row"><div class="meal-ico">＋</div><div><b>加餐</b><small>还没有记录</small></div><span class="kcal">0</span></div>
+          </div>
+          <div class="section-head"><h3>运动</h3><span>今天</span></div>
+          <div class="card"><div class="detail-line"><div><b>快走 40 分钟</b><small>19:10 · 约 3.2 km</small></div><b style="color:#0f9f76">-240</b></div></div>
+          <div class="section-head"><h3>本周趋势</h3><span>平均 1,680</span></div>
+          <div class="card"><div class="chart" style="height:90px"><div class="col"><div class="pair"><i class="in" style="height:52%;background:#fdba74"></i></div><small>一</small></div><div class="col"><div class="pair"><i class="in" style="height:68%;background:#fdba74;animation-delay:.05s"></i></div><small>二</small></div><div class="col"><div class="pair"><i class="in" style="height:44%;background:#fdba74;animation-delay:.1s"></i></div><small>三</small></div><div class="col"><div class="pair"><i class="in" style="height:74%;background:#fb923c;animation-delay:.15s"></i></div><small>四</small></div><div class="col"><div class="pair"><i class="in" style="height:60%;background:#fdba74;animation-delay:.2s"></i></div><small>五</small></div><div class="col"><div class="pair"><i class="in" style="height:50%;background:#fdba74;animation-delay:.25s"></i></div><small>六</small></div><div class="col"><div class="pair"><i class="in" style="height:56%;background:#fdba74;animation-delay:.3s"></i></div><small>日</small></div></div></div>
         </section>
 
         <!-- info detail -->
@@ -1070,7 +1133,7 @@ button{font:inherit;color:inherit}
         <h4>想做什么？</h4>
         <div class="sheet-grid">
           <button data-go="companion"><b>陪伴</b>记忆 / 关系 / 人设</button>
-          <button data-go="life"><b>生活</b>存钱 / 周计划 / 信息</button>
+          <button data-go="life"><b>生活</b>存钱 / 周计划 / 信息 / 热量</button>
           <button data-go="tools"><b>工具</b>命令 / 定时 / 文件 / 日志</button>
           <button data-go="me"><b>我的</b>设置 / 设备 / 缓存</button>
         </div>
@@ -1088,7 +1151,7 @@ const names = {
   home:['首页','概览 / 继续聊天 / 快捷'],
   chat:['聊天','会话 / 记忆 / 发送'],
   companion:['陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],
-  life:['生活','存钱 / 周计划 / 信息'],
+  life:['生活','存钱 / 周计划 / 信息 / 热量'],
   tools:['工具','命令 / 插件 / 下载 / 定时 / 日志'],
   me:['我的','设置 / 设备 / 缓存'],
   memory:['记忆','记忆本 / 关键词'],
@@ -1098,6 +1161,7 @@ const names = {
   savings:['存钱','资产 / 流水 / 目标'],
   weekly:['周计划','课表 / 节次'],
   info:['信息','天气 / 日程 / 状态'],
+  calories:['热量','摄入 / 消耗 / 三餐'],
   commands:['命令','51 个 · 8 组'],
   plugins:['插件','4 个 · 能力'],
   downloads:['下载','12 个 · 84 MB'],
@@ -1106,8 +1170,8 @@ const names = {
   settings:['设置','外观 / 通知 / 隐私'],
   device:['设备与连接','Proto / 会话']
 };
-const groupOf={home:'home',chat:'companion',companion:'companion',memory:'companion',relation:'companion',persona:'companion',diary:'companion',life:'life',savings:'life',weekly:'life',info:'life',tools:'tools',commands:'tools',plugins:'tools',downloads:'tools',tasks:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
-const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 信息'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
+const groupOf={home:'home',chat:'companion',companion:'companion',memory:'companion',relation:'companion',persona:'companion',diary:'companion',life:'life',savings:'life',weekly:'life',info:'life',calories:'life',tools:'tools',commands:'tools',plugins:'tools',downloads:'tools',tasks:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
+const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 信息 / 热量'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
 const sideIcon={home:'⌂',companion:'♡',life:'¥',tools:'⌘',me:'J'};
 side.forEach(([key,title,desc])=>{
   const b=document.createElement('button');
@@ -1199,7 +1263,7 @@ dark.onclick=toggleDark; darkSwitch.onclick=toggleDark;
 
 // auto demo
 let demoTimer=null, demoIndex=0;
-const demoOrder=['home','companion','chat','memory','diary','life','savings','tools','plugins','me','settings'];
+const demoOrder=['home','companion','chat','memory','diary','life','savings','calories','tools','plugins','me','settings'];
 const autoBtn=document.getElementById('autoDemo');
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;autoBtn.textContent='自动演示';autoBtn.classList.remove('ghost')}}
 function startDemo(){

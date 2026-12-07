@@ -24,6 +24,7 @@ preview.html?view=diary
 preview.html?view=savings
 preview.html?view=weekly
 preview.html?view=info
+preview.html?view=calories
 preview.html?view=commands
 preview.html?view=plugins
 preview.html?view=downloads
@@ -42,7 +43,7 @@ preview.html?view=device
 ```text
 首页        概览 / 继续聊天 / 最近会话
 陪伴        聊天 / 记忆 / 关系 / 人设 / 日记
-生活        存钱 / 周计划 / 信息
+生活        存钱 / 周计划 / 信息 / 热量
 工具        命令 / 插件 / 下载 / 定时 / 日志
 我的        设置 / 设备 / 通知与隐私 / 关于
 ```
@@ -51,7 +52,7 @@ preview.html?view=device
 
 ## 功能分类
 
-除首页外，其余 14 个功能全部归档：
+除首页外，其余 15 个功能全部归档：
 
 ```text
 首页
@@ -69,6 +70,7 @@ preview.html?view=device
   存钱
   周计划
   信息
+  热量
 
 工具
   命令
@@ -131,7 +133,7 @@ Dock        64 px 高，23 px 圆角，玻璃模糊
 v35.14.0.0  HyperOS tokens / 组件冻结
 v35.14.0.2  Compose 工程 / 导航 / 主题
 v35.14.1.x  聊天 / 会话 / 流式
-v35.14.2.x  记忆 / 关系 / 存钱 / 周计划 / 人设 / 信息 / 日记
+v35.14.2.x  记忆 / 关系 / 存钱 / 周计划 / 人设 / 信息 / 日记 / 热量
 v35.14.2.7  命令（分组折叠）
 v35.14.2.8  定时
 v35.14.2.9  运行日志
