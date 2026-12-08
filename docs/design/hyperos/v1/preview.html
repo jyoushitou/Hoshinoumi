@@ -2463,19 +2463,54 @@ function toggleDark(){
 }
 dark.onclick=toggleDark; darkSwitch.onclick=toggleDark;
 
-// auto demo
+// auto demo（页面 → 悬浮窗 → 标注 → 工具）
 let demoTimer=null, demoIndex=0;
-const demoOrder=['home','companion','chat','memory','diary','life','savings','calories','tools','plugins','me','settings'];
+const demoSteps=[
+  {go:'home'},{go:'companion'},{go:'chat',send:'今天有点累'},{go:'memory'},{go:'diary'},
+  {go:'life'},{go:'savings'},{go:'weekly'},{go:'calories'},
+  {overlay:'bubble'},{overlay:'bubble',open:true},{overlay:'island'},{overlay:'island',open:true},{overlay:'off'},
+  {anno:'on'},{anno:'off'},
+  {go:'tools'},{go:'commands'},{go:'plugins'},{go:'me'},{go:'settings'}
+];
 const autoBtn=document.getElementById('autoDemo');
-function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;autoBtn.textContent='自动演示';autoBtn.classList.remove('ghost')}}
+function resetOverlayDemo(){
+  if(window.setOverlayMode) window.setOverlayMode('off');
+  var btn=document.getElementById('annoToggle');
+  if(btn && btn.textContent.indexOf('关闭')>=0) btn.click();
+}
+function stopDemo(){
+  if(demoTimer){clearInterval(demoTimer);demoTimer=null;autoBtn.textContent='自动演示';autoBtn.classList.remove('ghost')}
+  resetOverlayDemo();
+}
+function runDemoStep(s){
+  if(!s) return;
+  if(s.go){ go(s.go); if(s.send && !sending) send(s.send); return; }
+  if(s.overlay){
+    if(window.setOverlayMode) window.setOverlayMode(s.overlay);
+    var b=document.getElementById('ovBubble'), i=document.getElementById('ovIsland'), m=document.getElementById('miniChat');
+    if(m) m.classList.remove('on');
+    if(b) b.classList.remove('hidden');
+    if(i) i.classList.remove('open');
+    if(s.open && s.overlay==='bubble' && b && m){ m.classList.add('on'); b.classList.add('hidden'); }
+    if(s.open && s.overlay==='island' && i){ i.classList.add('open'); }
+    return;
+  }
+  if(s.anno){
+    var btn=document.getElementById('annoToggle');
+    if(!btn) return;
+    var isOn=btn.textContent.indexOf('关闭')>=0;
+    if((s.anno==='on' && !isOn) || (s.anno==='off' && isOn)) btn.click();
+    return;
+  }
+}
+window.runDemoStep=runDemoStep;
 function startDemo(){
   stopDemo(); demoIndex=0; autoBtn.textContent='停止演示';
-  go(demoOrder[0]);
+  runDemoStep(demoSteps[0]);
   demoTimer=setInterval(()=>{
-    demoIndex=(demoIndex+1)%demoOrder.length;
-    go(demoOrder[demoIndex]);
-    if(demoOrder[demoIndex]==='chat' && !sending) send('今天有点累');
-  },2200);
+    demoIndex=(demoIndex+1)%demoSteps.length;
+    runDemoStep(demoSteps[demoIndex]);
+  },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
 const initial=new URLSearchParams(location.search).get('view');
