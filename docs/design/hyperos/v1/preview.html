@@ -637,6 +637,30 @@ button{font:inherit;color:inherit}
 .cal-sheet-ghost{height:32px;border:0;background:transparent;color:#7b8798;font:8.5px inherit;font-weight:550;cursor:pointer;padding:0 2px}
 .cal-sheet-primary{height:32px;border:1px solid #dbe8ff;border-radius:999px;background:#eef4ff;color:#2563eb;font:8.5px inherit;font-weight:700;cursor:pointer;padding:0 16px}
 .cal-sheet-primary:active{background:#2563eb;color:#fff}
+
+/* savings expanded */
+.sav-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sav-row:last-child{border-bottom:0}
+.sav-ico{width:30px;height:30px;border-radius:10px;background:#eef4ff;color:#2563eb;display:grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+.sav-ico.violet{background:#f3edff;color:#7c3aed}.sav-ico.mint{background:#e9fbf3;color:#0f9f76}.sav-ico.amber{background:#fff7e8;color:#b45309}
+.sav-row b{display:block;font-size:9.5px;color:var(--text)}
+.sav-row small{display:block;font-size:7.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+.sav-amount{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--text)}
+.sav-amount.income{color:var(--mint)}
+.bill-due{margin-left:auto;font-size:7.5px;color:#b45309;text-align:right}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.account-grid div{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px}
+.account-grid small{display:block;font-size:7.5px;color:var(--sub)}
+.account-grid b{display:block;font-size:12px;margin-top:2px}
+.savings-action-bar{
+  display:none;position:absolute;left:18px;right:18px;bottom:86px;z-index:20;
+  align-items:center;gap:7px;padding:6px;border-radius:20px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.96);
+  backdrop-filter:blur(22px);box-shadow:0 16px 36px rgba(25,38,70,.16);
+}
+.savings-action-bar .cal-action-main{flex:1}
+.savings-action-bar .cal-action-sub{flex:none}
+.view[data-view="savings"]{padding-bottom:188px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
   .meta{display:none}
@@ -894,33 +918,76 @@ button{font:inherit;color:inherit}
 
         <!-- savings -->
         <section class="view" data-view="savings">
-          <button class="back" onclick="go('life')">‹ 生活</button><div class="page-title"><h2>存钱</h2><p>资产总览 / 账户 / 目标</p></div>
+          <button class="back" onclick="go('life')">‹ 生活</button>
+          <div class="page-title"><h2>存钱</h2><p>资产总览 / 账户 / 目标 / 流水</p></div>
+
           <div class="total">
             <small>总资产</small>
             <h3>¥ 12,100.00</h3>
-            <div class="row"><span>可用 ¥ 2,700</span><span>定期 ¥ 3,000</span><span>基金 ¥ 6,400</span></div>
+            <div class="row"><span>可用 ¥ 2,700</span><span>冻结 ¥ 4,100</span><span>定期 + 基金 ¥ 5,300</span></div>
           </div>
           <div class="grid-2" style="margin-top:9px">
             <div class="stat"><small>可用余额</small><b>¥ 2,700</b><p>活期 + 现金</p></div>
-            <div class="stat"><small>冻结 / 预留</small><b>¥ 4,100</b><p>冻结 / 预留</p></div>
-            <div class="stat"><small>定期存款</small><b>¥ 3,000</b><p>2 笔</p></div>
+            <div class="stat"><small>冻结 / 预留</small><b>¥ 4,100</b><p>冻结中</p></div>
+            <div class="stat"><small>定期 / 基金</small><b>¥ 5,300</b><p>2 笔定存 · 2 笔理财</p></div>
             <div class="stat"><small>本月结余</small><b style="color:var(--mint)">+¥ 2,770</b><p>收入 - 支出</p></div>
           </div>
-          <div class="section-head"><h3>每月流水</h3><span>近 6 月</span></div>
+
+          <div class="section-head"><h3>每月流水</h3><span>近 12 个月</span></div>
           <div class="card">
             <div class="chart">
-              <div class="col"><div class="pair"><i class="in" style="height:48%"></i><i class="out" style="height:22%"></i></div><small>09</small></div>
-              <div class="col"><div class="pair"><i class="in" style="height:64%"></i><i class="out" style="height:30%;animation-delay:.05s"></i></div><small>10</small></div>
-              <div class="col"><div class="pair"><i class="in" style="height:38%"></i><i class="out" style="height:18%;animation-delay:.1s"></i></div><small>11</small></div>
-              <div class="col"><div class="pair"><i class="in" style="height:72%"></i><i class="out" style="height:40%;animation-delay:.15s"></i></div><small>12</small></div>
-              <div class="col"><div class="pair"><i class="in" style="height:52%"></i><i class="out" style="height:26%;animation-delay:.2s"></i></div><small>01</small></div>
-              <div class="col"><div class="pair"><i class="in" style="height:86%"></i><i class="out" style="height:36%;animation-delay:.25s"></i></div><small>02</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:28%"></i><i class="out" style="height:16%"></i></div><small>12</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:64%"></i><i class="out" style="height:24%;animation-delay:.03s"></i></div><small>01</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:45%"></i><i class="out" style="height:18%;animation-delay:.06s"></i></div><small>02</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:52%"></i><i class="out" style="height:22%;animation-delay:.09s"></i></div><small>03</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:38%"></i><i class="out" style="height:14%;animation-delay:.12s"></i></div><small>04</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:70%"></i><i class="out" style="height:30%;animation-delay:.15s"></i></div><small>05</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:58%"></i><i class="out" style="height:26%;animation-delay:.18s"></i></div><small>06</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:80%"></i><i class="out" style="height:34%;animation-delay:.21s"></i></div><small>07</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:66%"></i><i class="out" style="height:28%;animation-delay:.24s"></i></div><small>08</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:48%"></i><i class="out" style="height:22%;animation-delay:.27s"></i></div><small>09</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:72%"></i><i class="out" style="height:30%;animation-delay:.3s"></i></div><small>10</small></div>
+              <div class="col"><div class="pair"><i class="in" style="height:54%"></i><i class="out" style="height:20%;animation-delay:.33s"></i></div><small>11</small></div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:8px;color:var(--sub)"><span>收入 ¥8,200</span><span>支出 ¥5,430</span><span style="color:var(--mint)">结余 +¥2,770</span></div>
           </div>
-          <div class="section-head"><h3>存钱目标</h3><span>+ 新目标</span></div>
-          <div class="goal"><div class="goal-row"><b>旅行基金</b><span>60%</span></div><div class="progress"><i style="width:60%"></i></div><div class="goal-row" style="margin-top:6px;font-size:8px;color:var(--sub)"><span>¥3,000 / ¥5,000</span><span>2027-03</span></div></div>
+
+          <div class="section-head"><h3>存钱目标</h3><span>3 个</span></div>
+          <div class="goal"><div class="goal-row"><b>旅行基金</b><span>36%</span></div><div class="progress"><i style="width:36%"></i></div><div class="goal-row" style="margin-top:6px;font-size:8px;color:var(--sub)"><span>¥1,800 / ¥5,000</span><span>2027-03</span></div></div>
           <div class="goal"><div class="goal-row"><b>新电脑</b><span>15%</span></div><div class="progress"><i style="width:15%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></i></div><div class="goal-row" style="margin-top:6px;font-size:8px;color:var(--sub)"><span>¥900 / ¥6,000</span><span>2027-06</span></div></div>
+          <div class="goal"><div class="goal-row"><b>应急金</b><span>12%</span></div><div class="progress"><i style="width:12%;background:linear-gradient(90deg,#0f9f76,#34d399)"></i></div><div class="goal-row" style="margin-top:6px;font-size:8px;color:var(--sub)"><span>¥1,200 / ¥10,000</span><span>随时</span></div></div>
+
+          <div class="section-head"><h3>定期存款</h3><span>2 笔</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="sav-row"><div class="sav-ico">12</div><div><b>12 个月定存</b><small>利率 1.5% · 到期 2027-06-01</small></div><span class="sav-amount">¥2,000</span></div>
+            <div class="sav-row"><div class="sav-ico">3</div><div><b>3 个月定存</b><small>利率 1.2% · 到期 2027-02-01</small></div><span class="sav-amount">¥1,000</span></div>
+          </div>
+
+          <div class="section-head"><h3>理财 / 基金</h3><span>收益中</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="sav-row"><div class="sav-ico violet">理</div><div><b>稳健理财</b><small>T+1 · 昨日收益 +¥0.42</small></div><span class="sav-amount">¥1,500</span></div>
+            <div class="sav-row"><div class="sav-ico mint">基</div><div><b>指数基金</b><small>浮动收益 · 持仓 800 份</small></div><span class="sav-amount">¥800</span></div>
+          </div>
+
+          <div class="section-head"><h3>钱存在哪</h3><span>4 个账户</span></div>
+          <div class="account-grid">
+            <div><small>银行卡</small><b>¥6,300</b></div><div><small>支付宝</small><b>¥4,400</b></div>
+            <div><small>微信</small><b>¥1,200</b></div><div><small>现金</small><b>¥200</b></div>
+          </div>
+
+          <div class="section-head"><h3>账单 / 到期</h3><span>本月</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="sav-row"><div class="sav-ico amber">租</div><div><b>房租</b><small>11月1日 · 每月</small></div><span class="bill-due">已过期 ¥1,000</span></div>
+            <div class="sav-row"><div class="sav-ico amber">话</div><div><b>话费</b><small>11月20日 · 每月</small></div><span class="bill-due">已过期 ¥200</span></div>
+            <div class="sav-row"><div class="sav-ico amber">水</div><div><b>水电费</b><small>11月30日 · 每月</small></div><span class="bill-due">待缴 ¥300</span></div>
+          </div>
+
+          <div class="section-head"><h3>最近流水</h3><span>全部</span></div>
+          <div class="card" style="padding:3px 13px" id="savRecent">
+            <div class="sav-row"><div class="sav-ico mint">+</div><div><b>工资</b><small>银行卡 · 11-18</small></div><span class="sav-amount income">+¥3,200</span></div>
+            <div class="sav-row"><div class="sav-ico">−</div><div><b>午餐</b><small>银行卡 · 11-18</small></div><span class="sav-amount">−¥35.50</span></div>
+            <div class="sav-row"><div class="sav-ico">↗</div><div><b>存入旅行基金</b><small>银行卡 · 11-17</small></div><span class="sav-amount">−¥500</span></div>
+          </div>
         </section>
 
         <!-- weekly -->
@@ -1231,6 +1298,26 @@ button{font:inherit;color:inherit}
         </div>
       </div>
 
+      <div class="savings-action-bar" id="savingsActionBar">
+        <button class="cal-action-main" type="button" onclick="openSavingsSheet()">＋ 记一笔</button>
+        <button class="cal-action-sub" type="button" onclick="go('savings')">目标</button>
+      </div>
+
+      <div class="cal-scrim" id="savingsScrim" onclick="closeSavingsSheet()"></div>
+      <div class="cal-sheet" id="savingsSheet">
+        <div class="sheet-bar"></div>
+        <div class="cal-sheet-head"><h4>记一笔</h4><button type="button" class="cal-close" onclick="closeSavingsSheet()">×</button></div>
+        <div class="cal-sheet-field"><small>金额</small><input id="savAmount" placeholder="例如：35.50" inputmode="decimal"></div>
+        <div class="cal-sheet-field"><small>账户</small><select id="savAccount"><option>银行卡</option><option>支付宝</option><option>微信</option><option>现金</option></select></div>
+        <div class="cal-sheet-field"><small>类型</small><select id="savKind"><option>支出</option><option>收入</option></select></div>
+        <div class="cal-sheet-field"><small>分类</small><input id="savCategory" placeholder="餐饮 / 交通 / 工资"></div>
+        <div class="cal-sheet-field"><small>备注</small><input id="savNote" placeholder="可选"></div>
+        <div class="cal-sheet-actions">
+          <button type="button" class="cal-sheet-ghost" onclick="closeSavingsSheet()">取消</button>
+          <button type="button" class="cal-sheet-primary" onclick="addSavingsDemo()">保存</button>
+        </div>
+      </div>
+
       <nav class="dock">
         <button class="nav active" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>首页</span></button>
         <button class="nav" data-nav="companion"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.2-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.8-7 9-7 9z"/></svg><span>陪伴</span></button>
@@ -1308,7 +1395,10 @@ function go(name){
   if(composer) composer.style.display=name==='chat'?'flex':'none';
   const calBar=document.getElementById('calActionBar');
   if(calBar) calBar.style.display=name==='calories'?'flex':'none';
+  const savingsBar=document.getElementById('savingsActionBar');
+  if(savingsBar) savingsBar.style.display=name==='savings'?'flex':'none';
   if(name!=='calories' && typeof closeCalSheet==='function') closeCalSheet();
+  if(name!=='savings' && typeof closeSavingsSheet==='function') closeSavingsSheet();
 }
 function leaveChat(){ go(chatFrom || 'home') }
 navs.forEach(n=>n.onclick=()=>go(n.dataset.nav));
@@ -1354,6 +1444,26 @@ input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>send(b.dataset.send));
 
 
+
+
+// savings bottom sheet
+const savingsSheet=document.getElementById('savingsSheet'), savingsScrim=document.getElementById('savingsScrim');
+function openSavingsSheet(){ savingsSheet.classList.add('on'); savingsScrim.classList.add('on'); }
+function closeSavingsSheet(){ savingsSheet.classList.remove('on'); savingsScrim.classList.remove('on'); }
+function addSavingsDemo(){
+  const amount=Number(document.getElementById('savAmount').value);
+  if(!Number.isFinite(amount)||amount<=0) return;
+  const account=document.getElementById('savAccount').value;
+  const income=document.getElementById('savKind').value==='收入';
+  const category=document.getElementById('savCategory').value.trim()||'其他';
+  const note=document.getElementById('savNote').value.trim();
+  const list=document.getElementById('savRecent');
+  const row=document.createElement('div'); row.className='sav-row';
+  row.innerHTML=`<div class="sav-ico ${income?'mint':''}">${income?'+':'−'}</div><div><b>${category}</b><small>${account} · 刚刚${note?' · '+note:''}</small></div><span class="sav-amount ${income?'income':''}">${income?'+':'-'}¥${amount.toFixed(2)}</span>`;
+  list.insertBefore(row,list.firstChild);
+  document.getElementById('savAmount').value=''; document.getElementById('savNote').value='';
+  closeSavingsSheet();
+}
 
 // calorie bottom sheet
 const calSheet=document.getElementById('calSheet'), calScrim=document.getElementById('calScrim');
