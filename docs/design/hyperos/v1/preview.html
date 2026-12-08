@@ -393,6 +393,31 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+/* ---------- 命令页：可展开分组 ---------- */
+.cmd-run{display:flex;align-items:center;gap:7px;padding:10px 12px}
+.cmd-pre{color:#2563eb;font-weight:800;font-size:12px;line-height:1}
+.cmd-run input{flex:1;min-width:0;border:0;background:transparent;font:9px inherit;color:var(--text);outline:0;padding:2px 0}
+.cmd-run input::placeholder{color:var(--sub)}
+.cmd-run-btn{flex:none;height:28px;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:9px;font:8.5px inherit;font-weight:650;padding:0 12px;cursor:pointer}
+.cmd-run-btn:active{opacity:.85}
+.link{cursor:pointer}
+.cmd-groups{padding:2px 13px}
+.cmd-group{border-bottom:1px solid var(--line)}
+.cmd-group:last-child{border-bottom:0}
+.cmd-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border:0;background:transparent;cursor:pointer;text-align:left}
+.cmd-head b{display:block;font-size:10px;color:var(--text)}
+.cmd-head small{display:block;font-size:8px;color:var(--sub);margin-top:2px}
+.cmd-head i{font-style:normal;color:var(--sub);font-size:12px;transition:transform .2s var(--ease)}
+.cmd-group.open .cmd-head i{transform:rotate(90deg)}
+.cmd-list{display:none;padding:0 0 10px}
+.cmd-group.open .cmd-list{display:block}
+.cmd-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:5px;border:0;border-radius:10px;background:var(--surface-2);cursor:pointer;text-align:left}
+.cmd-item:last-child{margin-bottom:0}
+.cmd-item:active{background:#eef4ff}
+.cmd-item b{font-size:9px;color:var(--text);font-weight:650}
+.cmd-item small{font-size:7.5px;color:var(--sub);text-align:right}
+.cmd-empty{font-size:8px;color:var(--sub);padding:10px 2px}
+
 /* ---------- 周计划 v2：学期进度 / 周条带 / 考试 / 双视图 ---------- */
 .term-card{
   border-radius:22px;padding:14px;background:linear-gradient(140deg,#eef4ff,#f6f2ff 70%,#ffffff);
@@ -1290,19 +1315,23 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="commands">
           <button class="back" onclick="go('tools')">‹ 工具</button>
           <div class="page-title"><h2>命令</h2><p>51 个 · 按类型折叠</p></div>
-          <div class="card" style="padding:10px">
-            <div style="display:flex;gap:6px;align-items:center"><span style="color:#2563eb;font-weight:800">!</span><span style="font-size:9px;color:var(--sub)">输入命令，例如 status</span><button class="small-btn" style="margin-left:auto;background:#2563eb;color:#fff;border-color:#2563eb">执行</button></div>
+
+          <div class="card cmd-run">
+            <span class="cmd-pre">!</span>
+            <input id="cmdInput" placeholder="输入命令，例如 status" autocomplete="off">
+            <button class="cmd-run-btn" id="cmdRun" type="button">执行</button>
           </div>
-          <div class="section-head"><h3>命令分组</h3><span>全部展开</span></div>
-          <div class="card" style="padding:4px 13px">
-            <div class="detail-line"><div><b>基础</b><small>15 条</small></div><span style="color:var(--sub)">›</span></div>
-            <div class="detail-line"><div><b>记忆</b><small>8 条</small></div><span style="color:var(--sub)">›</span></div>
-            <div class="detail-line"><div><b>媒体</b><small>8 条</small></div><span style="color:var(--sub)">›</span></div>
-            <div class="detail-line"><div><b>配置</b><small>6 条</small></div><span style="color:var(--sub)">›</span></div>
-            <div class="detail-line"><div><b>其他</b><small>4 条</small></div><span style="color:var(--sub)">›</span></div>
+
+          <div class="section-head"><h3>命令分组</h3><span class="link" id="cmdExpandAll">全部展开</span></div>
+          <div class="card cmd-groups" id="cmdGroups">
+            <div class="cmd-group"><button class="cmd-head" type="button"><span><b>基础</b><small>8 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="ping"><b>!ping</b><small>在线测试</small></button><button class="cmd-item" type="button" data-cmd="status"><b>!status</b><small>运行状态</small></button><button class="cmd-item" type="button" data-cmd="uptime"><b>!uptime</b><small>运行时长</small></button><button class="cmd-item" type="button" data-cmd="version"><b>!version</b><small>版本与提交</small></button><button class="cmd-item" type="button" data-cmd="help"><b>!help</b><small>命令列表</small></button><button class="cmd-item" type="button" data-cmd="meta"><b>!meta</b><small>元数据视图</small></button><button class="cmd-item" type="button" data-cmd="stats"><b>!stats</b><small>今日统计</small></button><button class="cmd-item" type="button" data-cmd="db"><b>!db</b><small>数据库统计</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>记忆</b><small>10 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="memory"><b>!memory</b><small>对话记忆</small></button><button class="cmd-item" type="button" data-cmd="memorybook"><b>!memorybook</b><small>记忆本</small></button><button class="cmd-item" type="button" data-cmd="growth"><b>!growth</b><small>成长轨迹</small></button><button class="cmd-item" type="button" data-cmd="profile"><b>!profile</b><small>画像</small></button><button class="cmd-item" type="button" data-cmd="event"><b>!event</b><small>事件记忆</small></button><button class="cmd-item" type="button" data-cmd="keywords"><b>!keywords</b><small>全局关键词</small></button><button class="cmd-item" type="button" data-cmd="relation"><b>!relation</b><small>关系值 / 档位</small></button><button class="cmd-item" type="button" data-cmd="history"><b>!history</b><small>最近消息</small></button><button class="cmd-item" type="button" data-cmd="clear"><b>!clear</b><small>清记忆</small></button><button class="cmd-item" type="button" data-cmd="adduser"><b>!adduser</b><small>预建用户</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>媒体</b><small>8 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="img"><b>!img</b><small>搜图并发送</small></button><button class="cmd-item" type="button" data-cmd="sticker"><b>!sticker</b><small>表情包统计</small></button><button class="cmd-item" type="button" data-cmd="acg"><b>!acg</b><small>拉一张图</small></button><button class="cmd-item" type="button" data-cmd="voice"><b>!voice</b><small>声线 / 合成</small></button><button class="cmd-item" type="button" data-cmd="vision"><b>!vision</b><small>视觉自检</small></button><button class="cmd-item" type="button" data-cmd="say"><b>!say</b><small>以她的口吻说</small></button><button class="cmd-item" type="button" data-cmd="sayg"><b>!sayg</b><small>在群里说</small></button><button class="cmd-item" type="button" data-cmd="clip"><b>!clip</b><small>CLIP 状态</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>配置</b><small>13 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="config"><b>!config</b><small>运行时参数</small></button><button class="cmd-item" type="button" data-cmd="set"><b>!set</b><small>修改设置项</small></button><button class="cmd-item" type="button" data-cmd="cron"><b>!cron</b><small>定时消息</small></button><button class="cmd-item" type="button" data-cmd="hooks"><b>!hooks</b><small>钩子状态</small></button><button class="cmd-item" type="button" data-cmd="backup"><b>!backup</b><small>备份</small></button><button class="cmd-item" type="button" data-cmd="code"><b>!code</b><small>代码模式</small></button><button class="cmd-item" type="button" data-cmd="persona"><b>!persona</b><small>角色卡</small></button><button class="cmd-item" type="button" data-cmd="update"><b>!update</b><small>热更新</small></button><button class="cmd-item" type="button" data-cmd="log"><b>!log</b><small>最近日志</small></button><button class="cmd-item" type="button" data-cmd="apikeys"><b>!apikeys</b><small>密钥状态</small></button><button class="cmd-item" type="button" data-cmd="reload"><b>!reload</b><small>重载密钥</small></button><button class="cmd-item" type="button" data-cmd="gw"><b>!gw</b><small>网关状态</small></button><button class="cmd-item" type="button" data-cmd="route"><b>!route</b><small>接口层路由</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>其他</b><small>12 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="todo"><b>!todo</b><small>日程 / 待办</small></button><button class="cmd-item" type="button" data-cmd="diary"><b>!diary</b><small>日记</small></button><button class="cmd-item" type="button" data-cmd="books"><b>!books</b><small>本地书</small></button><button class="cmd-item" type="button" data-cmd="book"><b>!book</b><small>阅读队列</small></button><button class="cmd-item" type="button" data-cmd="plan"><b>!plan</b><small>学习计划</small></button><button class="cmd-item" type="button" data-cmd="doing"><b>!doing</b><small>在做什么</small></button><button class="cmd-item" type="button" data-cmd="presence"><b>!presence</b><small>本机情境</small></button><button class="cmd-item" type="button" data-cmd="plugin"><b>!plugin</b><small>插件</small></button><button class="cmd-item" type="button" data-cmd="task"><b>!task</b><small>已迁移提示</small></button><button class="cmd-item" type="button" data-cmd="exit"><b>!exit</b><small>安全退出</small></button><button class="cmd-item" type="button" data-cmd="quit"><b>!quit</b><small>安全退出</small></button><button class="cmd-item" type="button" data-cmd="usage"><b>!usage</b><small>Token 用量</small></button></div></div>
           </div>
-          <div class="section-head"><h3>最近执行</h3><span>清空</span></div>
-          <div class="card"><div class="detail-line"><div><b>!status</b><small>200 · Proto 21ms</small></div><span class="tag mint">成功</span></div><div class="detail-line"><div><b>!event</b><small>返回 2 条情绪记录</small></div><span class="tag mint">成功</span></div></div>
+
+          <div class="section-head"><h3>最近执行</h3><span class="link" id="cmdClear">清空</span></div>
+          <div class="card" id="cmdHistory">
+            <div class="detail-line"><div><b>!status</b><small>200 · Proto 21ms</small></div><span class="tag mint">成功</span></div>
+            <div class="detail-line"><div><b>!event</b><small>返回 2 条情绪记录</small></div><span class="tag mint">成功</span></div>
+          </div>
         </section>
 
         <!-- plugins detail -->
@@ -1695,6 +1724,47 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
     grip.addEventListener(ev,function(){ dragging=false; grip.classList.remove('on'); });
+  });
+})();
+
+// 命令页：折叠 / 执行 / 清空
+(function(){
+  document.querySelectorAll('#cmdGroups .cmd-head').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentElement.classList.toggle('open'); });
+  });
+  var allOpen = false;
+  var expand = document.getElementById('cmdExpandAll');
+  if (expand) expand.addEventListener('click', function(){
+    allOpen = !allOpen;
+    document.querySelectorAll('#cmdGroups .cmd-group').forEach(function(g){ g.classList.toggle('open', allOpen); });
+    expand.textContent = allOpen ? '全部收起' : '全部展开';
+  });
+  document.querySelectorAll('#cmdGroups .cmd-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      var inp = document.getElementById('cmdInput');
+      if (inp) { inp.value = b.dataset.cmd; inp.focus(); }
+    });
+  });
+  function runCmd(){
+    var inp = document.getElementById('cmdInput');
+    if (!inp) return;
+    var name = (inp.value || '').trim().replace(/^!+/, '');
+    if (!name) return;
+    var box = document.getElementById('cmdHistory');
+    var row = document.createElement('div');
+    row.className = 'detail-line';
+    row.innerHTML = '<div><b>!' + name + '</b><small>200 · Proto 18ms · 刚刚</small></div><span class="tag mint">成功</span>';
+    if (box) box.insertBefore(row, box.firstChild);
+    inp.value = '';
+  }
+  var btn = document.getElementById('cmdRun');
+  if (btn) btn.addEventListener('click', runCmd);
+  var inp2 = document.getElementById('cmdInput');
+  if (inp2) inp2.addEventListener('keydown', function(e){ if (e.key === 'Enter') runCmd(); });
+  var clr = document.getElementById('cmdClear');
+  if (clr) clr.addEventListener('click', function(){
+    var box = document.getElementById('cmdHistory');
+    if (box) box.innerHTML = '<div class="cmd-empty">暂无执行记录</div>';
   });
 })();
 
