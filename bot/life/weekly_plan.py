@@ -59,12 +59,15 @@ def _parse_dl(block: str):
     dds = re.findall(r"<dd[^>]*>(.*?)</dd>", m.group(2), re.S | re.I)
     teacher = _clean(dds[0]) if dds else ""
     raw = _clean(dds[1]) if len(dds) > 1 else ""
-    location = ""
-    lm = re.search(r"[（(]([^）)]*)[）)]", raw)
-    if lm:
-        location = lm.group(1).strip()
-    prefix = re.split(r"[（(]", raw)[0].strip()
-    weeks = _week_numbers(prefix)
+    # 周次在开头、教室在后面：9(5-130（南楼）) / 3-4,6(5-420（南楼）) / 惟义楼实验室305
+    wm = re.match(r"^([\d,，、;；\s\-]+)(.*)$", raw)
+    weeks_text, rest = (wm.group(1), wm.group(2)) if wm else ("", raw)
+    location = rest.strip()
+    if location[:1] in "(（" and location[-1:] in ")）":
+        location = location[1:-1].strip()
+    elif location[:1] in "(（":
+        location = location[1:].strip()
+    weeks = _week_numbers(weeks_text)
     return {"name": name, "teacher": teacher, "location": location,
             "weeks_raw": raw, "weeks": weeks, "start_week": weeks[0] if weeks else None,
             "end_week": weeks[-1] if weeks else None}

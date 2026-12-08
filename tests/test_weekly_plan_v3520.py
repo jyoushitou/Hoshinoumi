@@ -25,6 +25,10 @@ class WeeklyPlanTests(unittest.TestCase):
         self.assertEqual(rows[0]["weekday_name"], "星期一")
         self.assertEqual(rows[0]["period_start"], 1)
         self.assertEqual(rows[1]["period_start"], 3)
+        # 教室解析：未定 / 纯文字教室 / 带括号的教室（不应截断成“5-628（南楼”）
+        self.assertEqual(rows[0]["location"], "未定")
+        self.assertEqual(rows[1]["location"], "惟义楼实验室305")
+        self.assertEqual(rows[2]["location"], "5-628（南楼）")
 
     def test_week_filter_and_storage(self):
         with tempfile.TemporaryDirectory() as td:
