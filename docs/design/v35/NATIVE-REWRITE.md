@@ -71,11 +71,11 @@ docs/design/v35/native/harmonyos2/
 ```text
 v35.11.0.0 Qt 设计稿 + 原生架构
 v35.11.4.0 Linux X11/Wayland 适配
-v35.13.0.0 HyperOS 设计稿 + 原生架构
-v35.13.2.5 HyperOS RenderEffect/AGSL 特效
-v35.14.0.0 HyperOS 平板设计稿 + 设备 profile
-v35.15.0.0 HarmonyOS 2 设计稿 + 原生架构
-v35.15.2.5 HarmonyOS 2 原生动画/OpenGL ES 特效
+v35.14.0.0 HyperOS 设计稿 + 原生架构
+v35.14.2.5 HyperOS RenderEffect/AGSL 特效
+v35.15.0.0 HyperOS 平板设计稿 + 设备 profile
+v35.16.0.0 HarmonyOS 2 设计稿 + 原生架构
+v35.16.2.5 HarmonyOS 2 原生动画/OpenGL ES 特效
 ```
 
 v35.12 原生 Android、EMUI 不排期。
