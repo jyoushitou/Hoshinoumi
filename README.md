@@ -639,7 +639,7 @@ v34.1.0.0   次版本
 > - `@2` 能力在核心只有 `@1` 时直接拒绝加载，不降级。
 > - `plugin-lock.json` 记录 registry generation；worker 启动校验，不一致拒绝加载插件。
 > - 运行中 disable 立即 stop；下一次 worker 不再加载；自动停用不自动恢复。
-> - 插件 DDL 不在 v28，统一到 v38 存储层。
+> - 插件 DDL 不在 v28，统一到 v41 存储层（原 v38）。
 > - 插件 stop 跟随 worker，不跟随 ingress。
 > - `!plugin list` 不显示核心 native/fallback。
 > - `uninstall(ctx)` 只提供接口；核心不自动调用，插件数据由开发者自行清理。

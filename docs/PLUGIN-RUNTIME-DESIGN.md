@@ -1,7 +1,7 @@
-# 插件运行时设计（v27/v28/v38）
+# 插件运行时设计（v27/v28/v41）
 
 > 本文件定 v28 的运行时契约。v28 只做运行时；具体能力层 v29–v44 一版一层。  
-> DDL/迁移下沉到 v38 存储层，不在 v28 执行插件建表。
+> DDL/迁移下沉到 v41 存储层（原 v38），不在 v28 执行插件建表。
 
 ## 1. 信任模型
 
@@ -278,8 +278,8 @@ manifest.auto_start = true
 
 ## 9. DDL / 卸载
 
-- 插件 DDL/迁移在 **v38 存储层**，不在 v28。
-- v38 提供 MySQL/SQLite 方言、dry-run、事务、`plugin_schema_version`。
+- 插件 DDL/迁移在 **v41 存储层**（原 v38），不在 v28。
+- v41 提供 MySQL/SQLite 方言、dry-run、事务、`plugin_schema_version`。
 - 插件表只允许 `plugin_<name>_` 前缀；核心表拒绝。
 - `uninstall(ctx)` 只是提供给开发者的接口；**核心不自动调用**。
 - `!plugin uninstall` 只停止插件、移除插件文件和注册表记录，不 drop 表、不执行开发者清理逻辑。

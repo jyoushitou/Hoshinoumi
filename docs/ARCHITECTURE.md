@@ -209,7 +209,7 @@ registry（v27+）
   → registry.unregister
 ```
 
-插件状态不放在 `features.json`；核心 native 不实现 `PluginManifest`。v28 只做运行时，插件 DDL 统一在 v38。
+插件状态不放在 `features.json`；核心 native 不实现 `PluginManifest`。v28 只做运行时，插件 DDL 统一在 v41（原 v38）。
 
 ## 4. 热更新与插件生命周期
 
