@@ -1,9 +1,9 @@
 # Visible thinking summary
 
-Adds one system-prompt section that asks the agent to append a visible personified thinking note at the end of each answer:
+Adds one system-prompt section that asks the agent to append a visible fat-fish thinking note at the end of each answer:
 
 ```text
-## 奈绪的思考
+## 肥鱼的思考
 
 第一人称的拟人化想法。
 
