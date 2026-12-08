@@ -427,11 +427,18 @@ button{font:inherit;color:inherit}
 .exam-card small{display:block;font-size:7.5px;color:var(--sub);margin-top:3px}
 .exam-cd{margin-left:auto;flex:none;font-size:7.5px;color:#b45309;background:#fff;border:1px solid #fbe3b6;border-radius:999px;padding:4px 8px}
 
-.timetable.wk7{grid-template-columns:26px repeat(7,44px);min-width:334px}
-.timetable.wk7 .slot{font-size:6px;padding:4px;min-height:40px;border-radius:8px}
+.timetable.wk7{grid-template-columns:26px repeat(7,1fr);min-width:0;gap:3px;--wk-row:42px}
+.timetable.wk7 .slot{min-height:var(--wk-row);font-size:6px;padding:4px;border-radius:8px;transition:min-height .22s var(--ease)}
 .timetable.wk7 .slot b{font-size:6.5px;margin-bottom:1px}
 .timetable.wk7 .p{font-size:6px;padding-top:6px}
 .timetable.wk7 .h{font-size:6.5px;padding:3px 0}
+.timetable.wk7.pact{--wk-row:32px}
+.timetable.wk7.ploose{--wk-row:56px}
+.timetable.wk7.pact .slot b{font-size:6px}
+.timetable.wk7.ploose .slot{font-size:6.5px}
+.wk-tool{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:8px inherit;font-weight:650;padding:6px 9px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.wk-tool span{font-size:7px;color:var(--sub);font-weight:500}
+.wk-tool:active{transform:scale(.97)}
 .timetable.wk7 .h.on{color:#2563eb;font-weight:750}
 .timetable .p small{display:block;font-size:5px;color:var(--sub);margin-top:1px}
 .slot{position:relative}
@@ -1116,6 +1123,7 @@ button{font:inherit;color:inherit}
           <div class="seg">
             <button class="on" data-week-view="grid">课表</button>
             <button data-week-view="agenda">日程</button>
+            <button class="wk-tool" id="wkDensity" type="button">⇕ 间距 <span id="wkDensityText">标准</span></button>
             <span class="seg-week">第 15 周 ▾</span>
           </div>
 
@@ -1617,6 +1625,21 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     b.classList.add('on');
   };
 });
+// 周计划：课表行距（紧凑 / 标准 / 宽松）
+(function(){
+  var modes=[['','标准'],['pact','紧凑'],['ploose','宽松']];
+  var i=0;
+  var btn=document.getElementById('wkDensity');
+  var txt=document.getElementById('wkDensityText');
+  if(!btn) return;
+  btn.onclick=function(){
+    i=(i+1)%modes.length;
+    var cls=modes[i][0];
+    var tt=document.querySelector('.timetable.wk7');
+    if(tt){ tt.classList.remove('pact','ploose'); if(cls) tt.classList.add(cls); }
+    if(txt) txt.textContent=modes[i][1];
+  };
+})();
 
 // 自绘下拉（替代原生 select，避免系统菜单的灰底方角）
 function closeMenus(except){
