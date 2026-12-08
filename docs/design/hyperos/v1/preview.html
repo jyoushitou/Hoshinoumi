@@ -594,6 +594,49 @@ button{font:inherit;color:inherit}
 .settings-group{margin-bottom:9px}
 .settings-group .card{padding:4px 13px}
 .settings-group h4{font-size:9px;color:var(--sub);margin:0 0 6px 3px;font-weight:600;letter-spacing:.3px}
+
+/* calorie action bar + sheet */
+.view[data-view="calories"]{padding-bottom:188px}
+.cal-action-bar{
+  display:none;position:absolute;left:18px;right:18px;bottom:86px;z-index:20;
+  align-items:center;gap:7px;padding:6px;border-radius:20px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.96);
+  backdrop-filter:blur(22px);box-shadow:0 16px 36px rgba(25,38,70,.16);
+}
+.cal-action-main{
+  flex:1;height:39px;border:0;border-radius:14px;background:#121826;color:#fff;
+  font:9px inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.cal-action-main span{font-size:13px;font-weight:400}
+.cal-action-sub{
+  flex:none;height:39px;border:0;border-radius:14px;background:#f1f5fb;color:#405872;
+  font:8.5px inherit;font-weight:650;cursor:pointer;padding:0 13px;display:flex;align-items:center;gap:4px;
+}
+.cal-action-sub span{color:#2563eb;font-size:12px}
+.cal-scrim{position:absolute;inset:0;background:rgba(9,14,24,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .28s;z-index:40}
+.cal-scrim.on{opacity:1;pointer-events:auto}
+.cal-sheet{
+  position:absolute;left:8px;right:8px;bottom:8px;z-index:41;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(26px);
+  border:1px solid rgba(255,255,255,.96);border-radius:28px;padding:14px;
+  box-shadow:0 28px 60px rgba(16,27,50,.28);
+  transform:translateY(120%);transition:transform .42s var(--ease);
+}
+.cal-sheet.on{transform:none}
+.cal-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-sheet-head h4{font-size:13px;margin:0;letter-spacing:-.2px}
+.cal-close{width:27px;height:27px;border:0;border-radius:50%;background:#f1f5fb;color:#7b8798;font-size:15px;line-height:1;cursor:pointer}
+.cal-sheet-field{margin-bottom:9px}
+.cal-sheet-field small{display:block;font-size:7.5px;color:var(--sub);margin:0 0 4px 2px}
+.cal-sheet-field input,.cal-sheet-field select{
+  width:100%;height:38px;border:1px solid #e8eef6;border-radius:11px;
+  background:#f4f6fa;color:var(--text);font:10px inherit;padding:0 10px;outline:0;
+}
+.cal-sheet-field input:focus,.cal-sheet-field select:focus{border-color:#b9cdf2;background:#fff}
+.cal-sheet-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.cal-sheet-ghost{height:32px;border:0;background:transparent;color:#7b8798;font:8.5px inherit;font-weight:550;cursor:pointer;padding:0 2px}
+.cal-sheet-primary{height:32px;border:1px solid #dbe8ff;border-radius:999px;background:#eef4ff;color:#2563eb;font:8.5px inherit;font-weight:700;cursor:pointer;padding:0 16px}
+.cal-sheet-primary:active{background:#2563eb;color:#fff}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
   .meta{display:none}
@@ -955,29 +998,6 @@ button{font:inherit;color:inherit}
             <div class="stat cal-wide"><small>剩余</small><b>1992 kcal</b><p>还可摄入</p></div>
           </div>
 
-          <div class="section-head"><h3>记一笔</h3><span>手动 / 图片识别</span></div>
-          <div class="card cal-form-card">
-            <div class="cal-form-row">
-              <input id="foodName" class="grow" placeholder="食物">
-              <input id="foodKcal" class="kcal-input" placeholder="热量" inputmode="numeric">
-            </div>
-            <div class="cal-action-row">
-              <button class="cal-ghost" type="button" onclick="recognizeFoodDemo()">◎ 图片识别</button>
-              <button class="cal-primary" type="button" onclick="addFoodDemo()">记录</button>
-            </div>
-            <div class="cal-recognized" id="recognizeBox" style="display:none">识别结果：<b>鸡胸饭</b> · 约 680 kcal<button type="button" onclick="applyRecognizedDemo()">填入</button></div>
-            <div class="cal-hint">识图结果仅估算，可手动修正。</div>
-          </div>
-
-          <div class="section-head"><h3>记录运动</h3><span>今日消耗 0</span></div>
-          <div class="card cal-form-card">
-            <div class="cal-form-row">
-              <select id="exerciseKind"><option>走路</option><option>跑步</option><option>骑行</option><option>力量</option><option>瑜伽</option><option>其他</option></select>
-              <input id="exerciseMinutes" class="grow" placeholder="分钟" inputmode="numeric">
-              <button class="cal-primary compact" type="button" onclick="addExerciseDemo()">记录</button>
-            </div>
-          </div>
-
           <div class="section-head"><h3>今日饮食</h3><span id="mealCount">0 条</span></div>
           <div class="card" id="mealList"><div class="cal-empty">今天还没有记录</div></div>
 
@@ -1179,6 +1199,38 @@ button{font:inherit;color:inherit}
           </div>
       </main>
 
+      <div class="cal-action-bar" id="calActionBar">
+        <button class="cal-action-main" type="button" onclick="openCalSheet('food')"><span>＋</span>记一笔</button>
+        <button class="cal-action-sub" type="button" onclick="openCalSheet('exercise')"><span>◷</span>记录运动</button>
+      </div>
+
+      <div class="cal-scrim" id="calScrim" onclick="closeCalSheet()"></div>
+      <div class="cal-sheet" id="calSheet">
+        <div class="sheet-bar"></div>
+        <div class="cal-sheet-head">
+          <h4 id="calSheetTitle">记一笔</h4>
+          <button type="button" class="cal-close" onclick="closeCalSheet()">×</button>
+        </div>
+        <div id="calFoodPanel">
+          <div class="cal-sheet-field"><small>食物</small><input id="foodName" placeholder="例如：鸡胸饭"></div>
+          <div class="cal-sheet-field"><small>热量</small><input id="foodKcal" placeholder="例如：680 kcal" inputmode="numeric"></div>
+          <div class="cal-recognized" id="recognizeBox" style="display:none">识别结果：<b>鸡胸饭</b> · 约 680 kcal<button type="button" onclick="applyRecognizedDemo()">填入</button></div>
+          <div class="cal-sheet-actions">
+            <button type="button" class="cal-sheet-ghost" onclick="recognizeFoodDemo()">◎ 图片识别</button>
+            <button type="button" class="cal-sheet-primary" onclick="addFoodDemo()">保存</button>
+          </div>
+          <div class="cal-hint">识图结果仅估算，可手动修正。</div>
+        </div>
+        <div id="calExercisePanel" style="display:none">
+          <div class="cal-sheet-field"><small>类型</small><select id="exerciseKind"><option>走路</option><option>跑步</option><option>骑行</option><option>力量</option><option>瑜伽</option><option>其他</option></select></div>
+          <div class="cal-sheet-field"><small>分钟</small><input id="exerciseMinutes" placeholder="例如：30" inputmode="numeric"></div>
+          <div class="cal-sheet-actions">
+            <button type="button" class="cal-sheet-ghost" onclick="closeCalSheet()">取消</button>
+            <button type="button" class="cal-sheet-primary" onclick="addExerciseDemo()">保存运动</button>
+          </div>
+        </div>
+      </div>
+
       <nav class="dock">
         <button class="nav active" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>首页</span></button>
         <button class="nav" data-nav="companion"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.2-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.8-7 9-7 9z"/></svg><span>陪伴</span></button>
@@ -1254,6 +1306,9 @@ function go(name){
   closeSheet();
   const composer=document.querySelector('.composer');
   if(composer) composer.style.display=name==='chat'?'flex':'none';
+  const calBar=document.getElementById('calActionBar');
+  if(calBar) calBar.style.display=name==='calories'?'flex':'none';
+  if(name!=='calories' && typeof closeCalSheet==='function') closeCalSheet();
 }
 function leaveChat(){ go(chatFrom || 'home') }
 navs.forEach(n=>n.onclick=()=>go(n.dataset.nav));
@@ -1299,6 +1354,18 @@ input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>send(b.dataset.send));
 
 
+
+// calorie bottom sheet
+const calSheet=document.getElementById('calSheet'), calScrim=document.getElementById('calScrim');
+function openCalSheet(mode){
+  const food=mode==='food';
+  document.getElementById('calSheetTitle').textContent=food?'记一笔':'记录运动';
+  document.getElementById('calFoodPanel').style.display=food?'block':'none';
+  document.getElementById('calExercisePanel').style.display=food?'none':'block';
+  calSheet.classList.add('on'); calScrim.classList.add('on');
+}
+function closeCalSheet(){ calSheet.classList.remove('on'); calScrim.classList.remove('on'); }
+
 // calorie demo
 let caloriesIn = 0, burned = 0, mealRows = [], exerciseRows = [];
 function addFoodDemo(){
@@ -1307,7 +1374,7 @@ function addFoodDemo(){
   if (!name || !Number.isFinite(kcal) || kcal <= 0) return;
   caloriesIn += Math.round(kcal); mealRows.push({ name, kcal: Math.round(kcal) });
   document.getElementById('foodName').value = ''; document.getElementById('foodKcal').value = '';
-  renderCalories();
+  renderCalories(); closeCalSheet();
 }
 function recognizeFoodDemo(){
   const box = document.getElementById('recognizeBox'); box.style.display = 'block';
@@ -1321,7 +1388,7 @@ function addExerciseDemo(){
   const kcal = Math.round(minutes * 5.2);
   burned += kcal; exerciseRows.push({ kind, minutes, kcal });
   document.getElementById('exerciseMinutes').value = '';
-  renderCalories();
+  renderCalories(); closeCalSheet();
 }
 function renderCalories(){
   const remain = Math.max(0, 1992 - caloriesIn + burned);
