@@ -405,6 +405,7 @@ button{font:inherit;color:inherit}
 .term-bar{height:6px;border-radius:6px;background:rgba(37,99,235,.14);margin:12px 0 7px;overflow:hidden}
 .term-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
 .term-foot{display:flex;align-items:center;justify-content:space-between;font-size:7.5px;color:var(--sub)}
+.term-note{font-size:6.5px;color:var(--sub);margin-top:7px;padding-top:7px;border-top:1px dashed rgba(37,99,235,.18);line-height:1.5}
 
 .week-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -2px 0;padding:2px}
 .week-strip::-webkit-scrollbar{display:none}
@@ -1121,7 +1122,7 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="weekly">
           <button class="back" onclick="go('life')">‹ 生活</button>
           <div class="wk-head">
-            <div class="page-title" style="flex:1;min-width:0"><h2>周计划</h2><p>大二上 · 第 15 周 / 共 18 周</p></div>
+            <div class="page-title" style="flex:1;min-width:0"><h2>周计划</h2><p>大二上 · 第 15 教学周 / 共 18 周</p></div>
             <button class="icon-btn" id="wkTimeBtn" type="button" aria-label="节次时间">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.4l2.7 1.7"/></svg>
             </button>
@@ -1129,11 +1130,12 @@ button{font:inherit;color:inherit}
 
           <div class="term-card">
             <div class="term-top">
-              <div><b>大二上 · 第 1 学期</b><small>已开学 100 天 · 最后冲刺</small></div>
-              <span class="term-week">第 15 周</span>
+              <div><b>大二上 · 第 1 学期</b><small>2026 年第 50 周（自然周）· 已开学 100 天</small></div>
+              <span class="term-week">第 15 教学周</span>
             </div>
             <div class="term-bar"><i style="width:79%"></i></div>
-            <div class="term-foot"><span>学期进度 79%</span><span>还剩 27 天 · 共 18 周</span></div>
+            <div class="term-foot"><span>学期进度 79% · 共 18 教学周</span><span>还剩 27 天</span></div>
+            <div class="term-note">教学周按学期算（第 15 / 18 周）；自然周按日历算（2026 年第 50 周）</div>
           </div>
 
           <div class="week-strip">
