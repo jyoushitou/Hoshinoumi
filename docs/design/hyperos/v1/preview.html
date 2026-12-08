@@ -413,6 +413,12 @@ button{font:inherit;color:inherit}
 .cache-row span{font-size:8px;color:var(--text-2);flex:none}
 .cache-total{font-size:7px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px dashed rgba(37,99,235,.18);line-height:1.6}
 
+.cache-act{display:flex;align-items:center;gap:7px;flex:none}
+.cache-size{font-size:8px;color:var(--text-2)}
+.cache-clear{border:0;background:#fff1f2;color:#b91c1c;font:7px inherit;font-weight:650;padding:4px 7px;border-radius:7px;cursor:pointer}
+.cache-clear:active{background:#ffe4e6}
+.cache-clear.done{background:#f1f5fb;color:var(--sub);cursor:default}
+
 /* ---------- 命令本地历史 ---------- */
 .cmd-recent{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:9px;padding:0 2px}
 .cmd-recent::-webkit-scrollbar{display:none}
@@ -1481,8 +1487,8 @@ button{font:inherit;color:inherit}
           </div></div>
 
           <div class="settings-group"><h4>本地缓存</h4><div class="card">
-            <div class="setting"><div class="s-main"><b>已用 84.0 MB</b><small>图片 52.1 · 语音 18.4 · 表情 9.8 · 其他 3.7</small></div><span class="s-link" onclick="openCacheSheet()">详情</span></div>
-            <div class="cache-bar"><i class="c-img" style="width:62%"></i><i class="c-voice" style="width:22%"></i><i class="c-sticker" style="width:12%"></i><i class="c-other" style="width:4%"></i></div>
+            <div class="setting"><div class="s-main"><b>已用 84.0 MB</b><small>图片 51.2 · 语音 18.4 · 表情 9.8 · 其他 4.6</small></div><span class="s-link" onclick="openCacheSheet()">详情</span></div>
+            <div class="cache-bar"><i class="c-img" data-cat="img" style="width:61%"></i><i class="c-voice" data-cat="voice" style="width:22%"></i><i class="c-sticker" data-cat="sticker" style="width:12%"></i><i class="c-other" data-cat="other" style="width:5%"></i></div>
             <div class="setting"><div class="s-main"><b>缓存路径</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/</small></div><span class="s-link" onclick="openCacheSheet()">全部</span></div>
             <div class="setting"><div class="s-main"><b>自动清理</b><small>表情 / 语音 30 天后删除，图片保留</small></div><span class="switch on"></span></div>
             <div class="setting"><div class="s-main"><b>清除聊天缓存</b><small>只删本机媒体，不动服务端记忆</small></div><span class="s-danger" onclick="openCacheSheet()">清除</span></div>
@@ -1616,11 +1622,11 @@ button{font:inherit;color:inherit}
       <div class="cal-sheet" id="cacheSheet">
         <div class="cal-sheet-head"><h4>本地缓存</h4><button type="button" class="cal-close" onclick="closeCacheSheet()">×</button></div>
         <div class="cmd-hist-meta">点一行复制路径 · 只算本机，不含服务端</div>
-        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/images/"><div><b>聊天图片</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/images/</small></div><span>52.1 MB</span></div>
-        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/voice/"><div><b>语音</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/voice/</small></div><span>18.4 MB</span></div>
-        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/stickers/"><div><b>表情包</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/stickers/</small></div><span>9.8 MB</span></div>
-        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/attachments/"><div><b>附件 / 下载</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/attachments/</small></div><span>3.7 MB</span></div>
-        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/logs/"><div><b>运行日志</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/logs/</small></div><span>1.2 MB</span></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/images/" data-cat="img" data-size="51.2"><div><b>聊天图片</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/images/</small></div><div class="cache-act"><span class="cache-size">51.2 MB</span><button class="cache-clear" type="button">清理</button></div></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/voice/" data-cat="voice" data-size="18.4"><div><b>语音</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/voice/</small></div><div class="cache-act"><span class="cache-size">18.4 MB</span><button class="cache-clear" type="button">清理</button></div></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/stickers/" data-cat="sticker" data-size="9.8"><div><b>表情包</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/stickers/</small></div><div class="cache-act"><span class="cache-size">9.8 MB</span><button class="cache-clear" type="button">清理</button></div></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/attachments/" data-cat="other" data-size="3.4"><div><b>附件 / 下载</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/attachments/</small></div><div class="cache-act"><span class="cache-size">3.4 MB</span><button class="cache-clear" type="button">清理</button></div></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/logs/" data-cat="log" data-size="1.2"><div><b>运行日志</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/logs/</small></div><div class="cache-act"><span class="cache-size">1.2 MB</span><button class="cache-clear" type="button">清理</button></div></div>
         <div class="cache-total">合计 84.0 MB · 外部存储仅导出时写入：/storage/emulated/0/Android/data/dev.hoshinoumi.app/files/Download/</div>
         <div class="cal-sheet-actions">
           <button type="button" class="cal-sheet-ghost" onclick="closeCacheSheet()">取消</button>
@@ -1967,42 +1973,71 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
   setInterval(function(){ if (on) draw(); }, 800);
 })();
 
-// 本地缓存：路径复制 / 清除
+// 本地缓存：路径复制 / 单项清理 / 全部清理
 (function(){
+  var INITIAL = 84.0;
   function copy(text, el){
     function done(){ if(el){ var old=el.textContent; el.textContent='已复制'; setTimeout(function(){ el.textContent=old; },1200); } }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
     else done();
   }
+  function rows(){ return Array.prototype.slice.call(document.querySelectorAll('#cacheSheet .cache-row')); }
+  function sizeOf(r){ return parseFloat(r.dataset.size) || 0; }
+  function recompute(){
+    var list = rows();
+    var total = list.reduce(function(a, r){ return a + sizeOf(r); }, 0);
+    var totalEl = document.querySelector('.cache-total');
+    if (totalEl) {
+      totalEl.textContent = '合计 ' + total.toFixed(1) + ' MB · 外部存储仅导出时写入：/storage/emulated/0/Android/data/dev.hoshinoumi.app/files/Download/';
+    }
+    list.forEach(function(r){
+      var seg = document.querySelector('.cache-bar i[data-cat="' + r.dataset.cat + '"]');
+      if (seg) seg.style.width = ((sizeOf(r) / INITIAL) * 100) + '%';
+    });
+    document.querySelectorAll('.settings-group').forEach(function(g){
+      var h = g.querySelector('h4');
+      if (!h || h.textContent.indexOf('本地缓存') !== 0) return;
+      var b = g.querySelector('.s-main b'), sm = g.querySelector('.s-main small');
+      if (b) b.textContent = '已用 ' + total.toFixed(1) + ' MB';
+      if (sm) {
+        sm.textContent = list.map(function(r){
+          return r.querySelector('b').textContent + ' ' + sizeOf(r).toFixed(1);
+        }).join(' · ');
+      }
+    });
+  }
+  function clearOne(r){
+    if (sizeOf(r) === 0) return;
+    r.dataset.size = '0';
+    var sz = r.querySelector('.cache-size');
+    if (sz) sz.textContent = '0 MB';
+    var btn = r.querySelector('.cache-clear');
+    if (btn) { btn.textContent = '已清理'; btn.disabled = true; btn.classList.add('done'); }
+    recompute();
+  }
+  function bind(){
+    rows().forEach(function(r){
+      if (r.dataset.bound) return;
+      r.dataset.bound = '1';
+      r.addEventListener('click', function(){ copy(r.dataset.path, r.querySelector('.s-path')); });
+      var btn = r.querySelector('.cache-clear');
+      if (btn) btn.addEventListener('click', function(e){ e.stopPropagation(); clearOne(r); });
+    });
+  }
   window.openCacheSheet = function(){
-    var s=document.getElementById('cacheSheet'), sc=document.getElementById('cacheScrim');
+    var s = document.getElementById('cacheSheet'), sc = document.getElementById('cacheScrim');
     if (s) s.classList.add('on');
     if (sc) sc.classList.add('on');
-    document.querySelectorAll('#cacheSheet .cache-row').forEach(function(r){
-      if (r.dataset.bound) return;
-      r.dataset.bound='1';
-      r.addEventListener('click', function(){ copy(r.dataset.path, r.querySelector('span')); });
-    });
+    bind();
   };
   window.closeCacheSheet = function(){
-    var s=document.getElementById('cacheSheet'), sc=document.getElementById('cacheScrim');
+    var s = document.getElementById('cacheSheet'), sc = document.getElementById('cacheScrim');
     if (s) s.classList.remove('on');
     if (sc) sc.classList.remove('on');
   };
   window.clearCacheDemo = function(){
-    document.querySelectorAll('.cache-row span').forEach(function(x){ x.textContent='0 MB'; });
-    document.querySelectorAll('.cache-bar i').forEach(function(x){ x.style.width='0%'; });
-    var total = document.querySelector('.cache-total');
-    if (total) total.textContent = '已清理 · 当前 0 MB（服务端记忆不受影响）';
-    var used = document.querySelector('.settings-group .s-main b');
-    document.querySelectorAll('.settings-group').forEach(function(g){
-      var h=g.querySelector('h4');
-      if (h && h.textContent.indexOf('本地缓存')===0) {
-        var b=g.querySelector('.s-main b'), sm=g.querySelector('.s-main small');
-        if (b) b.textContent='已用 0 MB';
-        if (sm) sm.textContent='图片 0 · 语音 0 · 表情 0 · 其他 0';
-      }
-    });
+    rows().forEach(clearOne);
+    recompute();
     window.closeCacheSheet();
   };
 })();
