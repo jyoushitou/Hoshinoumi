@@ -145,7 +145,7 @@ v6：P1 会说话 → P2 说实话 → P2.5 长感官 → P3 有生活 → P4 �
 | **v35** | [versions/v35.md](versions/v35.md) | 多端与客户端；已实现 v35.1.0.0 本机健康检查、v35.2.1.0 DSH 只读工具桥 | 🚧 v35.2.1.0 |
 | **v36** | [versions/v36.md](versions/v36.md) | 单角色陪伴核心：状态同步、上下文预算、主动 burst | 规划中 |
 | **v37** | [versions/v37.md](versions/v37.md) | 情绪与关系深化：多维关系、阶段语气、状态联动 | 规划中 |
-| **v38** | [versions/v38.md](versions/v38.md) | 多端 UI 重绘：Qt / Electron / Web 统一 token 与组件（Android 走 v35.13/v35.14 原生） | 规划中 |
+| **v38** | [versions/v38.md](versions/v38.md) | 多端 UI 重绘：Qt / Electron / Web 统一 token 与组件（Android 走 v35.14/v35.15 原生） | 规划中 |
 | **v39** | [versions/v39.md](versions/v39.md) | 世界与外出：地点、出门、照片、世界书补充 | 规划中 |
 | **v40** | [versions/v40.md](versions/v40.md) | 2D 场景与动作：房间、Live2D/Spine、穿搭、日记 | 规划中 |
 | **v41** | [versions/v41.md](versions/v41.md) | 稳定运行 / 设备 / Agent / 微信 / 嵌入式（最后） | 规划中 |

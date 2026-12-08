@@ -7,7 +7,7 @@
 |---|---|---|
 | v36 | 陪伴核心 | 状态同步、上下文预算、主动 burst、chat_delta |
 | v37 | 情绪与关系 | 多维关系、阶段语气、状态联动 |
-| v38 | 多端 UI 重绘 | 三端 token/组件统一；Qt / Electron / Web 按 HyperOS 稿重绘（Android 走 v35.13/v35.14 原生） |
+| v38 | 多端 UI 重绘 | 三端 token/组件统一；Qt / Electron / Web 按 HyperOS 稿重绘（Android 走 v35.14/v35.15 原生） |
 | v39 | 世界与外出 | 地点、出门、照片、世界书补充 |
 | v40 | 2D 场景与动作 | 房间、Live2D/Spine、动作、穿搭、日记 |
 | v41 | 稳定运行 / 设备 / Agent / 微信 / 嵌入式 | 部署、监控、设备远控、Agent、微信入口、嵌入式终端（最后） |

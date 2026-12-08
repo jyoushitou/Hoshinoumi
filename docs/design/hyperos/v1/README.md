@@ -137,8 +137,8 @@ Dock        64 px 高，23 px 圆角，玻璃模糊
 
 ```text
 Android 原生（本设计稿的直接落地）
-  v35.13.0.x  HyperOS 4 手机        Kotlin + Compose + Rust JNI
-  v35.14.0.x  HyperOS 4 平板        复用同一套 tokens，双栏/分屏
+  v35.14.0.x  HyperOS 4 手机        Kotlin + Compose + Rust JNI
+  v35.15.0.x  HyperOS 4 平板        复用同一套 tokens，双栏/分屏
 
 其他端重绘（v38 多端 UI 重绘）
   v38.0.0.0  token 冻结 / 组件清单 / 弹窗规范
@@ -148,4 +148,4 @@ Android 原生（本设计稿的直接落地）
   v38.4.x    深色 / 大字体 / 无障碍 / 三端回归
 ```
 
-详见 [v38 多端 UI 重绘](../../../versions/v38.md) 与 [HYPEROS-v35.13.md](../../v35/mobile/HYPEROS-v35.13.md)。
+详见 [v38 多端 UI 重绘](../../../versions/v38.md) 与手机设计计划 [HYPEROS-v35.13.md](../../v35/mobile/HYPEROS-v35.13.md)（文件名沿用旧编号，对应 v35.14 手机）。
