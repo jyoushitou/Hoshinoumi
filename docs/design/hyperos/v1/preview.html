@@ -432,13 +432,20 @@ button{font:inherit;color:inherit}
 .timetable.wk7 .slot b{font-size:6.5px;margin-bottom:1px}
 .timetable.wk7 .p{font-size:6px;padding-top:6px}
 .timetable.wk7 .h{font-size:6.5px;padding:3px 0}
-.timetable.wk7.pact{--wk-row:32px}
-.timetable.wk7.ploose{--wk-row:56px}
-.timetable.wk7.pact .slot b{font-size:6px}
-.timetable.wk7.ploose .slot{font-size:6.5px}
-.wk-tool{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:8px inherit;font-weight:650;padding:6px 9px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:4px}
-.wk-tool span{font-size:7px;color:var(--sub);font-weight:500}
-.wk-tool:active{transform:scale(.97)}
+.wk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wk-head .icon-btn{flex:none;margin-top:6px}
+.wk-card{position:relative}
+.wk-grip{
+  position:absolute;right:3px;top:32px;bottom:6px;width:12px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:ns-resize;touch-action:none;
+}
+.wk-grip i{
+  width:5px;height:34px;border-radius:4px;background:#dbe2ee;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8);
+  transition:background .18s var(--ease),height .18s var(--ease);
+}
+.wk-grip:active i,.wk-grip.on i{background:#93b7fa;height:44px}
 
 /* 节次时间自定义 */
 .time-list{margin-top:2px}
@@ -1113,7 +1120,12 @@ button{font:inherit;color:inherit}
         <!-- weekly -->
         <section class="view" data-view="weekly">
           <button class="back" onclick="go('life')">‹ 生活</button>
-          <div class="page-title"><h2>周计划</h2><p>大二上 · 第 15 周 / 共 18 周</p></div>
+          <div class="wk-head">
+            <div class="page-title" style="flex:1;min-width:0"><h2>周计划</h2><p>大二上 · 第 15 周 / 共 18 周</p></div>
+            <button class="icon-btn" id="wkTimeBtn" type="button" aria-label="节次时间">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.4l2.7 1.7"/></svg>
+            </button>
+          </div>
 
           <div class="term-card">
             <div class="term-top">
@@ -1137,8 +1149,7 @@ button{font:inherit;color:inherit}
           <div class="seg">
             <button class="on" data-week-view="grid">课表</button>
             <button data-week-view="agenda">日程</button>
-            <button class="wk-tool" id="wkDensity" type="button">⇕ 间距 <span id="wkDensityText">标准</span></button>
-            <button class="wk-tool" id="wkTimeBtn" type="button">⏱ 节次时间</button>
+            <span class="seg-week">拖动右侧把手可调行距</span>
           </div>
 
           <div class="exam-card">
@@ -1148,7 +1159,7 @@ button{font:inherit;color:inherit}
           </div>
 
           <div id="weekGrid">
-            <div class="card" style="padding:8px;margin-top:10px">
+            <div class="card wk-card" style="padding:8px 16px 8px 8px;margin-top:10px">
               <div class="week-scroll">
                 <div class="timetable wk7">
                   <div></div><div class="h">一</div><div class="h on">二</div><div class="h">三</div><div class="h">四</div><div class="h">五</div><div class="h">六</div><div class="h">日</div>
@@ -1161,6 +1172,7 @@ button{font:inherit;color:inherit}
                   <div class="p">11<small>19:55</small></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
                 </div>
               </div>
+              <div class="wk-grip" id="wkGrip" aria-label="拖动调整行距"><i></i></div>
             </div>
             <div class="nao-line">奈绪：今晚这节上完就剩 2 节课了，别迟到。</div>
           </div>
@@ -1658,20 +1670,30 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     b.classList.add('on');
   };
 });
-// 周计划：课表行距（紧凑 / 标准 / 宽松）
+// 周计划：拖动右侧把手连续调行距（26–76px）
 (function(){
-  var modes=[['','标准'],['pact','紧凑'],['ploose','宽松']];
-  var i=0;
-  var btn=document.getElementById('wkDensity');
-  var txt=document.getElementById('wkDensityText');
-  if(!btn) return;
-  btn.onclick=function(){
-    i=(i+1)%modes.length;
-    var cls=modes[i][0];
-    var tt=document.querySelector('.timetable.wk7');
-    if(tt){ tt.classList.remove('pact','ploose'); if(cls) tt.classList.add(cls); }
-    if(txt) txt.textContent=modes[i][1];
-  };
+  var grip=document.getElementById('wkGrip');
+  var tt=document.querySelector('.timetable.wk7');
+  if(!grip||!tt) return;
+  var startY=0, base=42, dragging=false;
+  function cur(){
+    var v=parseFloat(getComputedStyle(tt).getPropertyValue('--wk-row'));
+    return isNaN(v)?42:v;
+  }
+  grip.addEventListener('pointerdown',function(e){
+    dragging=true; startY=e.clientY; base=cur();
+    grip.classList.add('on');
+    try{ grip.setPointerCapture(e.pointerId); }catch(_){}
+    e.preventDefault();
+  });
+  grip.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var h=Math.max(26,Math.min(76,base+(e.clientY-startY)));
+    tt.style.setProperty('--wk-row',h+'px');
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
+    grip.addEventListener(ev,function(){ dragging=false; grip.classList.remove('on'); });
+  });
 })();
 
 // 周计划：节次时间自定义（保存后同步到课表左侧时间）
