@@ -24,6 +24,7 @@
   --radius:26px;
   --radius-sm:18px;
   --ease:cubic-bezier(.22,1,.36,1);
+  --ease-pop:cubic-bezier(.2,1.06,.3,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -615,14 +616,19 @@ button{font:inherit;color:inherit}
 .cal-action-sub span{color:#2563eb;font-size:12px}
 .cal-scrim{position:absolute;inset:0;background:rgba(9,14,24,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .28s;z-index:40}
 .cal-scrim.on{opacity:1;pointer-events:auto}
+/* 表单弹窗：从屏幕底部弹出，停在屏幕中间悬浮（不再贴底） */
 .cal-sheet{
-  position:absolute;left:8px;right:8px;bottom:8px;z-index:41;
+  position:absolute;left:20px;right:20px;top:150%;z-index:41;
+  max-height:calc(100% - 150px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
   background:rgba(255,255,255,.97);backdrop-filter:blur(26px);
-  border:1px solid rgba(255,255,255,.96);border-radius:28px;padding:14px;
-  box-shadow:0 28px 60px rgba(16,27,50,.28);
-  transform:translateY(120%);transition:transform .42s var(--ease);
+  border:1px solid rgba(255,255,255,.96);border-radius:26px;padding:16px;
+  box-shadow:0 34px 74px rgba(16,27,50,.3),0 0 0 1px rgba(255,255,255,.5) inset;
+  opacity:0;pointer-events:none;
+  transform:translateY(-50%) scale(.97);
+  transition:top .56s var(--ease-pop),transform .56s var(--ease-pop),opacity .24s ease;
 }
-.cal-sheet.on{transform:none}
+.cal-sheet.on{top:50%;opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.cal-sheet::-webkit-scrollbar{display:none}
 .cal-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .cal-sheet-head h4{font-size:13px;margin:0;letter-spacing:-.2px}
 .cal-close{width:27px;height:27px;border:0;border-radius:50%;background:#f1f5fb;color:#7b8798;font-size:15px;line-height:1;cursor:pointer}
@@ -1273,7 +1279,6 @@ button{font:inherit;color:inherit}
 
       <div class="cal-scrim" id="calScrim" onclick="closeCalSheet()"></div>
       <div class="cal-sheet" id="calSheet">
-        <div class="sheet-bar"></div>
         <div class="cal-sheet-head">
           <h4 id="calSheetTitle">记一笔</h4>
           <button type="button" class="cal-close" onclick="closeCalSheet()">×</button>
@@ -1305,7 +1310,6 @@ button{font:inherit;color:inherit}
 
       <div class="cal-scrim" id="savingsScrim" onclick="closeSavingsSheet()"></div>
       <div class="cal-sheet" id="savingsSheet">
-        <div class="sheet-bar"></div>
         <div class="cal-sheet-head"><h4>记一笔</h4><button type="button" class="cal-close" onclick="closeSavingsSheet()">×</button></div>
         <div class="cal-sheet-field"><small>金额</small><input id="savAmount" placeholder="例如：35.50" inputmode="decimal"></div>
         <div class="cal-sheet-field"><small>账户</small><select id="savAccount"><option>银行卡</option><option>支付宝</option><option>微信</option><option>现金</option></select></div>
