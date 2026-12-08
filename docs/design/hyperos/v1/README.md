@@ -136,12 +136,16 @@ Dock        64 px 高，23 px 圆角，玻璃模糊
 ## 下一步实现
 
 ```text
-v38.0.0.0  token 冻结 / 组件清单 / 弹窗规范
-v38.1.x    Qt 重绘（首页 / 陪伴 / 生活 / 工具 / 我的）
-v38.2.x    Web / Electron 重绘
-v38.3.x    Android Compose 重绘（复用 v35.14 工程骨架）
-v38.4.x    深色 / 大字体 / 无障碍 / 四端回归
-v38.5.0.0  收尾
+Android 原生（本设计稿的直接落地）
+  v35.13.0.x  HyperOS 4 手机        Kotlin + Compose + Rust JNI
+  v35.14.0.x  HyperOS 4 平板        复用同一套 tokens，双栏/分屏
+
+其他端重绘（v38 多端 UI 重绘）
+  v38.0.0.0  token 冻结 / 组件清单 / 弹窗规范
+  v38.1.x    Qt 重绘（首页 / 陪伴 / 生活 / 工具 / 我的）
+  v38.2.x    Web / Electron 重绘
+  v38.3.x    与 Android 原生逐页对齐
+  v38.4.x    深色 / 大字体 / 无障碍 / 三端回归
 ```
 
-详见 [v38 多端 UI 重绘](../../../versions/v38.md)。
+详见 [v38 多端 UI 重绘](../../../versions/v38.md) 与 [HYPEROS-v35.13.md](../../v35/mobile/HYPEROS-v35.13.md)。
