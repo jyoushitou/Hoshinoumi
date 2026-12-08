@@ -445,6 +445,19 @@ button{font:inherit;color:inherit}
 .cmd-out .ok{color:#0f9f76}
 .cmd-out .warn{color:#b45309}
 
+/* ---------- 开发者标注层 ---------- */
+.anno-layer{position:absolute;inset:0;pointer-events:none;z-index:60;display:none}
+.anno-layer.on{display:block}
+.anno-box{position:absolute;border:1px dashed rgba(225,29,72,.55);pointer-events:none}
+.anno-box b{
+  position:absolute;top:-10px;left:0;
+  font:6px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;color:#be123c;
+  background:#fff;border:1px solid rgba(225,29,72,.35);border-radius:4px;
+  padding:1px 4px;white-space:nowrap;
+}
+.anno-box.dark b{color:#fff;background:#be123c;border-color:#be123c}
+.anno-box.right b{left:auto;right:0}
+
 /* ---------- 命令页：可展开分组 ---------- */
 .cmd-run{display:flex;align-items:center;gap:7px;padding:10px 12px}
 .cmd-pre{color:#2563eb;font-weight:800;font-size:12px;line-height:1}
@@ -893,6 +906,7 @@ button{font:inherit;color:inherit}
     <div class="meta-actions">
       <button class="btn" id="autoDemo">自动演示</button>
       <button class="btn ghost" id="darkToggle">深色</button>
+      <button class="btn ghost" id="annoToggle">标注</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -1200,22 +1214,22 @@ button{font:inherit;color:inherit}
           <button class="back" onclick="go('life')">‹ 生活</button>
           <div class="wk-head">
             <div class="page-title" style="flex:1;min-width:0"><h2>周计划</h2><p>2026 年第 50 周 · 12 月 8 日 周二</p></div>
-            <button class="icon-btn" id="wkTimeBtn" type="button" aria-label="节次时间">
+            <button class="icon-btn" id="wkTimeBtn" data-anno="图标按钮 34×34 · r13" type="button" aria-label="节次时间">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.4l2.7 1.7"/></svg>
             </button>
           </div>
 
-          <div class="term-card">
+          <div class="term-card" data-anno="卡片 22 圆角 · padding 14 · 渐变 #EEF4FF→#FFF">
             <div class="term-top">
               <div><b>大二上 · 第 1 学期</b><small>第 15 教学周 / 共 18 周 · 已开学 100 天</small></div>
               <span class="term-week">自然周 · 第 50 周</span>
             </div>
-            <div class="term-bar"><i style="width:79%"></i></div>
+            <div class="term-bar" data-anno="进度条 h6 · r6 · #2563EB→#7C3AED"><i style="width:79%"></i></div>
             <div class="term-foot"><span>学期进度 79% · 还剩 27 天</span><span>共 18 教学周</span></div>
             <div class="term-note">自然周按日历算（2026 年第 50 周，跨学期不断）；教学周按学期算（第 15 / 18 周，课表筛课用）</div>
           </div>
 
-          <div class="week-strip">
+          <div class="week-strip" data-anno="日卡 43×60 · r13 · 间距 6">
             <button class="wd"><small>一</small><b>7</b><i>3 课</i></button>
             <button class="wd on"><small>二</small><b>8</b><i>4 课</i></button>
             <button class="wd"><small>三</small><b>9</b><i>4 课</i></button>
@@ -1225,13 +1239,13 @@ button{font:inherit;color:inherit}
             <button class="wd"><small>日</small><b>13</b><i>无</i></button>
           </div>
 
-          <div class="seg">
+          <div class="seg" data-anno="分段 h34 · r13 · 内按钮 r10">
             <button class="on" data-week-view="grid">课表</button>
             <button data-week-view="agenda">日程</button>
             <span class="seg-week">拖动右侧把手可调行距</span>
           </div>
 
-          <div class="exam-card">
+          <div class="exam-card" data-anno="考试卡 r18 · 边框 #FBE3B6 · 12px 内边距">
             <div class="exam-ico">考</div>
             <div><b>概率论与数理统计</b><small>12 月 20 日 09:00–11:00 · 5-420（南楼）</small></div>
             <span class="exam-cd">5 天后</span>
@@ -1240,7 +1254,7 @@ button{font:inherit;color:inherit}
           <div id="weekGrid">
             <div class="card wk-card" style="padding:8px 16px 8px 8px;margin-top:10px">
               <div class="week-scroll">
-                <div class="timetable wk7">
+                <div class="timetable wk7" data-anno="7 列 1fr · gap3 · 行高可拖 26–76">
                   <div></div><div class="h">一</div><div class="h on">二</div><div class="h">三</div><div class="h">四</div><div class="h">五</div><div class="h">六</div><div class="h">日</div>
                   <div class="p">1-2<small>08:00</small></div><div class="slot blue"><b>Python语言</b>5-130</div><div class="slot violet"><b>耕读劳动</b>5-628</div><div class="slot mint"><b>线性代数</b>5-620</div><div class="slot amber"><b>高等数学</b>5-418</div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
                   <div class="p">3-4<small>10:05</small></div><div class="slot blue"><b>大学英语Ⅱ</b>5-428</div><div class="slot violet"><b>数据结构实验</b>博学楼403</div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
@@ -1251,9 +1265,9 @@ button{font:inherit;color:inherit}
                   <div class="p">11<small>19:55</small></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
                 </div>
               </div>
-              <div class="wk-grip" id="wkGrip" aria-label="拖动调整行距"><i></i></div>
+              <div class="wk-grip" id="wkGrip" data-anno="把手 5×34 · 右边距 3" aria-label="拖动调整行距"><i></i></div>
             </div>
-            <div class="nao-line">奈绪：今晚这节上完就剩 2 节课了，别迟到。</div>
+            <div class="nao-line" data-anno="气泡 r12 · 虚线 #CFE0FB · 8px 字">奈绪：今晚这节上完就剩 2 节课了，别迟到。</div>
           </div>
 
           <div id="weekAgenda" style="display:none">
@@ -1579,7 +1593,7 @@ button{font:inherit;color:inherit}
         <div class="cal-sheet-head"><h4>记一笔</h4><button type="button" class="cal-close" onclick="closeSavingsSheet()">×</button></div>
         <div class="cal-sheet-field"><small>金额</small><input id="savAmount" placeholder="例如：35.50" inputmode="decimal"></div>
         <div class="cal-sheet-field"><small>账户</small>
-          <div class="sv-select" id="savAccount" data-value="银行卡" tabindex="0">银行卡</div>
+          <div class="sv-select" id="savAccount" data-value="银行卡" tabindex="0" data-anno="下拉 h38 · r11 · 底 #F4F6FA">银行卡</div>
           <div class="sv-menu" data-for="savAccount">
             <div class="sv-item on">银行卡</div><div class="sv-item">支付宝</div><div class="sv-item">微信</div><div class="sv-item">现金</div>
           </div>
@@ -1658,6 +1672,8 @@ button{font:inherit;color:inherit}
           <button type="button" class="cal-sheet-primary" onclick="savePeriodTimes()">保存</button>
         </div>
       </div>
+
+      <div class="anno-layer" id="annoLayer"></div>
 
       <nav class="dock">
         <button class="nav active" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>首页</span></button>
@@ -1910,6 +1926,45 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     var box = document.getElementById('cmdHistory');
     if (box) box.innerHTML = '<div class="cmd-empty">暂无执行记录</div>';
   });
+})();
+
+// 开发者标注层：把 [data-anno] 元素框出来并贴规格
+(function(){
+  var layer = document.getElementById('annoLayer');
+  var screen = document.getElementById('screen');
+  var btn = document.getElementById('annoToggle');
+  var on = false;
+  function draw(){
+    if (!layer || !screen) return;
+    layer.innerHTML = '';
+    if (!on) return;
+    var sr = screen.getBoundingClientRect();
+    document.querySelectorAll('[data-anno]').forEach(function(el){
+      if (!el.offsetParent && el.tagName !== 'BODY') return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (r.bottom < sr.top || r.top > sr.bottom) return;
+      var d = document.createElement('div');
+      d.className = 'anno-box';
+      d.style.left = (r.left - sr.left) + 'px';
+      d.style.top = (r.top - sr.top) + 'px';
+      d.style.width = r.width + 'px';
+      d.style.height = r.height + 'px';
+      if ((r.left - sr.left) > sr.width * 0.55) d.classList.add('right');
+      d.innerHTML = '<b>' + el.dataset.anno + '</b>';
+      layer.appendChild(d);
+    });
+  }
+  window.__refreshAnno = function(){ if (on) setTimeout(draw, 60); };
+  if (btn) btn.addEventListener('click', function(){
+    on = !on;
+    layer.classList.toggle('on', on);
+    btn.textContent = on ? '关闭标注' : '标注';
+    btn.classList.toggle('primary', on);
+    draw();
+  });
+  window.addEventListener('resize', function(){ if (on) draw(); });
+  setInterval(function(){ if (on) draw(); }, 800);
 })();
 
 // 本地缓存：路径复制 / 清除
