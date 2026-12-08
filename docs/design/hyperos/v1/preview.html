@@ -401,6 +401,11 @@ button{font:inherit;color:inherit}
 .credits{margin:10px 2px 0;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:7px;color:var(--sub);line-height:1.8}
 .credits b{color:var(--text-2);font-weight:650}
 
+/* Q 版头像（悬浮球 / 小窗 / 灵动岛） */
+.ov-bubble img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block}
+.mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
+.island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+
 /* ---------- 悬浮窗：悬浮球 / 灵动岛 ---------- */
 .ov-bubble{
   position:absolute;right:8px;top:40%;width:56px;height:56px;z-index:38;border-radius:50%;
@@ -431,7 +436,7 @@ button{font:inherit;color:inherit}
 
 .island{
   position:absolute;left:50%;top:10px;transform:translateX(-50%);
-  height:24px;padding:0 10px;border-radius:999px;background:#0b0e14;color:#fff;
+  height:26px;padding:0 10px;border-radius:999px;background:#0b0e14;color:#fff;
   display:none;align-items:center;gap:5px;z-index:38;font-size:8px;
   box-shadow:0 10px 22px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;
   transition:width .26s var(--ease),height .26s var(--ease),border-radius .26s var(--ease),padding .26s var(--ease);
@@ -1765,16 +1770,16 @@ button{font:inherit;color:inherit}
       </div>
 
       <div class="ov-bubble" id="ovBubble" aria-label="奈绪悬浮球">
-        <span class="av">奈</span><span class="badge">2</span>
+        <img class="av" src="assets/nao-chibi.png" alt="奈绪"><span class="badge">2</span>
       </div>
       <div class="mini-chat" id="miniChat">
-        <div class="mc-head"><span class="av">奈</span><div><b>奈绪</b><small>在线 · 刚刚</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
+        <div class="mc-head"><img class="av" src="assets/nao-chibi.png" alt="奈绪"><div><b>奈绪</b><small>在线 · 刚刚</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
         <div class="mc-body">今天第 15 教学周啦，晚上的课别忘了。</div>
         <div class="mc-foot"><input placeholder="回一句…"><button type="button">发送</button></div>
       </div>
       <div class="island" id="ovIsland" aria-label="奈绪灵动岛">
-        <span class="iav">奈</span><span class="idot"></span><span id="isText">奈绪 · 新消息</span>
-        <div class="is-head"><span class="iav">奈</span><div><b>奈绪</b><small>刚刚</small></div></div>
+        <img class="iav" src="assets/nao-chibi.png" alt="奈绪"><span class="idot"></span><span id="isText">奈绪 · 新消息</span>
+        <div class="is-head"><img class="iav" src="assets/nao-chibi.png" alt="奈绪"><div><b>奈绪</b><small>刚刚</small></div></div>
         <div class="is-body">今天第 15 教学周啦，晚上的课别忘了。</div>
         <div class="is-act"><button class="a1" type="button">打开</button><button class="a2" type="button">稍后</button></div>
         <button class="is-x" type="button" id="isClose">×</button>
