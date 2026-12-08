@@ -644,6 +644,38 @@ button{font:inherit;color:inherit}
 .cal-sheet-primary{height:32px;border:1px solid #dbe8ff;border-radius:999px;background:#eef4ff;color:#2563eb;font:8.5px inherit;font-weight:700;cursor:pointer;padding:0 16px}
 .cal-sheet-primary:active{background:#2563eb;color:#fff}
 
+/* 自绘下拉：与表单输入同一套圆角/底色/字体，避免原生 select 的灰底方角菜单 */
+.cal-sheet-field{position:relative}
+.sv-select{
+  width:100%;height:38px;border:1px solid #e8eef6;border-radius:11px;
+  background:#f4f6fa;color:var(--text);font:10px inherit;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 10px;cursor:pointer;user-select:none;outline:0;
+}
+.sv-select:after{
+  content:"";width:6px;height:6px;flex:none;
+  border-right:1.5px solid #7b8798;border-bottom:1.5px solid #7b8798;
+  transform:rotate(45deg) translateY(-2px);margin-left:10px;
+}
+.sv-select.on{border-color:#b9cdf2;background:#fff}
+.sv-menu{
+  display:none;margin-top:6px;padding:4px;
+  border:1px solid #e8eef6;border-radius:12px;background:#fff;
+  box-shadow:0 12px 28px rgba(25,38,70,.12);
+  max-height:172px;overflow:auto;scrollbar-width:none;
+}
+.sv-menu.on{display:block;animation:svMenuIn .18s var(--ease)}
+.sv-menu::-webkit-scrollbar{display:none}
+@keyframes svMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.sv-item{
+  display:flex;align-items:center;justify-content:space-between;
+  height:32px;border-radius:8px;padding:0 9px;
+  font-size:10px;color:var(--text-2);cursor:pointer;
+}
+.sv-item:hover{background:#f1f5fb}
+.sv-item.on{background:#eef4ff;color:#2563eb;font-weight:650}
+.sv-item.on:after{content:"✓";font-size:10px}
+
 /* savings expanded */
 .sav-row{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
 .sav-row:last-child{border-bottom:0}
@@ -1294,7 +1326,12 @@ button{font:inherit;color:inherit}
           <div class="cal-hint">识图结果仅估算，可手动修正。</div>
         </div>
         <div id="calExercisePanel" style="display:none">
-          <div class="cal-sheet-field"><small>类型</small><select id="exerciseKind"><option>走路</option><option>跑步</option><option>骑行</option><option>力量</option><option>瑜伽</option><option>其他</option></select></div>
+          <div class="cal-sheet-field"><small>类型</small>
+            <div class="sv-select" id="exerciseKind" data-value="走路" tabindex="0">走路</div>
+            <div class="sv-menu" data-for="exerciseKind">
+              <div class="sv-item on">走路</div><div class="sv-item">跑步</div><div class="sv-item">骑行</div><div class="sv-item">力量</div><div class="sv-item">瑜伽</div><div class="sv-item">其他</div>
+            </div>
+          </div>
           <div class="cal-sheet-field"><small>分钟</small><input id="exerciseMinutes" placeholder="例如：30" inputmode="numeric"></div>
           <div class="cal-sheet-actions">
             <button type="button" class="cal-sheet-ghost" onclick="closeCalSheet()">取消</button>
@@ -1312,8 +1349,18 @@ button{font:inherit;color:inherit}
       <div class="cal-sheet" id="savingsSheet">
         <div class="cal-sheet-head"><h4>记一笔</h4><button type="button" class="cal-close" onclick="closeSavingsSheet()">×</button></div>
         <div class="cal-sheet-field"><small>金额</small><input id="savAmount" placeholder="例如：35.50" inputmode="decimal"></div>
-        <div class="cal-sheet-field"><small>账户</small><select id="savAccount"><option>银行卡</option><option>支付宝</option><option>微信</option><option>现金</option></select></div>
-        <div class="cal-sheet-field"><small>类型</small><select id="savKind"><option>支出</option><option>收入</option></select></div>
+        <div class="cal-sheet-field"><small>账户</small>
+          <div class="sv-select" id="savAccount" data-value="银行卡" tabindex="0">银行卡</div>
+          <div class="sv-menu" data-for="savAccount">
+            <div class="sv-item on">银行卡</div><div class="sv-item">支付宝</div><div class="sv-item">微信</div><div class="sv-item">现金</div>
+          </div>
+        </div>
+        <div class="cal-sheet-field"><small>类型</small>
+          <div class="sv-select" id="savKind" data-value="支出" tabindex="0">支出</div>
+          <div class="sv-menu" data-for="savKind">
+            <div class="sv-item on">支出</div><div class="sv-item">收入</div>
+          </div>
+        </div>
         <div class="cal-sheet-field"><small>分类</small><input id="savCategory" placeholder="餐饮 / 交通 / 工资"></div>
         <div class="cal-sheet-field"><small>备注</small><input id="savNote" placeholder="可选"></div>
         <div class="cal-sheet-actions">
@@ -1450,15 +1497,48 @@ document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>send(b.dataset
 
 
 
+// 自绘下拉（替代原生 select，避免系统菜单的灰底方角）
+function closeMenus(except){
+  document.querySelectorAll('.sv-select.on').forEach(function(sel){
+    if(sel===except) return;
+    sel.classList.remove('on');
+    const m=document.querySelector('.sv-menu[data-for="'+sel.id+'"]');
+    if(m) m.classList.remove('on');
+  });
+}
+document.querySelectorAll('.sv-select').forEach(function(sel){
+  const menu=document.querySelector('.sv-menu[data-for="'+sel.id+'"]');
+  sel.addEventListener('click',function(e){
+    e.stopPropagation();
+    const open=sel.classList.contains('on');
+    closeMenus(sel);
+    sel.classList.toggle('on',!open);
+    if(menu) menu.classList.toggle('on',!open);
+  });
+  if(!menu) return;
+  menu.querySelectorAll('.sv-item').forEach(function(it){
+    it.addEventListener('click',function(e){
+      e.stopPropagation();
+      menu.querySelectorAll('.sv-item').forEach(function(x){x.classList.remove('on')});
+      it.classList.add('on');
+      sel.dataset.value=it.textContent.trim();
+      sel.textContent=sel.dataset.value;
+      sel.classList.remove('on');
+      menu.classList.remove('on');
+    });
+  });
+});
+document.addEventListener('click',function(){closeMenus(null)});
+
 // savings bottom sheet
 const savingsSheet=document.getElementById('savingsSheet'), savingsScrim=document.getElementById('savingsScrim');
-function openSavingsSheet(){ savingsSheet.classList.add('on'); savingsScrim.classList.add('on'); }
-function closeSavingsSheet(){ savingsSheet.classList.remove('on'); savingsScrim.classList.remove('on'); }
+function openSavingsSheet(){ closeMenus(null); savingsSheet.classList.add('on'); savingsScrim.classList.add('on'); }
+function closeSavingsSheet(){ closeMenus(null); savingsSheet.classList.remove('on'); savingsScrim.classList.remove('on'); }
 function addSavingsDemo(){
   const amount=Number(document.getElementById('savAmount').value);
   if(!Number.isFinite(amount)||amount<=0) return;
-  const account=document.getElementById('savAccount').value;
-  const income=document.getElementById('savKind').value==='收入';
+  const account=document.getElementById('savAccount').dataset.value;
+  const income=document.getElementById('savKind').dataset.value==='收入';
   const category=document.getElementById('savCategory').value.trim()||'其他';
   const note=document.getElementById('savNote').value.trim();
   const list=document.getElementById('savRecent');
@@ -1476,9 +1556,9 @@ function openCalSheet(mode){
   document.getElementById('calSheetTitle').textContent=food?'记一笔':'记录运动';
   document.getElementById('calFoodPanel').style.display=food?'block':'none';
   document.getElementById('calExercisePanel').style.display=food?'none':'block';
-  calSheet.classList.add('on'); calScrim.classList.add('on');
+  closeMenus(null); calSheet.classList.add('on'); calScrim.classList.add('on');
 }
-function closeCalSheet(){ calSheet.classList.remove('on'); calScrim.classList.remove('on'); }
+function closeCalSheet(){ closeMenus(null); calSheet.classList.remove('on'); calScrim.classList.remove('on'); }
 
 // calorie demo
 let caloriesIn = 0, burned = 0, mealRows = [], exerciseRows = [];
@@ -1498,7 +1578,7 @@ function applyRecognizedDemo(){ document.getElementById('recognizeBox').style.di
 function addExerciseDemo(){
   const minutes = Number(document.getElementById('exerciseMinutes').value);
   if (!Number.isFinite(minutes) || minutes <= 0) return;
-  const kind = document.getElementById('exerciseKind').value;
+  const kind = document.getElementById('exerciseKind').dataset.value;
   const kcal = Math.round(minutes * 5.2);
   burned += kcal; exerciseRows.push({ kind, minutes, kcal });
   document.getElementById('exerciseMinutes').value = '';
