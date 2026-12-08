@@ -393,6 +393,22 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+/* ---------- 命令本地历史 ---------- */
+.cmd-recent{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:9px;padding:0 2px}
+.cmd-recent::-webkit-scrollbar{display:none}
+.cmd-recent.hide{display:none}
+.cmd-chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:8px inherit;padding:6px 10px;border-radius:999px;cursor:pointer}
+.cmd-chip:active{background:#eef4ff;border-color:#dbe8ff;color:#2563eb}
+.cmd-chip.more{color:#2563eb;border-color:#dbe8ff;background:#f4f8ff}
+.cmd-hist-meta{font-size:7px;color:var(--sub);margin:-4px 0 8px}
+.cmd-hist-list{max-height:210px;overflow:auto;scrollbar-width:none}
+.cmd-hist-list::-webkit-scrollbar{display:none}
+.cmd-hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;margin-bottom:5px;border:0;border-radius:10px;background:var(--surface-2);cursor:pointer;text-align:left}
+.cmd-hist-item:last-child{margin-bottom:0}
+.cmd-hist-item b{font-size:9px;color:var(--text);font-weight:650}
+.cmd-hist-item small{font-size:7px;color:var(--sub);flex:none}
+.cmd-hist-empty{font-size:8px;color:var(--sub);padding:12px 2px}
+
 /* ---------- 命令结果弹窗 ---------- */
 .cmd-summary{display:flex;align-items:center;gap:6px;margin:-4px 0 10px}
 .cmd-summary b{font-size:10px;color:var(--text)}
@@ -1338,6 +1354,7 @@ button{font:inherit;color:inherit}
             <button class="cmd-run-btn" id="cmdRun" type="button">执行</button>
           </div>
 
+          <div class="cmd-recent hide" id="cmdRecent"></div>
           <div class="section-head"><h3>命令分组</h3><span class="link" id="cmdExpandAll">全部展开</span></div>
           <div class="card cmd-groups" id="cmdGroups">
             <div class="cmd-group"><button class="cmd-head" type="button"><span><b>基础</b><small>8 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="ping"><b>!ping</b><small>在线测试</small></button><button class="cmd-item" type="button" data-cmd="status"><b>!status</b><small>运行状态</small></button><button class="cmd-item" type="button" data-cmd="uptime"><b>!uptime</b><small>运行时长</small></button><button class="cmd-item" type="button" data-cmd="version"><b>!version</b><small>版本与提交</small></button><button class="cmd-item" type="button" data-cmd="help"><b>!help</b><small>命令列表</small></button><button class="cmd-item" type="button" data-cmd="meta"><b>!meta</b><small>元数据视图</small></button><button class="cmd-item" type="button" data-cmd="stats"><b>!stats</b><small>今日统计</small></button><button class="cmd-item" type="button" data-cmd="db"><b>!db</b><small>数据库统计</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>记忆</b><small>10 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="memory"><b>!memory</b><small>对话记忆</small></button><button class="cmd-item" type="button" data-cmd="memorybook"><b>!memorybook</b><small>记忆本</small></button><button class="cmd-item" type="button" data-cmd="growth"><b>!growth</b><small>成长轨迹</small></button><button class="cmd-item" type="button" data-cmd="profile"><b>!profile</b><small>画像</small></button><button class="cmd-item" type="button" data-cmd="event"><b>!event</b><small>事件记忆</small></button><button class="cmd-item" type="button" data-cmd="keywords"><b>!keywords</b><small>全局关键词</small></button><button class="cmd-item" type="button" data-cmd="relation"><b>!relation</b><small>关系值 / 档位</small></button><button class="cmd-item" type="button" data-cmd="history"><b>!history</b><small>最近消息</small></button><button class="cmd-item" type="button" data-cmd="clear"><b>!clear</b><small>清记忆</small></button><button class="cmd-item" type="button" data-cmd="adduser"><b>!adduser</b><small>预建用户</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>媒体</b><small>8 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="img"><b>!img</b><small>搜图并发送</small></button><button class="cmd-item" type="button" data-cmd="sticker"><b>!sticker</b><small>表情包统计</small></button><button class="cmd-item" type="button" data-cmd="acg"><b>!acg</b><small>拉一张图</small></button><button class="cmd-item" type="button" data-cmd="voice"><b>!voice</b><small>声线 / 合成</small></button><button class="cmd-item" type="button" data-cmd="vision"><b>!vision</b><small>视觉自检</small></button><button class="cmd-item" type="button" data-cmd="say"><b>!say</b><small>以她的口吻说</small></button><button class="cmd-item" type="button" data-cmd="sayg"><b>!sayg</b><small>在群里说</small></button><button class="cmd-item" type="button" data-cmd="clip"><b>!clip</b><small>CLIP 状态</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>配置</b><small>13 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="config"><b>!config</b><small>运行时参数</small></button><button class="cmd-item" type="button" data-cmd="set"><b>!set</b><small>修改设置项</small></button><button class="cmd-item" type="button" data-cmd="cron"><b>!cron</b><small>定时消息</small></button><button class="cmd-item" type="button" data-cmd="hooks"><b>!hooks</b><small>钩子状态</small></button><button class="cmd-item" type="button" data-cmd="backup"><b>!backup</b><small>备份</small></button><button class="cmd-item" type="button" data-cmd="code"><b>!code</b><small>代码模式</small></button><button class="cmd-item" type="button" data-cmd="persona"><b>!persona</b><small>角色卡</small></button><button class="cmd-item" type="button" data-cmd="update"><b>!update</b><small>热更新</small></button><button class="cmd-item" type="button" data-cmd="log"><b>!log</b><small>最近日志</small></button><button class="cmd-item" type="button" data-cmd="apikeys"><b>!apikeys</b><small>密钥状态</small></button><button class="cmd-item" type="button" data-cmd="reload"><b>!reload</b><small>重载密钥</small></button><button class="cmd-item" type="button" data-cmd="gw"><b>!gw</b><small>网关状态</small></button><button class="cmd-item" type="button" data-cmd="route"><b>!route</b><small>接口层路由</small></button></div></div><div class="cmd-group"><button class="cmd-head" type="button"><span><b>其他</b><small>12 条</small></span><i>›</i></button><div class="cmd-list"><button class="cmd-item" type="button" data-cmd="todo"><b>!todo</b><small>日程 / 待办</small></button><button class="cmd-item" type="button" data-cmd="diary"><b>!diary</b><small>日记</small></button><button class="cmd-item" type="button" data-cmd="books"><b>!books</b><small>本地书</small></button><button class="cmd-item" type="button" data-cmd="book"><b>!book</b><small>阅读队列</small></button><button class="cmd-item" type="button" data-cmd="plan"><b>!plan</b><small>学习计划</small></button><button class="cmd-item" type="button" data-cmd="doing"><b>!doing</b><small>在做什么</small></button><button class="cmd-item" type="button" data-cmd="presence"><b>!presence</b><small>本机情境</small></button><button class="cmd-item" type="button" data-cmd="plugin"><b>!plugin</b><small>插件</small></button><button class="cmd-item" type="button" data-cmd="task"><b>!task</b><small>已迁移提示</small></button><button class="cmd-item" type="button" data-cmd="exit"><b>!exit</b><small>安全退出</small></button><button class="cmd-item" type="button" data-cmd="quit"><b>!quit</b><small>安全退出</small></button><button class="cmd-item" type="button" data-cmd="usage"><b>!usage</b><small>Token 用量</small></button></div></div>
@@ -1551,6 +1568,17 @@ button{font:inherit;color:inherit}
         <div class="cal-sheet-actions">
           <button type="button" class="cal-sheet-ghost" onclick="closeSavingsSheet()">取消</button>
           <button type="button" class="cal-sheet-primary" onclick="addSavingsDemo()">保存</button>
+        </div>
+      </div>
+
+      <div class="cal-scrim" id="cmdHistScrim" onclick="closeCmdHistory()"></div>
+      <div class="cal-sheet" id="cmdHistSheet">
+        <div class="cal-sheet-head"><h4>本地历史</h4><button type="button" class="cal-close" onclick="closeCmdHistory()">×</button></div>
+        <div class="cmd-hist-meta">只存在本机 · 最近保留 100 条 · 点一条回填</div>
+        <div class="cmd-hist-list" id="cmdHistList"></div>
+        <div class="cal-sheet-actions">
+          <button type="button" class="cal-sheet-ghost" onclick="clearCmdHistory()">清空历史</button>
+          <button type="button" class="cal-sheet-primary" onclick="closeCmdHistory()">关闭</button>
         </div>
       </div>
 
@@ -1811,6 +1839,7 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     if (!inp) return;
     var name = (inp.value || '').trim().replace(/^!+/, '');
     if (!name) return;
+    if (window.__cmdHistPush) window.__cmdHistPush(name);
     var out = cmdOutput(name);
     openCmdResult(name, out);
     var box = document.getElementById('cmdHistory');
@@ -1838,6 +1867,98 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     var box = document.getElementById('cmdHistory');
     if (box) box.innerHTML = '<div class="cmd-empty">暂无执行记录</div>';
   });
+})();
+
+// 命令本地历史：最近 100 条，存 localStorage（真机对应 DataStore / SQLite）
+(function(){
+  var KEY = 'nao.cmdHistory';
+  var mem = [];
+  function load(){
+    if (mem.length) return mem;
+    try { mem = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { mem = []; }
+    return mem;
+  }
+  function save(a){
+    mem = a;
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function when(ts){
+    var d = new Date(ts), now = new Date();
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var same = d.toDateString() === now.toDateString();
+    if (same) return '今天 ' + hm;
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + hm;
+  }
+  function fill(name){
+    var inp = document.getElementById('cmdInput');
+    if (inp) { inp.value = name; inp.focus(); }
+    closeCmdHistory();
+  }
+  function render(){
+    var list = load();
+    var chips = document.getElementById('cmdRecent');
+    if (chips) {
+      chips.innerHTML = '';
+      chips.classList.toggle('hide', list.length === 0);
+      list.slice(0, 8).forEach(function(it){
+        var b = document.createElement('button');
+        b.className = 'cmd-chip';
+        b.type = 'button';
+        b.textContent = '!' + it.c;
+        b.addEventListener('click', function(){ fill(it.c); });
+        chips.appendChild(b);
+      });
+      if (list.length > 8) {
+        var m = document.createElement('button');
+        m.className = 'cmd-chip more';
+        m.type = 'button';
+        m.textContent = '全部 ' + list.length;
+        m.addEventListener('click', openCmdHistory);
+        chips.appendChild(m);
+      }
+    }
+    var body = document.getElementById('cmdHistList');
+    if (body) {
+      body.innerHTML = '';
+      if (!list.length) {
+        body.innerHTML = '<div class="cmd-hist-empty">还没有记录</div>';
+        return;
+      }
+      list.forEach(function(it){
+        var b = document.createElement('button');
+        b.className = 'cmd-hist-item';
+        b.type = 'button';
+        b.innerHTML = '<b>!' + it.c + '</b><small>' + when(it.t) + '</small>';
+        b.addEventListener('click', function(){ fill(it.c); });
+        body.appendChild(b);
+      });
+    }
+  }
+  window.__cmdHistPush = function(name){
+    var list = load().filter(function(x){ return x.c !== name; });
+    list.unshift({ c: name, t: Date.now() });
+    if (list.length > 100) list = list.slice(0, 100);
+    save(list);
+    render();
+  };
+  window.openCmdHistory = function(){
+    render();
+    var s = document.getElementById('cmdHistSheet'), sc = document.getElementById('cmdHistScrim');
+    if (s) s.classList.add('on');
+    if (sc) sc.classList.add('on');
+  };
+  window.closeCmdHistory = function(){
+    var s = document.getElementById('cmdHistSheet'), sc = document.getElementById('cmdHistScrim');
+    if (s) s.classList.remove('on');
+    if (sc) sc.classList.remove('on');
+  };
+  window.clearCmdHistory = function(){
+    save([]);
+    render();
+  };
+  render();
 })();
 
 // 周计划：节次时间自定义（保存后同步到课表左侧时间）
