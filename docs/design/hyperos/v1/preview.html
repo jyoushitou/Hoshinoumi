@@ -393,6 +393,67 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+/* ---------- 周计划 v2：学期进度 / 周条带 / 考试 / 双视图 ---------- */
+.term-card{
+  border-radius:22px;padding:14px;background:linear-gradient(140deg,#eef4ff,#f6f2ff 70%,#ffffff);
+  border:1px solid #e3ecfb;box-shadow:0 10px 24px rgba(37,99,235,.08);
+}
+.term-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.term-top b{font-size:11px;letter-spacing:-.1px}
+.term-top small{display:block;font-size:7.5px;color:var(--sub);margin-top:3px}
+.term-week{flex:none;font-size:8px;color:#2563eb;background:#fff;border:1px solid #dbe8ff;border-radius:999px;padding:4px 9px}
+.term-bar{height:6px;border-radius:6px;background:rgba(37,99,235,.14);margin:12px 0 7px;overflow:hidden}
+.term-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.term-foot{display:flex;align-items:center;justify-content:space-between;font-size:7.5px;color:var(--sub)}
+
+.week-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -2px 0;padding:2px}
+.week-strip::-webkit-scrollbar{display:none}
+.wd{width:43px;flex:none;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:7px 0 6px;text-align:center;cursor:pointer;transition:transform .18s var(--ease)}
+.wd:active{transform:scale(.96)}
+.wd small{display:block;font-size:7.5px;color:var(--sub)}
+.wd b{display:block;font-size:12px;margin:2px 0 1px;color:var(--text)}
+.wd i{display:block;font-style:normal;font-size:6.5px;color:var(--sub)}
+.wd.on{background:linear-gradient(160deg,#2563eb,#1d4ed8);border-color:transparent;box-shadow:0 8px 18px rgba(37,99,235,.26)}
+.wd.on small,.wd.on b,.wd.on i{color:#fff}
+
+.seg{display:flex;align-items:center;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:3px;margin-top:12px}
+.seg button{flex:none;border:0;background:transparent;color:var(--text-2);font:9px inherit;font-weight:650;padding:6px 15px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--surface);color:#2563eb;box-shadow:0 4px 10px rgba(25,38,70,.08)}
+.seg .seg-week{margin-left:auto;font-size:8px;color:var(--sub);padding-right:8px}
+
+.exam-card{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#fff8ea,#fffdf6);border:1px solid #fbe3b6}
+.exam-ico{width:30px;height:30px;border-radius:10px;background:#f59e0b;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.exam-card b{display:block;font-size:9.5px}
+.exam-card small{display:block;font-size:7.5px;color:var(--sub);margin-top:3px}
+.exam-cd{margin-left:auto;flex:none;font-size:7.5px;color:#b45309;background:#fff;border:1px solid #fbe3b6;border-radius:999px;padding:4px 8px}
+
+.timetable.wk7{grid-template-columns:26px repeat(7,44px);min-width:334px}
+.timetable.wk7 .slot{font-size:6px;padding:4px;min-height:40px;border-radius:8px}
+.timetable.wk7 .slot b{font-size:6.5px;margin-bottom:1px}
+.timetable.wk7 .p{font-size:6px;padding-top:6px}
+.timetable.wk7 .h{font-size:6.5px;padding:3px 0}
+.timetable.wk7 .h.on{color:#2563eb;font-weight:750}
+.timetable .p small{display:block;font-size:5px;color:var(--sub);margin-top:1px}
+.slot{position:relative}
+.slot.free{background:repeating-linear-gradient(135deg,#f7f9fd 0 6px,#eef2f8 6px 12px);border-color:transparent}
+.slot.now{outline:2px solid rgba(37,99,235,.35);outline-offset:1px;background:#eef4ff;border-color:#dbe8ff}
+.slot.now b{color:#2563eb}
+
+.agenda{margin-top:10px}
+.agenda-item{display:flex;gap:8px;margin-bottom:9px}
+.agenda-time{width:42px;flex:none;text-align:right;font-size:8px;color:var(--text-2);padding-top:3px}
+.agenda-time small{display:block;font-size:6.5px;color:var(--sub);margin-top:1px}
+.agenda-rail{width:1px;flex:none;background:var(--line);position:relative}
+.agenda-rail:before{content:"";position:absolute;top:5px;left:-3.5px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #2563eb}
+.agenda-card{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 10px;box-shadow:0 4px 12px rgba(24,39,75,.04)}
+.agenda-card b{font-size:9.5px;display:block}
+.agenda-card small{display:block;font-size:7.5px;color:var(--sub);margin-top:4px;line-height:1.6}
+.agenda-card.live{background:#eef4ff;border-color:#dbe8ff}
+.agenda-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.st{flex:none;font-size:6.5px;border-radius:999px;padding:3px 7px;background:#f1f5fb;color:var(--sub)}
+.st.live{background:#2563eb;color:#fff}
+.nao-line{margin-top:2px;font-size:8px;color:#2563eb;background:#f4f8ff;border:1px dashed #cfe0fb;border-radius:12px;padding:8px 10px;line-height:1.6}
+
 /* dark */
 .screen.dark{
   --bg:#0c1018;
@@ -1030,28 +1091,71 @@ button{font:inherit;color:inherit}
 
         <!-- weekly -->
         <section class="view" data-view="weekly">
-          <button class="back" onclick="go('life')">‹ 生活</button><div class="page-title"><h2>周计划</h2><p>第 48 周 · 课程 / 节次</p></div>
-          <div class="week-stats">
-            <div class="stat"><small>当前周</small><b>48 周</b><p>ISO 年周</p></div>
-            <div class="stat"><small>课程</small><b>3 门</b><p>本周</p></div>
-            <div class="stat"><small>节次</small><b>6 节</b><p>每天 1-6 节</p></div>
+          <button class="back" onclick="go('life')">‹ 生活</button>
+          <div class="page-title"><h2>周计划</h2><p>大二上 · 第 15 周 / 共 18 周</p></div>
+
+          <div class="term-card">
+            <div class="term-top">
+              <div><b>大二上 · 第 1 学期</b><small>已开学 100 天 · 最后冲刺</small></div>
+              <span class="term-week">第 15 周</span>
+            </div>
+            <div class="term-bar"><i style="width:79%"></i></div>
+            <div class="term-foot"><span>学期进度 79%</span><span>还剩 27 天 · 共 18 周</span></div>
           </div>
-          <div class="section-head"><h3>本周课表</h3><span>第 48 周</span></div>
-          <div class="card" style="padding:8px">
-            <div class="week-scroll">
-              <div class="timetable">
-                <div></div><div class="h">周一</div><div class="h">周二</div><div class="h">周三</div><div class="h">周四</div><div class="h">周五</div>
-                <div class="p">1</div><div class="slot blue"><b>高等数学</b>教三 201</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-                <div class="p">2</div><div class="slot"></div><div class="slot violet"><b>大学英语</b>文科楼 104</div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-                <div class="p">3</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot mint"><b>数据结构</b>实验楼 302</div>
-                <div class="p">4</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-                <div class="p">5</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
-                <div class="p">6</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+
+          <div class="week-strip">
+            <button class="wd"><small>日</small><b>6</b><i>无</i></button>
+            <button class="wd"><small>一</small><b>7</b><i>3 课</i></button>
+            <button class="wd on"><small>二</small><b>8</b><i>4 课</i></button>
+            <button class="wd"><small>三</small><b>9</b><i>4 课</i></button>
+            <button class="wd"><small>四</small><b>10</b><i>1 课</i></button>
+            <button class="wd"><small>五</small><b>11</b><i>2 课</i></button>
+            <button class="wd"><small>六</small><b>12</b><i>无</i></button>
+          </div>
+
+          <div class="seg">
+            <button class="on" data-week-view="grid">课表</button>
+            <button data-week-view="agenda">日程</button>
+            <span class="seg-week">第 15 周 ▾</span>
+          </div>
+
+          <div class="exam-card">
+            <div class="exam-ico">考</div>
+            <div><b>概率论与数理统计</b><small>12 月 20 日 09:00–11:00 · 5-420（南楼）</small></div>
+            <span class="exam-cd">5 天后</span>
+          </div>
+
+          <div id="weekGrid">
+            <div class="card" style="padding:8px;margin-top:10px">
+              <div class="week-scroll">
+                <div class="timetable wk7">
+                  <div></div><div class="h">一</div><div class="h on">二</div><div class="h">三</div><div class="h">四</div><div class="h">五</div><div class="h">六</div><div class="h">日</div>
+                  <div class="p">1-2<small>08:00</small></div><div class="slot blue"><b>Python语言</b>5-130</div><div class="slot violet"><b>耕读劳动</b>5-628</div><div class="slot mint"><b>线性代数</b>5-620</div><div class="slot amber"><b>高等数学</b>5-418</div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">3-4<small>10:05</small></div><div class="slot blue"><b>大学英语Ⅱ</b>5-428</div><div class="slot violet"><b>数据结构实验</b>博学楼403</div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">5-6<small>14:00</small></div><div class="slot mint"><b>思想道德</b>5-420</div><div class="slot violet"><b>大学日语</b>5-131</div><div class="slot mint"><b>概率论</b>5-420</div><div class="slot free"></div><div class="slot amber"><b>创新创业</b>青创园</div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">7<small>16:05</small></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot amber"><b>创新创业</b>5-501</div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">8<small>16:55</small></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">9-10<small>19:00</small></div><div class="slot free"></div><div class="slot violet now"><b>形势与政策</b>5-620</div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
+                  <div class="p">11<small>19:55</small></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div><div class="slot free"></div>
+                </div>
               </div>
             </div>
+            <div class="nao-line">奈绪：今晚这节上完就剩 2 节课了，别迟到。</div>
           </div>
-          <div class="section-head"><h3>课程详情</h3><span>3 门</span></div>
-          <div class="card"><div class="setting"><b style="color:var(--text)">高等数学</b><span>周一 1-2 节 · 教三 201</span></div><div class="setting"><b style="color:var(--text)">大学英语</b><span>周二 2 节 · 文科楼 104</span></div><div class="setting"><b style="color:var(--text)">数据结构</b><span>周五 3 节 · 实验楼 302</span></div></div>
+
+          <div id="weekAgenda" style="display:none">
+            <div class="agenda">
+              <div class="agenda-item"><div class="agenda-time">08:00<small>09:35</small></div><div class="agenda-rail"></div>
+                <div class="agenda-card"><div class="agenda-head"><b>耕读劳动教育8503班</b><span class="st">已结束</span></div><small>5-628（南楼） · 4132.黄华古</small></div></div>
+              <div class="agenda-item"><div class="agenda-time">10:05<small>11:40</small></div><div class="agenda-rail"></div>
+                <div class="agenda-card"><div class="agenda-head"><b>数据结构实验8003班</b><span class="st">已结束</span></div><small>博学楼基础实验室3(403) · 4792.凌琳</small></div></div>
+              <div class="agenda-item"><div class="agenda-time">14:00<small>15:35</small></div><div class="agenda-rail"></div>
+                <div class="agenda-card"><div class="agenda-head"><b>大学日语22203班</b><span class="st">已结束</span></div><small>5-131（南楼） · 4737.谷娟</small></div></div>
+              <div class="agenda-item"><div class="agenda-time">19:00<small>20:35</small></div><div class="agenda-rail"></div>
+                <div class="agenda-card live"><div class="agenda-head"><b>形势与政策Ⅱ8703班</b><span class="st live">进行中</span></div><small>5-620（南楼） · 6575.兰垂洪</small></div></div>
+            </div>
+            <div class="nao-line">奈绪：还有 95 分钟就下课了，回去要记得把概率论复习一下。</div>
+          </div>
         </section>
 
         <!-- persona -->
@@ -1496,6 +1600,23 @@ document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>send(b.dataset
 
 
 
+
+// 周计划：课表 / 日程 切换 + 周条带选中
+document.querySelectorAll('[data-week-view]').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('[data-week-view]').forEach(function(x){x.classList.toggle('on',x===b)});
+    var grid=b.dataset.weekView==='grid';
+    var g=document.getElementById('weekGrid'), a=document.getElementById('weekAgenda');
+    if(g) g.style.display=grid?'block':'none';
+    if(a) a.style.display=grid?'none':'block';
+  };
+});
+document.querySelectorAll('.week-strip .wd').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.week-strip .wd').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+  };
+});
 
 // 自绘下拉（替代原生 select，避免系统菜单的灰底方角）
 function closeMenus(except){
