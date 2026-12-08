@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Visible thinking summary",
+    "description": "Writes a short Chinese thinking summary and English translation directly into each visible assistant step.",
+    "detail": "docs/DETAIL.md"
+  }
+}
