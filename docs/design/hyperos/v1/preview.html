@@ -393,6 +393,22 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+/* ---------- 命令结果弹窗 ---------- */
+.cmd-summary{display:flex;align-items:center;gap:6px;margin:-4px 0 10px}
+.cmd-summary b{font-size:10px;color:var(--text)}
+.cmd-summary .tag{font-size:6.5px;padding:3px 7px}
+.cmd-summary small{font-size:7px;color:var(--sub);margin-left:auto}
+.cmd-out{
+  font-family:ui-monospace,"Cascadia Mono",Consolas,"Microsoft YaHei UI",monospace;
+  font-size:8px;line-height:1.75;color:var(--text-2);
+  background:#f4f6fa;border:1px solid #e8eef6;border-radius:12px;
+  padding:10px 11px;max-height:196px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word;scrollbar-width:none;
+}
+.cmd-out::-webkit-scrollbar{display:none}
+.cmd-out .ok{color:#0f9f76}
+.cmd-out .warn{color:#b45309}
+
 /* ---------- 命令页：可展开分组 ---------- */
 .cmd-run{display:flex;align-items:center;gap:7px;padding:10px 12px}
 .cmd-pre{color:#2563eb;font-weight:800;font-size:12px;line-height:1}
@@ -1538,6 +1554,21 @@ button{font:inherit;color:inherit}
         </div>
       </div>
 
+      <div class="cal-scrim" id="cmdScrim" onclick="closeCmdResult()"></div>
+      <div class="cal-sheet" id="cmdResult">
+        <div class="cal-sheet-head"><h4>执行结果</h4><button type="button" class="cal-close" onclick="closeCmdResult()">×</button></div>
+        <div class="cmd-summary">
+          <b id="cmdResultName">!status</b>
+          <span class="tag mint" id="cmdResultTag">成功</span>
+          <small id="cmdResultMeta">18ms · 刚刚</small>
+        </div>
+        <div class="cmd-out" id="cmdResultBody">运行 2 天 04:12 · 单实例 1</div>
+        <div class="cal-sheet-actions">
+          <button type="button" class="cal-sheet-ghost" id="cmdCopy">复制</button>
+          <button type="button" class="cal-sheet-primary" onclick="closeCmdResult()">关闭</button>
+        </div>
+      </div>
+
       <div class="cal-scrim" id="timeScrim" onclick="closeTimeSheet()"></div>
       <div class="cal-sheet" id="timeSheet">
         <div class="cal-sheet-head"><h4>节次时间</h4><button type="button" class="cal-close" onclick="closeTimeSheet()">×</button></div>
@@ -1745,11 +1776,43 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
       if (inp) { inp.value = b.dataset.cmd; inp.focus(); }
     });
   });
+  var CMD_OUT = {
+    status: '运行 2 天 04:12 · 单实例 1\n模型 DeepSeek 正常 / 豆包 正常\n记忆 1,284 项 · 关系 3 个对象\n定时 7 个 · 今日回复 142 条\n存储 MySQL 8 · 连接池 3/10',
+    uptime: '已运行 2 天 04:12:33\n首次启动 2026-12-06 16:44',
+    ping: 'pong · 18ms',
+    version: 'v35.2.25.1 · 36a1c9f\n运行 2 天 04:12',
+    help: '51 个命令 · 5 个分组\n基础 / 记忆 / 媒体 / 配置 / 其他',
+    memory: '最近 30 轮 · 长期 128 条\n本次检索命中 5 条',
+    stats: '今日回复 142 · 配图 6 · 语音 3\n群接话率 41%',
+    config: 'delay_scale 1.00\nimage_pick 0.30\nvoice_pick 0.08'
+  };
+  function cmdOutput(name){
+    return CMD_OUT[name] || ('未知命令：!' + name + '\n试试 !help 看全部命令');
+  }
+  function openCmdResult(name, out){
+    var sheet = document.getElementById('cmdResult'), scrim = document.getElementById('cmdScrim');
+    var n = document.getElementById('cmdResultName'), body = document.getElementById('cmdResultBody');
+    var tag = document.getElementById('cmdResultTag'), meta = document.getElementById('cmdResultMeta');
+    var ok = !/^未知命令/.test(out);
+    if (n) n.textContent = '!' + name;
+    if (body) body.textContent = out;
+    if (tag) { tag.textContent = ok ? '成功' : '未找到'; tag.className = 'tag ' + (ok ? 'mint' : 'amber'); }
+    if (meta) meta.textContent = ok ? '18ms · 刚刚' : '0ms · 刚刚';
+    if (sheet) sheet.classList.add('on');
+    if (scrim) scrim.classList.add('on');
+  }
+  window.closeCmdResult = function(){
+    var sheet = document.getElementById('cmdResult'), scrim = document.getElementById('cmdScrim');
+    if (sheet) sheet.classList.remove('on');
+    if (scrim) scrim.classList.remove('on');
+  };
   function runCmd(){
     var inp = document.getElementById('cmdInput');
     if (!inp) return;
     var name = (inp.value || '').trim().replace(/^!+/, '');
     if (!name) return;
+    var out = cmdOutput(name);
+    openCmdResult(name, out);
     var box = document.getElementById('cmdHistory');
     var row = document.createElement('div');
     row.className = 'detail-line';
@@ -1757,6 +1820,15 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     if (box) box.insertBefore(row, box.firstChild);
     inp.value = '';
   }
+  var copyBtn = document.getElementById('cmdCopy');
+  if (copyBtn) copyBtn.addEventListener('click', function(){
+    var body = document.getElementById('cmdResultBody');
+    var txt = body ? body.textContent : '';
+    function done(){ copyBtn.textContent = '已复制'; setTimeout(function(){ copyBtn.textContent = '复制'; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, done);
+    } else { done(); }
+  });
   var btn = document.getElementById('cmdRun');
   if (btn) btn.addEventListener('click', runCmd);
   var inp2 = document.getElementById('cmdInput');
