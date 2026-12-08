@@ -401,6 +401,67 @@ button{font:inherit;color:inherit}
 .credits{margin:10px 2px 0;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:7px;color:var(--sub);line-height:1.8}
 .credits b{color:var(--text-2);font-weight:650}
 
+/* ---------- 悬浮窗：悬浮球 / 灵动岛 ---------- */
+.ov-bubble{
+  position:absolute;right:8px;top:40%;width:56px;height:56px;z-index:38;border-radius:50%;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.96);box-shadow:0 14px 30px rgba(18,32,64,.22);
+  display:none;align-items:center;justify-content:center;cursor:pointer;touch-action:none;
+}
+.ov-bubble.on{display:flex}
+.ov-bubble.hidden{display:none}
+.ov-bubble .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1d4ed8;display:grid;place-items:center;font-weight:800;font-size:12px}
+.ov-bubble .badge{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;border-radius:999px;background:#e11d48;color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
+
+.mini-chat{
+  position:absolute;right:14px;top:34%;width:252px;z-index:39;border-radius:20px;
+  background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 26px 60px rgba(16,27,50,.28);padding:10px;display:none;
+}
+.mini-chat.on{display:block;animation:svMenuIn .2s var(--ease)}
+.mc-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.mc-head .av{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1d4ed8;display:grid;place-items:center;font-size:8px;font-weight:800}
+.mc-head b{font-size:9px}
+.mc-head small{display:block;font-size:6.5px;color:var(--mint)}
+.mc-close{margin-left:auto;border:0;background:#f1f5fb;color:#7b8798;width:20px;height:20px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer}
+.mc-body{background:#f4f6fa;border-radius:12px;padding:8px;font-size:8.5px;line-height:1.6;color:var(--text-2)}
+.mc-foot{display:flex;gap:5px;margin-top:8px}
+.mc-foot input{flex:1;min-width:0;height:28px;border:1px solid #e8eef6;border-radius:9px;background:#fff;font:8.5px inherit;padding:0 8px;outline:0}
+.mc-foot button{flex:none;height:28px;border:0;border-radius:9px;background:#2563eb;color:#fff;font:8px inherit;font-weight:650;padding:0 10px;cursor:pointer}
+
+.island{
+  position:absolute;left:50%;top:10px;transform:translateX(-50%);
+  height:24px;padding:0 10px;border-radius:999px;background:#0b0e14;color:#fff;
+  display:none;align-items:center;gap:5px;z-index:38;font-size:8px;
+  box-shadow:0 10px 22px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;
+  transition:width .26s var(--ease),height .26s var(--ease),border-radius .26s var(--ease),padding .26s var(--ease);
+}
+.island.on{display:flex}
+.island .idot{width:5px;height:5px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25)}
+.island .iav{width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1d4ed8;display:grid;place-items:center;font-size:6px;font-weight:800}
+.island.open{
+  width:304px;height:auto;padding:10px 12px;border-radius:24px;
+  flex-direction:column;align-items:stretch;gap:6px;top:8px;
+}
+.island.open > .iav,.island.open > .idot,.island.open > #isText{display:none}
+.island .is-head{display:none;align-items:center;gap:6px}
+.island.open .is-head{display:flex}
+.is-head b{font-size:9px;color:#fff}
+.is-head small{font-size:6.5px;color:#9ca3af;margin-left:2px}
+.is-body{display:none;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 9px;font-size:8.5px;line-height:1.6;color:#e5e7eb}
+.island.open .is-body{display:block}
+.is-act{display:none;gap:6px}
+.island.open .is-act{display:flex}
+.is-act button{flex:1;height:26px;border:0;border-radius:9px;font:8px inherit;font-weight:650;cursor:pointer}
+.is-act .a1{background:#2563eb;color:#fff}
+.is-act .a2{background:rgba(255,255,255,.12);color:#e5e7eb}
+.is-x{position:absolute;top:8px;right:10px;border:0;background:rgba(255,255,255,.12);color:#cbd5e1;width:18px;height:18px;border-radius:50%;font-size:10px;line-height:1;cursor:pointer;display:none}
+.island.open .is-x{display:block}
+
+.ov-seg{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:2px;flex:none}
+.ov-seg button{border:0;background:transparent;color:var(--text-2);font:7.5px inherit;font-weight:650;padding:5px 8px;border-radius:8px;cursor:pointer}
+.ov-seg button.on{background:var(--surface);color:#2563eb;box-shadow:0 3px 8px rgba(25,38,70,.08)}
+
 /* ---------- 设置：隐私 / 本地缓存 ---------- */
 .s-main{min-width:0}
 .s-main b{display:block;font-size:10px;color:var(--text);font-weight:650}
@@ -1489,6 +1550,16 @@ button{font:inherit;color:inherit}
             <div class="setting"><span>QQ 离线时推送客户端</span><span class="switch on"></span></div>
             <div class="setting"><span>声音</span><span class="switch"></span></div>
           </div></div>
+          <div class="settings-group"><h4>悬浮窗</h4><div class="card">
+            <div class="setting"><div class="s-main"><b>显示方式</b><small>关闭 / 悬浮球 / 灵动岛（只在手机端）</small></div>
+              <div class="ov-seg">
+                <button type="button" data-ov="off" class="on">关闭</button><button type="button" data-ov="bubble">悬浮球</button><button type="button" data-ov="island">灵动岛</button>
+              </div>
+            </div>
+            <div class="setting"><div class="s-main"><b>悬浮在其他应用上层</b><small>需要系统「显示在其他应用上层」权限</small></div><span class="switch on"></span></div>
+            <div class="setting"><div class="s-main"><b>未读提醒</b><small>悬浮球显示数字，灵动岛显示小圆点</small></div><span class="switch on"></span></div>
+          </div></div>
+
           <div class="settings-group"><h4>隐私</h4><div class="card">
             <div class="setting"><div class="s-main"><b>关系 / 记忆仅 owner</b><small>普通用户看不到关系与记忆，命令也仅主人可用</small></div><span class="switch on"></span></div>
             <div class="setting"><div class="s-main"><b>命令仅主人可用</b><small>非 owner 发送命令会被直接拒绝</small></div><span class="switch on"></span></div>
@@ -1691,6 +1762,22 @@ button{font:inherit;color:inherit}
           <button type="button" class="cal-sheet-ghost" onclick="resetPeriodTimes()">恢复默认</button>
           <button type="button" class="cal-sheet-primary" onclick="savePeriodTimes()">保存</button>
         </div>
+      </div>
+
+      <div class="ov-bubble" id="ovBubble" aria-label="奈绪悬浮球">
+        <span class="av">奈</span><span class="badge">2</span>
+      </div>
+      <div class="mini-chat" id="miniChat">
+        <div class="mc-head"><span class="av">奈</span><div><b>奈绪</b><small>在线 · 刚刚</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
+        <div class="mc-body">今天第 15 教学周啦，晚上的课别忘了。</div>
+        <div class="mc-foot"><input placeholder="回一句…"><button type="button">发送</button></div>
+      </div>
+      <div class="island" id="ovIsland" aria-label="奈绪灵动岛">
+        <span class="iav">奈</span><span class="idot"></span><span id="isText">奈绪 · 新消息</span>
+        <div class="is-head"><span class="iav">奈</span><div><b>奈绪</b><small>刚刚</small></div></div>
+        <div class="is-body">今天第 15 教学周啦，晚上的课别忘了。</div>
+        <div class="is-act"><button class="a1" type="button">打开</button><button class="a2" type="button">稍后</button></div>
+        <button class="is-x" type="button" id="isClose">×</button>
       </div>
 
       <div class="anno-layer" id="annoLayer"></div>
@@ -1985,6 +2072,66 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
   });
   window.addEventListener('resize', function(){ if (on) draw(); });
   setInterval(function(){ if (on) draw(); }, 800);
+})();
+
+// 悬浮窗：悬浮球 / 灵动岛
+(function(){
+  var bubble=document.getElementById('ovBubble'), mini=document.getElementById('miniChat');
+  var island=document.getElementById('ovIsland');
+  window.setOverlayMode=function(m){
+    if (bubble) bubble.classList.toggle('on', m==='bubble');
+    if (island) {
+      island.classList.toggle('on', m==='island');
+      island.classList.remove('open');
+    }
+    if (mini) mini.classList.remove('on');
+    if (bubble) bubble.classList.remove('hidden');
+    document.querySelectorAll('[data-ov]').forEach(function(x){ x.classList.toggle('on', x.dataset.ov===m); });
+  };
+  document.querySelectorAll('[data-ov]').forEach(function(b){
+    b.addEventListener('click', function(){ window.setOverlayMode(b.dataset.ov); });
+  });
+  if (bubble) {
+    var dragging=false, moved=false, sy=0, base=0;
+    bubble.addEventListener('pointerdown', function(e){
+      dragging=true; moved=false; sy=e.clientY; base=parseFloat(bubble.style.top)||0;
+      try{ bubble.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    bubble.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      var dy=e.clientY-sy;
+      if(Math.abs(dy)>4) moved=true;
+      var pct=40 + dy/8;
+      bubble.style.top=Math.max(12, Math.min(78, pct)) + '%';
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
+      bubble.addEventListener(ev, function(){ dragging=false; });
+    });
+    bubble.addEventListener('click', function(){
+      if (moved) { moved=false; return; }
+      if (!mini) return;
+      var open = mini.classList.toggle('on');
+      bubble.classList.toggle('hidden', open);
+    });
+  }
+  var mc=document.getElementById('mcClose');
+  if (mc) mc.addEventListener('click', function(){
+    if (mini) mini.classList.remove('on');
+    if (bubble) bubble.classList.remove('hidden');
+  });
+  if (island) {
+    island.addEventListener('click', function(e){
+      if (e.target.id === 'isClose') return;
+      island.classList.toggle('open');
+    });
+    var x=document.getElementById('isClose');
+    if (x) x.addEventListener('click', function(e){
+      e.stopPropagation();
+      island.classList.remove('open');
+      island.classList.remove('on');
+      document.querySelectorAll('[data-ov]').forEach(function(b){ b.classList.toggle('on', b.dataset.ov==='off'); });
+    });
+  }
 })();
 
 // 轻提示
