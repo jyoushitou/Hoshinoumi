@@ -514,14 +514,14 @@ button{font:inherit;color:inherit}
 .cal-form-row input.kcal-input{flex:0 0 78px}
 .cal-form-row select{flex:0 0 76px;appearance:none;color:var(--text-2)}
 .cal-form-row select:focus,.cal-form-row input:focus{border-color:#b9cdf2;background:#fff}
-.cal-action-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding:0 1px}
+.cal-action-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:2px;padding:0 1px}
 .cal-form-card .cal-primary{
-  height:30px;border:0;border-radius:999px;background:#121826;color:#fff;
-  font:8.5px inherit;font-weight:650;cursor:pointer;padding:0 17px;flex:none;
-  box-shadow:0 5px 12px rgba(18,24,38,.18);transition:transform .18s var(--ease),background .18s;
+  height:30px;border:1px solid #dbe8ff;border-radius:999px;background:#eef4ff;color:#2563eb;
+  font:8.5px inherit;font-weight:700;cursor:pointer;padding:0 15px;flex:none;
+  transition:transform .18s var(--ease),background .18s,color .18s;
 }
-.cal-form-card .cal-primary:active{transform:scale(.95);background:#000}
-.cal-form-card .cal-primary.compact{padding:0 15px;margin-left:0;flex:none}
+.cal-form-card .cal-primary:active{transform:scale(.96);background:#2563eb;color:#fff}
+.cal-form-card .cal-primary.compact{padding:0 14px;margin-left:0;flex:none}
 .cal-form-card .cal-ghost{
   height:30px;border:0;border-radius:999px;background:transparent;color:#6b7c95;
   font:8.5px inherit;font-weight:550;cursor:pointer;padding:0 2px;flex:none;
