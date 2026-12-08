@@ -393,6 +393,26 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+/* ---------- 设置：隐私 / 本地缓存 ---------- */
+.s-main{min-width:0}
+.s-main b{display:block;font-size:10px;color:var(--text);font-weight:650}
+.s-main small{display:block;font-size:7.5px;color:var(--sub);margin-top:3px;line-height:1.55}
+.s-path{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:6.8px;color:var(--sub);word-break:break-all}
+.s-link{font-size:8px;color:#2563eb;cursor:pointer;flex:none}
+.s-danger{font-size:8px;color:#b91c1c;cursor:pointer;flex:none}
+.cache-bar{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--surface-3);margin:3px 0 9px}
+.cache-bar i{display:block;height:100%}
+.cache-bar .c-img{background:#2563eb}
+.cache-bar .c-voice{background:#7c3aed}
+.cache-bar .c-sticker{background:#0f9f76}
+.cache-bar .c-other{background:#c7d2e4}
+.cache-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.cache-row:last-child{border-bottom:0}
+.cache-row b{display:block;font-size:9px;color:var(--text)}
+.cache-row small{display:block;font-size:6.8px;color:var(--sub);margin-top:2px}
+.cache-row span{font-size:8px;color:var(--text-2);flex:none}
+.cache-total{font-size:7px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:1px dashed rgba(37,99,235,.18);line-height:1.6}
+
 /* ---------- 命令本地历史 ---------- */
 .cmd-recent{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:9px;padding:0 2px}
 .cmd-recent::-webkit-scrollbar{display:none}
@@ -1442,9 +1462,16 @@ button{font:inherit;color:inherit}
             <div class="setting"><span>声音</span><span class="switch"></span></div>
           </div></div>
           <div class="settings-group"><h4>隐私</h4><div class="card">
-            <div class="setting"><span>关系 / 记忆仅 owner</span><span class="tag mint">开启</span></div>
-            <div class="setting"><span>本地缓存</span><span style="font-size:8px;color:var(--sub)">84 MB</span></div>
-            <div class="setting"><span>清除聊天缓存</span><span style="font-size:8px;color:#b91c1c">清除</span></div>
+            <div class="setting"><div class="s-main"><b>关系 / 记忆仅 owner</b><small>普通用户看不到关系与记忆，命令也仅主人可用</small></div><span class="switch on"></span></div>
+            <div class="setting"><div class="s-main"><b>命令仅主人可用</b><small>非 owner 发送命令会被直接拒绝</small></div><span class="switch on"></span></div>
+          </div></div>
+
+          <div class="settings-group"><h4>本地缓存</h4><div class="card">
+            <div class="setting"><div class="s-main"><b>已用 84.0 MB</b><small>图片 52.1 · 语音 18.4 · 表情 9.8 · 其他 3.7</small></div><span class="s-link" onclick="openCacheSheet()">详情</span></div>
+            <div class="cache-bar"><i class="c-img" style="width:62%"></i><i class="c-voice" style="width:22%"></i><i class="c-sticker" style="width:12%"></i><i class="c-other" style="width:4%"></i></div>
+            <div class="setting"><div class="s-main"><b>缓存路径</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/</small></div><span class="s-link" onclick="openCacheSheet()">全部</span></div>
+            <div class="setting"><div class="s-main"><b>自动清理</b><small>表情 / 语音 30 天后删除，图片保留</small></div><span class="switch on"></span></div>
+            <div class="setting"><div class="s-main"><b>清除聊天缓存</b><small>只删本机媒体，不动服务端记忆</small></div><span class="s-danger" onclick="openCacheSheet()">清除</span></div>
           </div></div>
           <div class="settings-group"><h4>关于</h4><div class="card">
             <div class="setting"><span>Hoshinoumi</span><span style="font-size:8px;color:var(--sub)">v35.14 · HyperOS 4</span></div>
@@ -1568,6 +1595,22 @@ button{font:inherit;color:inherit}
         <div class="cal-sheet-actions">
           <button type="button" class="cal-sheet-ghost" onclick="closeSavingsSheet()">取消</button>
           <button type="button" class="cal-sheet-primary" onclick="addSavingsDemo()">保存</button>
+        </div>
+      </div>
+
+      <div class="cal-scrim" id="cacheScrim" onclick="closeCacheSheet()"></div>
+      <div class="cal-sheet" id="cacheSheet">
+        <div class="cal-sheet-head"><h4>本地缓存</h4><button type="button" class="cal-close" onclick="closeCacheSheet()">×</button></div>
+        <div class="cmd-hist-meta">点一行复制路径 · 只算本机，不含服务端</div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/images/"><div><b>聊天图片</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/images/</small></div><span>52.1 MB</span></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/media/voice/"><div><b>语音</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/media/voice/</small></div><span>18.4 MB</span></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/stickers/"><div><b>表情包</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/stickers/</small></div><span>9.8 MB</span></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/attachments/"><div><b>附件 / 下载</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/attachments/</small></div><span>3.7 MB</span></div>
+        <div class="cache-row" data-path="/data/user/0/dev.hoshinoumi.app/files/logs/"><div><b>运行日志</b><small class="s-path">/data/user/0/dev.hoshinoumi.app/files/logs/</small></div><span>1.2 MB</span></div>
+        <div class="cache-total">合计 84.0 MB · 外部存储仅导出时写入：/storage/emulated/0/Android/data/dev.hoshinoumi.app/files/Download/</div>
+        <div class="cal-sheet-actions">
+          <button type="button" class="cal-sheet-ghost" onclick="closeCacheSheet()">取消</button>
+          <button type="button" class="cal-sheet-primary" onclick="clearCacheDemo()">清除全部</button>
         </div>
       </div>
 
@@ -1867,6 +1910,46 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     var box = document.getElementById('cmdHistory');
     if (box) box.innerHTML = '<div class="cmd-empty">暂无执行记录</div>';
   });
+})();
+
+// 本地缓存：路径复制 / 清除
+(function(){
+  function copy(text, el){
+    function done(){ if(el){ var old=el.textContent; el.textContent='已复制'; setTimeout(function(){ el.textContent=old; },1200); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    else done();
+  }
+  window.openCacheSheet = function(){
+    var s=document.getElementById('cacheSheet'), sc=document.getElementById('cacheScrim');
+    if (s) s.classList.add('on');
+    if (sc) sc.classList.add('on');
+    document.querySelectorAll('#cacheSheet .cache-row').forEach(function(r){
+      if (r.dataset.bound) return;
+      r.dataset.bound='1';
+      r.addEventListener('click', function(){ copy(r.dataset.path, r.querySelector('span')); });
+    });
+  };
+  window.closeCacheSheet = function(){
+    var s=document.getElementById('cacheSheet'), sc=document.getElementById('cacheScrim');
+    if (s) s.classList.remove('on');
+    if (sc) sc.classList.remove('on');
+  };
+  window.clearCacheDemo = function(){
+    document.querySelectorAll('.cache-row span').forEach(function(x){ x.textContent='0 MB'; });
+    document.querySelectorAll('.cache-bar i').forEach(function(x){ x.style.width='0%'; });
+    var total = document.querySelector('.cache-total');
+    if (total) total.textContent = '已清理 · 当前 0 MB（服务端记忆不受影响）';
+    var used = document.querySelector('.settings-group .s-main b');
+    document.querySelectorAll('.settings-group').forEach(function(g){
+      var h=g.querySelector('h4');
+      if (h && h.textContent.indexOf('本地缓存')===0) {
+        var b=g.querySelector('.s-main b'), sm=g.querySelector('.s-main small');
+        if (b) b.textContent='已用 0 MB';
+        if (sm) sm.textContent='图片 0 · 语音 0 · 表情 0 · 其他 0';
+      }
+    });
+    window.closeCacheSheet();
+  };
 })();
 
 // 命令本地历史：最近 100 条，存 localStorage（真机对应 DataStore / SQLite）
