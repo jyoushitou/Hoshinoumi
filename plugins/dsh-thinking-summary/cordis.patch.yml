@@ -2,6 +2,7 @@
     - id: thinking-summary
       name: '@local/dsh-thinking-summary'
       config:
+        progressIntervalMs: 30000
         prompt: |
           ## 拟人化思考记录
 

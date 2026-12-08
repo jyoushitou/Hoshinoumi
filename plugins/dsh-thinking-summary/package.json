@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-thinking-summary",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Adds a personified fat-fish thinking note with concrete details to the end of every agent response.",
+  "description": "Adds a personified fat-fish thinking note with concrete details to the end of every agent response and periodic 30-second progress reports.",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",

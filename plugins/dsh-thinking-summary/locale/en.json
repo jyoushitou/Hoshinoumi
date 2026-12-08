@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fat fish thinking note",
-    "description": "Writes a short fat-fish thinking note with concrete details at the end of each visible answer.",
+    "description": "Writes a short fat-fish thinking note with concrete details at the end of each visible answer, with a 30-second progress report during long tasks.",
     "detail": "docs/DETAIL.md"
   }
 }
