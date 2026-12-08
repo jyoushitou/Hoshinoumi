@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { http } from '@/api/client'
 import { useIsOwner } from '@/composables/useIsOwner'
 import SavingsInitModal from '@/components/SavingsInitModal.vue'
-import HealthInitModal from '@/components/HealthInitModal.vue'
 
 interface Account { account: string; balance_cents: number }
 interface Entry { id?: number; account: string; kind: string; amount_cents: number; category?: string; note?: string; occurred_at?: string }
@@ -18,10 +17,6 @@ interface AuditRow { at: string; user: string; method: string; path: string; sta
 interface Snapshot { id: number; taken_at: string; total_cents: number; note?: string; accounts?: Account[] }
 interface ReconcileRow { account: string; snapshot_cents: number; current_cents: number; difference_cents: number }
 interface Reconcile { snapshot: Snapshot | null; accounts: ReconcileRow[]; difference_cents: number }
-interface Meal { id?: number; name?: string; kcal?: number; time?: string }
-interface Exercise { id?: number; kind?: string; minutes?: number; kcal?: number; time?: string }
-interface Health { current_weight?: number; target_weight?: number; months?: number; bmr?: number; target_kcal?: number; exercise_kcal?: number; meals?: Meal[]; exercises?: Exercise[] }
-interface HealthPayload { data?: Health; intake?: number; exercise?: number; remaining?: number }
 const isOwner = useIsOwner()
 const initOpen = ref(false)
 const initAccounts = ref<string[]>([])
@@ -54,21 +49,6 @@ const audit = ref<AuditRow[]>([])
 const snapshots = ref<Snapshot[]>([])
 const reconcile = ref<Reconcile | null>(null)
 const snapshotBusy = ref(false)
-const health = ref<Health | null>(null)
-const healthIntake = ref(0)
-const healthRemaining = ref(0)
-const healthOpen = ref(true)
-const healthBusy = ref(false)
-const mealName = ref('')
-const mealKcal = ref('')
-const healthInitOpen = ref(false)
-const healthDefaults = ref({ currentWeight: 52.4, targetWeight: 50, months: 3 })
-const healthExercise = ref(0)
-const exerciseKind = ref('走路')
-const exerciseMinutes = ref('')
-const recognizeBusy = ref(false)
-const recognizeError = ref('')
-const foodImage = ref<HTMLInputElement | null>(null)
 const loading = ref(false)
 const error = ref('')
 const amount = ref('')
@@ -149,46 +129,6 @@ async function createSnapshot() {
   snapshotBusy.value = true; error.value = ''
   try { await http.post('/api/savings/snapshots', { note: '手动快照' }); await loadReconcile() } catch (e) { error.value = e instanceof Error ? e.message : '快照失败' } finally { snapshotBusy.value = false }
 }
-async function loadHealth() {
-  try {
-    const r = await http.get<HealthPayload>('/api/health/summary')
-    health.value = r.data || null
-    healthIntake.value = Number(r.intake || 0)
-    healthExercise.value = Number(r.exercise || 0)
-    healthRemaining.value = Number(r.remaining || 0)
-  } catch { health.value = null }
-}
-async function loadHealthInit() {
-  try {
-    const state = await http.get<{ initialized?: boolean; current_weight?: number; target_weight?: number; months?: number }>('/api/health/init')
-    healthDefaults.value = { currentWeight: state.current_weight ?? 52.4, targetWeight: state.target_weight ?? 50, months: state.months ?? 3 }
-    healthInitOpen.value = !state.initialized && !initOpen.value
-  } catch { healthInitOpen.value = false }
-}
-async function finishHealthInit() {
-  healthInitOpen.value = false
-  await loadHealth()
-}
-async function addMeal() {
-  const name = mealName.value.trim(); const kcal = Number(mealKcal.value)
-  if (!name || !Number.isFinite(kcal) || kcal <= 0) return
-  healthBusy.value = true
-  try {
-    await http.post('/api/health/meals', { name, kcal })
-    mealName.value = ''; mealKcal.value = ''
-    await loadHealth()
-  } finally { healthBusy.value = false }
-}
-async function addExercise() {
-  const minutes = Number(exerciseMinutes.value)
-  if (!Number.isFinite(minutes) || minutes <= 0) return
-  healthBusy.value = true
-  try {
-    await http.post('/api/health/exercises', { kind: exerciseKind.value, minutes })
-    exerciseMinutes.value = ''
-    await loadHealth()
-  } finally { healthBusy.value = false }
-}
 async function buyFund() {
   const amount = Number(fundAmount.value); const nav = fundKind.value === 'money' ? 1 : Number(fundNav.value)
   if (!fundCode.value.trim() || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(nav) || nav <= 0) {
@@ -227,25 +167,6 @@ async function settleFixed(item: FixedDeposit) {
   if (!confirm(`确认将「${item.name}」转回？`)) return
   try { await http.post(`/api/savings/fixed/${item.id}/settle`, {}); await load() } catch (e) { fixedError.value = e instanceof Error ? e.message : '转回失败' }
 }
-async function recognizeFood(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0]
-  if (!file) return
-  recognizeBusy.value = true; recognizeError.value = ''
-  try {
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result || ''))
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(file)
-    })
-    const r = await http.post<{ food?: string; kcal?: number }>('/api/health/recognize', { data_base64: dataUrl.split(',')[1] })
-    mealName.value = r.food || ''
-    mealKcal.value = String(r.kcal || '')
-  } catch (e) { recognizeError.value = e instanceof Error ? e.message : '识别失败' } finally {
-    recognizeBusy.value = false
-    if (foodImage.value) foodImage.value.value = ''
-  }
-}
 async function loadInit() {
   if (!isOwner.value) return
   try {
@@ -258,9 +179,8 @@ async function finishInit() {
   initOpen.value = false
   await load()
   await loadReconcile()
-  await loadHealthInit()
 }
-onMounted(() => { if (isOwner.value) { void load(); void loadReconcile(); void loadInit(); void loadHealth(); void loadHealthInit() } })
+onMounted(() => { if (isOwner.value) { void load(); void loadReconcile(); void loadInit() } })
 watch(isOwner, value => { if (value && !data.value) { void load(); void loadInit() } })
 </script>
 
@@ -344,43 +264,7 @@ watch(isOwner, value => { if (value && !data.value) { void load(); void loadInit
         <button v-if="item.status !== 'settled'" type="button" class="mini" @click="settleFixed(item)">转回</button>
       </div>
     </div>
-    <div class="panel health-panel">
-      <div class="list-title health-title">健康 / 热量
-        <button type="button" class="health-toggle" @click="healthOpen = !healthOpen">{{ healthOpen ? '收起' : '展开' }}</button>
-      </div>
-      <div v-if="healthOpen" class="health-body">
-        <div v-if="health" class="health-stats">
-          <div><small>基础代谢</small><b>{{ health.bmr ?? 0 }} kcal</b></div>
-          <div><small>每日目标</small><b>{{ health.target_kcal ?? 0 }} kcal</b></div>
-          <div><small>今日摄入</small><b>{{ healthIntake }} kcal</b></div>
-          <div><small>运动消耗</small><b>{{ healthExercise }} kcal</b></div>
-          <div><small>剩余</small><b>{{ healthRemaining }} kcal</b></div>
-        </div>
-        <div v-if="health" class="health-goal">当前 {{ health.current_weight ?? '—' }} kg → 目标 {{ health.target_weight ?? '—' }} kg · {{ health.months ?? '—' }} 个月</div>
-        <div v-else class="empty">健康数据未配置</div>
-        <div v-if="health?.meals?.length" class="health-meals">
-          <div v-for="meal in health.meals" :key="meal.id" class="health-meal"><span>{{ meal.name }}</span><em>{{ meal.kcal }} kcal · {{ meal.time || '' }}</em></div>
-        </div>
-        <div v-if="health?.exercises?.length" class="health-meals">
-          <div v-for="item in health.exercises" :key="item.id" class="health-meal"><span>{{ item.kind }} {{ item.minutes }} 分钟</span><em>-{{ item.kcal }} kcal · {{ item.time || '' }}</em></div>
-        </div>
-        <div class="health-form">
-          <input v-model="mealName" placeholder="食物">
-          <input v-model="mealKcal" inputmode="decimal" placeholder="热量 kcal">
-          <button type="button" :disabled="healthBusy" @click="addMeal">{{ healthBusy ? '保存中…' : '记录' }}</button>
-          <input ref="foodImage" type="file" accept="image/*" hidden @change="recognizeFood">
-          <button type="button" class="health-ghost" :disabled="recognizeBusy" @click="foodImage?.click()">{{ recognizeBusy ? '识别中…' : '图片识别' }}</button>
-        </div>
-        <div v-if="recognizeError" class="health-error">{{ recognizeError }}</div>
-        <div class="health-form">
-          <select v-model="exerciseKind"><option v-for="kind in ['走路','跑步','骑行','力量','瑜伽','其他']" :key="kind" :value="kind">{{ kind }}</option></select>
-          <input v-model="exerciseMinutes" inputmode="numeric" placeholder="运动分钟">
-          <button type="button" :disabled="healthBusy" @click="addExercise">{{ healthBusy ? '保存中…' : '记录运动' }}</button>
-        </div>
-      </div>
-    </div>
     <SavingsInitModal :open="initOpen" :accounts="initAccounts" @close="initOpen = false" @done="finishInit" />
-    <HealthInitModal :open="healthInitOpen" :current-weight="healthDefaults.currentWeight" :target-weight="healthDefaults.targetWeight" :months="healthDefaults.months" @close="healthInitOpen = false" @done="finishHealthInit" />
   </section>
 </template>
 
