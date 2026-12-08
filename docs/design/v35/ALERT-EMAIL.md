@@ -134,10 +134,10 @@ bot/infra/conn.py
 ## 8. 版本拆分
 
 ```text
-v40.0.2.0  告警入口 / 有界队列 / 本地 outbox
-v40.0.2.1  EmailWorker 线程 / SMTP / TLS
-v40.0.2.2  异常钩子 / watchdog 接入
-v40.0.2.3  限频 / 去重 / 重启补发 / 验收
+v41.0.2.0  告警入口 / 有界队列 / 本地 outbox
+v41.0.2.1  EmailWorker 线程 / SMTP / TLS
+v41.0.2.2  异常钩子 / watchdog 接入
+v41.0.2.3  限频 / 去重 / 重启补发 / 验收
 ```
 
 ## 9. 验收

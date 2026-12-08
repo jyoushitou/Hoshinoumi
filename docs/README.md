@@ -5,7 +5,7 @@
 # Hoshinoumi（REC）· 文档索引
 
 > **当前事实：后端 v35.2.1.0，网关 v26.4.0，schema 33，测试 13150 条**（2026-11-18）
-> v27–v34 已完成；v35.1/v35.2 已实现；v36–v40 规划中。
+> v27–v34 已完成；v35.1/v35.2 已实现；v36–v41 规划中。
 >
 > 这里只放“现在有效”的文档；开发计划单独维护，历史文档明确标注。
 > 如果文档与代码冲突，以代码和测试为准，并回来改文档。
@@ -143,11 +143,12 @@ v6：P1 会说话 → P2 说实话 → P2.5 长感官 → P3 有生活 → P4 �
 | **v33** | [versions/v33.md](versions/v33.md) | 接口层收口（v33.1–v33.7） | ✅ 已完成（v34.3.0.0） |
 | **v34** | [versions/v34.md](versions/v34.md) | 学习规划 + 主账号情境感知（v34.0–v34.3） | ✅ 已完成（v34.3.0.0） |
 | **v35** | [versions/v35.md](versions/v35.md) | 多端与客户端；已实现 v35.1.0.0 本机健康检查、v35.2.1.0 DSH 只读工具桥 | 🚧 v35.2.1.0 |
-| **v36** | [versions/v36.md](versions/v36.md) | 插件增强：后端+前端插件接口（v36.0–v36.6） | 规划中 |
-| **v37** | [versions/v37.md](versions/v37.md) | 情感增强：20维/60标签/人设卡 v2 客户端编写（v37.0–v37.5） | 规划中 |
-| **v38** | [versions/v38.md](versions/v38.md) | 生态接入（v38.0–v38.10） | 规划中 |
-| **v39** | [versions/v39.md](versions/v39.md) | 虚拟游乐场（Unity 2D + world-service） | 规划中 |
-| **v40** | [versions/v40.md](versions/v40.md) | 运维与嵌入式（合并） | 规划中 |
+| **v36** | [versions/v36.md](versions/v36.md) | 单角色陪伴核心：状态同步、上下文预算、主动 burst | 规划中 |
+| **v37** | [versions/v37.md](versions/v37.md) | 情绪与关系深化：多维关系、阶段语气、状态联动 | 规划中 |
+| **v38** | [versions/v38.md](versions/v38.md) | 多端 UI 重绘：Qt / Electron / Web / Android 统一 token 与组件 | 规划中 |
+| **v39** | [versions/v39.md](versions/v39.md) | 世界与外出：地点、出门、照片、世界书补充 | 规划中 |
+| **v40** | [versions/v40.md](versions/v40.md) | 2D 场景与动作：房间、Live2D/Spine、穿搭、日记 | 规划中 |
+| **v41** | [versions/v41.md](versions/v41.md) | 稳定运行 / 设备 / Agent / 微信 / 嵌入式（最后） | 规划中 |
 
 
 
@@ -157,7 +158,7 @@ v6：P1 会说话 → P2 说实话 → P2.5 长感官 → P3 有生活 → P4 �
 
 
 
-> 文档里所有 vXXX 功能都是核心功能；v24–v40 本身是核心代码里的接口/功能定义，
+> 文档里所有 vXXX 功能都是核心功能；v24–v41 本身是核心代码里的接口/功能定义，
 > 不是插件，也不是功能实现。
 > 插件接口只给第三方做优化/性能扩展，后续版本不会用插件接口实现功能。
 > 核心功能只能在启动前通过 `config/features.json` / `NAO_FEATURES` 关闭。

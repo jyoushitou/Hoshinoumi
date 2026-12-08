@@ -352,8 +352,9 @@ $env:PATH = 'D:\vcpkg\installed\x64-windows\bin;' + $env:PATH
 | v35.3 | 觉得 QQ 命令刷屏的人：只留短命令，详细配置走专属前端 |
 | v36 | 想用插件改完整功能/写扩展的第三方开发者 |
 | v37 | 想要多维关系/人设卡升级的人 |
-| v38–v39 | 想要生态接入 / 虚拟空间的人 |
-| v40 | 想要 systemd 自愈/树莓派常亮屏的人 |
+| v38 | 想要四端界面统一、按 HyperOS 设计稿重做的人 |
+| v39–v40 | 想要地点/外出、2D 场景与动作的人 |
+| v41 | 想要 systemd 自愈/树莓派常亮屏的人 |
 
 | 长期 | 写作辅助、跑团/角色扮演、个人知识陪伴、AI 角色研究、小社区自托管 |
 
@@ -610,14 +611,15 @@ v34.1.0.0   次版本
 | v35 | 多端与客户端（v35.0–v35.12）：本机服务/DSH/VS Code/Qt桌宠/Android/EMUI/CLI。已实现 v35.1.0.0、v35.2.0.0、v35.2.1.0，以及 DSH 插件 v35.2.18–25<br>⚠️ QQ 消息同步可能不完整，断线期间可能永久缺失 | 🚧 v35 进行中（v35.2.25 已实现） | [v35.md](docs/versions/v35.md) |
 | v36 | 单角色陪伴核心：状态同步、上下文预算、主动 burst、chat_delta | 📋 已规划 | [v36.md](docs/versions/v36.md) |
 | v37 | 情绪与关系：多维关系、阶段语气、状态联动 | 📋 已规划 | [v37.md](docs/versions/v37.md) |
-| v38 | 世界与外出：地点、出门、照片、世界书补充 | 📋 已规划 | [v38.md](docs/versions/v38.md) |
-| v39 | 2D 场景与动作：房间、Live2D/Spine、穿搭、日记 | 📋 已规划 | [v39.md](docs/versions/v39.md) |
-| v40 | 稳定运行与发布：部署、监控、备份、发布 | 📋 已规划 | [v40.md](docs/versions/v40.md) |
+| v38 | 多端 UI 重绘：Qt / Electron / Web / Android 统一 token 与组件 | 📋 已规划 | [v38.md](docs/versions/v38.md) |
+| v39 | 世界与外出：地点、出门、照片、世界书补充 | 📋 已规划 | [v39.md](docs/versions/v39.md) |
+| v40 | 2D 场景与动作：房间、Live2D/Spine、穿搭、日记 | 📋 已规划 | [v40.md](docs/versions/v40.md) |
+| v41 | 稳定运行 / 设备 / Agent / 微信 / 嵌入式（最后） | 📋 已规划 | [v41.md](docs/versions/v41.md) |
 
 
 > **版本拆分**：v24 = 读书修复与增强；v25 = 热更新 + 配置动态化；v26 = 内部 TCP/protobuf；v27 = 插件注册表基础；v28 = 插件运行时；原 v26 及以后整体顺延为 **v27+**。
 >
-> **v36+ 路线**：v36 单角色陪伴核心、v37 情绪与关系、v38 世界与外出、v39 2D 场景与动作、v40 稳定运行；详见 [v36+ 路线](docs/versions/v36-plus-roadmap.md)。
+> **v36+ 路线**：v36 单角色陪伴核心、v37 情绪与关系、v38 多端 UI 重绘、v39 世界与外出、v40 2D 场景与动作、v41 稳定运行；详见 [v36+ 路线](docs/versions/v36-plus-roadmap.md)。
 >
 > **插件接口原则**：v27–v36 暴露的是各架构层的接口，不是把现有功能插件化。统一约束见 [INTERFACE-PLAN-v27-v36.md](docs/INTERFACE-PLAN-v27-v36.md)，运行时契约见 [PLUGIN-RUNTIME-DESIGN.md](docs/PLUGIN-RUNTIME-DESIGN.md)。
 > **接口层不实现任何功能**：v27–v36 只定义契约和注册表，不提供任何实现；真实 provider / channel / tool / storage 由核心或第三方开发者实现。欢迎按契约提交实现。
