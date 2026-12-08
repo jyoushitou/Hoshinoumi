@@ -439,6 +439,20 @@ button{font:inherit;color:inherit}
 .wk-tool{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:8px inherit;font-weight:650;padding:6px 9px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:4px}
 .wk-tool span{font-size:7px;color:var(--sub);font-weight:500}
 .wk-tool:active{transform:scale(.97)}
+
+/* 节次时间自定义 */
+.time-list{margin-top:2px}
+.time-list::-webkit-scrollbar{display:none}
+.time-row{display:grid;grid-template-columns:50px 1fr 9px 1fr;align-items:center;gap:6px;margin-bottom:7px}
+.time-row:last-child{margin-bottom:0}
+.time-row span{font-size:8px;color:var(--sub)}
+.time-row i{font-style:normal;text-align:center;font-size:8px;color:var(--sub)}
+.time-row input{
+  width:100%;height:30px;border:1px solid #e8eef6;border-radius:10px;
+  background:#f4f6fa;color:var(--text);font-size:10px;font-family:inherit;padding:0 6px;outline:0;
+}
+.time-row input:focus{border-color:#b9cdf2;background:#fff}
+.time-hint{font-size:7px;color:var(--sub);margin:2px 0 10px;line-height:1.6}
 .timetable.wk7 .h.on{color:#2563eb;font-weight:750}
 .timetable .p small{display:block;font-size:5px;color:var(--sub);margin-top:1px}
 .slot{position:relative}
@@ -1124,7 +1138,7 @@ button{font:inherit;color:inherit}
             <button class="on" data-week-view="grid">课表</button>
             <button data-week-view="agenda">日程</button>
             <button class="wk-tool" id="wkDensity" type="button">⇕ 间距 <span id="wkDensityText">标准</span></button>
-            <span class="seg-week">第 15 周 ▾</span>
+            <button class="wk-tool" id="wkTimeBtn" type="button">⏱ 节次时间</button>
           </div>
 
           <div class="exam-card">
@@ -1481,6 +1495,25 @@ button{font:inherit;color:inherit}
         </div>
       </div>
 
+      <div class="cal-scrim" id="timeScrim" onclick="closeTimeSheet()"></div>
+      <div class="cal-sheet" id="timeSheet">
+        <div class="cal-sheet-head"><h4>节次时间</h4><button type="button" class="cal-close" onclick="closeTimeSheet()">×</button></div>
+        <div class="time-hint">按学校作息改；课表、日程和提醒都按这里的时间走。</div>
+        <div class="time-list">
+          <div class="time-row"><span>1-2 节</span><input type="time" value="08:00"><i>–</i><input type="time" value="09:35"></div>
+          <div class="time-row"><span>3-4 节</span><input type="time" value="10:05"><i>–</i><input type="time" value="11:40"></div>
+          <div class="time-row"><span>5-6 节</span><input type="time" value="14:00"><i>–</i><input type="time" value="15:35"></div>
+          <div class="time-row"><span>7 节</span><input type="time" value="16:05"><i>–</i><input type="time" value="16:50"></div>
+          <div class="time-row"><span>8 节</span><input type="time" value="16:55"><i>–</i><input type="time" value="17:40"></div>
+          <div class="time-row"><span>9-10 节</span><input type="time" value="19:00"><i>–</i><input type="time" value="20:35"></div>
+          <div class="time-row"><span>11 节</span><input type="time" value="20:45"><i>–</i><input type="time" value="21:30"></div>
+        </div>
+        <div class="cal-sheet-actions">
+          <button type="button" class="cal-sheet-ghost" onclick="resetPeriodTimes()">恢复默认</button>
+          <button type="button" class="cal-sheet-primary" onclick="savePeriodTimes()">保存</button>
+        </div>
+      </div>
+
       <nav class="dock">
         <button class="nav active" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>首页</span></button>
         <button class="nav" data-nav="companion"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.2-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.8-7 9-7 9z"/></svg><span>陪伴</span></button>
@@ -1639,6 +1672,33 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     if(tt){ tt.classList.remove('pact','ploose'); if(cls) tt.classList.add(cls); }
     if(txt) txt.textContent=modes[i][1];
   };
+})();
+
+// 周计划：节次时间自定义（保存后同步到课表左侧时间）
+(function(){
+  var DEFAULTS=[['08:00','09:35'],['10:05','11:40'],['14:00','15:35'],['16:05','16:50'],['16:55','17:40'],['19:00','20:35'],['20:45','21:30']];
+  function rows(){ return Array.prototype.slice.call(document.querySelectorAll('#timeSheet .time-row')); }
+  function apply(list){
+    var ps=document.querySelectorAll('.timetable.wk7 .p small');
+    for(var i=0;i<ps.length && i<list.length;i++){ ps[i].textContent=list[i][0]; }
+  }
+  window.openTimeSheet=function(){
+    closeMenus(null);
+    document.getElementById('timeScrim').classList.add('on');
+    document.getElementById('timeSheet').classList.add('on');
+  };
+  window.closeTimeSheet=function(){
+    document.getElementById('timeScrim').classList.remove('on');
+    document.getElementById('timeSheet').classList.remove('on');
+  };
+  window.resetPeriodTimes=function(){
+    rows().forEach(function(r,i){ var ins=r.querySelectorAll('input'); ins[0].value=DEFAULTS[i][0]; ins[1].value=DEFAULTS[i][1]; });
+  };
+  window.savePeriodTimes=function(){
+    apply(rows().map(function(r){ var ins=r.querySelectorAll('input'); return [ins[0].value, ins[1].value]; }));
+    closeTimeSheet();
+  };
+  var b=document.getElementById('wkTimeBtn'); if(b) b.onclick=openTimeSheet;
 })();
 
 // 自绘下拉（替代原生 select，避免系统菜单的灰底方角）
