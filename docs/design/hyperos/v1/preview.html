@@ -503,23 +503,26 @@ button{font:inherit;color:inherit}
 .cal-stat-grid .cal-wide{grid-column:span 2;min-height:58px;flex-direction:row;align-items:center;justify-content:space-between}
 .cal-stat-grid .cal-wide p{margin:0}
 .cal-form-card{padding:11px}
-.cal-form-row{display:flex;gap:6px;margin-bottom:6px}
+.cal-form-row{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.cal-form-row:last-child{margin-bottom:0}
 .cal-form-row input,.cal-form-row select{
-  flex:1;min-width:0;height:31px;border:1px solid #e3ebf7;border-radius:8px;
+  height:33px;border:1px solid #e3ebf7;border-radius:9px;
   background:#f8fbff;color:var(--text);font:9px inherit;padding:0 8px;outline:0;
 }
-.cal-form-row select{flex:0 0 92px}
+.cal-form-row input.grow{flex:1;min-width:0}
+.cal-form-row input.kcal-input{flex:0 0 86px}
+.cal-form-row select{flex:0 0 78px}
+.cal-form-row select:focus,.cal-form-row input:focus{border-color:#93b7fa;background:#fff}
+.cal-action-row{display:flex;justify-content:flex-end;gap:6px;margin-top:1px}
 .cal-form-card .cal-primary{
-  flex:1;height:31px;border:0;border-radius:8px;background:#2563eb;color:#fff;
-  font:9px inherit;font-weight:650;cursor:pointer;
+  height:32px;border:0;border-radius:9px;background:#2563eb;color:#fff;
+  font:9px inherit;font-weight:650;cursor:pointer;padding:0 14px;flex:none;
 }
+.cal-form-card .cal-primary.compact{padding:0 12px;margin-left:auto;flex:none}
 .cal-form-card .cal-ghost{
-  flex:1;height:31px;border:1px solid #dbe8ff;border-radius:8px;background:#eef4ff;color:#2563eb;
-  font:9px inherit;font-weight:650;cursor:pointer;
+  height:32px;border:1px solid #dbe8ff;border-radius:9px;background:#f4f9ff;color:#2563eb;
+  font:9px inherit;font-weight:600;cursor:pointer;padding:0 11px;flex:none;
 }
-.cal-recognized{margin-top:6px;border:1px solid #dbe8ff;background:#f4f9ff;border-radius:8px;padding:7px 8px;font-size:8px;color:var(--text-2)}
-.cal-recognized b{color:var(--text)}
-.cal-recognized button{margin-left:6px;border:1px solid #dbe8ff;border-radius:5px;background:#fff;color:#2563eb;font:7px inherit;padding:2px 5px;cursor:pointer}
 .cal-hint{font-size:7px;color:var(--sub);margin-top:5px}
 .cal-empty{text-align:center;color:var(--sub);font-size:8.5px;padding:14px}
 .cal-meal-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -951,12 +954,12 @@ button{font:inherit;color:inherit}
           <div class="section-head"><h3>记一笔</h3><span>手动 / 图片识别</span></div>
           <div class="card cal-form-card">
             <div class="cal-form-row">
-              <input id="foodName" placeholder="食物，例如：鸡胸饭">
-              <input id="foodKcal" placeholder="热量 kcal" inputmode="numeric">
+              <input id="foodName" class="grow" placeholder="食物">
+              <input id="foodKcal" class="kcal-input" placeholder="热量" inputmode="numeric">
             </div>
-            <div class="cal-form-row">
+            <div class="cal-action-row">
+              <button class="cal-ghost" type="button" onclick="recognizeFoodDemo()">◎ 图片识别</button>
               <button class="cal-primary" type="button" onclick="addFoodDemo()">记录</button>
-              <button class="cal-ghost" type="button" onclick="recognizeFoodDemo()">图片识别</button>
             </div>
             <div class="cal-recognized" id="recognizeBox" style="display:none">识别结果：<b>鸡胸饭</b> · 约 680 kcal<button type="button" onclick="applyRecognizedDemo()">填入</button></div>
             <div class="cal-hint">识图结果仅估算，可手动修正。</div>
@@ -966,9 +969,9 @@ button{font:inherit;color:inherit}
           <div class="card cal-form-card">
             <div class="cal-form-row">
               <select id="exerciseKind"><option>走路</option><option>跑步</option><option>骑行</option><option>力量</option><option>瑜伽</option><option>其他</option></select>
-              <input id="exerciseMinutes" placeholder="运动分钟" inputmode="numeric">
+              <input id="exerciseMinutes" class="grow" placeholder="分钟" inputmode="numeric">
+              <button class="cal-primary compact" type="button" onclick="addExerciseDemo()">记录</button>
             </div>
-            <button class="cal-primary" type="button" onclick="addExerciseDemo()">记录运动</button>
           </div>
 
           <div class="section-head"><h3>今日饮食</h3><span id="mealCount">0 条</span></div>
