@@ -406,13 +406,27 @@ button{font:inherit;color:inherit}
 .mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
 .island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 
-/* 悬浮球展开：快捷入口面板 */
-.qk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 10px;font:8.5px inherit;font-weight:650;color:var(--text);cursor:pointer;text-align:left}
-.qk:active{background:#eaf1ff;border-color:#d6e4ff}
-.qk i{font-style:normal;font-size:11px;color:#2563eb;width:13px;text-align:center}
-.qk-open{width:100%;height:30px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:8.5px inherit;font-weight:650;cursor:pointer}
-.qk-open:active{opacity:.88}
+/* 扇环快捷入口 */
+.qk-ring{position:absolute;inset:0;z-index:39;display:none}
+.qk-ring.on{display:block}
+.qk-scrim{position:absolute;inset:0}
+.qk-band{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 12px 22px rgba(18,32,64,.14))}
+.qk-item{
+  position:absolute;width:46px;height:46px;margin:-22px 0 0 -22px;border-radius:50%;
+  background:rgba(255,255,255,.97);border:1px solid rgba(226,233,244,.9);
+  box-shadow:0 12px 26px rgba(18,32,64,.18);
+  display:grid;place-items:center;cursor:pointer;pointer-events:auto;
+  color:#2563eb;font-size:15px;
+  opacity:0;transform:scale(.35);
+  transition:opacity .16s ease,transform .3s var(--ease-pop);
+}
+.qk-ring.on .qk-item{opacity:1;transform:scale(1)}
+.qk-item:active{background:#eef4ff;transform:scale(.94)}
+.qk-item span{
+  position:absolute;top:47px;left:50%;transform:translateX(-50%);
+  font-size:7px;font-weight:650;color:var(--text-2);white-space:nowrap;
+  background:rgba(255,255,255,.86);border-radius:6px;padding:1px 4px;
+}
 
 /* ---------- 悬浮窗：悬浮球 / 灵动岛 ---------- */
 .ov-bubble{
@@ -1780,18 +1794,8 @@ button{font:inherit;color:inherit}
       <div class="ov-bubble" id="ovBubble" aria-label="奈绪悬浮球">
         <img class="av" src="assets/nao-avatar-round.png" alt="奈绪"><span class="badge">2</span>
       </div>
-      <div class="mini-chat" id="miniChat">
-        <div class="mc-head"><img class="av" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>快捷入口</b><small>点一下直达</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
-        <div class="qk-grid">
-          <button class="qk" type="button" data-qk="weekly"><i>▤</i>周计划</button>
-          <button class="qk" type="button" data-qk="savings"><i>¥</i>存钱</button>
-          <button class="qk" type="button" data-qk="commands"><i>⌘</i>命令</button>
-          <button class="qk" type="button" data-qk="tasks"><i>◷</i>定时</button>
-          <button class="qk" type="button" data-qk="calories"><i>◔</i>热量</button>
-          <button class="qk" type="button" data-qk="chat"><i>◗</i>和奈绪聊</button>
-        </div>
-        <div class="mc-foot"><button class="qk-open" type="button" data-qk="home">打开 Hoshinoumi</button></div>
-      </div>
+      <div class="qk-ring" id="miniChat"></div>
+
       <div class="island" id="ovIsland" aria-label="奈绪灵动岛">
         <img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><span class="idot"></span><span id="isText">19:00 · 形势与政策</span>
         <div class="is-head"><img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>下一节</b><small>19:00 开始</small></div></div>
@@ -2130,8 +2134,7 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     bubble.addEventListener('click', function(){
       if (moved) { moved=false; return; }
       if (!mini) return;
-      var open = mini.classList.toggle('on');
-      bubble.classList.toggle('hidden', open);
+      if (mini.classList.contains('on')) closeRing(); else openRing();
     });
   }
   var mc=document.getElementById('mcClose');
@@ -2139,14 +2142,84 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     if (mini) mini.classList.remove('on');
     if (bubble) bubble.classList.remove('hidden');
   });
-  document.querySelectorAll('[data-qk]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var v = btn.dataset.qk;
-      if (mini) mini.classList.remove('on');
-      if (bubble) bubble.classList.remove('hidden');
-      go(v);
+  window.__closeRing = closeRing;
+  var QK = [
+    { v: 'weekly',   i: '▤', t: '周计划' },
+    { v: 'savings',  i: '¥', t: '存钱' },
+    { v: 'commands', i: '⌘', t: '命令' },
+    { v: 'tasks',    i: '◷', t: '定时' },
+    { v: 'calories', i: '◔', t: '热量' },
+    { v: 'chat',     i: '◗', t: '聊天' }
+  ];
+  var qkBuilt = false;
+  function buildRing(){
+    if (qkBuilt || !mini) return;
+    qkBuilt = true;
+    var scrim = document.createElement('div');
+    scrim.className = 'qk-scrim';
+    scrim.addEventListener('click', function(){ closeRing(); });
+    mini.appendChild(scrim);
+    var band = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    band.setAttribute('class', 'qk-band');
+    band.setAttribute('viewBox', '0 0 390 844');
+    band.setAttribute('preserveAspectRatio', 'none');
+    mini.appendChild(band);
+    mini._band = band;
+    QK.forEach(function(q, idx){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qk-item';
+      b.dataset.qk = q.v;
+      b.innerHTML = '<i>' + q.i + '</i><span>' + q.t + '</span>';
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        closeRing();
+        go(q.v);
+      });
+      mini.appendChild(b);
     });
-  });
+  }
+  function ringGeom(){
+    var scr = document.getElementById('screen').getBoundingClientRect();
+    var br = bubble.getBoundingClientRect();
+    var cx = br.left - scr.left + br.width / 2;
+    var cy = br.top - scr.top + br.height / 2;
+    var R = 98;
+    var a1 = 108, a2 = 252;   // 左侧扇环，绕球心
+    return { cx: cx, cy: cy, R: R, a1: a1, a2: a2 };
+  }
+  function drawBand(g){
+    var rad = Math.PI / 180;
+    var x1 = g.cx + g.R * Math.cos(g.a1 * rad), y1 = g.cy + g.R * Math.sin(g.a1 * rad);
+    var x2 = g.cx + g.R * Math.cos(g.a2 * rad), y2 = g.cy + g.R * Math.sin(g.a2 * rad);
+    var d = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+            ' A ' + g.R + ' ' + g.R + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+    mini._band.innerHTML =
+      '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,.93)" stroke-width="54" stroke-linecap="butt"/>' +
+      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.13)" stroke-width="54" stroke-linecap="butt"/>' +
+      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.20)" stroke-width="54" stroke-linecap="butt" stroke-dasharray="2 6"/>';
+  }
+  function openRing(){
+    buildRing();
+    var g = ringGeom();
+    drawBand(g);
+    mini.classList.add('on');
+    var items = mini.querySelectorAll('.qk-item');
+    var n = items.length;
+    items.forEach(function(it, i){
+      var ang = (g.a1 + (g.a2 - g.a1) * (n === 1 ? 0.5 : i / (n - 1))) * Math.PI / 180;
+      var x = g.cx + g.R * Math.cos(ang);
+      var y = g.cy + g.R * Math.sin(ang);
+      it.style.left = x.toFixed(1) + 'px';
+      it.style.top = y.toFixed(1) + 'px';
+      it.style.transitionDelay = (i * 26) + 'ms';
+    });
+  }
+  function closeRing(){
+    if (mini) mini.classList.remove('on');
+    if (bubble) bubble.classList.remove('hidden');
+  }
+  window.__openRing = openRing;
   if (island) {
     island.addEventListener('click', function(e){
       if (e.target.id === 'isClose') return;
