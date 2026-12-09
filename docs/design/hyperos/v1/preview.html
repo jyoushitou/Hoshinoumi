@@ -406,6 +406,14 @@ button{font:inherit;color:inherit}
 .mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
 .island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 
+/* 悬浮球展开：快捷入口面板 */
+.qk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:9px 10px;font:8.5px inherit;font-weight:650;color:var(--text);cursor:pointer;text-align:left}
+.qk:active{background:#eaf1ff;border-color:#d6e4ff}
+.qk i{font-style:normal;font-size:11px;color:#2563eb;width:13px;text-align:center}
+.qk-open{width:100%;height:30px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:8.5px inherit;font-weight:650;cursor:pointer}
+.qk-open:active{opacity:.88}
+
 /* ---------- 悬浮窗：悬浮球 / 灵动岛 ---------- */
 .ov-bubble{
   position:absolute;right:8px;top:40%;width:56px;height:56px;z-index:38;border-radius:50%;
@@ -1773,15 +1781,22 @@ button{font:inherit;color:inherit}
         <img class="av" src="assets/nao-avatar-round.png" alt="奈绪"><span class="badge">2</span>
       </div>
       <div class="mini-chat" id="miniChat">
-        <div class="mc-head"><img class="av" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>奈绪</b><small>在线 · 刚刚</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
-        <div class="mc-body">今天第 15 教学周啦，晚上的课别忘了。</div>
-        <div class="mc-foot"><input placeholder="回一句…"><button type="button">发送</button></div>
+        <div class="mc-head"><img class="av" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>快捷入口</b><small>点一下直达</small></div><button class="mc-close" type="button" id="mcClose">×</button></div>
+        <div class="qk-grid">
+          <button class="qk" type="button" data-qk="weekly"><i>▤</i>周计划</button>
+          <button class="qk" type="button" data-qk="savings"><i>¥</i>存钱</button>
+          <button class="qk" type="button" data-qk="commands"><i>⌘</i>命令</button>
+          <button class="qk" type="button" data-qk="tasks"><i>◷</i>定时</button>
+          <button class="qk" type="button" data-qk="calories"><i>◔</i>热量</button>
+          <button class="qk" type="button" data-qk="chat"><i>◗</i>和奈绪聊</button>
+        </div>
+        <div class="mc-foot"><button class="qk-open" type="button" data-qk="home">打开 Hoshinoumi</button></div>
       </div>
       <div class="island" id="ovIsland" aria-label="奈绪灵动岛">
-        <img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><span class="idot"></span><span id="isText">奈绪 · 新消息</span>
-        <div class="is-head"><img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>奈绪</b><small>刚刚</small></div></div>
-        <div class="is-body">今天第 15 教学周啦，晚上的课别忘了。</div>
-        <div class="is-act"><button class="a1" type="button">打开</button><button class="a2" type="button">稍后</button></div>
+        <img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><span class="idot"></span><span id="isText">19:00 · 形势与政策</span>
+        <div class="is-head"><img class="iav" src="assets/nao-avatar-round.png" alt="奈绪"><div><b>下一节</b><small>19:00 开始</small></div></div>
+        <div class="is-body">形势与政策 · 5-620（南楼）<br>距离上课还有 22 分钟</div>
+        <div class="is-act"><button class="a1" type="button">看课表</button><button class="a2" type="button">稍后</button></div>
         <button class="is-x" type="button" id="isClose">×</button>
       </div>
 
@@ -2124,11 +2139,21 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     if (mini) mini.classList.remove('on');
     if (bubble) bubble.classList.remove('hidden');
   });
+  document.querySelectorAll('[data-qk]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = btn.dataset.qk;
+      if (mini) mini.classList.remove('on');
+      if (bubble) bubble.classList.remove('hidden');
+      go(v);
+    });
+  });
   if (island) {
     island.addEventListener('click', function(e){
       if (e.target.id === 'isClose') return;
       island.classList.toggle('open');
     });
+    var a1 = island.querySelector('.is-act .a1');
+    if (a1) a1.addEventListener('click', function(e){ e.stopPropagation(); island.classList.remove('open'); go('weekly'); });
     var x=document.getElementById('isClose');
     if (x) x.addEventListener('click', function(e){
       e.stopPropagation();
