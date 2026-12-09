@@ -1144,15 +1144,16 @@ button{font:inherit;color:inherit}
 
         <!-- life hub -->
         <section class="view" data-view="life">
-          <div class="page-title"><h2>生活</h2><p>钱、时间、信息和热量</p></div>
+          <div class="page-title"><h2>生活</h2><p>钱、时间、天气、信息和热量</p></div>
           <div class="hub-hero" style="background:linear-gradient(135deg,#e9fbf3,#eef4ff);border-color:rgba(15,159,118,.12)">
             <small style="color:#0f9f76">DAILY LIFE</small>
             <h3>把日子过明白</h3>
-            <p>存钱、课表、信息摘要和今日热量。数据来自本地后端，不经过第三方。</p>
+            <p>存钱、课表、天气、信息摘要和今日热量。数据来自本地后端，不经过第三方。</p>
           </div>
-          <div class="dir-grid">
+          <div class="dir-grid five">
             <button class="dir-card mint" data-go="savings"><span class="dir-icon">¥</span><b>存钱</b><small>总资产 ¥12,100</small><span class="chev">›</span></button>
             <button class="dir-card" data-go="weekly"><span class="dir-icon">▦</span><b>周计划</b><small>第 48 周 · 6 节</small><span class="chev">›</span></button>
+            <button class="dir-card" data-go="weather"><span class="dir-icon">☁</span><b>天气</b><small>多云 · 12° · 8°~15°</small><span class="chev">›</span></button>
             <button class="dir-card violet" data-go="info"><span class="dir-icon">◔</span><b>信息</b><small>天气 / 日程 / 今日摘要</small><span class="chev">›</span></button>
             <button class="dir-card amber" data-go="calories"><span class="dir-icon">♨</span><b>热量</b><small>1,420 / 1,800 kcal</small><span class="chev">›</span></button>
           </div>
@@ -1160,7 +1161,7 @@ button{font:inherit;color:inherit}
           <div class="card">
             <div class="detail-line"><div><b>本月结余</b><small>收入 - 支出</small></div><b style="color:#0f9f76">+¥2,770</b></div>
             <div class="detail-line"><div><b>下一节课</b><small>高等数学 · 教三 201</small></div><span style="font-size:8px;color:var(--sub)">周一 08:00</span></div>
-            <div class="detail-line"><div><b>天气</b><small>多云 · 12°C</small></div><span style="font-size:8px;color:var(--sub)">适合喝热的</span></div>
+            <div class="detail-line" onclick="go('weather')" style="cursor:pointer"><div><b>天气</b><small>多云 · 12°C</small></div><span style="font-size:8px;color:#2563eb">查看 ›</span></div>
             <div class="detail-line"><div><b>热量</b><small>摄入 1,420 · 消耗 240 kcal</small></div><b style="color:#d97706">剩余 380</b></div>
           </div>
         </section>
@@ -1455,7 +1456,7 @@ button{font:inherit;color:inherit}
           <button class="back" onclick="go('life')">‹ 生活</button>
           <div class="page-title"><h2>信息</h2><p>天气 / 日程 / 当前状态</p></div>
           <div class="grid-2">
-            <div class="stat"><small>天气</small><b>12°</b><p>多云 · 适合喝热的</p></div>
+            <div class="stat" onclick="go('weather')" style="cursor:pointer"><small>天气</small><b>12°</b><p>多云 · 查看详情 ›</p></div>
             <div class="stat"><small>日程</small><b>2 项</b><p>今天剩余</p></div>
             <div class="stat"><small>精力</small><b>0.70</b><p>中等</p></div>
             <div class="stat"><small>心情</small><b>平静</b><p>最近 24h</p></div>
@@ -1856,7 +1857,7 @@ button{font:inherit;color:inherit}
         <h4>想做什么？</h4>
         <div class="sheet-grid">
           <button data-go="companion"><b>陪伴</b>记忆 / 关系 / 人设</button>
-          <button data-go="life"><b>生活</b>存钱 / 周计划 / 信息 / 热量</button>
+          <button data-go="life"><b>生活</b>存钱 / 周计划 / 天气 / 信息 / 热量</button>
           <button data-go="tools"><b>工具</b>命令 / 定时 / 文件 / 日志</button>
           <button data-go="me"><b>我的</b>设置 / 设备 / 缓存</button>
         </div>
@@ -1874,7 +1875,7 @@ const names = {
   home:['首页','概览 / 继续聊天 / 快捷'],
   chat:['聊天','会话 / 记忆 / 发送'],
   companion:['陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],
-  life:['生活','存钱 / 周计划 / 信息 / 热量'],
+  life:['生活','存钱 / 周计划 / 天气 / 信息 / 热量'],
   tools:['工具','命令 / 插件 / 下载 / 定时 / 日志'],
   me:['我的','设置 / 设备 / 缓存'],
   memory:['记忆','记忆本 / 关键词'],
@@ -1895,7 +1896,7 @@ const names = {
   device:['设备与连接','Proto / 会话']
 };
 const groupOf={home:'home',chat:'companion',companion:'companion',memory:'companion',relation:'companion',persona:'companion',diary:'companion',life:'life',savings:'life',weekly:'life',info:'life',calories:'life',tools:'tools',commands:'tools',plugins:'tools',downloads:'tools',tasks:'tools',logs:'tools',me:'me',settings:'me',device:'me'};
-const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 信息 / 热量'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
+const side=[['home','首页','概览 / 继续聊天'],['companion','陪伴','聊天 / 记忆 / 关系 / 人设 / 日记'],['life','生活','存钱 / 周计划 / 天气 / 信息 / 热量'],['tools','工具','命令 / 插件 / 下载 / 定时 / 日志'],['me','我的','设置 / 设备 / 缓存']];
 const sideIcon={home:'⌂',companion:'♡',life:'¥',tools:'⌘',me:'J'};
 side.forEach(([key,title,desc])=>{
   const b=document.createElement('button');
