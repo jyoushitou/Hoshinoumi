@@ -406,6 +406,13 @@ button{font:inherit;color:inherit}
 .mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
 .island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 
+/* 天气页 */
+.wx-hours{display:flex;gap:6px;margin-top:11px}
+.wx-h{flex:1;text-align:center;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:7px 0}
+.wx-h small{display:block;font-size:7px;color:var(--sub)}
+.wx-h i{display:block;font-style:normal;font-size:12px;margin:3px 0;color:#2563eb}
+.wx-h b{font-size:9px}
+
 /* 扇环快捷入口 */
 .qk-ring{position:absolute;inset:0;z-index:39;display:none}
 .qk-ring.on{display:block}
@@ -1462,6 +1469,35 @@ button{font:inherit;color:inherit}
           </div>
         </section>
 
+        <!-- weather -->
+        <section class="view" data-view="weather">
+          <button class="back" onclick="go('home')">‹ 首页</button>
+          <div class="page-title"><h2>天气</h2><p>南昌 · 多云 · 20:30 更新</p></div>
+          <div class="card" style="background:linear-gradient(135deg,#eaf2ff,#f8fbff);border-color:#dbe7fb">
+            <div style="display:flex;align-items:flex-end;gap:10px">
+              <b style="font-size:36px;line-height:1;letter-spacing:-1px">12°</b>
+              <div style="padding-bottom:2px"><b style="font-size:10px">多云</b><small style="display:block;font-size:7.5px;color:var(--sub);margin-top:3px">体感 10° · 湿度 62% · 东北风 3 级</small></div>
+              <span style="margin-left:auto;font-size:9px;color:var(--text-2)">8° / 15°</span>
+            </div>
+            <div class="wx-hours">
+              <div class="wx-h"><small>现在</small><i>☁</i><b>12°</b></div>
+              <div class="wx-h"><small>22时</small><i>☁</i><b>11°</b></div>
+              <div class="wx-h"><small>23时</small><i>☾</i><b>10°</b></div>
+              <div class="wx-h"><small>00时</small><i>☾</i><b>9°</b></div>
+              <div class="wx-h"><small>07时</small><i>☀</i><b>8°</b></div>
+              <div class="wx-h"><small>12时</small><i>☀</i><b>15°</b></div>
+            </div>
+          </div>
+          <div class="section-head"><h3>接下来三天</h3><span>南昌</span></div>
+          <div class="card">
+            <div class="detail-line"><div><b>周四</b><small>多云转晴</small></div><span style="font-size:9px;color:var(--text-2)">7° / 16°</span></div>
+            <div class="detail-line"><div><b>周五</b><small>小雨</small></div><span style="font-size:9px;color:var(--text-2)">9° / 13°</span></div>
+            <div class="detail-line"><div><b>周六</b><small>阴</small></div><span style="font-size:9px;color:var(--text-2)">8° / 14°</span></div>
+          </div>
+          <div class="section-head"><h3>建议</h3><span>奈绪</span></div>
+          <div class="nao-line">奈绪：降温了，出门加件外套。周五有雨，记得带伞。</div>
+        </section>
+
         <!-- diary detail -->
         <section class="view" data-view="diary">
           <button class="back" onclick="go('companion')">‹ 陪伴</button>
@@ -1848,6 +1884,7 @@ const names = {
   savings:['存钱','资产 / 流水 / 目标'],
   weekly:['周计划','课表 / 节次'],
   info:['信息','天气 / 日程 / 状态'],
+  weather:['天气','南昌 · 多云 12°'],
   calories:['热量','摄入 / 消耗 / 三餐'],
   commands:['命令','51 个 · 8 组'],
   plugins:['插件','4 个 · 能力'],
@@ -2149,6 +2186,7 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     { v: 'commands', i: '⌘', t: '命令' },
     { v: 'tasks',    i: '◷', t: '定时' },
     { v: 'calories', i: '◔', t: '热量' },
+    { v: 'weather',  i: '☁', t: '天气' },
     { v: 'chat',     i: '◗', t: '聊天' }
   ];
   var qkBuilt = false;
@@ -2184,7 +2222,7 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     var br = bubble.getBoundingClientRect();
     var cx = br.left - scr.left + br.width / 2;
     var cy = br.top - scr.top + br.height / 2;
-    var R = 98;
+    var R = 104;
     var a1 = 108, a2 = 252;   // 左侧扇环，绕球心
     return { cx: cx, cy: cy, R: R, a1: a1, a2: a2 };
   }
@@ -2195,9 +2233,9 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     var d = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
             ' A ' + g.R + ' ' + g.R + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
     mini._band.innerHTML =
-      '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,.93)" stroke-width="54" stroke-linecap="butt"/>' +
-      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.13)" stroke-width="54" stroke-linecap="butt"/>' +
-      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.20)" stroke-width="54" stroke-linecap="butt" stroke-dasharray="2 6"/>';
+      '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,.93)" stroke-width="52" stroke-linecap="butt"/>' +
+      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.13)" stroke-width="52" stroke-linecap="butt"/>' +
+      '<path d="' + d + '" fill="none" stroke="rgba(37,99,235,.20)" stroke-width="52" stroke-linecap="butt" stroke-dasharray="2 6"/>';
   }
   function openRing(){
     buildRing();
