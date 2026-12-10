@@ -407,6 +407,11 @@ button{font:inherit;color:inherit}
 .mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
 .island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 
+/* 头像：QQ 同步 */
+.avatar.av-img{background-size:cover;background-position:center;background-repeat:no-repeat;color:transparent;font-size:0;text-indent:-9999px;overflow:hidden}
+.avatar.av-qq{background-size:cover;background-position:center;background-repeat:no-repeat}
+.avatar.av-qq img{display:none}
+
 /* 天气页 v2：整屏天空 */
 .view[data-view="weather"]{
   padding:0 18px 112px;
@@ -1699,6 +1704,11 @@ button{font:inherit;color:inherit}
             <div class="setting"><div class="s-main"><b>命令仅主人可用</b><small>非 owner 发送命令会被直接拒绝</small></div><span class="switch on"></span></div>
           </div></div>
 
+          <div class="settings-group"><h4>账号与头像</h4><div class="card">
+            <div class="setting"><div class="s-main"><b>QQ 头像</b><small>从 q1.qlogo.cn 拉取，失败时显示首字</small></div><span class="switch on" id="qqAvatarSwitch" onclick="this.classList.toggle('on')"></span></div>
+            <div class="setting"><div class="s-main"><b>当前身份</b><small>jyoushitou · QQ 已绑定</small></div><span class="s-link" onclick="toastDemo('重新同步头像')">同步</span></div>
+          </div></div>
+
           <div class="settings-group"><h4>本地缓存</h4><div class="card">
             <div class="setting"><div class="s-main"><b>已用 84.0 MB</b><small>图片 51.2 · 语音 18.4 · 表情 9.8 · 其他 4.6</small></div><span class="s-link" onclick="openCacheSheet()">详情</span></div>
             <div class="cache-bar"><i class="c-img" data-cat="img" style="width:61%"></i><i class="c-voice" data-cat="voice" style="width:22%"></i><i class="c-sticker" data-cat="sticker" style="width:12%"></i><i class="c-other" data-cat="other" style="width:5%"></i></div>
@@ -2344,6 +2354,41 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
       document.querySelectorAll('[data-ov]').forEach(function(b){ b.classList.toggle('on', b.dataset.ov==='off'); });
     });
   }
+})();
+
+// QQ 头像：填上 QQ 号就会从 q1.qlogo.cn 拉，失败保持首字
+(function(){
+  var QQ = { self: '', bot: '' };   // ← 填 QQ 号，例如 { self: '123456789', bot: '987654321' }
+  function logoUrl(qq, size){
+    return 'https://q1.qlogo.cn/g?b=qq&nk=' + qq + '&s=' + (size || 100);
+  }
+  function applyImg(el, url){
+    var probe = new Image();
+    probe.onload = function(){
+      el.classList.add('av-img');
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.textContent = '';
+    };
+    probe.src = url;
+  }
+  function sync(){
+    document.querySelectorAll('.avatar').forEach(function(el){
+      if (el.dataset.avatarDone) return;
+      var ch = (el.textContent || '').trim();
+      if (ch === '友') {
+        el.dataset.avatarDone = '1';
+        applyImg(el, QQ.bot ? logoUrl(QQ.bot, 100) : 'assets/nao-avatar-round.png');
+        return;
+      }
+      if (ch === '你' || ch === 'J') {
+        el.dataset.avatarDone = '1';
+        if (QQ.self) applyImg(el, logoUrl(QQ.self, 100));
+      }
+    });
+  }
+  window.syncQqAvatars = sync;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
 })();
 
 // 轻提示
