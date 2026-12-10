@@ -477,6 +477,9 @@ button{font:inherit;color:inherit}
 .dev-btn[disabled]{opacity:.45;cursor:default}
 .dev-note{margin:8px 2px 0;font-size:7px;color:var(--sub);line-height:1.7}
 
+.scan-badge{display:inline-flex;align-items:center;gap:4px;font-size:7px;font-weight:650;color:#7c3aed;background:#f3edff;border:1px solid #e7ddff;border-radius:999px;padding:4px 9px;margin-bottom:10px}
+.auth-note{text-align:center;font-size:7px;color:var(--sub);line-height:1.7;margin:2px 0 0}
+
 /* 扫码登录 */
 .scan-wrap{display:flex;flex-direction:column;align-items:center;padding-top:18px}
 .qr-box{position:relative;width:196px;height:196px;border-radius:24px;background:#fff;border:1px solid #e7edf7;box-shadow:0 18px 40px rgba(24,39,75,.1);display:grid;place-items:center}
@@ -503,12 +506,12 @@ button{font:inherit;color:inherit}
     radial-gradient(95% 50% at 90% 12%, rgba(196,181,253,.55), rgba(196,181,253,0) 62%),
     linear-gradient(180deg,#eef4ff 0%,#f6f2ff 46%,#f4f6fa 100%);
 }
-.auth-head{padding:46px 0 18px;text-align:center}
-.auth-logo{width:64px;height:64px;margin:0 auto 12px;border-radius:22px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 34px rgba(37,99,235,.16);display:grid;place-items:center}
+.auth-head{padding:28px 0 13px;text-align:center}
+.auth-logo{width:58px;height:58px;margin:0 auto 10px;border-radius:22px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 16px 34px rgba(37,99,235,.16);display:grid;place-items:center}
 .auth-head h2{margin:0;font-size:22px;letter-spacing:-.6px}
 .auth-head p{margin:6px 0 0;font-size:9px;color:var(--sub);letter-spacing:.4px}
-.auth-card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:16px;box-shadow:0 20px 44px rgba(24,39,75,.08);backdrop-filter:blur(18px)}
-.auth-field{margin-bottom:11px}
+.auth-card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px;box-shadow:0 20px 44px rgba(24,39,75,.08);backdrop-filter:blur(18px)}
+.auth-field{margin-bottom:9px}
 .auth-field label{display:block;font-size:8px;color:var(--sub);margin:0 0 5px 2px}
 .auth-input{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:#fff;border:1px solid #e7edf7}
 .auth-input i{font-style:normal;font-size:12px;color:#9aa8bd;width:14px;text-align:center}
@@ -524,8 +527,8 @@ button{font:inherit;color:inherit}
 .auth-primary:active{transform:scale(.985)}
 .auth-or{display:flex;align-items:center;gap:10px;margin:16px 2px;color:var(--sub);font-size:7.5px}
 .auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:rgba(18,24,38,.08)}
-.auth-ghost{width:100%;height:42px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--text-2);font:9.5px inherit;cursor:pointer;margin-bottom:8px}
-.auth-foot{margin-top:18px;text-align:center;font-size:7.5px;color:var(--sub);line-height:1.8}
+.auth-ghost{width:100%;height:40px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--text-2);font:9.5px inherit;cursor:pointer;margin-bottom:7px}
+.auth-foot{margin-top:12px;text-align:center;font-size:7.5px;color:var(--sub);line-height:1.8}
 .auth-hint{font-size:7px;color:var(--sub);margin:-4px 2px 10px;line-height:1.6}
 .auth-steps{display:flex;gap:6px;margin:0 0 14px}
 .auth-steps span{flex:1;height:3px;border-radius:3px;background:rgba(37,99,235,.14)}
@@ -1360,7 +1363,7 @@ button{font:inherit;color:inherit}
             <button class="auth-primary" type="button" onclick="afterLogin()">登录</button>
             <div class="auth-or">或</div>
             <button class="auth-ghost" type="button" onclick="go('register')">首次使用 · 用 setup code 注册</button>
-            <button class="auth-ghost" type="button" onclick="go('scan')">信任设备扫码登录</button>
+            <button class="auth-ghost" type="button" onclick="go('scan')">信任设备扫码登录<span style="font-size:7px;color:#8a94a6;margin-left:6px">HyperOS 4</span></button>
           </div>
           <div class="auth-foot">仅个人自托管使用 · 数据不出本机<br>Hoshinoumi v35.14</div>
         </section>
@@ -1370,6 +1373,7 @@ button{font:inherit;color:inherit}
           <button class="back" onclick="go('login')">‹ 登录</button>
           <div class="page-title"><h2>扫码登录</h2><p>用已信任设备确认，免密码</p></div>
           <div class="scan-wrap">
+            <div class="scan-badge">仅 HyperOS 4 支持</div>
             <div class="qr-box">
               <div class="qr-grid"></div>
               <div class="qr-logo"><img src="assets/hoshinoumi.svg" alt="" style="width:26px;height:26px;display:block"></div>
@@ -1377,7 +1381,7 @@ button{font:inherit;color:inherit}
               <span class="qr-corner bl"></span><span class="qr-corner br"></span>
             </div>
             <div class="scan-title">用信任设备扫码</div>
-            <div class="scan-tip">打开已信任设备上的「我的 → 设备与连接 → 扫码确认」，对准上方二维码；确认后本机自动登录并登记为信任设备。</div>
+            <div class="scan-tip">打开已信任设备（需 HyperOS 4）上的「我的 → 设备与连接 → 扫码确认」，对准上方二维码；确认后本机自动登录并登记为信任设备。</div>
             <div class="scan-count" id="scanCount">有效期 60s · 剩余 52s</div>
             <div class="scan-actions">
               <button class="auth-ghost" type="button" onclick="toastDemo('二维码已刷新')">刷新二维码</button>
