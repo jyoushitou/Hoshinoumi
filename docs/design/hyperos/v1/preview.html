@@ -451,6 +451,11 @@ button{font:inherit;color:inherit}
 .auth-port input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:10px inherit;color:var(--text)}
 .auth-port.focus{border-color:#b9cdf2}
 
+.dev-empty{text-align:center;padding:18px 6px 14px}
+.dev-empty-icon{width:46px;height:46px;margin:0 auto 9px;border-radius:16px;background:#eef4ff;color:#2563eb;display:grid;place-items:center;font-size:20px}
+.dev-empty b{display:block;font-size:10px;color:var(--text)}
+.dev-empty small{display:block;margin-top:5px;font-size:7.5px;color:var(--sub);line-height:1.6}
+
 /* 设备页 */
 .dev-this{display:flex;align-items:center;gap:11px;margin-bottom:10px}
 .dev-icon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#1d4ed8;flex:none}
@@ -2001,8 +2006,13 @@ button{font:inherit;color:inherit}
             </div>
           </div>
 
-          <div class="section-head"><h3>已信任设备</h3><span>2 台 · 上限 5</span></div>
+          <div class="section-head"><h3>已信任设备</h3><span id="devCount">2 台</span></div>
           <div class="card" id="devList">
+            <div class="dev-empty" id="devEmpty" style="display:none">
+              <div class="dev-empty-icon">⌁</div>
+              <b>还没有信任设备</b>
+              <small>在新设备的登录页选「本机扫码登录」，用这台手机确认即可加入</small>
+            </div>
             <div class="dev-row" data-dev="qt">
               <div class="dev-icon">▤</div>
               <div class="dev-main"><b>Qt 桌面端</b><small>Windows · 35.13.4.1 · 在线</small></div>
@@ -2736,8 +2746,12 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
     } else {
       row.remove();
       var left=list.querySelectorAll('.dev-row').length;
-      var head=document.querySelector('[data-view="device"] .section-head span');
-      if(head) head.textContent=left+' 台 · 上限 5';
+      var count=document.getElementById('devCount');
+      if(count) count.textContent=left+' 台';
+      var empty=document.getElementById('devEmpty');
+      if(empty) empty.style.display=left===0?'block':'none';
+      var note=document.querySelector('.dev-note');
+      if(note) note.style.display=left===0?'none':'block';
       toastDemo('已删除对 '+name+' 的信任');
     }
   });
