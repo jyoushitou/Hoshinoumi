@@ -451,6 +451,27 @@ button{font:inherit;color:inherit}
 .auth-port input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:10px inherit;color:var(--text)}
 .auth-port.focus{border-color:#b9cdf2}
 
+/* 设备页 */
+.dev-this{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.dev-icon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#1d4ed8;flex:none}
+.dev-main b{display:block;font-size:11px;color:var(--text)}
+.dev-main small{display:block;font-size:8px;color:var(--sub);margin-top:2px}
+.dev-pill{margin-left:auto;font-size:7px;font-weight:650;padding:4px 8px;border-radius:999px;background:#e9fbf3;color:#0f9f76}
+.dev-pill.gray{background:#f1f5fb;color:var(--sub)}
+.dev-meta{display:flex;gap:14px;padding:9px 0 2px;border-top:1px solid var(--line);margin-top:9px}
+.dev-meta div{font-size:7px;color:var(--sub)}
+.dev-meta b{display:block;font-size:9px;color:var(--text-2);margin-top:2px}
+.dev-row{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line)}
+.dev-row:last-child{border-bottom:0}
+.dev-row .dev-icon{width:34px;height:34px;border-radius:12px;font-size:14px;background:#eef4ff;color:#2563eb}
+.dev-row .dev-main b{font-size:10px}
+.dev-acts{margin-left:auto;display:flex;gap:6px;flex:none}
+.dev-btn{border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:7.5px inherit;font-weight:600;padding:5px 8px;border-radius:9px;cursor:pointer}
+.dev-btn.danger{color:#b91c1c;border-color:#f4d4d4;background:#fff8f8}
+.dev-btn:active{transform:scale(.96)}
+.dev-btn[disabled]{opacity:.45;cursor:default}
+.dev-note{margin:8px 2px 0;font-size:7px;color:var(--sub);line-height:1.7}
+
 /* ---------- 登录 / 注册 ---------- */
 .screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock{display:none}
 .view[data-view="login"],.view[data-view="register"]{
@@ -1965,18 +1986,46 @@ button{font:inherit;color:inherit}
         <!-- device detail -->
         <section class="view" data-view="device">
           <button class="back" onclick="go('me')">‹ 我的</button>
-          <div class="page-title"><h2>设备与连接</h2><p>当前设备 / 传输 / 会话</p></div>
+          <div class="page-title"><h2>设备与连接</h2><p>登录状态 / 信任设备 / 传输</p></div>
+
           <div class="card">
-            <div class="detail-line"><div><b>后端</b><small>127.0.0.1:27005</small></div><span class="tag mint">已连接</span></div>
-            <div class="detail-line"><div><b>传输</b><small>Proto · 27008</small></div><b style="color:#0f9f76">24ms</b></div>
-            <div class="detail-line"><div><b>设备</b><small>778e2d99 · HyperOS 4</small></div><span style="font-size:8px;color:var(--sub)">本机</span></div>
-            <div class="detail-line"><div><b>Schema</b><small>35</small></div><span style="font-size:8px;color:var(--sub)">v35.2.25.1</span></div>
+            <div class="dev-this">
+              <div class="dev-icon">▣</div>
+              <div class="dev-main"><b>Redmi K80 Pro</b><small>HyperOS 4 · 778e2d99</small></div>
+              <span class="dev-pill">已登录</span>
+            </div>
+            <div class="dev-meta">
+              <div>后端<b>127.0.0.1:27005</b></div>
+              <div>传输<b>Proto · 27008 · 24ms</b></div>
+              <div>登录于<b>今天 09:12</b></div>
+            </div>
           </div>
-          <div class="section-head"><h3>其他设备</h3><span>2 台</span></div>
-          <div class="card">
-            <div class="detail-line"><div><b>Qt 桌面端</b><small>Windows · 35.13.4.1</small></div><span class="tag">在线</span></div>
-            <div class="detail-line"><div><b>Web</b><small>Chrome · 35.5</small></div><span style="font-size:8px;color:var(--sub)">2 天前</span></div>
+
+          <div class="section-head"><h3>已信任设备</h3><span>2 台 · 上限 5</span></div>
+          <div class="card" id="devList">
+            <div class="dev-row" data-dev="qt">
+              <div class="dev-icon">▤</div>
+              <div class="dev-main"><b>Qt 桌面端</b><small>Windows · 35.13.4.1 · 在线</small></div>
+              <div class="dev-acts">
+                <button class="dev-btn" type="button" data-act="offline" data-name="Qt 桌面端">下线</button>
+                <button class="dev-btn danger" type="button" data-act="revoke" data-name="Qt 桌面端">删除信任</button>
+              </div>
+            </div>
+            <div class="dev-row" data-dev="web">
+              <div class="dev-icon">◫</div>
+              <div class="dev-main"><b>Web</b><small>Chrome · 35.5 · 2 天前</small></div>
+              <div class="dev-acts">
+                <button class="dev-btn" type="button" data-act="offline" data-name="Web" disabled>已下线</button>
+                <button class="dev-btn danger" type="button" data-act="revoke" data-name="Web">删除信任</button>
+              </div>
+            </div>
           </div>
+          <div class="dev-note">
+            下线 = 结束该设备的登录会话，信任关系保留，下次可直接登录。<br>
+            删除信任 = 撤销设备凭证，再次登录需要主人重新生成 setup code。
+          </div>
+          <div class="section-head"><h3>添加设备</h3><span>扫码</span></div>
+          <div class="card"><p style="margin:0;font-size:8.5px;line-height:1.7;color:var(--text-2)">在新设备上打开登录页 → 选择「本机扫码登录」→ 用这台手机确认，即可登记为信任设备。</p></div>
         </section>
 
         <!-- me hub -->
@@ -2668,6 +2717,30 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
       }, 700);
     });
   }
+})();
+
+// 设备页：下线 / 删除信任
+(function(){
+  var list=document.getElementById('devList');
+  if(!list) return;
+  list.addEventListener('click', function(e){
+    var btn=e.target.closest('[data-act]');
+    if(!btn || btn.disabled) return;
+    var row=btn.closest('.dev-row');
+    var name=btn.dataset.name||'设备';
+    if(btn.dataset.act==='offline'){
+      row.querySelector('small').textContent=row.querySelector('small').textContent.replace('在线','已下线');
+      var off=row.querySelector('[data-act=offline]');
+      off.disabled=true; off.textContent='已下线';
+      toastDemo(name+' 已下线，信任保留');
+    } else {
+      row.remove();
+      var left=list.querySelectorAll('.dev-row').length;
+      var head=document.querySelector('[data-view="device"] .section-head span');
+      if(head) head.textContent=left+' 台 · 上限 5';
+      toastDemo('已删除对 '+name+' 的信任');
+    }
+  });
 })();
 
 // 轻提示
