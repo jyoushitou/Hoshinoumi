@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,7 +84,7 @@ fun HubScreen(
                 }
             }
         }
-        Box(Modifier.then(rememberStagger(entries.chunked(2).size + 1))) {
+        Column(Modifier.then(rememberStagger(entries.chunked(2).size + 1))) {
         SectionTitle(recentTitle, "清空")
         Column(
             Modifier
@@ -116,7 +117,7 @@ private fun HubCard(entry: HubEntry, modifier: Modifier = Modifier, onOpen: (Str
             .background(Nao.Surface)
             .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
             .clickable { onOpen(entry.route) }
-            .height(HubCardHeight)
+            .heightIn(min = HubCardHeight)
             .padding(13.dp),
         verticalArrangement = Arrangement.Center,
     ) {
@@ -137,7 +138,7 @@ private fun WideHubCard(entry: HubEntry, onOpen: (String) -> Unit) {
             .background(Nao.Surface)
             .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
             .clickable { onOpen(entry.route) }
-            .height(HubCardHeight)
+            .heightIn(min = HubCardHeight)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
