@@ -94,11 +94,12 @@ private fun AuthCard(content: @Composable () -> Unit) {
 
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit,
+    error: String? = null,
+    onLogin: (host: String, httpPort: String, protoPort: String, qq: String, pwd: String) -> Unit,
     onRegister: () -> Unit,
     onScan: () -> Unit,
 ) {
-    var host by remember { mutableStateOf("127.0.0.1") }
+    var host by remember { mutableStateOf("10.0.2.2") }
     var qq by remember { mutableStateOf("") }
     var pwd by remember { mutableStateOf("") }
     var showPwd by remember { mutableStateOf(false) }
@@ -194,7 +195,7 @@ fun LoginScreen(
             }
 
             Spacer(Modifier.height(8.dp))
-            NaoPrimaryButton("登录", onClick = onLogin)
+            NaoPrimaryButton("登录") { onLogin(host, httpPort, protoPort, qq, pwd) }
 
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 7.dp),

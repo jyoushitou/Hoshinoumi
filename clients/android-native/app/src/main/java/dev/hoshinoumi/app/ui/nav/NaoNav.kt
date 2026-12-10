@@ -10,6 +10,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -20,6 +26,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.graphics.Color
 import dev.hoshinoumi.app.ui.components.NaoDock
 import dev.hoshinoumi.app.ui.screens.HubEntry
+import dev.hoshinoumi.app.data.Api
+import dev.hoshinoumi.app.data.ProfileData
+import dev.hoshinoumi.app.data.Session
 import dev.hoshinoumi.app.ui.screens.HubScreen
 import dev.hoshinoumi.app.ui.screens.DeviceScreen
 import dev.hoshinoumi.app.ui.screens.AboutScreen
@@ -128,8 +137,39 @@ fun NaoApp() {
             popExitTransition = { fadeOut(tween(EXIT_MS)) },
         ) {
             composable(Routes.LOGIN) {
+                var loginError by remember { mutableStateOf<String?>(null) }
+                var busy by remember { mutableStateOf(false) }
+                val scope = rememberCoroutineScope()
                 LoginScreen(
-                    onLogin = { nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } } },
+                    error = when {
+                        busy -> "连接后端中…"
+                        else -> loginError
+                    },
+                    onLogin = { host, httpPort, protoPort, qq, pwd ->
+                        loginError = null
+                        scope.launch {
+                            busy = true
+                            Session.host = host.ifBlank { Session.host }
+                            Session.httpPort = httpPort.ifBlank { Session.httpPort }
+                            Session.protoPort = protoPort.ifBlank { Session.protoPort }
+                            val device = "android-demo-0001"
+                            val ok = runCatching {
+                                if (qq.isNotBlank() && pwd.isNotBlank())
+                                    Api.loginPassword(qq, pwd, "", device)
+                                else
+                                    Api.loginSecret("dev-owner-secret", device)
+                            }.getOrElse { e ->
+                                loginError = e.message ?: "连接失败"
+                                false
+                            }
+                            busy = false
+                            if (ok) {
+                                nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
+                            } else if (loginError == null) {
+                                loginError = "登录失败"
+                            }
+                        }
+                    },
                     onRegister = { nav.navigate(Routes.REGISTER) { launchSingleTop = true } },
                     onScan = { nav.navigate(Routes.SCAN) { launchSingleTop = true } },
                 )
@@ -223,7 +263,26 @@ fun NaoApp() {
             }
 
             composable(Routes.ME) {
+                var profile by remember { mutableStateOf<ProfileData?>(null) }
+                var loading by remember { mutableStateOf(false) }
+                var loadError by remember { mutableStateOf<String?>(null) }
+                val scope = rememberCoroutineScope()
+                val load: () -> Unit = {
+                    scope.launch {
+                        loading = true
+                        loadError = null
+                        runCatching { Api.fetchProfile() }
+                            .onSuccess { profile = it }
+                            .onFailure { loadError = it.message ?: "网络错误" }
+                        loading = false
+                    }
+                }
+                LaunchedEffect(Unit) { load() }
                 MeScreen(
+                    profile = profile,
+                    loading = loading,
+                    error = loadError,
+                    onRefresh = load,
                     entries = meEntries,
                     recents = listOf(
                         HubRecent("后端", "127.0.0.1:27005 · 已连接", "在线", Nao.Mint, Color(0xFFE9FBF3)),

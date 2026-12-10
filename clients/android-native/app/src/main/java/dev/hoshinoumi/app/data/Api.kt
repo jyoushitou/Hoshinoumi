@@ -1,0 +1,138 @@
+package dev.hoshinoumi.app.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/** 登录会话：host / 端口 / token。后续接 DataStore 持久化。 */
+object Session {
+    @Volatile var host: String = "10.0.2.2"
+    @Volatile var httpPort: String = "27005"
+    @Volatile var protoPort: String = "27008"
+    @Volatile var token: String = ""
+    @Volatile var userId: String = ""
+    @Volatile var nickname: String = ""
+
+    val baseUrl: String get() = "http://$host:$httpPort"
+}
+
+/** 「我的」卡片的数据：全部来自后端，不再写死。 */
+data class ProfileData(
+    val name: String,
+    val qq: String,
+    val chips: List<String>,
+    val stats: List<Pair<String, String>>,
+    val source: String,
+)
+
+object Api {
+
+    private fun request(path: String, method: String = "GET", body: String? = null): JSONObject {
+        val conn = (URL(Session.baseUrl + path).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 4000
+            readTimeout = 6000
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            if (Session.token.isNotEmpty()) setRequestProperty("Authorization", "Bearer ${Session.token}")
+        }
+        if (body != null) {
+            conn.doOutput = true
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+        }
+        val code = conn.responseCode
+        val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+            ?.bufferedReader()?.use { it.readText() }.orEmpty()
+        conn.disconnect()
+        if (code !in 200..299) error("HTTP $code $text")
+        return JSONObject(text)
+    }
+
+    /** owner secret 登录（本地开发用），返回 access token。 */
+    suspend fun loginSecret(secret: String, deviceId: String): Boolean = withContext(Dispatchers.IO) {
+        val obj = request(
+            "/api/login",
+            "POST",
+            JSONObject().put("secret", secret).put("device_id", deviceId).toString(),
+        )
+        val data = obj.optJSONObject("data") ?: return@withContext false
+        Session.token = data.optString("access")
+        Session.userId = data.optString("user_id")
+        true
+    }
+
+    /** QQ + 密码 / setup code 登录。 */
+    suspend fun loginPassword(userId: String, password: String, code: String, deviceId: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("user_id", userId).put("device_id", deviceId)
+            if (password.isNotEmpty()) body.put("password", password)
+            if (code.isNotEmpty()) body.put("setup_code", code)
+            val obj = request("/api/login", "POST", body.toString())
+            val data = obj.optJSONObject("data") ?: return@withContext false
+            Session.token = data.optString("access")
+            Session.userId = data.optString("user_id")
+            true
+        }
+
+    /** 拉「我的」页需要的全部数据，任一失败整体失败，UI 回退到本地示例。 */
+    suspend fun fetchProfile(): ProfileData = withContext(Dispatchers.IO) {
+        val status = request("/api/status")
+        val memory = request("/api/memory")
+        val relation = request("/api/relation")
+        val users = runCatching { request("/api/users") }.getOrNull()
+
+        val memStats = memory.optJSONObject("stats")
+        val total = memStats?.optInt("total") ?: 0
+        val longterm = memStats?.optInt("longterm") ?: 0
+        val affinity = relation.optDouble("affinity", 0.0)
+        val tier = relation.optString("tier")
+        val schema = status.optString("schema")
+        val version = status.optString("version")
+        val qq = Session.userId.ifEmpty { status.optString("master_qq") }
+
+        var name = Session.nickname.ifEmpty { "owner" }
+        var companionDays = 0L
+        val arr = users?.optJSONArray("data")
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                val u = arr.optJSONObject(i) ?: continue
+                if (u.optString("id") == qq) {
+                    name = u.optString("nickname").ifEmpty { u.optString("name") }
+                    companionDays = daysSince(u.optString("created_at"))
+                }
+            }
+        }
+        if (companionDays <= 0) companionDays = status.optLong("uptime_seconds") / 86400
+
+        ProfileData(
+            name = name,
+            qq = qq,
+            chips = listOf("Qt 35.13.4.1", "Proto ${Session.protoPort}", "schema $schema"),
+            stats = listOf(
+                "记忆" to total.toString(),
+                "关系" to String.format(Locale.US, "%.2f", affinity),
+                "长期" to longterm.toString(),
+                "陪伴" to "${companionDays}d",
+            ),
+            source = "${Session.host}:${Session.httpPort} · $version" + if (tier.isNotEmpty()) " · $tier" else "",
+        )
+    }
+
+    /** 健康检查（登录前试连）。 */
+    suspend fun ping(): Boolean = withContext(Dispatchers.IO) {
+        runCatching { request("/api/health") }.isSuccess
+    }
+
+    fun daysSince(raw: String): Long {
+        if (raw.isBlank()) return 0
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+        }
+        val then = runCatching { fmt.parse(raw) }.getOrNull() ?: return 0
+        return (System.currentTimeMillis() - then.time) / 86_400_000L
+    }
+}

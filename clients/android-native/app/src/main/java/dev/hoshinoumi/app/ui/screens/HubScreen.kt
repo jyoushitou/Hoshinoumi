@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hoshinoumi.app.data.ProfileData
 import dev.hoshinoumi.app.ui.components.PageTitle
 import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
@@ -113,6 +114,10 @@ fun HubScreen(
 /** 我的：设计稿用 .profile 深色卡代替 hub-hero。 */
 @Composable
 fun MeScreen(
+    profile: ProfileData?,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit,
     entries: List<HubEntry>,
     recents: List<HubRecent>,
     recentTitle: String,
@@ -128,7 +133,7 @@ fun MeScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         PageTitle("我的", "账号 / 设置 / 设备")
-        Box(Modifier.then(rememberStagger(0))) { ProfileCard() }
+        Box(Modifier.then(rememberStagger(0))) { ProfileCard(profile, loading, error, onRefresh) }
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             entries.chunked(2).forEachIndexed { rowIndex, row ->
@@ -178,12 +183,18 @@ private fun HubHeroCard(hero: HubHero) {
 }
 
 @Composable
-private fun ProfileCard() {
+private fun ProfileCard(profile: ProfileData?, loading: Boolean, error: String?, onRefresh: () -> Unit) {
+    val name = profile?.name ?: "—"
+    val initial = name.firstOrNull()?.toString()?.uppercase() ?: "J"
+    val qq = profile?.qq ?: "—"
+    val chips = profile?.chips ?: listOf("—")
+    val stats = profile?.stats ?: listOf("记忆" to "—", "关系" to "—", "长期" to "—", "陪伴" to "—")
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Nao.HeroStart, Nao.HeroMid, Nao.HeroEnd)))
+            .clickable { onRefresh() }
             .padding(18.dp),
     ) {
         Column {
@@ -196,18 +207,18 @@ private fun ProfileCard() {
                         .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("J", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(initial, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 Spacer(Modifier.width(11.dp))
                 Column {
-                    Text("jyoushitou", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Spacer(Modifier.height(2.dp))
-                    Text("owner · 82289153", fontSize = 9.sp, color = Color(0xFFD7E3FF))
+                    Text("owner · $qq", fontSize = 9.sp, color = Color(0xFFD7E3FF))
                 }
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf("Qt 35.13.4.1", "Proto 27008", "schema 35").forEach { chip ->
+                chips.forEach { chip ->
                     Box(
                         Modifier
                             .clip(CircleShape)
@@ -220,13 +231,24 @@ private fun ProfileCard() {
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                listOf("62" to "记忆", "0.82" to "关系", "8" to "长期", "6d" to "陪伴").forEach { (value, label) ->
+                stats.forEach { (label, value) ->
                     Column {
                         Text(value, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         Text(label, fontSize = 7.sp, color = Color.White.copy(alpha = 0.7f))
                     }
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                when {
+                    loading -> "读取后端中…"
+                    error != null -> "读取失败 · ${error.take(48)} · 点卡片重试"
+                    profile != null -> "数据来自后端 ${profile.source}"
+                    else -> "点卡片读取后端"
+                },
+                fontSize = 7.sp,
+                color = Color.White.copy(alpha = 0.75f),
+            )
         }
     }
 }
