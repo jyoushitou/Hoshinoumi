@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,11 +55,11 @@ fun NaoDock(current: String, onSelect: (String) -> Unit) {
             val active = current == item.route
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(17.dp))
+                    .width(56.dp)
+                    .clip(RoundedCornerShape(15.dp))
                     .background(if (active) Nao.PrimarySoft else Color.Transparent)
                     .clickable { onSelect(item.route) }
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
