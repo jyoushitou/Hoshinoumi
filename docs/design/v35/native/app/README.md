@@ -9,6 +9,13 @@
 | 首页 | ![home](app/home.png) | 问候 + hero + 继续聊天 + 六宫格 + 今天 + 待办 + 考试 |
 | 天气 | ![weather](app/weather.png) | 整屏天空 + 大温度 + 三日预报 + 逐小时曲线 + 指标卡 |
 | 生活 | ![life](app/life.png) | hub 页：存钱 / 周计划 / 天气 / 信息 / 热量 |
+| 登录 | ![login](app/login.png) | 服务器 / 传输方式（自动·仅Proto·仅HTTP）/ 端口可改 / QQ / 密码 |
+| 注册 | ![register](app/register.png) | setup code 首次绑定 |
+| 扫码 | ![scan](app/scan.png) | 信任设备扫码登录，标注手机端支持 |
+| 设置 | ![settings](app/settings.png) | 外观 / 悬浮窗 / 账号与头像 / 本地缓存 |
+| 设备与连接 | ![device](app/device.png) | 当前设备登录状态 + 信任设备（下线 / 删除信任）+ 扫码添加 |
+| 通知与隐私 | ![privacy](app/privacy.png) | 通知 / 隐私 / 数据 |
+| 关于 | ![about](app/about.png) | 版本 / 构建 / 协议 / 致谢，协议弹窗 |
 | 工具 | ![tools](app/tools.png) | hub 页：命令 / 插件 / 下载 / 定时 / 日志 |
 
 ## 已实现（骨架）
@@ -30,3 +37,10 @@ QQ 头像（qlogo）              头像占位 → AsyncImage
 悬浮窗 Service                悬浮球 / 灵动岛
 深色模式 / 平板双栏             v35.14 / v35.15 排期
 ```
+
+## 本轮新增页面（对齐设计稿）
+
+- **登录 / 注册 / 扫码**：`AuthScreens.kt`（`LoginScreen` / `RegisterScreen` / `ScanScreen`），起始页从首页改为登录页
+- **设置 / 通知与隐私 / 关于**：`MeScreens.kt`，我的页四张卡分别进入四个独立页面
+- **设备与连接**：登录状态卡 + 信任设备列表（下线 / 删除信任，本地状态联动）+ 添加设备「开始扫码」
+- **表单控件**：`Form.kt` 提供 `NaoField` / `NaoSeg` / `NaoPrimaryButton` / `NaoGhostButton` / `NaoGroup` / `NaoSwitchRow`
