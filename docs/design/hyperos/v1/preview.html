@@ -1283,7 +1283,7 @@ button{font:inherit;color:inherit}
               <span class="auth-check on"><u></u>记住我</span>
               <span class="auth-link">忘记密码</span>
             </div>
-            <button class="auth-primary" type="button" onclick="go('home')">登录</button>
+            <button class="auth-primary" type="button" onclick="afterLogin()">登录</button>
             <div class="auth-or">或</div>
             <button class="auth-ghost" type="button" onclick="go('register')">首次使用 · 用 setup code 注册</button>
             <button class="auth-ghost" type="button">本机扫码登录</button>
@@ -1324,7 +1324,7 @@ button{font:inherit;color:inherit}
             <div class="auth-row" style="margin-top:6px">
               <span class="auth-check on"><u></u>同意《使用条款》</span>
             </div>
-            <button class="auth-primary" type="button" onclick="go('home')">完成注册</button>
+            <button class="auth-primary" type="button" onclick="afterLogin()">完成注册</button>
           </div>
           <div class="auth-foot">注册后只有你能看到关系与记忆<br>其他人只会看到普通聊天</div>
         </section>
@@ -2975,8 +2975,17 @@ function startDemo(){
   },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
+// 首次打开一律先展示登录页；?view=xxx 只作为「登录后去哪」的提示
+window.__pendingView=null;
 const initial=new URLSearchParams(location.search).get('view');
-if(initial && names[initial]) go(initial);
+if(initial && names[initial] && initial!=='login' && initial!=='register'){
+  window.__pendingView=initial;
+}
+window.afterLogin=function(){
+  const target=window.__pendingView||'home';
+  window.__pendingView=null;
+  go(target);
+};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(names[h])go(h)});
 document.querySelectorAll('.nav,.quick,.screen-link').forEach(el=>{
   el.addEventListener('pointerdown',()=>{if(demoTimer)stopDemo()},{passive:true});
