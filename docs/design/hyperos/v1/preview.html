@@ -412,6 +412,30 @@ button{font:inherit;color:inherit}
 .avatar.av-qq{background-size:cover;background-position:center;background-repeat:no-repeat}
 .avatar.av-qq img{display:none}
 
+/* 首页 v2 */
+.hello-actions{display:flex;align-items:center;gap:6px;flex:none}
+.hello-wx{display:inline-flex;align-items:center;gap:4px;font-size:8px;font-weight:650;color:#2563eb;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.16);border-radius:999px;padding:6px 9px;cursor:pointer}
+.hero-slim{padding:14px 16px;border-radius:22px}
+.hero-slim h3{font-size:18px;margin:5px 0 3px}
+.hero-slim p{font-size:8.5px;max-width:72%}
+.hero-slim .home-orb{width:40px;height:40px;border-radius:13px;right:14px;bottom:13px}
+.hero-slim .home-orb img{width:40px!important;height:40px!important}
+.home-entry-grid.six{grid-template-columns:repeat(3,1fr)}
+.home-entry-grid.six button{padding:8px 4px;border-radius:13px}
+.todo-card{padding:3px 13px}
+.todo-card label{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:9px;color:var(--text)}
+.todo-card label:last-child{border-bottom:0}
+.todo-card label.done span{color:var(--sub);text-decoration:line-through}
+.todo-card input{appearance:none;-webkit-appearance:none;width:15px;height:15px;border-radius:5px;border:1.5px solid #c9d6e8;flex:none;position:relative;cursor:pointer;margin:0}
+.todo-card input:checked{background:#2563eb;border-color:#2563eb}
+.todo-card input:checked:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:9px;color:#fff}
+.todo-card small{margin-left:auto;font-size:7px;color:var(--sub);flex:none}
+.exam-mini{display:flex;align-items:center;gap:9px;width:100%;text-align:left;margin-top:10px;padding:11px 13px;border-radius:16px;border:1px solid #f5e2bd;background:linear-gradient(135deg,#fff8ea,#fffdf7);cursor:pointer}
+.exam-mini i{font-style:normal;width:26px;height:26px;border-radius:9px;background:#f59e0b;color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+.exam-mini b{display:block;font-size:9px;color:var(--text)}
+.exam-mini small{display:block;font-size:7px;color:var(--sub);margin-top:2px}
+.exam-mini span{margin-left:auto;font-size:8px;color:#b45309;flex:none}
+
 /* 天气页 v2：整屏天空 */
 .view[data-view="weather"]{
   padding:0 18px 112px;
@@ -1083,26 +1107,36 @@ button{font:inherit;color:inherit}
           <div class="hello">
             <div class="hello-left">
               <div class="avatar" data-qq-self="1" style="background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#4338ca">J</div>
-              <div><b>晚上好，jyoushitou</b><small>11 月 19 日 · 周三 · 多云 12°C</small></div>
+              <div><b>晚上好，jyoushitou</b><small>11 月 19 日 · 周三 · 第 15 教学周</small></div>
             </div>
-            <div style="display:flex;gap:6px">
+            <div class="hello-actions">
+              <button class="hello-wx" data-go="weather">☁ 12°</button>
               <button class="icon-btn" data-go="me" aria-label="我的"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></button>
             </div>
           </div>
 
-          <div class="home-hero">
+          <div class="home-hero hero-slim">
             <small>HOSHINOUMI · HOME</small>
             <h3>今天也在一起</h3>
-            <p>奈绪在线，记忆已同步。方案通过了，晚上可以放松一下。</p>
-            <div class="home-orb"><img src="assets/hoshinoumi-white.svg" alt="" style="width:46px;height:46px;display:block"></div>
+            <p>晚上 7 点有课，概率论考试还有 5 天。</p>
+            <div class="home-orb"><img src="assets/hoshinoumi-white.svg" alt="" style="width:40px;height:40px;display:block"></div>
           </div>
 
-          <div class="section-head"><h3>继续聊天</h3><span>最近</span></div>
-          <button class="continue-card" data-go="chat">
+          <button class="continue-card" data-go="chat" style="margin-top:10px">
             <div class="avatar">友</div>
             <div class="continue-copy"><b>友利奈绪</b><small>那很好啊。你上次说怕过不了，我还记着呢。</small></div>
             <span class="continue-go">继续 ›</span>
           </button>
+
+          <div class="section-head"><h3>快捷入口</h3><span>全部</span></div>
+          <div class="home-entry-grid six">
+            <button data-go="companion"><i>♡</i><b>陪伴</b><small>记忆 / 关系</small></button>
+            <button data-go="life"><i>⌂</i><b>生活</b><small>钱 / 时间</small></button>
+            <button data-go="tools"><i>⌘</i><b>工具</b><small>命令 / 定时</small></button>
+            <button data-go="me"><i>⚙</i><b>我的</b><small>设置 / 设备</small></button>
+            <button data-go="weather"><i>☁</i><b>天气</b><small>多云 12°</small></button>
+            <button data-go="weekly"><i>▦</i><b>周计划</b><small>第 15 周</small></button>
+          </div>
 
           <div class="section-head"><h3>今天</h3><span>概览</span></div>
           <div class="home-stats">
@@ -1111,23 +1145,19 @@ button{font:inherit;color:inherit}
             <button class="mini-stat" data-go="savings"><small>存钱</small><b>¥12.1k</b><span>目标 60%</span></button>
           </div>
 
-          <div class="section-head"><h3>快捷入口</h3><span>全部</span></div>
-          <div class="home-entry-grid">
-            <button data-go="companion"><i>♡</i><b>陪伴</b><small>记忆 / 关系</small></button>
-            <button data-go="life"><i>⌂</i><b>生活</b><small>钱 / 时间</small></button>
-            <button data-go="tools"><i>⌘</i><b>工具</b><small>命令 / 定时</small></button>
-            <button data-go="me"><i>⚙</i><b>我的</b><small>设置 / 设备</small></button>
+          <div class="section-head"><h3>待办</h3><span>2 项</span></div>
+          <div class="card todo-card">
+            <label class="done"><input type="checkbox" checked><span>上完下午的课</span><small>已完成</small></label>
+            <label><input type="checkbox"><span>交数据库实验报告</span><small>今天 23:00</small></label>
           </div>
 
-          <div class="section-head"><h3>最近会话</h3><span>1 个</span></div>
-          <div class="card" style="padding:3px 13px">
-            <div class="home-conv" data-go="chat">
-              <div class="avatar">友</div>
-              <div><b>友利奈绪</b><small>那很好啊。你上次说怕过不了，我还记着呢。</small></div>
-              <div style="text-align:right"><span style="font-size:7px;color:var(--sub)">21:01</span><div class="dot" style="margin:5px 0 0 auto"></div></div>
-            </div>
-          </div>
-          <div style="text-align:center;color:var(--sub);font-size:7.5px;margin:18px 0 4px">Hoshinoumi · HyperOS 4 · 首页</div>
+          <button class="exam-mini" data-go="weekly">
+            <i>考</i>
+            <div><b>概率论与数理统计</b><small>12 月 20 日 09:00 · 5-420</small></div>
+            <span>5 天后</span>
+          </button>
+
+          <div style="text-align:center;color:var(--sub);font-size:7.5px;margin:16px 0 4px">Hoshinoumi · HyperOS 4 · 首页</div>
         </section>
 
         <!-- chat -->
