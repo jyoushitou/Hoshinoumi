@@ -1,0 +1,187 @@
+package dev.hoshinoumi.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.hoshinoumi.app.ui.components.PageTitle
+import dev.hoshinoumi.app.ui.components.SectionTitle
+import dev.hoshinoumi.app.ui.theme.Nao
+
+data class HubEntry(
+    val route: String,
+    val glyph: String,
+    val title: String,
+    val caption: String,
+    val tint: Color = Nao.Primary,
+    val tintBg: Color = Nao.PrimarySoft,
+)
+
+/** 陪伴 / 生活 / 工具 / 我的 四个一级页共用的骨架。 */
+@Composable
+fun HubScreen(
+    title: String,
+    subtitle: String,
+    heroTag: String,
+    heroTitle: String,
+    heroCaption: String,
+    entries: List<HubEntry>,
+    recentTitle: String,
+    recents: List<Pair<String, String>>,
+    onOpen: (String) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp)
+            .padding(bottom = 100.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        PageTitle(title, subtitle)
+        HeroBanner(heroTag, heroTitle, heroCaption)
+        Spacer(Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            entries.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { entry ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Nao.Surface)
+                                .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
+                                .clickable { onOpen(entry.route) }
+                                .padding(13.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(entry.tintBg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(entry.glyph, fontSize = 14.sp, color = entry.tint)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text(entry.title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+                            Text(entry.caption, fontSize = 8.sp, color = Nao.Sub)
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        SectionTitle(recentTitle, "清空")
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Nao.Surface)
+                .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
+                .padding(horizontal = 13.dp),
+        ) {
+            recents.forEach { (a, b) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(a, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Nao.Text)
+                        Text(b, fontSize = 8.sp, color = Nao.Sub)
+                    }
+                    Text("›", fontSize = 12.sp, color = Nao.Sub)
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun HeroBanner(tag: String, title: String, caption: String) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(
+                Brush.linearGradient(listOf(Color(0xFFEAF7F1), Color(0xFFEEF4FF)))
+            )
+            .border(1.dp, Color(0xFFE4F0FA), RoundedCornerShape(24.dp))
+            .padding(16.dp),
+    ) {
+        Column(Modifier.fillMaxWidth(0.82f)) {
+            Text(tag, fontSize = 7.5.sp, letterSpacing = 1.2.sp, color = Nao.Mint)
+            Spacer(Modifier.height(6.dp))
+            Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+            Spacer(Modifier.height(4.dp))
+            Text(caption, fontSize = 9.sp, color = Nao.Text2, lineHeight = 14.sp)
+        }
+    }
+}
+
+@Composable
+fun PlaceholderScreen(
+    title: String,
+    subtitle: String,
+    onBack: () -> Unit,
+    note: String = "骨架已就位，业务逻辑待接后端（Proto / HTTP）。",
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp)
+            .padding(bottom = 100.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        Text("‹ 返回", fontSize = 11.sp, color = Nao.Primary, modifier = Modifier.clickable { onBack() })
+        Spacer(Modifier.height(8.dp))
+        PageTitle(title, subtitle)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Nao.Surface)
+                .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+        ) {
+            Column {
+                Text("待实现", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+                Spacer(Modifier.height(6.dp))
+                Text(note, fontSize = 9.5.sp, color = Nao.Text2, lineHeight = 15.sp)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("加载态", "空态", "错误态").forEach { state ->
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Nao.Surface2)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) { Text(state, fontSize = 8.sp, color = Nao.Sub) }
+            }
+        }
+    }
+}
