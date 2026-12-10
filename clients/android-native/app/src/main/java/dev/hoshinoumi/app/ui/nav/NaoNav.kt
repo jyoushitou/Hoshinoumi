@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.Color
 import dev.hoshinoumi.app.ui.components.NaoDock
 import dev.hoshinoumi.app.ui.screens.HubEntry
 import dev.hoshinoumi.app.ui.screens.HubScreen
+import dev.hoshinoumi.app.ui.screens.HubRecent
+import dev.hoshinoumi.app.ui.screens.HubHero
+import dev.hoshinoumi.app.ui.screens.MeScreen
 import dev.hoshinoumi.app.ui.screens.HomeScreen
 import dev.hoshinoumi.app.ui.screens.PlaceholderScreen
 import dev.hoshinoumi.app.ui.screens.WeatherScreen
@@ -119,16 +122,23 @@ fun NaoApp() {
             composable(Routes.COMPANION) {
                 HubScreen(
                     title = "陪伴",
-                    subtitle = "聊天 / 记忆 / 关系 / 人设 / 日记",
-                    heroTag = "COMPANION",
-                    heroTitle = "她还记得你说过的话",
-                    heroCaption = "记忆 62 条，长期 8 条，关系 0.82（熟）。聊天走 Proto，记忆落在本机数据库。",
-                    entries = companionEntries,
-                    recentTitle = "最近对话",
-                    recents = listOf(
-                        "友利奈绪" to "那很好啊。你上次说怕过不了，我还记着呢。",
-                        "记忆更新" to "方案通过 · 11 月 19 日",
+                    subtitle = "聊天、记忆、关系、人设与日记",
+                    hero = HubHero(
+                        tag = "COMPANION",
+                        tagColor = Nao.Primary,
+                        title = "她记得你们之间的事",
+                        caption = "聊天、长期记忆、关系变化、人设和日记都在这里。只对你可见。",
+                        start = Color(0xFFEEF4FF),
+                        end = Color(0xFFF6F0FF),
                     ),
+                    entries = companionEntries,
+                    recents = listOf(
+                        HubRecent("一起改方案", "关系 +0.03 · 今天 20:12", "关系", Nao.Mint, Color(0xFFE9FBF3)),
+                        HubRecent("方案汇报通过", "长期记忆 · 11/19", "记忆"),
+                        HubRecent("人设 nao 激活", "15 岁 · 口语风格", "人设", Nao.Primary2, Color(0xFFF3EDFF)),
+                    ),
+                    recentTitle = "最近",
+                    recentTrailing = "全部",
                     onOpen = ::go,
                 )
             }
@@ -136,17 +146,23 @@ fun NaoApp() {
             composable(Routes.LIFE) {
                 HubScreen(
                     title = "生活",
-                    subtitle = "存钱 / 周计划 / 天气 / 信息 / 热量",
-                    heroTag = "DAILY LIFE",
-                    heroTitle = "把日子过明白",
-                    heroCaption = "存钱、课表、天气、信息摘要和今日热量。数据来自本地后端，不经过第三方。",
-                    entries = lifeEntries,
-                    recentTitle = "今日",
-                    recents = listOf(
-                        "本月结余" to "收入 - 支出 · +¥2,770",
-                        "下一节课" to "形势与政策 · 5-620 · 19:00",
-                        "天气" to "多云 12° · 适合喝热的",
+                    subtitle = "钱、时间、天气、信息和热量",
+                    hero = HubHero(
+                        tag = "DAILY LIFE",
+                        tagColor = Nao.Mint,
+                        title = "把日子过明白",
+                        caption = "存钱、课表、天气、信息摘要和今日热量。数据来自本地后端，不经过第三方。",
+                        start = Color(0xFFE9FBF3),
+                        end = Color(0xFFEEF4FF),
                     ),
+                    entries = lifeEntries,
+                    recents = listOf(
+                        HubRecent("本月结余", "收入 - 支出 · +¥2,770", "存钱", Nao.Mint, Color(0xFFE9FBF3)),
+                        HubRecent("下一节课", "形势与政策 · 5-620 · 19:00", "课程"),
+                        HubRecent("天气", "多云 12° · 适合喝热的", "天气", Nao.Primary2, Color(0xFFF3EDFF)),
+                    ),
+                    recentTitle = "今日",
+                    recentTrailing = "11/19",
                     onOpen = ::go,
                 )
             }
@@ -155,32 +171,36 @@ fun NaoApp() {
                 HubScreen(
                     title = "工具",
                     subtitle = "命令 / 插件 / 下载 / 定时 / 日志",
-                    heroTag = "WORKBENCH",
-                    heroTitle = "把重复的事交出去",
-                    heroCaption = "命令面板、插件、下载、定时任务、运行日志。高级操作集中在这里。",
-                    entries = toolsEntries,
-                    recentTitle = "最近使用",
-                    recents = listOf(
-                        "!status" to "运行状态 · 今天 20:41",
-                        "催睡觉" to "每天 23:00 · 已启用",
+                    hero = HubHero(
+                        tag = "WORKBENCH",
+                        tagColor = Nao.Primary2,
+                        title = "把重复的事交出去",
+                        caption = "命令面板、插件、下载、定时任务、运行日志。高级操作集中在这里。",
+                        start = Color(0xFFF3EDFF),
+                        end = Color(0xFFEEF4FF),
                     ),
+                    entries = toolsEntries,
+                    recents = listOf(
+                        HubRecent("!status", "运行状态 · 今天 20:41", "命令"),
+                        HubRecent("催睡觉", "每天 23:00 · 已启用", "定时", Nao.Mint, Color(0xFFE9FBF3)),
+                        HubRecent("备份完成", "12-08 03:00 · 自动", "备份", Nao.Primary2, Color(0xFFF3EDFF)),
+                    ),
+                    recentTitle = "最近使用",
+                    recentTrailing = "清空",
                     onOpen = ::go,
                 )
             }
 
             composable(Routes.ME) {
-                HubScreen(
-                    title = "我的",
-                    subtitle = "设置 / 设备 / 缓存 / 关于",
-                    heroTag = "ACCOUNT",
-                    heroTitle = "jyoushitou",
-                    heroCaption = "Hoshinoumi v35.14 · HyperOS 4 · 本机缓存 84 MB · Proto 24ms。",
+                MeScreen(
                     entries = meEntries,
-                    recentTitle = "设备",
                     recents = listOf(
-                        "后端" to "127.0.0.1:27005 · 已连接",
-                        "传输" to "Proto · 27008 · 24ms",
+                        HubRecent("后端", "127.0.0.1:27005 · 已连接", "在线", Nao.Mint, Color(0xFFE9FBF3)),
+                        HubRecent("传输", "Proto · 27008 · 24ms", "24ms"),
+                        HubRecent("Schema", "35 · v35.14", "35", Nao.Primary2, Color(0xFFF3EDFF)),
                     ),
+                    recentTitle = "同步状态",
+                    recentTrailing = "正常",
                     onOpen = ::go,
                 )
             }
@@ -244,7 +264,7 @@ private val toolsEntries = listOf(
 
 private val meEntries = listOf(
     HubEntry(Routes.SETTINGS, "⚙", "设置", "外观 / 通知 / 隐私", Nao.Primary, Nao.PrimarySoft),
-    HubEntry(Routes.DEVICE, "▤", "设备", "Proto 24ms", Nao.Primary2, Color(0xFFF3EDFF)),
-    HubEntry(Routes.CACHE, "⇩", "缓存", "84 MB · 可清理", Nao.Mint, Color(0xFFE9FBF3)),
-    HubEntry(Routes.ABOUT, "ℹ", "关于", "v35.14", Nao.Amber, Color(0xFFFFF7E8)),
+    HubEntry(Routes.DEVICE, "⌁", "设备与连接", "Proto 24ms · 2 台", Nao.Primary2, Color(0xFFF3EDFF)),
+    HubEntry(Routes.CACHE, "◔", "通知与隐私", "提醒 / 仅 owner 可见", Nao.Mint, Color(0xFFE9FBF3)),
+    HubEntry(Routes.ABOUT, "◐", "关于", "v35.14 · HyperOS 4", Nao.Amber, Color(0xFFFFF7E8)),
 )
