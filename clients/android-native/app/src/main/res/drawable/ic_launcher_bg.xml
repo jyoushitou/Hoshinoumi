@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 设计稿 launcher：白底 + 品牌星轨 logo（彩色） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient
-        android:angle="315"
-        android:startColor="#1E3A8A"
-        android:centerColor="#2563EB"
-        android:endColor="#7C3AED"
-        android:type="linear" />
+    <solid android:color="#FFFFFF" />
 </shape>
