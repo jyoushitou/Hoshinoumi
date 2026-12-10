@@ -1082,7 +1082,7 @@ button{font:inherit;color:inherit}
         <section class="view active" data-view="home">
           <div class="hello">
             <div class="hello-left">
-              <div class="avatar" style="background:linear-gradient(135deg,#eef4ff,#e8e2ff);padding:0;overflow:hidden"><img src="assets/hoshinoumi.svg" alt="Hoshinoumi" style="width:26px;height:26px;display:block"></div>
+              <div class="avatar" data-qq-self="1" style="background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#4338ca">J</div>
               <div><b>晚上好，jyoushitou</b><small>11 月 19 日 · 周三 · 多云 12°C</small></div>
             </div>
             <div style="display:flex;gap:6px">
@@ -2380,7 +2380,7 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
         applyImg(el, QQ.bot ? logoUrl(QQ.bot, 100) : 'assets/nao-avatar-round.png');
         return;
       }
-      if (ch === '你' || ch === 'J') {
+      if (ch === '你' || ch === 'J' || el.dataset.qqSelf) {
         el.dataset.avatarDone = '1';
         if (QQ.self) applyImg(el, logoUrl(QQ.self, 100));
       }
