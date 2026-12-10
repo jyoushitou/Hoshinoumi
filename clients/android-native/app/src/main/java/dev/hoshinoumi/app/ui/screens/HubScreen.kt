@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -67,31 +68,12 @@ fun HubScreen(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             entries.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { entry ->
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(Nao.Surface)
-                                .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
-                                .clickable { onOpen(entry.route) }
-                                .padding(13.dp),
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(30.dp)
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .background(entry.tintBg),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(entry.glyph, fontSize = 14.sp, color = entry.tint)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text(entry.title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
-                            Text(entry.caption, fontSize = 8.sp, color = Nao.Sub)
-                        }
+                    if (row.size == 1) {
+                        // 落单的最后一张横向铺满，不留半格空白
+                        WideHubCard(row.first(), onOpen)
+                    } else {
+                        row.forEach { entry -> HubCard(entry, Modifier.weight(1f), onOpen) }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -115,6 +97,60 @@ fun HubScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun HubCard(entry: HubEntry, modifier: Modifier = Modifier, onOpen: (String) -> Unit) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(Nao.Surface)
+            .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
+            .clickable { onOpen(entry.route) }
+            .padding(13.dp),
+    ) {
+        HubGlyph(entry)
+        Spacer(Modifier.height(8.dp))
+        Text(entry.title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+        Text(entry.caption, fontSize = 8.sp, color = Nao.Sub)
+    }
+}
+
+/** 单数行最后一张：横向铺满整行（图标 + 文案 + 箭头）。 */
+@Composable
+private fun WideHubCard(entry: HubEntry, onOpen: (String) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Nao.Surface)
+            .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
+            .clickable { onOpen(entry.route) }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HubGlyph(entry)
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text(entry.title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+            Spacer(Modifier.height(2.dp))
+            Text(entry.caption, fontSize = 8.sp, color = Nao.Sub)
+        }
+        Text("›", fontSize = 13.sp, color = Nao.Sub)
+    }
+}
+
+@Composable
+private fun HubGlyph(entry: HubEntry) {
+    Box(
+        Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(11.dp))
+            .background(entry.tintBg),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(entry.glyph, fontSize = 14.sp, color = entry.tint)
     }
 }
 
