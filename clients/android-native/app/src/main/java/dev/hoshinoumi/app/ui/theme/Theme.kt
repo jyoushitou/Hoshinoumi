@@ -6,8 +6,6 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -37,8 +35,11 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(26.dp),
 )
 
-/** 固定无衬线：个别系统会把中文回落到衬线（宋体），这里显式钉死。 */
-val AppFont = FontFamily.SansSerif
+/**
+ * 跟随系统字体：FontFamily.Default 走平台默认字形。
+ * HyperOS 上就是 MiSans，ColorOS 上就是 OPPO Sans，改了系统字体也会跟着变。
+ */
+val AppFont = FontFamily.Default
 
 /** 直接用 sp/dp 对齐设计稿，Typography 只做兜底。 */
 private val AppType = Typography(
@@ -56,10 +57,6 @@ fun NaoTheme(content: @Composable () -> Unit) {
         colorScheme = AppColors,
         shapes = AppShapes,
         typography = AppType,
-    ) {
-        CompositionLocalProvider(
-            LocalTextStyle provides TextStyle(fontFamily = AppFont),
-            content = content,
-        )
-    }
+        content = content,
+    )
 }
