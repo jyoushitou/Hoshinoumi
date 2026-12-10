@@ -1,10 +1,18 @@
 package dev.hoshinoumi.app.ui.nav
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -17,6 +25,9 @@ import dev.hoshinoumi.app.ui.screens.HomeScreen
 import dev.hoshinoumi.app.ui.screens.PlaceholderScreen
 import dev.hoshinoumi.app.ui.screens.WeatherScreen
 import dev.hoshinoumi.app.ui.theme.Nao
+
+/** 设计稿 --ease = cubic-bezier(.22, 1, .36, 1) */
+private val NaoEase = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 object Routes {
     const val HOME = "home"
@@ -66,6 +77,10 @@ fun NaoApp() {
         }
     }
 
+    val density = LocalDensity.current
+    val enterOffsetY = with(density) { 14.dp.roundToPx() }
+    val popOffsetY = with(density) { 10.dp.roundToPx() }
+
     Scaffold(
         containerColor = Nao.Bg,
         bottomBar = {
@@ -78,6 +93,19 @@ fun NaoApp() {
             navController = nav,
             startDestination = Routes.HOME,
             modifier = Modifier.padding(padding),
+            enterTransition = {
+                // 设计稿 viewIn：translateY(14px) scale(.985) → 0 / 1，480ms
+                fadeIn(tween(480, easing = NaoEase)) +
+                    slideInVertically(tween(480, easing = NaoEase)) { enterOffsetY } +
+                    scaleIn(tween(480, easing = NaoEase), initialScale = 0.985f)
+            },
+            exitTransition = { fadeOut(tween(160)) },
+            popEnterTransition = {
+                fadeIn(tween(360, easing = NaoEase)) +
+                    slideInVertically(tween(360, easing = NaoEase)) { -popOffsetY } +
+                    scaleIn(tween(360, easing = NaoEase), initialScale = 0.99f)
+            },
+            popExitTransition = { fadeOut(tween(160)) },
         ) {
             composable(Routes.HOME) { HomeScreen(onOpen = ::go) }
             composable(Routes.WEATHER) { WeatherScreen(onBack = { nav.popBackStack() }) }
