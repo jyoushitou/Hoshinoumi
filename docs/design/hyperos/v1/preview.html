@@ -436,6 +436,14 @@ button{font:inherit;color:inherit}
 .exam-mini small{display:block;font-size:7px;color:var(--sub);margin-top:2px}
 .exam-mini span{margin-left:auto;font-size:8px;color:#b45309;flex:none}
 
+.auth-seg{display:flex;gap:3px;background:#eef2f8;border:1px solid #e4ebf6;border-radius:12px;padding:3px}
+.auth-seg button{flex:1;border:0;background:transparent;color:var(--text-2);font:8px inherit;font-weight:650;padding:7px 0;border-radius:9px;cursor:pointer}
+.auth-seg button.on{background:#fff;color:#2563eb;box-shadow:0 3px 8px rgba(25,38,70,.08)}
+.auth-chip{margin-left:auto;font-size:7px;padding:3px 6px;border-radius:999px;background:#f1f5fb;color:var(--sub);flex:none}
+.auth-chip.ok{background:#e9fbf3;color:#0f9f76}
+.auth-chip.warn{background:#fff7e8;color:#b45309}
+.auth-test{font-size:8px;color:#2563eb;cursor:pointer;flex:none}
+
 /* ---------- 登录 / 注册 ---------- */
 .screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock{display:none}
 .view[data-view="login"],.view[data-view="register"]{
@@ -1269,7 +1277,18 @@ button{font:inherit;color:inherit}
           <div class="auth-card">
             <div class="auth-field">
               <label>服务器</label>
-              <div class="auth-input"><i>⌁</i><input value="127.0.0.1:27005"></div>
+              <div class="auth-input"><i>⌁</i><input id="authHost" value="127.0.0.1"><span class="auth-chip" id="authChip">未连接</span></div>
+            </div>
+            <div class="auth-field">
+              <label>传输方式</label>
+              <div class="auth-seg" id="authSeg">
+                <button type="button" class="on" data-trans="auto">自动</button>
+                <button type="button" data-trans="proto">Proto 27008</button>
+                <button type="button" data-trans="http">HTTP 27005</button>
+              </div>
+              <div class="auth-hint" style="margin:6px 2px 0">
+                自动：先试 <b>Proto/TCP 27008</b>，800ms 内握手失败就回落 <b>HTTP 27005</b>；都失败停在登录页并提示。
+              </div>
             </div>
             <div class="auth-field">
               <label>QQ 号</label>
@@ -1281,6 +1300,7 @@ button{font:inherit;color:inherit}
             </div>
             <div class="auth-row">
               <span class="auth-check on"><u></u>记住我</span>
+              <span class="auth-test" id="authTest">测试连接</span>
               <span class="auth-link">忘记密码</span>
             </div>
             <button class="auth-primary" type="button" onclick="afterLogin()">登录</button>
@@ -2594,6 +2614,35 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
   window.syncQqAvatars = sync;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
   else sync();
+})();
+
+// 登录页：传输方式分段 + 测试连接
+(function(){
+  var seg=document.getElementById('authSeg');
+  if(seg){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){
+        seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+        b.classList.add('on');
+        var chip=document.getElementById('authChip');
+        if(chip){chip.className='auth-chip';chip.textContent='未连接';}
+      });
+    });
+  }
+  var test=document.getElementById('authTest');
+  if(test){
+    test.addEventListener('click', function(){
+      var chip=document.getElementById('authChip');
+      var mode=(seg&&seg.querySelector('button.on'))?seg.querySelector('button.on').dataset.trans:'auto';
+      if(!chip) return;
+      chip.className='auth-chip';
+      chip.textContent='测试中…';
+      setTimeout(function(){
+        if(mode==='http'){chip.className='auth-chip warn';chip.textContent='HTTP · 87ms';}
+        else {chip.className='auth-chip ok';chip.textContent='Proto · 24ms';}
+      }, 700);
+    });
+  }
 })();
 
 // 轻提示
