@@ -444,6 +444,13 @@ button{font:inherit;color:inherit}
 .auth-chip.warn{background:#fff7e8;color:#b45309}
 .auth-test{font-size:8px;color:#2563eb;cursor:pointer;flex:none}
 
+.auth-ports{display:flex;gap:7px;margin-top:7px}
+.auth-port{flex:1;display:flex;align-items:center;gap:6px;height:40px;border-radius:12px;background:#fff;border:1px solid #e7edf7;padding:0 10px;transition:opacity .18s,border-color .18s}
+.auth-port.off{opacity:.45}
+.auth-port small{font-size:7px;color:var(--sub);flex:none}
+.auth-port input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:10px inherit;color:var(--text)}
+.auth-port.focus{border-color:#b9cdf2}
+
 /* ---------- 登录 / 注册 ---------- */
 .screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock{display:none}
 .view[data-view="login"],.view[data-view="register"]{
@@ -1283,11 +1290,15 @@ button{font:inherit;color:inherit}
               <label>传输方式</label>
               <div class="auth-seg" id="authSeg">
                 <button type="button" class="on" data-trans="auto">自动</button>
-                <button type="button" data-trans="proto">Proto 27008</button>
-                <button type="button" data-trans="http">HTTP 27005</button>
+                <button type="button" data-trans="proto">仅 Proto</button>
+                <button type="button" data-trans="http">仅 HTTP</button>
+              </div>
+              <div class="auth-ports">
+                <div class="auth-port" id="portProtoBox"><small>Proto</small><input id="portProto" value="27008" inputmode="numeric"></div>
+                <div class="auth-port off" id="portHttpBox"><small>HTTP</small><input id="portHttp" value="27005" inputmode="numeric"></div>
               </div>
               <div class="auth-hint" style="margin:6px 2px 0">
-                自动：先试 <b>Proto/TCP 27008</b>，800ms 内握手失败就回落 <b>HTTP 27005</b>；都失败停在登录页并提示。
+                自动：默认走 <b>Proto</b>，1 秒内连不上才切 <b>HTTP</b> 兜底；端口可改。
               </div>
             </div>
             <div class="auth-field">
@@ -2629,17 +2640,31 @@ document.querySelectorAll('.week-strip .wd').forEach(function(b){
       });
     });
   }
+  function syncPorts(){
+    var mode=(seg&&seg.querySelector('button.on'))?seg.querySelector('button.on').dataset.trans:'auto';
+    var pb=document.getElementById('portProtoBox'), hb=document.getElementById('portHttpBox');
+    if(pb) pb.classList.toggle('off', mode==='http');
+    if(hb) hb.classList.toggle('off', mode==='proto');
+  }
+  if(seg){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){ syncPorts(); });
+    });
+  }
+  syncPorts();
   var test=document.getElementById('authTest');
   if(test){
     test.addEventListener('click', function(){
       var chip=document.getElementById('authChip');
       var mode=(seg&&seg.querySelector('button.on'))?seg.querySelector('button.on').dataset.trans:'auto';
+      var pp=(document.getElementById('portProto')||{}).value||'27008';
+      var hp=(document.getElementById('portHttp')||{}).value||'27005';
       if(!chip) return;
       chip.className='auth-chip';
       chip.textContent='测试中…';
       setTimeout(function(){
-        if(mode==='http'){chip.className='auth-chip warn';chip.textContent='HTTP · 87ms';}
-        else {chip.className='auth-chip ok';chip.textContent='Proto · 24ms';}
+        if(mode==='http'){chip.className='auth-chip warn';chip.textContent='HTTP · '+hp+' · 87ms';}
+        else {chip.className='auth-chip ok';chip.textContent='Proto · '+pp+' · 24ms';}
       }, 700);
     });
   }
