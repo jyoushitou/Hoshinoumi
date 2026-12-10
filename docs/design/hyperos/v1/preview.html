@@ -456,6 +456,13 @@ button{font:inherit;color:inherit}
 .dev-empty b{display:block;font-size:10px;color:var(--text)}
 .dev-empty small{display:block;margin-top:5px;font-size:7.5px;color:var(--sub);line-height:1.6}
 
+/* 添加设备卡 */
+.add-card{padding:15px}
+.add-row{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.add-qr{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:20px;color:#2563eb;background:linear-gradient(135deg,#e8f0ff,#f1e9ff);flex:none}
+.add-main b{display:block;font-size:10.5px;color:var(--text)}
+.add-main small{display:block;margin-top:3px;font-size:8px;color:var(--sub);line-height:1.6}
+
 /* 设备页 */
 .dev-this{display:flex;align-items:center;gap:11px;margin-bottom:10px}
 .dev-icon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:18px;background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#1d4ed8;flex:none}
@@ -1975,20 +1982,15 @@ button{font:inherit;color:inherit}
           <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">Proto</span><span class="pill">Router</span><span class="pill">Cron</span><span class="pill">错误</span></div>
         </section>
 
-        <!-- settings detail -->
+        <!-- settings -->
         <section class="view" data-view="settings">
           <button class="back" onclick="go('me')">‹ 我的</button>
-          <div class="page-title"><h2>设置</h2><p>外观 / 通知 / 隐私</p></div>
+          <div class="page-title"><h2>设置</h2><p>外观 / 悬浮窗 / 账号 / 缓存</p></div>
           <div class="settings-group"><h4>外观</h4><div class="card">
             <div class="setting"><span>深色模式</span><span class="switch" id="darkSwitch"></span></div>
             <div class="setting"><span>跟随系统</span><span class="switch on"></span></div>
             <div class="setting"><span>大字体</span><span class="switch"></span></div>
             <div class="setting"><span>动效</span><span style="font-size:8px;color:var(--sub)">完整</span></div>
-          </div></div>
-          <div class="settings-group"><h4>通知</h4><div class="card">
-            <div class="setting"><span>定时提醒</span><span class="switch on"></span></div>
-            <div class="setting"><span>QQ 离线时推送客户端</span><span class="switch on"></span></div>
-            <div class="setting"><span>声音</span><span class="switch"></span></div>
           </div></div>
           <div class="settings-group"><h4>悬浮窗</h4><div class="card">
             <div class="setting"><div class="s-main"><b>显示方式</b><small>关闭 / 悬浮球 / 灵动岛（只在手机端）</small></div>
@@ -1998,11 +2000,6 @@ button{font:inherit;color:inherit}
             </div>
             <div class="setting"><div class="s-main"><b>悬浮在其他应用上层</b><small>需要系统「显示在其他应用上层」权限</small></div><span class="switch on"></span></div>
             <div class="setting"><div class="s-main"><b>未读提醒</b><small>悬浮球显示数字，灵动岛显示小圆点</small></div><span class="switch on"></span></div>
-          </div></div>
-
-          <div class="settings-group"><h4>隐私</h4><div class="card">
-            <div class="setting"><div class="s-main"><b>关系 / 记忆仅 owner</b><small>普通用户看不到关系与记忆，命令也仅主人可用</small></div><span class="switch on"></span></div>
-            <div class="setting"><div class="s-main"><b>命令仅主人可用</b><small>非 owner 发送命令会被直接拒绝</small></div><span class="switch on"></span></div>
           </div></div>
 
           <div class="settings-group"><h4>账号与头像</h4><div class="card">
@@ -2018,6 +2015,34 @@ button{font:inherit;color:inherit}
             <div class="setting"><div class="s-main"><b>自动清理</b><small>表情 / 语音 30 天后删除，图片保留</small></div><span class="switch on"></span></div>
             <div class="setting"><div class="s-main"><b>清除聊天缓存</b><small>只删本机媒体，不动服务端记忆</small></div><span class="s-danger" onclick="openCacheSheet()">清除</span></div>
           </div></div>
+
+        </section>
+
+        <!-- privacy -->
+        <section class="view" data-view="privacy">
+          <button class="back" onclick="go('me')">‹ 我的</button>
+          <div class="page-title"><h2>通知与隐私</h2><p>提醒 / 可见范围 / 数据</p></div>
+          <div class="settings-group"><h4>通知</h4><div class="card">
+            <div class="setting"><span>定时提醒</span><span class="switch on"></span></div>
+            <div class="setting"><span>QQ 离线时推送客户端</span><span class="switch on"></span></div>
+            <div class="setting"><span>声音</span><span class="switch"></span></div>
+          </div></div>
+          <div class="settings-group"><h4>隐私</h4><div class="card">
+            <div class="setting"><div class="s-main"><b>关系 / 记忆仅 owner</b><small>普通用户看不到关系与记忆，命令也仅主人可用</small></div><span class="switch on"></span></div>
+            <div class="setting"><div class="s-main"><b>命令仅主人可用</b><small>非 owner 发送命令会被直接拒绝</small></div><span class="switch on"></span></div>
+          </div></div>
+
+          <div class="settings-group"><h4>数据</h4><div class="card">
+            <div class="setting"><div class="s-main"><b>导出我的数据</b><small>记忆 / 关系 / 日记，JSON + 媒体，导出到本机</small></div><span class="s-link" onclick="toastDemo('开始导出')">导出</span></div>
+            <div class="setting"><div class="s-main"><b>清空本机会话</b><small>只清这台设备的登录状态，不动服务端</small></div><span class="s-danger" onclick="go('login')">清空</span></div>
+          </div></div>
+
+        </section>
+
+        <!-- about -->
+        <section class="view" data-view="about">
+          <button class="back" onclick="go('me')">‹ 我的</button>
+          <div class="page-title"><h2>关于</h2><p>版本 / 构建 / 开源</p></div>
           <div class="settings-group"><h4>关于</h4><div class="card">
             <div class="setting"><div class="s-main"><b>Hoshinoumi（REC）</b><small>友利奈绪 · 星之海学园学生会室</small></div><span style="font-size:8px;color:var(--sub)">v35.14</span></div>
             <div class="setting"><div class="s-main"><b>设计与开发</b><small>jyoushitou</small></div><span class="s-link" onclick="toastDemo('打开项目主页')">主页</span></div>
@@ -2026,9 +2051,7 @@ button{font:inherit;color:inherit}
             <div class="setting"><div class="s-main"><b>开源协议</b><small>MIT · 仅个人自托管使用</small></div><span class="s-link" onclick="toastDemo('LICENSE')">查看</span></div>
           </div>
           <div class="credits"><b>致谢</b>　NapCat · DeepSeek · 豆包 / 火山方舟 · Jetpack Compose · MiSans</div>
-          <div class="about-foot">由 <b>jyoushitou</b> 设计与开发 · 用爱发电<br>Hoshinoumi（REC）· 2026</div>
-          </div>
-        </section>
+          <div class="about-foot">由 <b>jyoushitou</b> 设计与开发 · 用爱发电<br>Hoshinoumi（REC）· 2026</div>                  </section>
 
         <!-- device detail -->
         <section class="view" data-view="device">
@@ -2076,8 +2099,14 @@ button{font:inherit;color:inherit}
             下线 = 结束该设备的登录会话，信任关系保留，下次可直接登录。<br>
             删除信任 = 撤销设备凭证，再次登录需要主人重新生成 setup code。
           </div>
-          <div class="section-head"><h3>添加设备</h3><span>扫码</span></div>
-          <div class="card"><p style="margin:0;font-size:8.5px;line-height:1.7;color:var(--text-2)">在已信任设备上打开「我的 → 设备与连接 → 扫码确认」，扫新设备登录页的码即可登记。</p></div>
+          <div class="section-head"><h3>添加设备</h3><span>扫码确认</span></div>
+          <div class="card add-card">
+            <div class="add-row">
+              <div class="add-qr">▣</div>
+              <div class="add-main"><b>扫码添加新设备</b><small>用这台手机扫新设备登录页的二维码，确认后自动登记为信任设备</small></div>
+            </div>
+            <button class="auth-primary" type="button" onclick="toastDemo('打开相机扫码')">开始扫码</button>
+          </div>
         </section>
 
         <!-- me hub -->
@@ -2099,8 +2128,8 @@ button{font:inherit;color:inherit}
           <div class="dir-grid" style="margin-top:10px">
             <button class="dir-card" data-go="settings"><span class="dir-icon">⚙</span><b>设置</b><small>外观 / 通知 / 隐私</small><span class="chev">›</span></button>
             <button class="dir-card violet" data-go="device"><span class="dir-icon">⌁</span><b>设备与连接</b><small>Proto 24ms · 2 台</small><span class="chev">›</span></button>
-            <button class="dir-card mint" data-go="settings"><span class="dir-icon">◔</span><b>通知与隐私</b><small>提醒 / 仅 owner 可见</small><span class="chev">›</span></button>
-            <button class="dir-card amber" data-go="settings"><span class="dir-icon">◐</span><b>关于</b><small>v35.14 · HyperOS 4</small><span class="chev">›</span></button>
+            <button class="dir-card mint" data-go="privacy"><span class="dir-icon">◔</span><b>通知与隐私</b><small>提醒 / 仅 owner 可见</small><span class="chev">›</span></button>
+            <button class="dir-card amber" data-go="about"><span class="dir-icon">◐</span><b>关于</b><small>v35.14 · HyperOS 4</small><span class="chev">›</span></button>
           </div>
           <div class="section-head"><h3>同步状态</h3><span>正常</span></div>
           <div class="card">
@@ -2304,6 +2333,8 @@ const names = {
   login:['登录','QQ / 密码'],
   register:['注册','首次绑定 · setup code'],
   scan:['扫码登录','信任设备确认'],
+  privacy:['通知与隐私','提醒 / 可见范围 / 数据'],
+  about:['关于','版本 / 构建 / 开源'],
   calories:['热量','摄入 / 消耗 / 三餐'],
   commands:['命令','51 个 · 8 组'],
   plugins:['插件','4 个 · 能力'],
