@@ -34,6 +34,7 @@ import dev.hoshinoumi.app.ui.components.HeroCard
 import dev.hoshinoumi.app.ui.components.NaoAvatar
 import dev.hoshinoumi.app.ui.components.NaoCard
 import dev.hoshinoumi.app.ui.components.SectionTitle
+import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 
 @Composable
@@ -46,23 +47,37 @@ fun HomeScreen(onOpen: (String) -> Unit) {
             .padding(bottom = 100.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        GreetingRow(onOpen)
+        Box(Modifier.then(rememberStagger(0))) { GreetingRow(onOpen) }
         Spacer(Modifier.height(10.dp))
-        HeroCard("今天也在一起", Demo.HERO_CAPTION) { onOpen("weekly") }
+        Box(Modifier.then(rememberStagger(1))) {
+            HeroCard("今天也在一起", Demo.HERO_CAPTION) { onOpen("weekly") }
+        }
         Spacer(Modifier.height(10.dp))
-        ContinueCard { onOpen("chat") }
+        Box(Modifier.then(rememberStagger(2))) { ContinueCard { onOpen("chat") } }
 
-        SectionTitle("快捷入口", "全部") { onOpen("me") }
-        QuickEntryGrid(onOpen)
+        Box(Modifier.then(rememberStagger(3))) {
+            Column {
+                SectionTitle("快捷入口", "全部") { onOpen("me") }
+                QuickEntryGrid(onOpen)
+            }
+        }
 
-        SectionTitle("今天", "概览")
-        StatsRow(onOpen)
+        Box(Modifier.then(rememberStagger(4))) {
+            Column {
+                SectionTitle("今天", "概览")
+                StatsRow(onOpen)
+            }
+        }
 
-        SectionTitle("待办", "2 项")
-        TodoCard()
+        Box(Modifier.then(rememberStagger(5))) {
+            Column {
+                SectionTitle("待办", "2 项")
+                TodoCard()
+            }
+        }
 
         Spacer(Modifier.height(10.dp))
-        ExamCard { onOpen("weekly") }
+        Box(Modifier.then(rememberStagger(6))) { ExamCard { onOpen("weekly") } }
 
         Spacer(Modifier.height(18.dp))
         Text(

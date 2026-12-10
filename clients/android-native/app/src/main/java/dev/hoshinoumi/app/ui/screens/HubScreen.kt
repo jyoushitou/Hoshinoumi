@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoshinoumi.app.ui.components.PageTitle
 import dev.hoshinoumi.app.ui.components.SectionTitle
+import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 
 data class HubEntry(
@@ -63,11 +64,14 @@ fun HubScreen(
     ) {
         Spacer(Modifier.height(8.dp))
         PageTitle(title, subtitle)
-        HeroBanner(heroTag, heroTitle, heroCaption)
+        Box(Modifier.then(rememberStagger(0))) { HeroBanner(heroTag, heroTitle, heroCaption) }
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            entries.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            entries.chunked(2).forEachIndexed { rowIndex, row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().then(rememberStagger(rowIndex + 1)),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (row.size == 1) {
                         // 落单的最后一张横向铺满，不留半格空白
                         WideHubCard(row.first(), onOpen)
@@ -77,6 +81,7 @@ fun HubScreen(
                 }
             }
         }
+        Box(Modifier.then(rememberStagger(entries.chunked(2).size + 1))) {
         SectionTitle(recentTitle, "清空")
         Column(
             Modifier
@@ -95,6 +100,7 @@ fun HubScreen(
                     Text("›", fontSize = 12.sp, color = Nao.Sub)
                 }
             }
+        }
         }
         Spacer(Modifier.height(16.dp))
     }
