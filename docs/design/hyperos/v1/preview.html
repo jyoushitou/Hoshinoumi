@@ -934,50 +934,69 @@ button{font:inherit;color:inherit}
 .hub-hero{
   border-radius:24px;padding:17px;margin-bottom:12px;position:relative;overflow:hidden;
   border:1px solid rgba(37,99,235,.1);
-  background:linear-gradient(120deg,#eef4ff,#f6f0ff,#e9f1ff,#f3edff);
-  background-size:260% 260%;
-  animation:heroFlow 18s ease-in-out infinite;
+  background:linear-gradient(135deg,#eef4ff,#f6f0ff);
 }
-/* 右上角主光斑：缓慢漂移 + 呼吸 */
-.hub-hero:after{
-  content:"";position:absolute;width:150px;height:150px;border-radius:50%;
-  right:-45px;top:-55px;
-  background:radial-gradient(circle at 35% 35%,rgba(124,58,237,.22),rgba(124,58,237,.06) 60%,transparent 72%);
-  animation:heroBlobA 13s ease-in-out infinite alternate;
+/* 气泡层：4 个半透明光斑，各自走不规则路径 */
+.hero-blobs{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hero-blobs i{position:absolute;display:block;border-radius:50%;will-change:transform,opacity}
+.hero-blobs i:nth-child(1){
+  width:158px;height:158px;right:-46px;top:-54px;
+  background:radial-gradient(circle at 34% 32%,rgba(124,58,237,.26),rgba(124,58,237,.05) 62%,transparent 74%);
+  animation:blobA 15s ease-in-out infinite;
 }
-/* 左下角辅光斑 */
-.hub-hero:before{
-  content:"";position:absolute;width:120px;height:120px;border-radius:50%;
-  left:-40px;bottom:-60px;
-  background:radial-gradient(circle at 60% 40%,rgba(37,99,235,.16),transparent 70%);
-  animation:heroBlobB 17s ease-in-out infinite alternate;
+.hero-blobs i:nth-child(2){
+  width:124px;height:124px;left:-38px;bottom:-58px;
+  background:radial-gradient(circle at 58% 42%,rgba(37,99,235,.20),transparent 72%);
+  animation:blobB 21s ease-in-out infinite;
 }
-/* 细光扫过 */
-.hub-hero .hero-sheen{
-  position:absolute;inset:-40% -60%;pointer-events:none;
-  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);
-  animation:heroSheen 9s ease-in-out infinite;
+.hero-blobs i:nth-child(3){
+  width:96px;height:96px;right:24%;top:34%;
+  background:radial-gradient(circle at 50% 46%,rgba(56,189,248,.18),transparent 72%);
+  animation:blobC 27s ease-in-out infinite;
 }
-.hub-hero > *{position:relative;z-index:1}
-@keyframes heroFlow{
-  0%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-  100%{background-position:0% 50%}
+.hero-blobs i:nth-child(4){
+  width:84px;height:84px;left:12%;top:-26px;
+  background:radial-gradient(circle at 46% 52%,rgba(196,181,253,.22),transparent 74%);
+  animation:blobD 33s ease-in-out infinite;
 }
-@keyframes heroBlobA{
-  0%{transform:translate(0,0) scale(1)}
-  100%{transform:translate(-16px,14px) scale(1.14)}
+.hub-hero > *:not(.hero-blobs){position:relative;z-index:1}
+
+/* 无规则：关键帧的中间点位刻意不对称、不对齐 */
+@keyframes blobA{
+  0%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.9}
+  17%{transform:translate(-28px,22px) scale(1.12) rotate(8deg);opacity:.85}
+  34%{transform:translate(-6px,46px) scale(.94) rotate(-6deg);opacity:1}
+  52%{transform:translate(-44px,18px) scale(1.18) rotate(14deg);opacity:.8}
+  71%{transform:translate(-18px,-14px) scale(1.02) rotate(-10deg);opacity:.95}
+  88%{transform:translate(-34px,6px) scale(1.08) rotate(5deg);opacity:.88}
+  100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.9}
 }
-@keyframes heroBlobB{
-  0%{transform:translate(0,0) scale(1)}
-  100%{transform:translate(20px,-12px) scale(1.1)}
+@keyframes blobB{
+  0%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.85}
+  21%{transform:translate(26px,-18px) scale(1.14) rotate(-12deg);opacity:1}
+  39%{transform:translate(8px,-40px) scale(.92) rotate(9deg);opacity:.8}
+  58%{transform:translate(40px,-8px) scale(1.2) rotate(-4deg);opacity:.9}
+  76%{transform:translate(14px,-26px) scale(1.05) rotate(16deg);opacity:1}
+  100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:.85}
 }
-@keyframes heroSheen{
-  0%,72%{transform:translateX(-70%)}
-  100%{transform:translateX(70%)}
+@keyframes blobC{
+  0%{transform:translate(0,0) scale(1);opacity:.7}
+  19%{transform:translate(-18px,16px) scale(1.16);opacity:.95}
+  43%{transform:translate(12px,28px) scale(.9);opacity:.65}
+  61%{transform:translate(-24px,4px) scale(1.1);opacity:.85}
+  79%{transform:translate(6px,-18px) scale(1.22);opacity:1}
+  100%{transform:translate(0,0) scale(1);opacity:.7}
+}
+@keyframes blobD{
+  0%{transform:translate(0,0) scale(1);opacity:.8}
+  24%{transform:translate(18px,20px) scale(1.1);opacity:.95}
+  46%{transform:translate(30px,-6px) scale(.92);opacity:.7}
+  67%{transform:translate(-8px,24px) scale(1.18);opacity:1}
+  85%{transform:translate(10px,8px) scale(1.04);opacity:.85}
+  100%{transform:translate(0,0) scale(1);opacity:.8}
 }
 @media (prefers-reduced-motion: reduce){
-  .hub-hero,.hub-hero:before,.hub-hero:after,.hub-hero .hero-sheen{animation:none}
+  .hub-hero .hero-blobs i{animation:none}
 }
 .hub-hero small{font-size:8px;color:#2563eb;font-weight:700;letter-spacing:.4px}
 .hub-hero h3{font-size:15px;margin:6px 0 4px;letter-spacing:-.3px}
@@ -1348,7 +1367,7 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="companion">
           <div class="page-title"><h2>陪伴</h2><p>聊天、记忆、关系、人设与日记</p></div>
           <div class="hub-hero">
-            <div class="hero-sheen"></div>
+            <div class="hero-blobs"><i></i><i></i><i></i><i></i></div>
             <small>COMPANION</small>
             <h3>她记得你们之间的事</h3>
             <p>聊天、长期记忆、关系变化、人设和日记都在这里。只对你可见。</p>
@@ -1372,7 +1391,7 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="life">
           <div class="page-title"><h2>生活</h2><p>钱、时间、天气、信息和热量</p></div>
           <div class="hub-hero" style="background:linear-gradient(135deg,#e9fbf3,#eef4ff);border-color:rgba(15,159,118,.12)">
-            <div class="hero-sheen"></div>
+            <div class="hero-blobs"><i></i><i></i><i></i><i></i></div>
             <small style="color:#0f9f76">DAILY LIFE</small>
             <h3>把日子过明白</h3>
             <p>存钱、课表、天气、信息摘要和今日热量。数据来自本地后端，不经过第三方。</p>
@@ -1397,7 +1416,7 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="tools">
           <div class="page-title"><h2>工具</h2><p>命令 / 插件 / 下载 / 定时 / 日志</p></div>
           <div class="hub-hero" style="background:linear-gradient(135deg,#f3edff,#eef4ff);border-color:rgba(124,58,237,.12)">
-            <div class="hero-sheen"></div>
+            <div class="hero-blobs"><i></i><i></i><i></i><i></i></div>
             <small style="color:#7c3aed">WORKBENCH</small>
             <h3>把重复的事交出去</h3>
             <p>命令面板、插件、下载、定时任务、运行日志。高级操作集中在这里。</p>
