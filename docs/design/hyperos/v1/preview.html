@@ -406,7 +406,46 @@ button{font:inherit;color:inherit}
 .mc-head img.av{width:22px;height:22px;border-radius:8px;object-fit:cover;display:block}
 .island img.iav{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 
-/* 天气页 */
+/* 天气页 v2：整屏天空 */
+.view[data-view="weather"]{
+  padding:0 18px 112px;
+  background:
+    radial-gradient(120% 55% at 22% 8%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(90% 45% at 85% 22%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#a8c6ef 0%,#c9dcf6 34%,#e7f0fb 62%,#f4f6fa 100%);
+}
+.wx-head{padding:10px 0 2px}
+.wx-loc{font-size:9px;color:#33507a;letter-spacing:.3px}
+.wx-temp{font-size:74px;line-height:.92;letter-spacing:-4px;font-weight:250;color:#12243d;margin:6px 0 2px}
+.wx-temp span{font-size:38px;letter-spacing:0;vertical-align:super;font-weight:300}
+.wx-desc{font-size:9.5px;color:#2c4666;margin-bottom:9px}
+.wx-pills{display:flex;gap:6px;flex-wrap:wrap}
+.wx-pill{font-size:7.5px;color:#1d3350;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:5px 9px;backdrop-filter:blur(8px)}
+.wx-card{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:11px;margin-top:9px;backdrop-filter:blur(16px);box-shadow:0 10px 26px rgba(28,52,88,.08)}
+.wx-row{display:flex;align-items:center;gap:9px;padding:7px 0}
+.wx-row+.wx-row{border-top:1px solid rgba(24,40,66,.07)}
+.wx-row b{font-size:9px;color:#16283f;width:34px}
+.wx-row i{font-style:normal;font-size:12px;width:16px;text-align:center}
+.wx-row small{font-size:8px;color:#3d5a7d;width:44px}
+.wx-row .bar{flex:1;height:4px;border-radius:4px;background:rgba(24,40,66,.10);position:relative}
+.wx-row .bar u{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#7fb3f0,#3b82f6)}
+.wx-row .t{font-size:8.5px;color:#16283f;width:56px;text-align:right}
+.wx-card.wx-hours{display:block;margin-top:10px}
+.wx-svg{display:block;width:100%;height:64px}
+.wx-hour-icons{display:flex;justify-content:space-between;padding:0 2px;margin-top:-2px}
+.wx-hour-icons div{text-align:center;font-size:11px;color:#2c4666;width:14%}
+.wx-hour-icons small{display:block;font-size:6.5px;color:#4a6688;margin-top:2px}
+.wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.wx-tile{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:10px;backdrop-filter:blur(14px)}
+.wx-tile small{font-size:7.5px;color:#3d5a7d}
+.wx-tile b{display:block;font-size:20px;font-weight:350;color:#12243d;margin:3px 0 1px;letter-spacing:-.5px}
+.wx-tile p{margin:0;font-size:7px;color:#4a6688}
+.wx-life{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.wx-life div{background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:11px 6px;text-align:center;backdrop-filter:blur(12px)}
+.wx-life i{display:block;font-style:normal;font-size:17px;margin-bottom:5px}
+.wx-life small{font-size:7px;color:#33507a}
+
+/* 天气页（旧样式保留） */
 .wx-hours{display:flex;gap:6px;margin-top:11px}
 .wx-h{flex:1;text-align:center;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:7px 0}
 .wx-h small{display:block;font-size:7px;color:var(--sub)}
@@ -1472,31 +1511,61 @@ button{font:inherit;color:inherit}
 
         <!-- weather -->
         <section class="view" data-view="weather">
-          <button class="back" onclick="go('home')">‹ 首页</button>
-          <div class="page-title"><h2>天气</h2><p>南昌 · 多云 · 20:30 更新</p></div>
-          <div class="card" style="background:linear-gradient(135deg,#eaf2ff,#f8fbff);border-color:#dbe7fb">
-            <div style="display:flex;align-items:flex-end;gap:10px">
-              <b style="font-size:36px;line-height:1;letter-spacing:-1px">12°</b>
-              <div style="padding-bottom:2px"><b style="font-size:10px">多云</b><small style="display:block;font-size:7.5px;color:var(--sub);margin-top:3px">体感 10° · 湿度 62% · 东北风 3 级</small></div>
-              <span style="margin-left:auto;font-size:9px;color:var(--text-2)">8° / 15°</span>
-            </div>
-            <div class="wx-hours">
-              <div class="wx-h"><small>现在</small><i>☁</i><b>12°</b></div>
-              <div class="wx-h"><small>22时</small><i>☁</i><b>11°</b></div>
-              <div class="wx-h"><small>23时</small><i>☾</i><b>10°</b></div>
-              <div class="wx-h"><small>00时</small><i>☾</i><b>9°</b></div>
-              <div class="wx-h"><small>07时</small><i>☀</i><b>8°</b></div>
-              <div class="wx-h"><small>12时</small><i>☀</i><b>15°</b></div>
+          <button class="back" onclick="go('home')" style="color:#1d3350">‹ 首页</button>
+          <div class="wx-head">
+            <div class="wx-loc">南昌 · 红谷滩 · 09:07 更新</div>
+            <div class="wx-temp">12<span>°</span></div>
+            <div class="wx-desc">多云　最高 15°　最低 8°</div>
+            <div class="wx-pills"><span class="wx-pill">🍃 空气优 42</span><span class="wx-pill">▶ 天气预报</span></div>
+          </div>
+
+          <div class="wx-card">
+            <div class="wx-row"><b>今天</b><i>☁</i><small>多云</small><span class="bar"><u style="left:18%;width:46%"></u></span><span class="t">8° / 15°</span></div>
+            <div class="wx-row"><b>明天</b><i>🌧</i><small>小雨</small><span class="bar"><u style="left:26%;width:34%"></u></span><span class="t">9° / 13°</span></div>
+            <div class="wx-row"><b>周六</b><i>☁</i><small>阴</small><span class="bar"><u style="left:22%;width:38%"></u></span><span class="t">8° / 14°</span></div>
+          </div>
+
+          <div class="wx-card wx-hours">
+            <svg class="wx-svg" viewBox="0 0 340 64" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="wxline" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8fc0f5"/><stop offset="1" stop-color="#2f74e0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 44 L56 46 L113 46 L170 32 L226 24 L283 14 L340 12" fill="none" stroke="url(#wxline)" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="170" cy="32" r="3.4" fill="#fff" stroke="#2f74e0" stroke-width="2"/>
+            </svg>
+            <div class="wx-hour-icons">
+              <div>☁<small>12°</small></div>
+              <div>☁<small>11°</small></div>
+              <div>☁<small>11°</small></div>
+              <div>☁<small>13°</small></div>
+              <div>⛅<small>14°</small></div>
+              <div>☀<small>15°</small></div>
+              <div>☀<small>15°</small></div>
             </div>
           </div>
-          <div class="section-head"><h3>接下来三天</h3><span>南昌</span></div>
-          <div class="card">
-            <div class="detail-line"><div><b>周四</b><small>多云转晴</small></div><span style="font-size:9px;color:var(--text-2)">7° / 16°</span></div>
-            <div class="detail-line"><div><b>周五</b><small>小雨</small></div><span style="font-size:9px;color:var(--text-2)">9° / 13°</span></div>
-            <div class="detail-line"><div><b>周六</b><small>阴</small></div><span style="font-size:9px;color:var(--text-2)">8° / 14°</span></div>
+
+          <div class="wx-grid">
+            <div class="wx-tile"><small>紫外线</small><b>3</b><p>较弱 · 无需防晒</p></div>
+            <div class="wx-tile"><small>湿度</small><b>62%</b><p>舒适 · 通风即可</p></div>
+            <div class="wx-tile"><small>体感</small><b>10°</b><p>微凉 · 防风保暖</p></div>
+            <div class="wx-tile"><small>北风</small><b>2 级</b><p>微风</p></div>
+            <div class="wx-tile"><small>日出 / 日落</small><b>06:58</b><p>日落 17:20</p></div>
+            <div class="wx-tile"><small>气压</small><b>1019</b><p>hPa · 平稳</p></div>
           </div>
-          <div class="section-head"><h3>建议</h3><span>奈绪</span></div>
-          <div class="nao-line">奈绪：降温了，出门加件外套。周五有雨，记得带伞。</div>
+
+          <div class="section-head"><h3>生活建议</h3><span>6 项</span></div>
+          <div class="wx-life">
+            <div><i>🧥</i><small>适宜厚外套</small></div>
+            <div><i>🕶</i><small>无需防晒</small></div>
+            <div><i>🏃</i><small>宜室内运动</small></div>
+            <div><i>🚗</i><small>不宜洗车</small></div>
+            <div><i>☂</i><small>有雨带伞</small></div>
+            <div><i>💊</i><small>极易感冒</small></div>
+          </div>
+
+          <div class="nao-line" style="margin-top:12px">奈绪：降温了，出门加件外套。周五有雨，记得带伞。</div>
         </section>
 
         <!-- diary detail -->
