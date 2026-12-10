@@ -1202,7 +1202,7 @@ button{font:inherit;color:inherit}
 
       <main class="app" id="app">
         <!-- home -->
-        <section class="view active" data-view="home">
+        <section class="view" data-view="home">
           <div class="hello">
             <div class="hello-left">
               <div class="avatar" data-qq-self="1" style="background:linear-gradient(135deg,#dbeafe,#c4b5fd);color:#4338ca">J</div>
@@ -1260,7 +1260,7 @@ button{font:inherit;color:inherit}
         </section>
 
         <!-- login -->
-        <section class="view" data-view="login">
+        <section class="view active" data-view="login">
           <div class="auth-head">
             <div class="auth-logo"><img src="assets/hoshinoumi.svg" alt="" style="width:34px;height:34px;display:block"></div>
             <h2>Hoshinoumi</h2>
@@ -2191,7 +2191,7 @@ side.forEach(([key,title,desc])=>{
   b.onclick=()=>go(key);
   list.appendChild(b);
 });
-let current='home';
+let current=(document.querySelector('.view.active')||{dataset:{}}).dataset.view||'home';
 let chatFrom='home';
 function go(name){
   if(!names[name]) return;
