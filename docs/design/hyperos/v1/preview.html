@@ -477,8 +477,25 @@ button{font:inherit;color:inherit}
 .dev-btn[disabled]{opacity:.45;cursor:default}
 .dev-note{margin:8px 2px 0;font-size:7px;color:var(--sub);line-height:1.7}
 
+/* 扫码登录 */
+.scan-wrap{display:flex;flex-direction:column;align-items:center;padding-top:18px}
+.qr-box{position:relative;width:196px;height:196px;border-radius:24px;background:#fff;border:1px solid #e7edf7;box-shadow:0 18px 40px rgba(24,39,75,.1);display:grid;place-items:center}
+.qr-grid{width:150px;height:150px;border-radius:12px;background:
+  repeating-conic-gradient(#121826 0% 25%, #fff 0% 50%) 0 0/12px 12px;
+  opacity:.88}
+.qr-logo{position:absolute;width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(24,39,75,.14)}
+.qr-corner{position:absolute;width:18px;height:18px;border:2px solid #2563eb;border-radius:4px}
+.qr-corner.tl{left:10px;top:10px;border-right:0;border-bottom:0}
+.qr-corner.tr{right:10px;top:10px;border-left:0;border-bottom:0}
+.qr-corner.bl{left:10px;bottom:10px;border-right:0;border-top:0}
+.qr-corner.br{right:10px;bottom:10px;border-left:0;border-top:0}
+.scan-title{font-size:15px;font-weight:700;margin:18px 0 6px}
+.scan-tip{font-size:8.5px;color:var(--sub);text-align:center;line-height:1.75;max-width:250px}
+.scan-count{font-size:8px;color:var(--text-2);margin-top:12px;padding:5px 10px;border-radius:999px;background:#f1f5fb}
+.scan-actions{width:100%;margin-top:18px}
+
 /* ---------- 登录 / 注册 ---------- */
-.screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock{display:none}
+.screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock,.screen:has(.view[data-view="scan"].active) .dock{display:none}
 .view[data-view="login"],.view[data-view="register"]{
   padding:0 22px 40px;
   background:
@@ -1343,9 +1360,30 @@ button{font:inherit;color:inherit}
             <button class="auth-primary" type="button" onclick="afterLogin()">登录</button>
             <div class="auth-or">或</div>
             <button class="auth-ghost" type="button" onclick="go('register')">首次使用 · 用 setup code 注册</button>
-            <button class="auth-ghost" type="button">本机扫码登录</button>
+            <button class="auth-ghost" type="button" onclick="go('scan')">信任设备扫码登录</button>
           </div>
           <div class="auth-foot">仅个人自托管使用 · 数据不出本机<br>Hoshinoumi v35.14</div>
+        </section>
+
+        <!-- scan -->
+        <section class="view" data-view="scan">
+          <button class="back" onclick="go('login')">‹ 登录</button>
+          <div class="page-title"><h2>扫码登录</h2><p>用已信任设备确认，免密码</p></div>
+          <div class="scan-wrap">
+            <div class="qr-box">
+              <div class="qr-grid"></div>
+              <div class="qr-logo"><img src="assets/hoshinoumi.svg" alt="" style="width:26px;height:26px;display:block"></div>
+              <span class="qr-corner tl"></span><span class="qr-corner tr"></span>
+              <span class="qr-corner bl"></span><span class="qr-corner br"></span>
+            </div>
+            <div class="scan-title">用信任设备扫码</div>
+            <div class="scan-tip">打开已信任设备上的「我的 → 设备与连接 → 扫码确认」，对准上方二维码；确认后本机自动登录并登记为信任设备。</div>
+            <div class="scan-count" id="scanCount">有效期 60s · 剩余 52s</div>
+            <div class="scan-actions">
+              <button class="auth-ghost" type="button" onclick="toastDemo('二维码已刷新')">刷新二维码</button>
+              <button class="auth-ghost" type="button" onclick="go('login')">改用账号密码登录</button>
+            </div>
+          </div>
         </section>
 
         <!-- register -->
@@ -2035,7 +2073,7 @@ button{font:inherit;color:inherit}
             删除信任 = 撤销设备凭证，再次登录需要主人重新生成 setup code。
           </div>
           <div class="section-head"><h3>添加设备</h3><span>扫码</span></div>
-          <div class="card"><p style="margin:0;font-size:8.5px;line-height:1.7;color:var(--text-2)">在新设备上打开登录页 → 选择「本机扫码登录」→ 用这台手机确认，即可登记为信任设备。</p></div>
+          <div class="card"><p style="margin:0;font-size:8.5px;line-height:1.7;color:var(--text-2)">在已信任设备上打开「我的 → 设备与连接 → 扫码确认」，扫新设备登录页的码即可登记。</p></div>
         </section>
 
         <!-- me hub -->
@@ -2261,6 +2299,7 @@ const names = {
   weather:['天气','南昌 · 多云 12°'],
   login:['登录','QQ / 密码'],
   register:['注册','首次绑定 · setup code'],
+  scan:['扫码登录','信任设备确认'],
   calories:['热量','摄入 / 消耗 / 三餐'],
   commands:['命令','51 个 · 8 组'],
   plugins:['插件','4 个 · 能力'],
