@@ -33,6 +33,8 @@ import dev.hoshinoumi.app.ui.components.SectionTitle
 import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 
+private val HubCardHeight = 108.dp
+
 data class HubEntry(
     val route: String,
     val glyph: String,
@@ -114,7 +116,9 @@ private fun HubCard(entry: HubEntry, modifier: Modifier = Modifier, onOpen: (Str
             .background(Nao.Surface)
             .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
             .clickable { onOpen(entry.route) }
+            .height(HubCardHeight)
             .padding(13.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         HubGlyph(entry)
         Spacer(Modifier.height(8.dp))
@@ -133,6 +137,7 @@ private fun WideHubCard(entry: HubEntry, onOpen: (String) -> Unit) {
             .background(Nao.Surface)
             .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
             .clickable { onOpen(entry.route) }
+            .height(HubCardHeight)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
