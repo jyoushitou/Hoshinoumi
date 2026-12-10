@@ -29,6 +29,11 @@ import dev.hoshinoumi.app.ui.theme.Nao
 /** 设计稿 --ease = cubic-bezier(.22, 1, .36, 1) */
 private val NaoEase = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
+// 切页时长：设计稿 480ms，实机看着偏快，统一放慢
+private const val PAGE_MS = 680
+private const val POP_MS = 520
+private const val EXIT_MS = 260
+
 object Routes {
     const val HOME = "home"
     const val COMPANION = "companion"
@@ -94,18 +99,19 @@ fun NaoApp() {
             startDestination = Routes.HOME,
             modifier = Modifier.padding(padding),
             enterTransition = {
-                // 设计稿 viewIn：translateY(14px) scale(.985) → 0 / 1，480ms
-                fadeIn(tween(480, easing = NaoEase)) +
-                    slideInVertically(tween(480, easing = NaoEase)) { enterOffsetY } +
-                    scaleIn(tween(480, easing = NaoEase), initialScale = 0.985f)
+                // 设计稿 viewIn：translateY(14px) scale(.985) → 0 / 1
+                // 设计稿 480ms，实机上偏快，这里放慢到 PAGE_MS
+                fadeIn(tween(PAGE_MS, easing = NaoEase)) +
+                    slideInVertically(tween(PAGE_MS, easing = NaoEase)) { enterOffsetY } +
+                    scaleIn(tween(PAGE_MS, easing = NaoEase), initialScale = 0.985f)
             },
-            exitTransition = { fadeOut(tween(160)) },
+            exitTransition = { fadeOut(tween(EXIT_MS)) },
             popEnterTransition = {
-                fadeIn(tween(360, easing = NaoEase)) +
-                    slideInVertically(tween(360, easing = NaoEase)) { -popOffsetY } +
-                    scaleIn(tween(360, easing = NaoEase), initialScale = 0.99f)
+                fadeIn(tween(POP_MS, easing = NaoEase)) +
+                    slideInVertically(tween(POP_MS, easing = NaoEase)) { -popOffsetY } +
+                    scaleIn(tween(POP_MS, easing = NaoEase), initialScale = 0.99f)
             },
-            popExitTransition = { fadeOut(tween(160)) },
+            popExitTransition = { fadeOut(tween(EXIT_MS)) },
         ) {
             composable(Routes.HOME) { HomeScreen(onOpen = ::go) }
             composable(Routes.WEATHER) { WeatherScreen(onBack = { nav.popBackStack() }) }
