@@ -21,6 +21,13 @@ import androidx.compose.ui.graphics.Color
 import dev.hoshinoumi.app.ui.components.NaoDock
 import dev.hoshinoumi.app.ui.screens.HubEntry
 import dev.hoshinoumi.app.ui.screens.HubScreen
+import dev.hoshinoumi.app.ui.screens.DeviceScreen
+import dev.hoshinoumi.app.ui.screens.AboutScreen
+import dev.hoshinoumi.app.ui.screens.PrivacyScreen
+import dev.hoshinoumi.app.ui.screens.SettingsScreen
+import dev.hoshinoumi.app.ui.screens.ScanScreen
+import dev.hoshinoumi.app.ui.screens.RegisterScreen
+import dev.hoshinoumi.app.ui.screens.LoginScreen
 import dev.hoshinoumi.app.ui.screens.HubRecent
 import dev.hoshinoumi.app.ui.screens.HubHero
 import dev.hoshinoumi.app.ui.screens.MeScreen
@@ -63,6 +70,10 @@ object Routes {
     const val DEVICE = "device"
     const val CACHE = "cache"
     const val ABOUT = "about"
+    const val PRIVACY = "privacy"
+    const val LOGIN = "login"
+    const val REGISTER = "register"
+    const val SCAN = "scan"
 }
 
 private val tabRoutes = setOf(Routes.HOME, Routes.COMPANION, Routes.LIFE, Routes.TOOLS, Routes.ME)
@@ -99,7 +110,7 @@ fun NaoApp() {
     ) { padding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.HOME,
+            startDestination = Routes.LOGIN,
             modifier = Modifier.padding(padding),
             enterTransition = {
                 // 设计稿 viewIn：translateY(14px) scale(.985) → 0 / 1
@@ -116,6 +127,26 @@ fun NaoApp() {
             },
             popExitTransition = { fadeOut(tween(EXIT_MS)) },
         ) {
+            composable(Routes.LOGIN) {
+                LoginScreen(
+                    onLogin = { nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } } },
+                    onRegister = { nav.navigate(Routes.REGISTER) { launchSingleTop = true } },
+                    onScan = { nav.navigate(Routes.SCAN) { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.REGISTER) {
+                RegisterScreen(
+                    onBack = { nav.popBackStack() },
+                    onDone = { nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } } },
+                )
+            }
+            composable(Routes.SCAN) {
+                ScanScreen(
+                    onBack = { nav.popBackStack() },
+                    onPassword = { nav.popBackStack() },
+                )
+            }
+
             composable(Routes.HOME) { HomeScreen(onOpen = ::go) }
             composable(Routes.WEATHER) { WeatherScreen(onBack = { nav.popBackStack() }) }
 
@@ -217,9 +248,18 @@ fun NaoApp() {
                 PlaceholderScreen("存钱", "资产 / 流水 / 目标", { nav.popBackStack() })
             }
             composable(Routes.SETTINGS) {
-                PlaceholderScreen("设置", "外观 / 通知 / 悬浮窗 / 隐私", { nav.popBackStack() },
-                    "设置骨架：深色、通知、悬浮窗三选一、隐私开关、本地缓存明细与单项清理。")
+                SettingsScreen(
+                    onBack = { nav.popBackStack() },
+                    onLogout = { nav.navigate(Routes.LOGIN) { popUpTo(0) } },
+                )
             }
+            composable(Routes.PRIVACY) {
+                PrivacyScreen(
+                    onBack = { nav.popBackStack() },
+                    onLogout = { nav.navigate(Routes.LOGIN) { popUpTo(0) } },
+                )
+            }
+            composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.MEMORY) { PlaceholderScreen("记忆", "记忆本 / 关键词", { nav.popBackStack() }) }
             composable(Routes.RELATION) { PlaceholderScreen("关系", "关系值 / 档位", { nav.popBackStack() }) }
             composable(Routes.PERSONA) { PlaceholderScreen("人设", "角色卡 / 激活", { nav.popBackStack() }) }
@@ -231,9 +271,12 @@ fun NaoApp() {
             composable(Routes.DOWNLOADS) { PlaceholderScreen("下载", "12 个 · 84 MB", { nav.popBackStack() }) }
             composable(Routes.TASKS) { PlaceholderScreen("定时", "7 个任务", { nav.popBackStack() }) }
             composable(Routes.LOGS) { PlaceholderScreen("运行日志", "实时 / Proto", { nav.popBackStack() }) }
-            composable(Routes.DEVICE) { PlaceholderScreen("设备与连接", "Proto / 会话", { nav.popBackStack() }) }
-            composable(Routes.CACHE) { PlaceholderScreen("本地缓存", "84 MB · 可单项清理", { nav.popBackStack() }) }
-            composable(Routes.ABOUT) { PlaceholderScreen("关于", "v35.14 · HyperOS 4", { nav.popBackStack() }) }
+            composable(Routes.DEVICE) {
+                DeviceScreen(
+                    onBack = { nav.popBackStack() },
+                    onScan = { nav.navigate(Routes.SCAN) { launchSingleTop = true } },
+                )
+            }
         }
     }
 }
@@ -265,6 +308,6 @@ private val toolsEntries = listOf(
 private val meEntries = listOf(
     HubEntry(Routes.SETTINGS, "⚙", "设置", "外观 / 通知 / 隐私", Nao.Primary, Nao.PrimarySoft),
     HubEntry(Routes.DEVICE, "⌁", "设备与连接", "Proto 24ms · 2 台", Nao.Primary2, Color(0xFFF3EDFF)),
-    HubEntry(Routes.CACHE, "◔", "通知与隐私", "提醒 / 仅 owner 可见", Nao.Mint, Color(0xFFE9FBF3)),
+    HubEntry(Routes.PRIVACY, "◔", "通知与隐私", "提醒 / 仅 owner 可见", Nao.Mint, Color(0xFFE9FBF3)),
     HubEntry(Routes.ABOUT, "◐", "关于", "v35.14 · HyperOS 4", Nao.Amber, Color(0xFFFFF7E8)),
 )
