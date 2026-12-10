@@ -394,6 +394,11 @@ button{font:inherit;color:inherit}
 .sheet-grid button{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;text-align:left;font-size:9px;color:var(--text-2);cursor:pointer}
 .sheet-grid b{display:block;font-size:10px;color:var(--text);margin-bottom:2px}
 
+.lic-body{font-size:8px;line-height:1.85;color:var(--text-2)}
+.lic-body b{display:block;font-size:10px;color:var(--text);margin:0 0 6px}
+.lic-body p{margin:0 0 9px}
+.lic-body code{font-family:ui-monospace,Consolas,monospace;font-size:7px;color:var(--sub);line-height:1.7;display:block}
+
 .mini-toast{position:absolute;left:50%;bottom:110px;transform:translate(-50%,8px);background:rgba(17,24,39,.9);color:#fff;font-size:8.5px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
 .mini-toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -2048,10 +2053,11 @@ button{font:inherit;color:inherit}
             <div class="setting"><div class="s-main"><b>设计与开发</b><small>jyoushitou</small></div><span class="s-link" onclick="toastDemo('打开项目主页')">主页</span></div>
             <div class="setting"><div class="s-main"><b>设计稿</b><small>HyperOS 4 · Design Preview v1</small></div><span style="font-size:8px;color:var(--sub)">DESIGN</span></div>
             <div class="setting"><div class="s-main"><b>构建</b><small class="s-path">2026-12-08 · 36a1c9f · arm64-v8a</small></div></div>
-            <div class="setting"><div class="s-main"><b>开源协议</b><small>MIT · 仅个人自托管使用</small></div><span class="s-link" onclick="toastDemo('LICENSE')">查看</span></div>
-          </div>
+            <div class="setting"><div class="s-main"><b>开源协议</b><small>MIT · 仅个人自托管使用</small></div><span class="s-link" onclick="openLicSheet()">查看</span></div>
+          </div></div>
           <div class="credits"><b>致谢</b>　NapCat · DeepSeek · 豆包 / 火山方舟 · Jetpack Compose · MiSans</div>
-          <div class="about-foot">由 <b>jyoushitou</b> 设计与开发 · 用爱发电<br>Hoshinoumi（REC）· 2026</div>                  </section>
+          <div class="about-foot">由 <b>jyoushitou</b> 设计与开发 · 用爱发电<br>Hoshinoumi（REC）· 2026</div>
+        </section>
 
         <!-- device detail -->
         <section class="view" data-view="device">
@@ -2208,6 +2214,23 @@ button{font:inherit;color:inherit}
         <div class="cal-sheet-actions">
           <button type="button" class="cal-sheet-ghost" onclick="closeSavingsSheet()">取消</button>
           <button type="button" class="cal-sheet-primary" onclick="addSavingsDemo()">保存</button>
+        </div>
+      </div>
+
+      <div class="cal-scrim" id="licScrim" onclick="closeLicSheet()"></div>
+      <div class="cal-sheet" id="licSheet">
+        <div class="cal-sheet-head"><h4>开源协议</h4><button type="button" class="cal-close" onclick="closeLicSheet()">×</button></div>
+        <div class="lic-body">
+          <b>MIT License</b>
+          <p>Copyright (c) 2026 jyoushitou · Hoshinoumi (REC)</p>
+          <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies.</p>
+          <p><code>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.</code></p>
+          <b style="margin-top:4px">第三方</b>
+          <p>NapCat (MIT) · DeepSeek API · 豆包 / 火山方舟 · Jetpack Compose (Apache-2.0) · MiSans</p>
+        </div>
+        <div class="cal-sheet-actions">
+          <button class="cal-sheet-ghost" type="button" onclick="closeLicSheet()">关闭</button>
+          <button class="cal-sheet-primary" type="button" onclick="toastDemo('已复制协议全文')">复制全文</button>
         </div>
       </div>
 
@@ -2897,7 +2920,18 @@ window.toastDemo = function(msg){
       if (btn) btn.addEventListener('click', function(e){ e.stopPropagation(); clearOne(r); });
     });
   }
-  window.openCacheSheet = function(){
+  window.openLicSheet = function(){
+  var s = document.getElementById('licSheet'), sc = document.getElementById('licScrim');
+  if (s) s.classList.add('on');
+  if (sc) sc.classList.add('on');
+};
+window.closeLicSheet = function(){
+  var s = document.getElementById('licSheet'), sc = document.getElementById('licScrim');
+  if (s) s.classList.remove('on');
+  if (sc) sc.classList.remove('on');
+};
+
+window.openCacheSheet = function(){
     var s = document.getElementById('cacheSheet'), sc = document.getElementById('cacheScrim');
     if (s) s.classList.add('on');
     if (sc) sc.classList.add('on');
