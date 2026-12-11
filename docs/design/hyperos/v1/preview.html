@@ -1289,7 +1289,7 @@ button{font:inherit;color:inherit}
 .sav-funds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:2px 0 10px}
 .sav-fund{display:flex;align-items:center;gap:5px;background:#f5f8fd;border:1px solid #e9eff9;border-radius:12px;padding:8px 10px}
 .sav-fund small{font-size:7.5px;color:var(--sub);flex:none}
-.sav-fund span{font-size:8px;color:var(--sub);margin-left:auto}
+.sav-fund span{font-size:8px;color:var(--sub);margin-left:auto;white-space:nowrap;flex:none}
 .sav-fund input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:9.5px inherit;color:var(--text);text-align:right}
 .sav-fund input::-webkit-outer-spin-button,.sav-fund input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .sav-fund-total{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 12px;border-top:1px solid var(--line);font-size:8.5px;color:var(--sub)}
@@ -1325,6 +1325,7 @@ button{font:inherit;color:inherit}
       <button class="btn ghost" id="darkToggle">深色</button>
       <button class="btn ghost" id="annoToggle">标注</button>
       <button class="btn ghost" id="savDemoBtn">无数据演示</button>
+      <button class="btn ghost" id="calDemoBtn">热量引导</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -1895,7 +1896,26 @@ button{font:inherit;color:inherit}
 
           <div class="section-head"><h3>今日运动</h3><span id="exerciseCount">0 条</span></div>
           <div class="card" id="exerciseList"><div class="cal-empty">今天还没有运动记录</div></div>
-        </section>
+        
+          <div class="sav-scrim" id="calOnboardScrim" onclick="dismissCalOnboard()"></div>
+          <div class="sav-modal" id="calOnboardModal">
+            <div class="sav-modal-head">
+              <span class="ob-badge">首次进入</span>
+              <h4>登记身体数据</h4>
+            </div>
+            <p>热量页的目标基于你的体重和计划时长。登记一次，之后手机 / 平板 / 桌面都从这里同步。</p>
+            <div class="sav-funds">
+              <label class="sav-fund"><small>现体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="60" data-body="now"></label>
+              <label class="sav-fund"><small>目标体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="55" data-body="goal"></label>
+              <label class="sav-fund" style="grid-column:span 2"><small>计划时长</small><span>个月</span><input type="number" inputmode="numeric" placeholder="6" data-body="months"></label>
+            </div>
+            <div class="sav-fund-total"><span>每日目标</span><b id="calPlanHint">登记后自动计算</b></div>
+            <div class="ob-actions">
+              <button class="ob-main" type="button" onclick="saveBodyProfile()">保存并开始</button>
+              <button class="ob-ghost" type="button" onclick="dismissCalOnboard()">稍后</button>
+            </div>
+          </div>
+</section>
 
         <!-- info detail -->
         <section class="view" data-view="info">
@@ -2519,6 +2539,52 @@ function applySavingsEmpty(view){
   if (chart) chart.classList.add('pre');
   view.querySelectorAll('.sav-row, .detail-line').forEach(el => { el.style.display = 'none'; });
 }
+// 热量页：后端无身体数据时弹登记（现体重 / 目标体重 / 时长）
+function dismissCalOnboard(){
+  const m = document.getElementById('calOnboardModal');
+  const s = document.getElementById('calOnboardScrim');
+  if (m) m.classList.remove('on');
+  if (s) s.classList.remove('on');
+}
+function bodyInputs(){
+  return Array.prototype.slice.call(document.querySelectorAll('#calOnboardModal input[data-body]'));
+}
+function updateCalPlan(){
+  const vals = {};
+  bodyInputs().forEach(function(el){ vals[el.dataset.body] = parseFloat(el.value) || 0; });
+  const hint = document.getElementById('calPlanHint');
+  if (!hint) return;
+  const diff = Math.max(0, vals.now - vals.goal);
+  if (!diff || !vals.months) { hint.textContent = '登记后自动计算'; return; }
+  const kgPerMonth = diff / vals.months;
+  const tdee = Math.round(24 * 24 * 0.9);  // 演示：按 110kg 估算
+  hint.textContent = Math.round(tdee - kgPerMonth * 7700 / 30) + ' kcal / 天';
+}
+document.addEventListener('input', function(e){
+  if (e.target && e.target.matches && e.target.matches('#calOnboardModal input[data-body]')) updateCalPlan();
+});
+function saveBodyProfile(){
+  const vals = {};
+  bodyInputs().forEach(function(el){ vals[el.dataset.body] = parseFloat(el.value) || 0; });
+  try { localStorage.setItem('nao.bodyProfile', JSON.stringify(vals)); } catch (e) {}
+  const line = document.querySelector('[data-view="calories"] .cal-goal-line');
+  if (line && vals.now && vals.goal) {
+    line.innerHTML = '当前 <b>' + vals.now + ' kg</b> → 目标 <b>' + vals.goal + ' kg</b> · <b>' + (vals.months || 0) + ' 个月</b>';
+  }
+  window.__CAL_EMPTY = false;
+  dismissCalOnboard();
+}
+function playCaloriesDemo(){
+  const modal = document.getElementById('calOnboardModal');
+  const scrim = document.getElementById('calOnboardScrim');
+  const hasData = window.__CAL_EMPTY !== true;
+  if (!hasData && modal && scrim) {
+    modal.classList.add('on');
+    scrim.classList.add('on');
+    updateCalPlan();
+  }
+}
+
 function playSavingsDemo(){
   const view = document.querySelector('[data-view="savings"]');
   if (!view) return;
@@ -2582,6 +2648,7 @@ function go(name){
   if(name!=='calories' && typeof closeCalSheet==='function') closeCalSheet();
   if(name!=='savings' && typeof closeSavingsSheet==='function') closeSavingsSheet();
   if(name==='savings' && typeof playSavingsDemo==='function') playSavingsDemo();
+  if(name==='calories' && typeof playCaloriesDemo==='function') playCaloriesDemo();
 }
 function leaveChat(){ go(chatFrom || 'home') }
 navs.forEach(n=>n.onclick=()=>go(n.dataset.nav));
@@ -3429,6 +3496,12 @@ function startDemo(){
   },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
+const calDemoBtn = document.getElementById('calDemoBtn');
+if (calDemoBtn) calDemoBtn.onclick = () => {
+  try { localStorage.removeItem('nao.bodyProfile'); } catch (e) {}
+  window.__CAL_EMPTY = true;
+  go('calories');
+};
 const savDemoBtn = document.getElementById('savDemoBtn');
 if (savDemoBtn) savDemoBtn.onclick = () => {
   try { localStorage.removeItem('nao.initialFunds'); localStorage.removeItem('nao.savOnboard'); } catch (e) {}
