@@ -1228,6 +1228,29 @@ button{font:inherit;color:inherit}
 }
 .savings-action-bar .cal-action-main{flex:1}
 .savings-action-bar .cal-action-sub{flex:none}
+/* ---------- 存钱：首次进入演示 ---------- */
+.sav-onboard{margin-top:10px;border-radius:20px;padding:14px;border:1px solid rgba(37,99,235,.16);
+  background:linear-gradient(135deg,#eef4ff,#f6f0ff);animation:viewIn .5s var(--ease) both}
+.sav-onboard.hide{display:none}
+.sav-onboard .ob-head{display:flex;align-items:center;gap:8px}
+.sav-onboard .ob-badge{font-size:7px;font-weight:700;color:#2563eb;background:#fff;border:1px solid rgba(37,99,235,.16);border-radius:999px;padding:3px 8px}
+.sav-onboard h4{margin:0;font-size:12px;letter-spacing:-.2px}
+.sav-onboard p{margin:7px 0 10px;font-size:8.5px;line-height:1.7;color:var(--text-2)}
+.sav-onboard .ob-steps{display:flex;gap:6px;margin-bottom:11px}
+.sav-onboard .ob-step{flex:1;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:13px;padding:8px 9px}
+.sav-onboard .ob-step b{display:block;font-size:8px;color:#2563eb}
+.sav-onboard .ob-step small{display:block;margin-top:2px;font-size:7px;color:var(--sub);line-height:1.5}
+.sav-onboard .ob-actions{display:flex;gap:7px}
+.sav-onboard .ob-main{flex:1;height:36px;border:0;border-radius:12px;cursor:pointer;color:#fff;font:9px inherit;font-weight:700;
+  background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.sav-onboard .ob-ghost{height:36px;padding:0 13px;border-radius:12px;border:1px solid rgba(37,99,235,.2);background:#fff;color:var(--text-2);font:9px inherit;cursor:pointer}
+/* 数字/柱状图入场 */
+.total h3{font-variant-numeric:tabular-nums}
+.chart .col .pair i{transition:height .7s var(--ease)}
+.chart.pre .col .pair i{height:0 !important}
+.sav-in{animation:savIn .55s var(--ease) both}
+@keyframes savIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
 .view[data-view="savings"]{padding-bottom:188px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
@@ -1607,6 +1630,20 @@ button{font:inherit;color:inherit}
         <section class="view" data-view="savings">
           <button class="back" onclick="go('life')">‹ 生活</button>
           <div class="page-title"><h2>存钱</h2><p>资产总览 / 账户 / 目标 / 流水</p></div>
+
+          <div class="sav-onboard" id="savOnboard">
+            <div class="ob-head"><span class="ob-badge">首次进入</span><h4>三步看懂存钱页</h4></div>
+            <p>这里的数字全部来自本机账本：先记一笔，卡片和柱状图就会跟着动起来。</p>
+            <div class="ob-steps">
+              <div class="ob-step"><b>① 记一笔</b><small>收入 / 支出 / 转账</small></div>
+              <div class="ob-step"><b>② 看总览</b><small>资产 / 结余 / 目标</small></div>
+              <div class="ob-step"><b>③ 设目标</b><small>旅行 / 新电脑 / 应急金</small></div>
+            </div>
+            <div class="ob-actions">
+              <button class="ob-main" type="button" onclick="openSavingsSheet()">先记一笔</button>
+              <button class="ob-ghost" type="button" onclick="dismissSavOnboard()">知道了</button>
+            </div>
+          </div>
 
           <div class="total">
             <small>总资产</small>
@@ -2380,6 +2417,60 @@ side.forEach(([key,title,desc])=>{
 });
 let current=(document.querySelector('.view.active')||{dataset:{}}).dataset.view||'home';
 let chatFrom='home';
+// 存钱页：首次进入演示（引导卡 + 数字滚动 + 图表生长）
+const SAV_ONBOARD_KEY = 'nao.savOnboard';
+function dismissSavOnboard(){
+  const el = document.getElementById('savOnboard');
+  if (el) el.classList.add('hide');
+  try { localStorage.setItem(SAV_ONBOARD_KEY, '1'); } catch (e) {}
+}
+function playSavingsDemo(){
+  const view = document.querySelector('[data-view="savings"]');
+  if (!view) return;
+  if (window.__NAO_NO_ANIM) {
+    const t3 = view.querySelector('.total h3');
+    if (t3) t3.textContent = '¥ 12,100.00';
+    const ch = view.querySelector('.chart');
+    if (ch) ch.classList.remove('pre');
+    return;
+  }
+  const onboard = document.getElementById('savOnboard');
+  if (onboard) {
+    let seen = false;
+    try { seen = localStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
+    onboard.classList.toggle('hide', seen);
+  }
+  // 数字滚动
+  const totalH3 = view.querySelector('.total h3');
+  if (totalH3 && !totalH3.dataset.rolled) {
+    totalH3.dataset.rolled = '1';
+    const target = 12100.00;
+    const start = performance.now();
+    const dur = 900;
+    function tick(now){
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      totalH3.textContent = '¥ ' + (target * eased).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  // 柱状图生长
+  const chart = view.querySelector('.chart');
+  if (chart) {
+    chart.classList.add('pre');
+    void chart.offsetWidth;
+    chart.classList.remove('pre');
+  }
+  // 分块入场
+  view.querySelectorAll('.card, .goal, .account-grid, .total, .grid-2').forEach((el, i) => {
+    el.classList.remove('sav-in');
+    el.style.animationDelay = (i * 45) + 'ms';
+    void el.offsetWidth;
+    el.classList.add('sav-in');
+  });
+}
+
 function go(name){
   if(!names[name]) return;
   if(name==='chat' && current!=='chat') chatFrom=current;
@@ -2397,6 +2488,7 @@ function go(name){
   if(savingsBar) savingsBar.style.display=name==='savings'?'flex':'none';
   if(name!=='calories' && typeof closeCalSheet==='function') closeCalSheet();
   if(name!=='savings' && typeof closeSavingsSheet==='function') closeSavingsSheet();
+  if(name==='savings' && typeof playSavingsDemo==='function') playSavingsDemo();
 }
 function leaveChat(){ go(chatFrom || 'home') }
 navs.forEach(n=>n.onclick=()=>go(n.dataset.nav));
