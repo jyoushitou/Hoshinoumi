@@ -2447,13 +2447,13 @@ side.forEach(([key,title,desc])=>{
 let current=(document.querySelector('.view.active')||{dataset:{}}).dataset.view||'home';
 let chatFrom='home';
 // 存钱页：首次进入（无数据）弹窗 + 空数据演示
-const SAV_ONBOARD_KEY = 'nao.savOnboard';
+const SAV_ONBOARD_KEY = 'nao.savOnboard.v2';
 function dismissSavOnboard(){
   const m = document.getElementById('savOnboardModal');
   const s = document.getElementById('savOnboardScrim');
   if (m) m.classList.remove('on');
   if (s) s.classList.remove('on');
-  try { localStorage.setItem(SAV_ONBOARD_KEY, '1'); } catch (e) {}
+  try { sessionStorage.setItem(SAV_ONBOARD_KEY, '1'); } catch (e) {}
 }
 function startFirstRecord(){
   dismissSavOnboard();
@@ -2485,7 +2485,7 @@ function playSavingsDemo(){
     if (ch) ch.classList.remove('pre');
   }
   let seen = false;
-  try { seen = localStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
+  try { seen = sessionStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
   const title = document.getElementById('savModalTitle');
   if (title) title.textContent = empty ? '还没有记账记录' : '三步看懂存钱页';
   if (!seen) {
@@ -3386,7 +3386,7 @@ function startDemo(){
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
 const savDemoBtn = document.getElementById('savDemoBtn');
 if (savDemoBtn) savDemoBtn.onclick = () => {
-  try { localStorage.removeItem(SAV_ONBOARD_KEY); } catch (e) {}
+  try { sessionStorage.removeItem(SAV_ONBOARD_KEY); localStorage.removeItem('nao.savOnboard'); } catch (e) {}
   go('savings');
 };
 // 首次打开一律先展示登录页；?view=xxx 只作为「登录后去哪」的提示
