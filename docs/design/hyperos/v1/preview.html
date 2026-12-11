@@ -1304,6 +1304,7 @@ button{font:inherit;color:inherit}
       <button class="btn" id="autoDemo">自动演示</button>
       <button class="btn ghost" id="darkToggle">深色</button>
       <button class="btn ghost" id="annoToggle">标注</button>
+      <button class="btn ghost" id="savDemoBtn">存钱引导</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -1727,7 +1728,7 @@ button{font:inherit;color:inherit}
           <div class="sav-modal" id="savOnboardModal">
             <div class="sav-modal-head">
               <span class="ob-badge">首次进入</span>
-              <h4>还没有记账记录</h4>
+              <h4 id="savModalTitle">还没有记账记录</h4>
             </div>
             <p>存钱页会根据你的账本自动统计。先记一笔，资产、结余和目标才会出现在这里。</p>
             <div class="ob-steps">
@@ -2485,7 +2486,9 @@ function playSavingsDemo(){
   }
   let seen = false;
   try { seen = localStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
-  if (empty && !seen) {
+  const title = document.getElementById('savModalTitle');
+  if (title) title.textContent = empty ? '还没有记账记录' : '三步看懂存钱页';
+  if (!seen) {
     const m = document.getElementById('savOnboardModal');
     const s = document.getElementById('savOnboardScrim');
     if (m) m.classList.add('on');
@@ -3381,6 +3384,11 @@ function startDemo(){
   },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
+const savDemoBtn = document.getElementById('savDemoBtn');
+if (savDemoBtn) savDemoBtn.onclick = () => {
+  try { localStorage.removeItem(SAV_ONBOARD_KEY); } catch (e) {}
+  go('savings');
+};
 // 首次打开一律先展示登录页；?view=xxx 只作为「登录后去哪」的提示
 window.__pendingView=null;
 const initial=new URLSearchParams(location.search).get('view');
