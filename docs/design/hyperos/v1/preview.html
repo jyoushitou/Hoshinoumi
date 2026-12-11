@@ -1275,6 +1275,16 @@ button{font:inherit;color:inherit}
 .savings-empty .total h3{opacity:.5}
 .savings-empty .chart{opacity:.35}
 
+/* 初始资金表单 */
+.sav-funds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:2px 0 10px}
+.sav-fund{display:flex;align-items:center;gap:5px;background:#f5f8fd;border:1px solid #e9eff9;border-radius:12px;padding:8px 10px}
+.sav-fund small{font-size:7.5px;color:var(--sub);flex:none}
+.sav-fund span{font-size:8px;color:var(--sub);margin-left:auto}
+.sav-fund input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:9.5px inherit;color:var(--text);text-align:right}
+.sav-fund input::-webkit-outer-spin-button,.sav-fund input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sav-fund-total{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 12px;border-top:1px solid var(--line);font-size:8.5px;color:var(--sub)}
+.sav-fund-total b{font-size:12px;color:var(--text)}
+
 .view[data-view="savings"]{padding-bottom:188px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
@@ -1728,18 +1738,21 @@ button{font:inherit;color:inherit}
           <div class="sav-modal" id="savOnboardModal">
             <div class="sav-modal-head">
               <span class="ob-badge">首次进入</span>
-              <h4 id="savModalTitle">还没有记账记录</h4>
+              <h4 id="savModalTitle">登记初始资金</h4>
             </div>
-            <p>存钱页会根据你的账本自动统计。先记一笔，资产、结余和目标才会出现在这里。</p>
-            <div class="ob-steps">
-              <div class="ob-step"><b>① 记一笔</b><small>收入 / 支出 / 转账</small></div>
-              <div class="ob-step"><b>② 看总览</b><small>资产 / 结余 / 目标</small></div>
-              <div class="ob-step"><b>③ 设目标</b><small>旅行 / 新电脑 / 应急金</small></div>
+            <p>这台设备的账本还没有余额。先把各账户现有的钱登记一下，之后所有端（手机 / 平板 / 桌面）都会从这里同步。</p>
+            <div class="sav-funds">
+              <label class="sav-fund"><small>银行卡</small><span>¥</span><input type="number" inputmode="decimal" placeholder="0.00" data-fund="银行卡"></label>
+              <label class="sav-fund"><small>微信</small><span>¥</span><input type="number" inputmode="decimal" placeholder="0.00" data-fund="微信"></label>
+              <label class="sav-fund"><small>支付宝</small><span>¥</span><input type="number" inputmode="decimal" placeholder="0.00" data-fund="支付宝"></label>
+              <label class="sav-fund"><small>现金</small><span>¥</span><input type="number" inputmode="decimal" placeholder="0.00" data-fund="现金"></label>
             </div>
+            <div class="sav-fund-total"><span>合计</span><b id="savFundTotal">¥ 0.00</b></div>
             <div class="ob-actions">
-              <button class="ob-main" type="button" onclick="startFirstRecord()">先记一笔</button>
+              <button class="ob-main" type="button" onclick="saveInitialFunds()">保存并开始</button>
               <button class="ob-ghost" type="button" onclick="dismissSavOnboard()">稍后</button>
             </div>
+          </div>
           </div>
 </section>
 
@@ -2455,9 +2468,32 @@ function dismissSavOnboard(){
   if (s) s.classList.remove('on');
   try { sessionStorage.setItem(SAV_ONBOARD_KEY, '1'); } catch (e) {}
 }
-function startFirstRecord(){
+function savFundInputs(){
+  return Array.prototype.slice.call(document.querySelectorAll('#savOnboardModal input[data-fund]'));
+}
+function sumFunds(){
+  return savFundInputs().reduce(function(sum, el){ return sum + (parseFloat(el.value) || 0); }, 0);
+}
+function updateFundTotal(){
+  const el = document.getElementById('savFundTotal');
+  if (el) el.textContent = '¥ ' + sumFunds().toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+document.addEventListener('input', function(e){
+  if (e.target && e.target.matches && e.target.matches('#savOnboardModal input[data-fund]')) updateFundTotal();
+});
+function saveInitialFunds(){
+  const funds = savFundInputs().map(function(el){
+    return { account: el.dataset.fund, amount_cents: Math.round((parseFloat(el.value) || 0) * 100) };
+  });
+  const total = funds.reduce(function(s, f){ return s + f.amount_cents; }, 0);
+  try { localStorage.setItem('nao.initialFunds', JSON.stringify({ funds: funds, total_cents: total, at: Date.now() })); } catch (e) {}
+  const totalH3 = document.querySelector('[data-view="savings"] .total h3');
+  if (totalH3) totalH3.textContent = '¥ ' + (total / 100).toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.querySelectorAll('[data-view="savings"] .account-grid b').forEach(function(el, i){
+    const f = funds[i];
+    if (f) el.textContent = '¥' + (f.amount_cents / 100).toLocaleString('zh-CN');
+  });
   dismissSavOnboard();
-  if (typeof openSavingsSheet === 'function') openSavingsSheet();
 }
 function applySavingsEmpty(view){
   view.classList.add('savings-empty');
@@ -2487,7 +2523,7 @@ function playSavingsDemo(){
   let seen = false;
   try { seen = sessionStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
   const title = document.getElementById('savModalTitle');
-  if (title) title.textContent = empty ? '还没有记账记录' : '三步看懂存钱页';
+  if (title) title.textContent = empty ? '登记初始资金' : '登记初始资金';
   if (!seen) {
     const m = document.getElementById('savOnboardModal');
     const s = document.getElementById('savOnboardScrim');
