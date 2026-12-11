@@ -513,6 +513,11 @@ button{font:inherit;color:inherit}
 .screen:has(.view[data-view="login"].active) .dock,.screen:has(.view[data-view="register"].active) .dock,.screen:has(.view[data-view="scan"].active) .dock{display:none}
 .view[data-view="login"],.view[data-view="register"]{
   padding:0 22px 40px;
+  background:none;
+}
+/* 登录 / 注册：渐变从屏幕顶部开始，状态栏不再是白条 */
+.screen:has(.view[data-view="login"].active),
+.screen:has(.view[data-view="register"].active){
   background:
     radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,.9), rgba(255,255,255,0) 60%),
     radial-gradient(95% 50% at 90% 12%, rgba(196,181,253,.55), rgba(196,181,253,0) 62%),
