@@ -200,6 +200,61 @@ object Api {
         CompanionData(total, longterm, affinity, tier, recents)
     }
 
+    /** 生活页「今日」：结余 / 下一节课 / 状态。 */
+    suspend fun fetchLifeRecents(): List<RecentItem> = withContext(Dispatchers.IO) {
+        val out = ArrayList<RecentItem>()
+
+        runCatching { request("/api/savings") }.getOrNull()?.let { savings ->
+            val cents = savings.optLong("total_cents")
+            val yuan = String.format(Locale.US, "%.2f", cents / 100.0)
+            out.add(RecentItem("本月结余", "收入 - 支出 · ¥$yuan", "存钱"))
+        }
+        runCatching { request("/api/weekly-plan") }.getOrNull()?.let { plan ->
+            val courses = plan.optJSONArray("courses")
+            if (courses != null && courses.length() > 0) {
+                val course = courses.optJSONObject(0)
+                val name = course?.optString("name")?.takeIf { it.isNotBlank() }
+                    ?: course?.optString("title")?.takeIf { it.isNotBlank() }
+                    ?: "下一节课"
+                val room = course?.optString("room").orEmpty()
+                val time = course?.optString("time").orEmpty()
+                out.add(RecentItem(name, listOf(room, time).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "本周课表" }, "课程"))
+            } else {
+                out.add(RecentItem("本周没有排课", "周计划 · 第 ${plan.optInt("week", 1)} 周", "课程"))
+            }
+        }
+        runCatching { request("/api/state") }.getOrNull()?.let { state ->
+            val data = state.optJSONObject("data")
+            if (data != null) {
+                val relation = data.optDouble("relation", 0.0)
+                out.add(RecentItem("今日状态", String.format(Locale.US, "关系 %.2f · 心情平稳", relation), "状态"))
+            }
+        }
+        out
+    }
+
+    /** 工具页「最近使用」：定时任务 + 命令数量。 */
+    suspend fun fetchToolRecents(): List<RecentItem> = withContext(Dispatchers.IO) {
+        val out = ArrayList<RecentItem>()
+        runCatching { request("/api/cron") }.getOrNull()?.let { cron ->
+            val arr = cron.optJSONArray("data")
+            if (arr != null) {
+                for (i in 0 until minOf(2, arr.length())) {
+                    val task = arr.optJSONObject(i) ?: continue
+                    val raw = task.optString("content").removePrefix("scene:")
+                    val next = task.optString("next_ts")
+                    val whenText = if (next.length >= 16) "下次 ${next.substring(5, 16)}" else "已启用"
+                    out.add(RecentItem(raw.ifBlank { "定时任务" }, "$whenText · ${if (task.optBoolean("enabled")) "已启用" else "已暂停"}", "定时"))
+                }
+            }
+        }
+        runCatching { request("/api/commands") }.getOrNull()?.let { cmds ->
+            val count = cmds.optInt("count")
+            out.add(RecentItem("命令面板", "$count 个命令", "命令"))
+        }
+        out
+    }
+
     /** 健康检查（登录前试连）。 */
     suspend fun ping(): Boolean = withContext(Dispatchers.IO) {
         runCatching { request("/api/health") }.isSuccess

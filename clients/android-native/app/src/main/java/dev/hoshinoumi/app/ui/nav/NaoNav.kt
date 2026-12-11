@@ -247,6 +247,18 @@ fun NaoApp() {
             }
 
             composable(Routes.LIFE) {
+                var lifeRecents by remember { mutableStateOf<List<HubRecent>>(emptyList()) }
+                LaunchedEffect(Unit) {
+                    runCatching { Api.fetchLifeRecents() }.onSuccess { items ->
+                        lifeRecents = items.map { item ->
+                            when (item.tag) {
+                                "存钱" -> HubRecent(item.title, item.meta, item.tag, Nao.Mint, Color(0xFFE9FBF3))
+                                "状态" -> HubRecent(item.title, item.meta, item.tag, Nao.Primary2, Color(0xFFF3EDFF))
+                                else -> HubRecent(item.title, item.meta, item.tag)
+                            }
+                        }
+                    }
+                }
                 HubScreen(
                     title = "生活",
                     subtitle = "钱、时间、天气、信息和热量",
@@ -259,11 +271,7 @@ fun NaoApp() {
                         end = Color(0xFFEEF4FF),
                     ),
                     entries = lifeEntries,
-                    recents = listOf(
-                        HubRecent("本月结余", "收入 - 支出 · +¥2,770", "存钱", Nao.Mint, Color(0xFFE9FBF3)),
-                        HubRecent("下一节课", "形势与政策 · 5-620 · 19:00", "课程"),
-                        HubRecent("天气", "多云 12° · 适合喝热的", "天气", Nao.Primary2, Color(0xFFF3EDFF)),
-                    ),
+                    recents = lifeRecents,
                     recentTitle = "今日",
                     recentTrailing = "11/19",
                     onOpen = ::go,
@@ -271,6 +279,17 @@ fun NaoApp() {
             }
 
             composable(Routes.TOOLS) {
+                var toolRecents by remember { mutableStateOf<List<HubRecent>>(emptyList()) }
+                LaunchedEffect(Unit) {
+                    runCatching { Api.fetchToolRecents() }.onSuccess { items ->
+                        toolRecents = items.map { item ->
+                            when (item.tag) {
+                                "定时" -> HubRecent(item.title, item.meta, item.tag, Nao.Mint, Color(0xFFE9FBF3))
+                                else -> HubRecent(item.title, item.meta, item.tag)
+                            }
+                        }
+                    }
+                }
                 HubScreen(
                     title = "工具",
                     subtitle = "命令 / 插件 / 下载 / 定时 / 日志",
@@ -283,11 +302,7 @@ fun NaoApp() {
                         end = Color(0xFFEEF4FF),
                     ),
                     entries = toolsEntries,
-                    recents = listOf(
-                        HubRecent("!status", "运行状态 · 今天 20:41", "命令"),
-                        HubRecent("催睡觉", "每天 23:00 · 已启用", "定时", Nao.Mint, Color(0xFFE9FBF3)),
-                        HubRecent("备份完成", "12-08 03:00 · 自动", "备份", Nao.Primary2, Color(0xFFF3EDFF)),
-                    ),
+                    recents = toolRecents,
                     recentTitle = "最近使用",
                     recentTrailing = "清空",
                     onOpen = ::go,
@@ -317,9 +332,9 @@ fun NaoApp() {
                     onRefresh = load,
                     entries = meEntries,
                     recents = listOf(
-                        HubRecent("后端", "127.0.0.1:27005 · 已连接", "在线", Nao.Mint, Color(0xFFE9FBF3)),
-                        HubRecent("传输", "Proto · 27008 · 24ms", "24ms"),
-                        HubRecent("Schema", "35 · v35.14", "35", Nao.Primary2, Color(0xFFF3EDFF)),
+                        HubRecent("后端", "${Session.host}:${Session.httpPort} · 已连接", "在线", Nao.Mint, Color(0xFFE9FBF3)),
+                        HubRecent("传输", "Proto · ${Session.protoPort}", "Proto"),
+                        HubRecent("Schema", "${profile?.chips?.getOrNull(2)?.removePrefix("schema ") ?: "—"} · ${profile?.source ?: "未同步"}", "schema", Nao.Primary2, Color(0xFFF3EDFF)),
                     ),
                     recentTitle = "同步状态",
                     recentTrailing = "正常",
