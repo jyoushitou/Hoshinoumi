@@ -1314,7 +1314,7 @@ button{font:inherit;color:inherit}
       <button class="btn" id="autoDemo">自动演示</button>
       <button class="btn ghost" id="darkToggle">深色</button>
       <button class="btn ghost" id="annoToggle">标注</button>
-      <button class="btn ghost" id="savDemoBtn">存钱引导</button>
+      <button class="btn ghost" id="savDemoBtn">无数据演示</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -2466,7 +2466,6 @@ function dismissSavOnboard(){
   const s = document.getElementById('savOnboardScrim');
   if (m) m.classList.remove('on');
   if (s) s.classList.remove('on');
-  try { sessionStorage.setItem(SAV_ONBOARD_KEY, '1'); } catch (e) {}
 }
 function savFundInputs(){
   return Array.prototype.slice.call(document.querySelectorAll('#savOnboardModal input[data-fund]'));
@@ -2493,6 +2492,8 @@ function saveInitialFunds(){
     const f = funds[i];
     if (f) el.textContent = '¥' + (f.amount_cents / 100).toLocaleString('zh-CN');
   });
+  window.__SAV_EMPTY = false;
+  document.querySelector('[data-view="savings"]').classList.remove('savings-empty');
   dismissSavOnboard();
 }
 function applySavingsEmpty(view){
@@ -2520,11 +2521,10 @@ function playSavingsDemo(){
     const ch = view.querySelector('.chart');
     if (ch) ch.classList.remove('pre');
   }
-  let seen = false;
-  try { seen = sessionStorage.getItem(SAV_ONBOARD_KEY) === '1'; } catch (e) {}
-  const title = document.getElementById('savModalTitle');
-  if (title) title.textContent = empty ? '登记初始资金' : '登记初始资金';
-  if (!seen) {
+  // 真实逻辑：GET /api/savings → 无账户且无流水 → 弹「登记初始资金」
+  // 设计稿里用 __SAV_EMPTY 模拟后端返回空数据
+  const hasData = window.__SAV_EMPTY !== true;
+  if (!hasData) {
     const m = document.getElementById('savOnboardModal');
     const s = document.getElementById('savOnboardScrim');
     if (m) m.classList.add('on');
@@ -3422,7 +3422,8 @@ function startDemo(){
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
 const savDemoBtn = document.getElementById('savDemoBtn');
 if (savDemoBtn) savDemoBtn.onclick = () => {
-  try { sessionStorage.removeItem(SAV_ONBOARD_KEY); localStorage.removeItem('nao.savOnboard'); } catch (e) {}
+  try { localStorage.removeItem('nao.initialFunds'); localStorage.removeItem('nao.savOnboard'); } catch (e) {}
+  window.__SAV_EMPTY = true;
   go('savings');
 };
 // 首次打开一律先展示登录页；?view=xxx 只作为「登录后去哪」的提示
