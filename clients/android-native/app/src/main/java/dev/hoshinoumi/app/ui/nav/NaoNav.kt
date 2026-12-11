@@ -1,5 +1,7 @@
 package dev.hoshinoumi.app.ui.nav
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -89,6 +91,12 @@ private val tabRoutes = setOf(Routes.HOME, Routes.COMPANION, Routes.LIFE, Routes
 
 @Composable
 fun NaoApp() {
+    val localNetLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* 授权结果：未授权时后端连接会失败并提示 */ }
+    LaunchedEffect(Unit) {
+        localNetLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
+    }
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route ?: Routes.HOME
@@ -139,36 +147,44 @@ fun NaoApp() {
             composable(Routes.LOGIN) {
                 var loginError by remember { mutableStateOf<String?>(null) }
                 var busy by remember { mutableStateOf(false) }
-                val scope = rememberCoroutineScope()
+                var tick by remember { mutableStateOf(0) }
+                var attempt by remember { mutableStateOf(listOf("", "", "", "", "")) }
+
+                LaunchedEffect(tick) {
+                    if (tick == 0) return@LaunchedEffect
+                    val host = attempt.getOrElse(0) { "" }
+                    val httpPort = attempt.getOrElse(1) { "" }
+                    val protoPort = attempt.getOrElse(2) { "" }
+                    val qq = attempt.getOrElse(3) { "" }
+                    val pwd = attempt.getOrElse(4) { "" }
+                    Session.host = host.ifBlank { Session.host }
+                    Session.httpPort = httpPort.ifBlank { Session.httpPort }
+                    Session.protoPort = protoPort.ifBlank { Session.protoPort }
+                    val device = "android-demo-0001"
+                    val ok = runCatching {
+                        if (qq.isNotBlank() && pwd.isNotBlank())
+                            Api.loginPassword(qq, pwd, "", device)
+                        else
+                            Api.loginSecret("dev-owner-secret", device)
+                    }.getOrElse { e ->
+                        loginError = e.message ?: "连接失败"
+                        false
+                    }
+                    busy = false
+                    if (ok) {
+                        nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
+                    } else if (loginError == null) {
+                        loginError = "登录失败"
+                    }
+                }
+
                 LoginScreen(
-                    error = when {
-                        busy -> "连接后端中…"
-                        else -> loginError
-                    },
+                    error = if (busy) "连接后端中…" else loginError,
                     onLogin = { host, httpPort, protoPort, qq, pwd ->
+                        attempt = listOf(host, httpPort, protoPort, qq, pwd)
                         loginError = null
-                        scope.launch {
-                            busy = true
-                            Session.host = host.ifBlank { Session.host }
-                            Session.httpPort = httpPort.ifBlank { Session.httpPort }
-                            Session.protoPort = protoPort.ifBlank { Session.protoPort }
-                            val device = "android-demo-0001"
-                            val ok = runCatching {
-                                if (qq.isNotBlank() && pwd.isNotBlank())
-                                    Api.loginPassword(qq, pwd, "", device)
-                                else
-                                    Api.loginSecret("dev-owner-secret", device)
-                            }.getOrElse { e ->
-                                loginError = e.message ?: "连接失败"
-                                false
-                            }
-                            busy = false
-                            if (ok) {
-                                nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
-                            } else if (loginError == null) {
-                                loginError = "登录失败"
-                            }
-                        }
+                        busy = true
+                        tick += 1
                     },
                     onRegister = { nav.navigate(Routes.REGISTER) { launchSingleTop = true } },
                     onScan = { nav.navigate(Routes.SCAN) { launchSingleTop = true } },

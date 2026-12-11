@@ -1,4 +1,4 @@
-package dev.hoshinoumi.app.data
+﻿package dev.hoshinoumi.app.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,8 +35,8 @@ object Api {
     private fun request(path: String, method: String = "GET", body: String? = null): JSONObject {
         val conn = (URL(Session.baseUrl + path).openConnection() as HttpURLConnection).apply {
             requestMethod = method
-            connectTimeout = 4000
-            readTimeout = 6000
+            connectTimeout = 10000
+            readTimeout = 15000
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
             if (Session.token.isNotEmpty()) setRequestProperty("Authorization", "Bearer ${Session.token}")
         }

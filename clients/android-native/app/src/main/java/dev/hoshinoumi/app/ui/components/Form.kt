@@ -3,6 +3,8 @@ package dev.hoshinoumi.app.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,7 +137,10 @@ fun NaoPrimaryButton(text: String, modifier: Modifier = Modifier, onClick: () ->
             .height(42.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(Brush.linearGradient(listOf(Nao.Primary, Nao.Primary2)))
-            .clickable { onClick() },
+            .clickable { onClick() }
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onClick() })
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(text, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
