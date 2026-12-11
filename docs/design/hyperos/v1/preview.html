@@ -549,11 +549,16 @@ button{font:inherit;color:inherit}
 /* 天气页 v2：整屏天空 */
 .view[data-view="weather"]{
   padding:0 18px 112px;
+  background:none;
+}
+/* 天空从屏幕最顶部开始，状态栏区域不再是白条 */
+.screen:has(.view[data-view="weather"].active){
   background:
-    radial-gradient(120% 55% at 22% 8%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
-    radial-gradient(90% 45% at 85% 22%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 60%),
+    radial-gradient(120% 55% at 22% 6%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(90% 45% at 85% 18%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 60%),
     linear-gradient(180deg,#a8c6ef 0%,#c9dcf6 34%,#e7f0fb 62%,#f4f6fa 100%);
 }
+.screen:has(.view[data-view="weather"].active) .statusbar{color:#12243d}
 .wx-head{padding:10px 0 2px}
 .wx-loc{font-size:9px;color:#33507a;letter-spacing:.3px}
 .wx-temp{font-size:74px;line-height:.92;letter-spacing:-4px;font-weight:250;color:#12243d;margin:6px 0 2px}
