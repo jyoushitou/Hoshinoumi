@@ -339,6 +339,14 @@ private fun RecentList(recents: List<HubRecent>) {
             .border(1.dp, Nao.Line, RoundedCornerShape(18.dp))
             .padding(horizontal = 13.dp),
     ) {
+        if (recents.isEmpty()) {
+            Text(
+                "还没有记录",
+                fontSize = 9.sp,
+                color = Nao.Sub,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+            )
+        }
         recents.forEachIndexed { index, recent ->
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 11.dp),

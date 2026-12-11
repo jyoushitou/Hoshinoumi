@@ -207,6 +207,26 @@ fun NaoApp() {
             composable(Routes.WEATHER) { WeatherScreen(onBack = { nav.popBackStack() }) }
 
             composable(Routes.COMPANION) {
+                var companionRecents by remember { mutableStateOf<List<HubRecent>>(emptyList()) }
+                var companionEntries by remember { mutableStateOf(companionEntriesBase) }
+                LaunchedEffect(Unit) {
+                    runCatching { Api.fetchCompanion() }.onSuccess { data ->
+                        companionRecents = data.recents.map { item ->
+                            when (item.tag) {
+                                "生活" -> HubRecent(item.title, item.meta, item.tag, Nao.Mint, Color(0xFFE9FBF3))
+                                "学习", "工作", "人设" -> HubRecent(item.title, item.meta, item.tag, Nao.Primary2, Color(0xFFF3EDFF))
+                                else -> HubRecent(item.title, item.meta, item.tag)
+                            }
+                        }
+                        companionEntries = listOf(
+                            HubEntry(Routes.CHAT, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
+                            HubEntry(Routes.MEMORY, "▤", "记忆", "${data.total} 条 · 长期 ${data.longterm}", Nao.Primary2, Color(0xFFF3EDFF)),
+                            HubEntry(Routes.RELATION, "♡", "关系", String.format(java.util.Locale.US, "%.2f", data.affinity) + if (data.tier.isNotEmpty()) " · ${data.tier}" else "", Nao.Mint, Color(0xFFE9FBF3)),
+                            HubEntry(Routes.PERSONA, "☺", "人设", "角色卡 / 激活", Nao.Amber, Color(0xFFFFF7E8)),
+                            HubEntry(Routes.DIARY, "✎", "日记", "今天 2 条", Nao.Primary, Nao.PrimarySoft),
+                        )
+                    }
+                }
                 HubScreen(
                     title = "陪伴",
                     subtitle = "聊天、记忆、关系、人设与日记",
@@ -219,11 +239,7 @@ fun NaoApp() {
                         end = Color(0xFFF6F0FF),
                     ),
                     entries = companionEntries,
-                    recents = listOf(
-                        HubRecent("一起改方案", "关系 +0.03 · 今天 20:12", "关系", Nao.Mint, Color(0xFFE9FBF3)),
-                        HubRecent("方案汇报通过", "长期记忆 · 11/19", "记忆"),
-                        HubRecent("人设 nao 激活", "15 岁 · 口语风格", "人设", Nao.Primary2, Color(0xFFF3EDFF)),
-                    ),
+                    recents = companionRecents,
                     recentTitle = "最近",
                     recentTrailing = "全部",
                     onOpen = ::go,
@@ -356,7 +372,7 @@ fun NaoApp() {
     }
 }
 
-private val companionEntries = listOf(
+private val companionEntriesBase = listOf(
     HubEntry(Routes.CHAT, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
     HubEntry(Routes.MEMORY, "▤", "记忆", "62 条 · 长期 8", Nao.Primary2, Color(0xFFF3EDFF)),
     HubEntry(Routes.RELATION, "♡", "关系", "0.82 · 熟", Nao.Mint, Color(0xFFE9FBF3)),

@@ -30,6 +30,16 @@ data class ProfileData(
     val source: String,
 )
 
+data class RecentItem(val title: String, val meta: String, val tag: String)
+
+data class CompanionData(
+    val total: Int,
+    val longterm: Int,
+    val affinity: Double,
+    val tier: String,
+    val recents: List<RecentItem>,
+)
+
 object Api {
 
     private fun request(path: String, method: String = "GET", body: String? = null): JSONObject {
@@ -120,6 +130,74 @@ object Api {
             ),
             source = "${Session.host}:${Session.httpPort} · $version" + if (tier.isNotEmpty()) " · $tier" else "",
         )
+    }
+
+    /** 陪伴页「最近」：取后端最新记忆，最多 limit 条。 */
+    suspend fun fetchRecents(limit: Int = 3): List<RecentItem> = withContext(Dispatchers.IO) {
+        val memory = request("/api/memory")
+        val arr = memory.optJSONArray("items") ?: return@withContext emptyList()
+        val out = ArrayList<RecentItem>()
+        for (i in 0 until minOf(limit, arr.length())) {
+            val item = arr.optJSONObject(i) ?: continue
+            val content = item.optString("content").replace("\n", " ").trim()
+            if (content.isEmpty()) continue
+            val tags = item.optJSONArray("tags")
+            val tag = tags?.optString(0)?.takeIf { it.isNotBlank() } ?: when (item.optString("kind")) {
+                "life" -> "生活"
+                "study" -> "学习"
+                "work" -> "工作"
+                "chat" -> "对话"
+                else -> "记忆"
+            }
+            val longterm = item.optBoolean("longterm")
+            val raw = item.optString("created_at")
+            val short = if (raw.length >= 10) raw.substring(5, 10).replace("-", "/") else ""
+            val meta = buildString {
+                append(if (longterm) "长期记忆" else "记忆")
+                if (short.isNotEmpty()) append(" · ").append(short)
+            }
+            val title = if (content.length > 18) content.take(18) + "…" else content
+            out.add(RecentItem(title, meta, tag))
+        }
+        out
+    }
+
+    /** 陪伴页：记忆统计 + 关系值 + 最近记忆，一次拉齐。 */
+    suspend fun fetchCompanion(): CompanionData = withContext(Dispatchers.IO) {
+        val memory = request("/api/memory")
+        val relation = runCatching { request("/api/relation") }.getOrNull()
+        val stats = memory.optJSONObject("stats")
+        val total = stats?.optInt("total") ?: 0
+        val longterm = stats?.optInt("longterm") ?: 0
+        val affinity = relation?.optDouble("affinity", 0.0) ?: 0.0
+        val tier = relation?.optString("tier").orEmpty()
+        val arr = memory.optJSONArray("items")
+        val recents = ArrayList<RecentItem>()
+        if (arr != null) {
+            for (i in 0 until minOf(3, arr.length())) {
+                val item = arr.optJSONObject(i) ?: continue
+                val content = item.optString("content").replace("\n", " ").trim()
+                if (content.isEmpty()) continue
+                val tags = item.optJSONArray("tags")
+                val tag = tags?.optString(0)?.takeIf { it.isNotBlank() } ?: when (item.optString("kind")) {
+                    "life" -> "生活"
+                    "study" -> "学习"
+                    "work" -> "工作"
+                    "chat" -> "对话"
+                    else -> "记忆"
+                }
+                val lt = item.optBoolean("longterm")
+                val raw = item.optString("created_at")
+                val short = if (raw.length >= 10) raw.substring(5, 10).replace("-", "/") else ""
+                val meta = buildString {
+                    append(if (lt) "长期记忆" else "记忆")
+                    if (short.isNotEmpty()) append(" · ").append(short)
+                }
+                val title = if (content.length > 18) content.take(18) + "…" else content
+                recents.add(RecentItem(title, meta, tag))
+            }
+        }
+        CompanionData(total, longterm, affinity, tier, recents)
     }
 
     /** 健康检查（登录前试连）。 */
