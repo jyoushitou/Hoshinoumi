@@ -2654,12 +2654,13 @@ function updateCalPlan(){
 document.addEventListener('input', function(e){
   if (e.target && e.target.matches && e.target.matches('#calOnboardModal input[data-body]')) updateCalPlan();
 });
-function saveBodyProfile(){
-  const vals = bodyValues();
+const DEFAULT_BODY = { now:110, goal:70, height:170, age:20, months:24, sex:'male' };
+function applyBodyProfile(vals){
+  if (!vals) return;
+  const view = document.querySelector('[data-view="calories"]');
+  if (!view) return;
   const bmr = calcBmr(vals.now, vals.height, vals.age, vals.sex === 'male');
   const target = calcTarget(bmr, vals.now, vals.goal, vals.months);
-  try { localStorage.setItem('nao.bodyProfile', JSON.stringify(vals)); } catch (e) {}
-  const view = document.querySelector('[data-view="calories"]');
   const line = view.querySelector('.cal-goal-line');
   if (line && vals.now && vals.goal) {
     line.innerHTML = '当前 <b>' + vals.now + ' kg</b> → 目标 <b>' + vals.goal + ' kg</b> · <b>' + (vals.months || 0) + ' 个月</b>';
@@ -2672,14 +2673,31 @@ function saveBodyProfile(){
   }
   const heroP = view.querySelector('.cal-top p');
   if (heroP) heroP.textContent = '今日摄入 kcal · 目标 ' + target.toLocaleString('en-US') + ' · 剩余 ' + target.toLocaleString('en-US');
+}
+function saveBodyProfile(){
+  const vals = bodyValues();
+  try { localStorage.setItem('nao.bodyProfile', JSON.stringify(vals)); } catch (e) {}
+  applyBodyProfile(vals);
   window.__CAL_EMPTY = false;
   dismissCalOnboard();
 }
 function playCaloriesDemo(){
   const modal = document.getElementById('calOnboardModal');
   const scrim = document.getElementById('calOnboardScrim');
-  const hasData = window.__CAL_EMPTY !== true;
-  if (!hasData && modal && scrim) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('nao.bodyProfile') || 'null'); } catch (e) {}
+  const empty = window.__CAL_EMPTY === true;
+  if (!empty) {
+    applyBodyProfile(saved || DEFAULT_BODY);
+    return;
+  }
+  if (modal && scrim) {
+    // 有历史登记就回填，方便改
+    if (saved) {
+      bodyInputs().forEach(function(el){
+        if (saved[el.dataset.body] != null) el.value = saved[el.dataset.body];
+      });
+    }
     modal.classList.add('on');
     scrim.classList.add('on');
     updateCalPlan();
