@@ -83,8 +83,8 @@ button{font:inherit;color:inherit}
 .screen-link small{display:block;font-size:9px;color:var(--sub);margin-top:1px}
 .screen-link.active{background:rgba(255,255,255,.82);border-color:#fff;color:#1d4ed8;box-shadow:0 10px 25px rgba(31,59,115,.08)}
 .screen-link:hover{transform:translateX(2px);background:rgba(255,255,255,.55)}
-.meta-actions{display:flex;gap:8px;margin-top:22px}
-.btn{
+.meta-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.btn{white-space:nowrap;
   border:0;border-radius:14px;padding:11px 16px;font-size:11px;font-weight:650;cursor:pointer;
   background:#111826;color:#fff;box-shadow:0 12px 24px rgba(17,24,39,.18);
   transition:transform .2s var(--ease),box-shadow .2s,background .2s;
@@ -1295,6 +1295,31 @@ button{font:inherit;color:inherit}
 .sav-fund-total{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 12px;border-top:1px solid var(--line);font-size:8.5px;color:var(--sub)}
 .sav-fund-total b{font-size:12px;color:var(--text)}
 
+/* 会话列表 */
+.sess-search{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:14px;
+  background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:9px;color:var(--sub);margin:4px 0 2px}
+.sess-search svg{width:14px;height:14px;stroke:var(--sub);fill:none;stroke-width:1.8}
+.sess-search kbd{margin-left:auto;font:8px inherit;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff}
+.sess-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sess-row:last-child{border-bottom:0}
+.sess-row.on{background:rgba(37,99,235,.06);border-radius:14px;padding:11px 9px;margin:3px -9px;border-bottom-color:transparent}
+.sess-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;
+  background:#eef4ff;color:#2563eb;flex:none}
+.sess-ico.mint{background:#e9fbf3;color:#0f9f76}
+.sess-ico.amber{background:#fff7e8;color:#b45309}
+.sess-ico.violet{background:#f3edff;color:#7c3aed}
+.sess-main{flex:1;min-width:0}
+.sess-main b{display:block;font-size:10px;color:var(--text)}
+.sess-main small{display:block;margin-top:2px;font-size:8px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-time{font-size:8px;color:var(--sub);flex:none}
+.sess-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sess-badge{min-width:16px;height:16px;border-radius:999px;background:#2563eb;color:#fff;font-size:7px;display:grid;place-items:center;padding:0 4px}
+.sess-tag{font-size:7px;color:var(--sub);letter-spacing:.5px}
+.sess-backend{margin-top:14px;padding:13px}
+.sess-backend small{display:block;font-size:7.5px;color:var(--sub)}
+.sess-conn{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--mint);margin:6px 0 4px}
+.sess-conn .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block}
+
 .view[data-view="savings"]{padding-bottom:188px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
@@ -1509,13 +1534,69 @@ button{font:inherit;color:inherit}
           <div class="auth-foot">注册后只有你能看到关系与记忆<br>其他人只会看到普通聊天</div>
         </section>
 
+        <!-- sessions -->
+        <section class="view" data-view="sessions">
+          <button class="back" onclick="go('companion')">‹ 陪伴</button>
+          <div class="page-title"><h2>会话</h2><p>模式会话 / QQ 会话 / 群聊</p></div>
+
+          <div class="sess-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+            <span>搜索会话 / 记忆 / 命令</span>
+            <kbd>⌘K</kbd>
+          </div>
+
+          <div class="section-head"><h3>模式会话</h3><span>CODE</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="sess-row" onclick="openChat('代码模式','独立会话 · 记忆共享','⌘','violet')">
+              <div class="sess-ico violet">⌘</div>
+              <div class="sess-main"><b>代码模式</b><small>独立会话 · 记忆共享</small></div>
+              <span class="sess-tag">CODE</span>
+            </div>
+          </div>
+
+          <div class="section-head"><h3>QQ 会话</h3><span>同步中</span></div>
+          <div class="card" style="padding:3px 13px">
+            <div class="sess-row on" onclick="openChat('友利奈绪','私聊 · 记忆同步 · 在线','友')">
+              <div class="sess-ico">友</div>
+              <div class="sess-main"><b>友利奈绪</b><small>今天也一起加油吧</small></div>
+              <span class="sess-time">21:04</span>
+            </div>
+            <div class="sess-row" onclick="openChat('星之海学园','群聊 · 12 人','星','mint')">
+              <div class="sess-ico mint">星</div>
+              <div class="sess-main"><b>星之海学园</b><small>[图片] 晚上的教室</small></div>
+              <span class="sess-time">20:41</span>
+            </div>
+            <div class="sess-row" onclick="openChat('学生会室','群聊 · 5 人','学','amber')">
+              <div class="sess-ico amber">学</div>
+              <div class="sess-main"><b>学生会室</b><small>明天放学后开个短会</small></div>
+              <div class="sess-right"><span class="sess-time">19:58</span><span class="sess-badge">5</span></div>
+            </div>
+            <div class="sess-row" onclick="openChat('摄影部','群聊 · 8 人','摄','violet')">
+              <div class="sess-ico violet">摄</div>
+              <div class="sess-main"><b>摄影部</b><small>周末去海边拍吗</small></div>
+              <span class="sess-time">昨天</span>
+            </div>
+            <div class="sess-row" onclick="openChat('NapCat 测试群','群聊 · 3 人','测','amber')">
+              <div class="sess-ico amber">测</div>
+              <div class="sess-main"><b>NapCat 测试群</b><small>消息同步测试</small></div>
+              <span class="sess-time">昨天</span>
+            </div>
+          </div>
+
+          <div class="card sess-backend">
+            <small>后端连接</small>
+            <div class="sess-conn"><span class="dot"></span>已连接 · schema 35</div>
+            <small>127.0.0.1:27004 · 42ms · owner</small>
+          </div>
+        </section>
+
         <!-- chat -->
         <section class="view" data-view="chat">
           <button class="back" onclick="leaveChat()">‹ 返回</button>
           <div class="hello">
             <div class="hello-left">
-              <div class="avatar">友</div>
-              <div><b>友利奈绪</b><small>私聊 · 记忆同步 · 在线</small></div>
+              <div class="avatar" id="chatAvatar">友</div>
+              <div><b id="chatName">友利奈绪</b><small id="chatMeta">私聊 · 记忆同步 · 在线</small></div>
             </div>
             <div style="display:flex;gap:6px">
               <button class="icon-btn" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
@@ -2464,6 +2545,7 @@ const names = {
   login:['登录','QQ / 密码'],
   register:['注册','首次绑定 · setup code'],
   scan:['扫码登录','信任设备确认'],
+  sessions:['会话','模式会话 / QQ 会话'],
   privacy:['通知与隐私','提醒 / 可见范围 / 数据'],
   about:['关于','版本 / 构建 / 开源'],
   calories:['热量','摄入 / 消耗 / 三餐'],
@@ -2628,6 +2710,20 @@ function playSavingsDemo(){
     void el.offsetWidth;
     el.classList.add('sav-in');
   });
+}
+
+// 会话列表 → 聊天页（标题/头像随会话切换）
+function openChat(name, meta, avatar, tone){
+  const n = document.getElementById('chatName');
+  const m = document.getElementById('chatMeta');
+  const a = document.getElementById('chatAvatar');
+  if (n) n.textContent = name || '友利奈绪';
+  if (m) m.textContent = meta || '私聊 · 记忆同步 · 在线';
+  if (a) {
+    a.textContent = avatar || (name || '友')[0];
+    a.className = 'avatar' + (tone ? ' ' + tone : '');
+  }
+  go('chat');
 }
 
 function go(name){
