@@ -30,6 +30,7 @@ import dev.hoshinoumi.app.ui.components.NaoDock
 import dev.hoshinoumi.app.ui.screens.HubEntry
 import dev.hoshinoumi.app.data.Api
 import dev.hoshinoumi.app.data.ProfileData
+import dev.hoshinoumi.app.data.TodoItem
 import dev.hoshinoumi.app.data.SavingsData
 import dev.hoshinoumi.app.data.Session
 import dev.hoshinoumi.app.data.ChatStore
@@ -210,7 +211,15 @@ fun NaoApp() {
                 )
             }
 
-            composable(Routes.HOME) { HomeScreen(onOpen = ::go) }
+            composable(Routes.HOME) {
+                var todos by remember { mutableStateOf<List<TodoItem>>(emptyList()) }
+                var todosLoading by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    runCatching { Api.fetchTodos() }.onSuccess { todos = it }
+                    todosLoading = false
+                }
+                HomeScreen(todos = todos, todosLoading = todosLoading, onOpen = ::go)
+            }
             composable(Routes.WEATHER) { WeatherScreen(onBack = { nav.popBackStack() }) }
 
             composable(Routes.COMPANION) {

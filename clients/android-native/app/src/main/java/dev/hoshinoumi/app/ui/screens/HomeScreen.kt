@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoshinoumi.app.data.Demo
+import dev.hoshinoumi.app.data.TodoItem
 import dev.hoshinoumi.app.ui.components.HeroCard
 import dev.hoshinoumi.app.ui.components.NaoAvatar
 import dev.hoshinoumi.app.ui.components.NaoCard
@@ -38,7 +39,7 @@ import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 
 @Composable
-fun HomeScreen(onOpen: (String) -> Unit) {
+fun HomeScreen(todos: List<TodoItem>, todosLoading: Boolean, onOpen: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -71,8 +72,8 @@ fun HomeScreen(onOpen: (String) -> Unit) {
 
         Box(Modifier.then(rememberStagger(5))) {
             Column {
-                SectionTitle("待办", "2 项")
-                TodoCard()
+                SectionTitle("待办", "${todos.size} 项")
+                TodoCard(todos, todosLoading)
             }
         }
 
@@ -203,10 +204,18 @@ private fun StatsRow(onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun TodoCard() {
+private fun TodoCard(todos: List<TodoItem>, loading: Boolean) {
     NaoCard(padding = 0.dp) {
         Column(Modifier.padding(horizontal = 13.dp)) {
-            Demo.todos.forEachIndexed { index, todo ->
+            if (todos.isEmpty()) {
+                Text(
+                    if (loading) "读取中…" else "今天没有待办",
+                    fontSize = 9.sp,
+                    color = Nao.Sub,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                )
+            }
+            todos.forEachIndexed { index, todo ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -233,7 +242,7 @@ private fun TodoCard() {
                     Spacer(Modifier.weight(1f))
                     Text(todo.meta, fontSize = 8.sp, color = Nao.Sub)
                 }
-                if (index < Demo.todos.lastIndex) {
+                if (index < todos.lastIndex) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Nao.Line))
                 }
             }

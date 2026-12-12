@@ -86,6 +86,8 @@ data class SavingsData(
     val entries: List<SavingsEntry>,
 )
 
+data class TodoItem(val text: String, val meta: String, val done: Boolean)
+
 object Api {
 
     private fun request(path: String, method: String = "GET", body: String? = null): JSONObject {
@@ -365,6 +367,27 @@ object Api {
             )
         }
         if (out.isEmpty()) ChatStore.demo else out
+    }
+
+    /** 首页待办：GET /api/reminders。 */
+    suspend fun fetchTodos(): List<TodoItem> = withContext(Dispatchers.IO) {
+        val obj = runCatching { request("/api/reminders") }.getOrNull() ?: return@withContext emptyList()
+        val arr = obj.optJSONArray("reminders") ?: obj.optJSONArray("data") ?: return@withContext emptyList()
+        val out = ArrayList<TodoItem>()
+        for (i in 0 until arr.length()) {
+            val item = arr.optJSONObject(i) ?: continue
+            val text = item.optString("text")
+                .ifBlank { item.optString("title") }
+                .ifBlank { item.optString("content") }
+                .ifBlank { continue }
+            val done = item.optBoolean("done") || item.optBoolean("completed")
+            val meta = item.optString("meta")
+                .ifBlank { item.optString("time") }
+                .ifBlank { item.optString("due_at") }
+                .ifBlank { if (done) "已完成" else "" }
+            out.add(TodoItem(text, meta, done))
+        }
+        out
     }
 
     /** 健康检查（登录前试连）。 */
