@@ -1358,6 +1358,7 @@ button{font:inherit;color:inherit}
       <button class="btn ghost" id="savDemoBtn">无数据演示</button>
       <button class="btn ghost" id="calDemoBtn">热量引导</button>
       <button class="btn ghost" id="todoDemoBtn">待办演示</button>
+      <button class="btn ghost" id="examDemoBtn">考试演示</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -1421,10 +1422,10 @@ button{font:inherit;color:inherit}
           <div class="section-head"><h3>待办</h3><span id="todoCount">0 项</span></div>
           <div class="card todo-card" id="todoList"></div>
 
-          <button class="exam-mini" data-go="weekly">
-            <i>考</i>
-            <div><b>概率论与数理统计</b><small>12 月 20 日 09:00 · 5-420</small></div>
-            <span>5 天后</span>
+          <button class="exam-mini" id="examCard" data-go="weekly" style="display:none">
+            <i id="examIco">考</i>
+            <div><b id="examTitle">—</b><small id="examMeta">—</small></div>
+            <span id="examDays">—</span>
           </button>
 
           <div style="text-align:center;color:var(--sub);font-size:7.5px;margin:16px 0 4px">Hoshinoumi · HyperOS 4 · 首页</div>
@@ -2824,6 +2825,21 @@ function renderTodos(){
 }
 renderTodos();
 
+// 首页考试卡：来自 /api/weekly-plan（exams），没有就隐藏
+function renderExam(){
+  const card = document.getElementById('examCard');
+  if (!card) return;
+  const list = Array.isArray(window.__EXAM_API) ? window.__EXAM_API : [];
+  if (list.length === 0) { card.style.display = 'none'; return; }
+  const e = list[0];
+  document.getElementById('examIco').textContent = (e.title || '考').slice(0, 1);
+  document.getElementById('examTitle').textContent = e.title;
+  document.getElementById('examMeta').textContent = e.meta || '';
+  document.getElementById('examDays').textContent = e.days || '';
+  card.style.display = '';
+}
+renderExam();
+
 function go(name){
   if(!names[name]) return;
   if(name==='chat' && current!=='chat') chatFrom=current;
@@ -3690,6 +3706,12 @@ function startDemo(){
   },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
+const examDemoBtn = document.getElementById('examDemoBtn');
+if (examDemoBtn) examDemoBtn.onclick = () => {
+  window.__EXAM_API = [{ title:'概率论与数理统计', meta:'12 月 20 日 09:00 · 5-420', days:'5 天后' }];
+  renderExam();
+  go('home');
+};
 const todoDemoBtn = document.getElementById('todoDemoBtn');
 if (todoDemoBtn) todoDemoBtn.onclick = () => {
   window.__TODO_API = DEMO_TODOS;
