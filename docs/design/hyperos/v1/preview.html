@@ -1324,6 +1324,8 @@ button{font:inherit;color:inherit}
 .sess-conn{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--mint);margin:6px 0 4px}
 .sess-conn .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block}
 
+.todo-empty{padding:14px 2px;font-size:9px;color:var(--sub);text-align:center}
+
 .view[data-view="savings"]{padding-bottom:188px}
 @media(max-width:900px){
   .stage{display:block;padding:0;background:#0b0e14}
@@ -1355,6 +1357,7 @@ button{font:inherit;color:inherit}
       <button class="btn ghost" id="annoToggle">标注</button>
       <button class="btn ghost" id="savDemoBtn">无数据演示</button>
       <button class="btn ghost" id="calDemoBtn">热量引导</button>
+      <button class="btn ghost" id="todoDemoBtn">待办演示</button>
     </div>
     <p class="note">直接打开本 HTML 即可演示。手机浏览器访问会自动全屏铺满。</p>
   </aside>
@@ -1415,11 +1418,8 @@ button{font:inherit;color:inherit}
             <button class="mini-stat" data-go="savings"><small>存钱</small><b>¥12.1k</b><span>目标 60%</span></button>
           </div>
 
-          <div class="section-head"><h3>待办</h3><span>2 项</span></div>
-          <div class="card todo-card">
-            <label class="done"><input type="checkbox" checked><span>上完下午的课</span><small>已完成</small></label>
-            <label><input type="checkbox"><span>交数据库实验报告</span><small>今天 23:00</small></label>
-          </div>
+          <div class="section-head"><h3>待办</h3><span id="todoCount">0 项</span></div>
+          <div class="card todo-card" id="todoList"></div>
 
           <button class="exam-mini" data-go="weekly">
             <i>考</i>
@@ -2801,6 +2801,29 @@ function renderHomeContinue(){
 renderSessions();
 renderHomeContinue();
 
+// 首页待办：走 GET /api/reminders；设计稿用 window.__TODO_API 模拟返回
+const DEMO_TODOS = [
+  { text:'上完下午的课', meta:'已完成', done:true },
+  { text:'交数据库实验报告', meta:'今天 23:00', done:false }
+];
+function renderTodos(){
+  const box = document.getElementById('todoList');
+  const count = document.getElementById('todoCount');
+  if (!box) return;
+  const list = Array.isArray(window.__TODO_API) ? window.__TODO_API : [];
+  if (count) count.textContent = list.length + ' 项';
+  if (list.length === 0) {
+    box.innerHTML = '<div class="todo-empty">今天没有待办</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(t){
+    return '<label class="' + (t.done ? 'done' : '') + '">'
+      + '<input type="checkbox"' + (t.done ? ' checked' : '') + '>'
+      + '<span>' + t.text + '</span><small>' + (t.meta || '') + '</small></label>';
+  }).join('');
+}
+renderTodos();
+
 function go(name){
   if(!names[name]) return;
   if(name==='chat' && current!=='chat') chatFrom=current;
@@ -3667,6 +3690,12 @@ function startDemo(){
   },2400);
 }
 autoBtn.onclick=()=>{if(demoTimer)stopDemo();else startDemo()};
+const todoDemoBtn = document.getElementById('todoDemoBtn');
+if (todoDemoBtn) todoDemoBtn.onclick = () => {
+  window.__TODO_API = DEMO_TODOS;
+  renderTodos();
+  go('home');
+};
 const calDemoBtn = document.getElementById('calDemoBtn');
 if (calDemoBtn) calDemoBtn.onclick = () => {
   try { localStorage.removeItem('nao.bodyProfile'); } catch (e) {}
