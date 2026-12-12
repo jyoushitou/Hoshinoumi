@@ -10,6 +10,35 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** 登录会话：host / 端口 / token。后续接 DataStore 持久化。 */
+data class Conversation(
+    val name: String,
+    val meta: String,
+    val short: String,
+    val last: String,
+    val time: String,
+    val unread: Int = 0,
+)
+
+/** 会话缓存：会话列表与聊天页共用；拉取失败时用内置示例。 */
+object ChatStore {
+    val demo = listOf(
+        Conversation("友利奈绪", "私聊 · 记忆同步 · 在线", "友", "今天也一起加油吧", "21:04"),
+        Conversation("星之海学园", "群聊 · 12 人", "星", "[图片] 晚上的教室", "20:41"),
+        Conversation("学生会室", "群聊 · 5 人", "学", "明天放学后开个短会", "19:58", 5),
+        Conversation("摄影部", "群聊 · 8 人", "摄", "周末去海边拍吗", "昨天"),
+        Conversation("NapCat 测试群", "群聊 · 3 人", "测", "消息同步测试", "昨天"),
+    )
+    @Volatile var conversations: List<Conversation> = demo
+    @Volatile var current: Conversation = demo.first()
+}
+
+/** 身体数据（热量页首次登记），后端接口就绪前先放本地。 */
+data class BodyProfile(val nowKg: Double, val goalKg: Double, val months: Int)
+
+object BodyStore {
+    @Volatile var profile: BodyProfile? = null
+}
+
 object Session {
     @Volatile var host: String = "10.0.2.2"
     @Volatile var httpPort: String = "27005"
@@ -38,6 +67,16 @@ data class CompanionData(
     val affinity: Double,
     val tier: String,
     val recents: List<RecentItem>,
+)
+
+data class SavingsAccount(val name: String, val cents: Long)
+
+data class SavingsEntry(val title: String, val meta: String, val amount: String, val income: Boolean)
+
+data class SavingsData(
+    val totalCents: Long,
+    val accounts: List<SavingsAccount>,
+    val entries: List<SavingsEntry>,
 )
 
 object Api {
@@ -253,6 +292,72 @@ object Api {
             out.add(RecentItem("命令面板", "$count 个命令", "命令"))
         }
         out
+    }
+
+    /** 存钱页：总资产 + 账户 + 最近流水。 */
+    suspend fun fetchSavings(): SavingsData = withContext(Dispatchers.IO) {
+        val obj = request("/api/savings")
+        val accounts = ArrayList<SavingsAccount>()
+        obj.optJSONArray("accounts")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val a = arr.optJSONObject(i) ?: continue
+                val name = a.optString("account").ifBlank { "账户" }
+                accounts.add(SavingsAccount(name, a.optLong("balance_cents")))
+            }
+        }
+        val entries = ArrayList<SavingsEntry>()
+        obj.optJSONArray("entries")?.let { arr ->
+            for (i in 0 until minOf(10, arr.length())) {
+                val e = arr.optJSONObject(i) ?: continue
+                val cents = e.optLong("amount_cents")
+                val income = cents > 0
+                val title = e.optString("title")
+                    .ifBlank { e.optString("note") }
+                    .ifBlank { if (income) "收入" else "支出" }
+                val meta = listOf(e.optString("account"), e.optString("date").take(10))
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+                val amount = (if (income) "+" else "−") +
+                    "¥" + String.format(Locale.US, "%,.2f", kotlin.math.abs(cents) / 100.0)
+                entries.add(SavingsEntry(title, meta, amount, income))
+            }
+        }
+        SavingsData(obj.optLong("total_cents"), accounts, entries)
+    }
+
+    /** 会话列表：/api/conversations，结构不确定时回退示例数据。 */
+    suspend fun fetchConversations(): List<Conversation> = withContext(Dispatchers.IO) {
+        val obj = runCatching { request("/api/conversations") }.getOrNull()
+            ?: return@withContext ChatStore.demo
+        val arr = obj.optJSONArray("data") ?: obj.optJSONArray("items") ?: obj.optJSONArray("conversations")
+            ?: return@withContext ChatStore.demo
+        val out = ArrayList<Conversation>()
+        for (i in 0 until arr.length()) {
+            val item = arr.optJSONObject(i) ?: continue
+            val name = item.optString("name")
+                .ifBlank { item.optString("nickname") }
+                .ifBlank { item.optString("title") }
+                .ifBlank { continue }
+            val last = item.optString("last_message")
+                .ifBlank { item.optString("preview") }
+                .ifBlank { item.optString("content") }
+                .ifBlank { "暂无消息" }
+            val time = item.optString("time").ifBlank { item.optString("updated_at").takeLast(5) }
+            val isGroup = item.optString("type").contains("group") || item.optString("kind").contains("group")
+            val count = item.optInt("member_count")
+            val meta = if (isGroup) "群聊" + if (count > 0) " · $count 人" else "" else "私聊 · 记忆同步 · 在线"
+            out.add(
+                Conversation(
+                    name = name,
+                    meta = meta,
+                    short = name.take(1),
+                    last = last,
+                    time = time,
+                    unread = item.optInt("unread"),
+                )
+            )
+        }
+        if (out.isEmpty()) ChatStore.demo else out
     }
 
     /** 健康检查（登录前试连）。 */

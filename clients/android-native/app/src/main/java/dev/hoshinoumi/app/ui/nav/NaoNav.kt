@@ -30,11 +30,17 @@ import dev.hoshinoumi.app.ui.components.NaoDock
 import dev.hoshinoumi.app.ui.screens.HubEntry
 import dev.hoshinoumi.app.data.Api
 import dev.hoshinoumi.app.data.ProfileData
+import dev.hoshinoumi.app.data.SavingsData
 import dev.hoshinoumi.app.data.Session
+import dev.hoshinoumi.app.data.ChatStore
+import dev.hoshinoumi.app.ui.screens.SessionsScreen
+import dev.hoshinoumi.app.ui.screens.ChatScreen
+import dev.hoshinoumi.app.ui.screens.CaloriesScreen
 import dev.hoshinoumi.app.ui.screens.HubScreen
 import dev.hoshinoumi.app.ui.screens.DeviceScreen
 import dev.hoshinoumi.app.ui.screens.AboutScreen
 import dev.hoshinoumi.app.ui.screens.PrivacyScreen
+import dev.hoshinoumi.app.ui.screens.SavingsScreen
 import dev.hoshinoumi.app.ui.screens.SettingsScreen
 import dev.hoshinoumi.app.ui.screens.ScanScreen
 import dev.hoshinoumi.app.ui.screens.RegisterScreen
@@ -63,6 +69,7 @@ object Routes {
     const val ME = "me"
 
     const val CHAT = "chat"
+    const val SESSIONS = "sessions"
     const val WEATHER = "weather"
     const val WEEKLY = "weekly"
     const val SAVINGS = "savings"
@@ -219,7 +226,7 @@ fun NaoApp() {
                             }
                         }
                         companionEntries = listOf(
-                            HubEntry(Routes.CHAT, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
+                            HubEntry(Routes.SESSIONS, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
                             HubEntry(Routes.MEMORY, "▤", "记忆", "${data.total} 条 · 长期 ${data.longterm}", Nao.Primary2, Color(0xFFF3EDFF)),
                             HubEntry(Routes.RELATION, "♡", "关系", String.format(java.util.Locale.US, "%.2f", data.affinity) + if (data.tier.isNotEmpty()) " · ${data.tier}" else "", Nao.Mint, Color(0xFFE9FBF3)),
                             HubEntry(Routes.PERSONA, "☺", "人设", "角色卡 / 激活", Nao.Amber, Color(0xFFFFF7E8)),
@@ -343,15 +350,56 @@ fun NaoApp() {
             }
 
             composable(Routes.CHAT) {
-                PlaceholderScreen("聊天", "友利奈绪 · Proto 24ms", { nav.popBackStack() },
-                    "聊天骨架：气泡列表、输入框、发送/重试、正在输入态。接 Proto 后替换假数据。")
+                ChatScreen(
+                    conversation = ChatStore.current,
+                    onBack = { nav.popBackStack() },
+                    onSessions = { nav.navigate(Routes.SESSIONS) { launchSingleTop = true } },
+                )
+            }
+            composable(Routes.SESSIONS) {
+                var conversations by remember { mutableStateOf(ChatStore.conversations) }
+                var loading by remember { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    runCatching { Api.fetchConversations() }.onSuccess {
+                        ChatStore.conversations = it
+                        conversations = it
+                    }
+                    loading = false
+                }
+                SessionsScreen(
+                    conversations = conversations,
+                    loading = loading,
+                    onBack = { nav.popBackStack() },
+                    onOpen = { c ->
+                        ChatStore.current = c
+                        nav.navigate(Routes.CHAT) { launchSingleTop = true }
+                    },
+                )
             }
             composable(Routes.WEEKLY) {
                 PlaceholderScreen("周计划", "课表 / 节次 / 考试", { nav.popBackStack() },
                     "周计划骨架：学期进度、周条带、7 列课表、日程时间线。数据来自 /api/weekly。")
             }
             composable(Routes.SAVINGS) {
-                PlaceholderScreen("存钱", "资产 / 流水 / 目标", { nav.popBackStack() })
+                var savings by remember { mutableStateOf<SavingsData?>(null) }
+                var savingsLoading by remember { mutableStateOf(false) }
+                var savingsError by remember { mutableStateOf<String?>(null) }
+                var savingsTick by remember { mutableStateOf(0) }
+                LaunchedEffect(savingsTick) {
+                    savingsLoading = true
+                    savingsError = null
+                    runCatching { Api.fetchSavings() }
+                        .onSuccess { savings = it }
+                        .onFailure { savingsError = it.message ?: "网络错误" }
+                    savingsLoading = false
+                }
+                SavingsScreen(
+                    data = savings,
+                    loading = savingsLoading,
+                    error = savingsError,
+                    onBack = { nav.popBackStack() },
+                    onRetry = { savingsTick += 1 },
+                )
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
@@ -371,7 +419,7 @@ fun NaoApp() {
             composable(Routes.PERSONA) { PlaceholderScreen("人设", "角色卡 / 激活", { nav.popBackStack() }) }
             composable(Routes.DIARY) { PlaceholderScreen("日记", "记录 / 心情", { nav.popBackStack() }) }
             composable(Routes.INFO) { PlaceholderScreen("信息", "天气 / 日程 / 状态", { nav.popBackStack() }) }
-            composable(Routes.CALORIES) { PlaceholderScreen("热量", "摄入 / 消耗 / 三餐", { nav.popBackStack() }) }
+            composable(Routes.CALORIES) { CaloriesScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.COMMANDS) { PlaceholderScreen("命令", "51 个 · 8 组", { nav.popBackStack() }) }
             composable(Routes.PLUGINS) { PlaceholderScreen("插件", "4 个 · 能力", { nav.popBackStack() }) }
             composable(Routes.DOWNLOADS) { PlaceholderScreen("下载", "12 个 · 84 MB", { nav.popBackStack() }) }
@@ -388,7 +436,7 @@ fun NaoApp() {
 }
 
 private val companionEntriesBase = listOf(
-    HubEntry(Routes.CHAT, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
+    HubEntry(Routes.SESSIONS, "◗", "聊天", "发消息 / 继续上次", Nao.Primary, Nao.PrimarySoft),
     HubEntry(Routes.MEMORY, "▤", "记忆", "62 条 · 长期 8", Nao.Primary2, Color(0xFFF3EDFF)),
     HubEntry(Routes.RELATION, "♡", "关系", "0.82 · 熟", Nao.Mint, Color(0xFFE9FBF3)),
     HubEntry(Routes.PERSONA, "☺︎", "人设", "角色卡 / 激活", Nao.Amber, Color(0xFFFFF7E8)),
