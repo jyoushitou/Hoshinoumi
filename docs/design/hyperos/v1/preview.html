@@ -1292,6 +1292,10 @@ button{font:inherit;color:inherit}
 .sav-fund span{font-size:8px;color:var(--sub);margin-left:auto;white-space:nowrap;flex:none}
 .sav-fund input{width:100%;min-width:0;border:0;outline:0;background:transparent;font:9.5px inherit;color:var(--text);text-align:right}
 .sav-fund input::-webkit-outer-spin-button,.sav-fund input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sav-sex{gap:4px}
+.sav-sex .sex-btn{margin-left:auto;border:1px solid #dbe5f2;background:#fff;border-radius:9px;padding:3px 8px;font:8px inherit;color:var(--sub);cursor:pointer}
+.sav-sex .sex-btn+.sex-btn{margin-left:0}
+.sav-sex .sex-btn.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .sav-fund-total{display:flex;justify-content:space-between;align-items:center;padding:9px 2px 12px;border-top:1px solid var(--line);font-size:8.5px;color:var(--sub)}
 .sav-fund-total b{font-size:12px;color:var(--text)}
 
@@ -1961,11 +1965,17 @@ button{font:inherit;color:inherit}
             </div>
             <p>热量页的目标基于你的体重和计划时长。登记一次，之后手机 / 平板 / 桌面都从这里同步。</p>
             <div class="sav-funds">
-              <label class="sav-fund"><small>现体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="60" data-body="now"></label>
-              <label class="sav-fund"><small>目标体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="55" data-body="goal"></label>
-              <label class="sav-fund" style="grid-column:span 2"><small>计划时长</small><span>个月</span><input type="number" inputmode="numeric" placeholder="6" data-body="months"></label>
+              <label class="sav-fund"><small>现体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="110" data-body="now"></label>
+              <label class="sav-fund"><small>目标体重</small><span>kg</span><input type="number" inputmode="decimal" placeholder="70" data-body="goal"></label>
+              <label class="sav-fund"><small>身高</small><span>cm</span><input type="number" inputmode="numeric" placeholder="170" data-body="height"></label>
+              <label class="sav-fund"><small>年龄</small><span>岁</span><input type="number" inputmode="numeric" placeholder="20" data-body="age"></label>
+              <label class="sav-fund"><small>计划时长</small><span>个月</span><input type="number" inputmode="numeric" placeholder="24" data-body="months"></label>
+              <div class="sav-fund sav-sex"><small>性别</small>
+                <button type="button" class="sex-btn on" data-sex="male">男</button>
+                <button type="button" class="sex-btn" data-sex="female">女</button>
+              </div>
             </div>
-            <div class="sav-fund-total"><span>每日目标</span><b id="calPlanHint">登记后自动计算</b></div>
+            <div class="sav-fund-total"><span>基础代谢</span><b id="calPlanHint">登记后自动计算</b></div>
             <div class="ob-actions">
               <button class="ob-main" type="button" onclick="saveBodyProfile()">保存并开始</button>
               <button class="ob-ghost" type="button" onclick="dismissCalOnboard()">稍后</button>
@@ -2606,28 +2616,62 @@ function dismissCalOnboard(){
 function bodyInputs(){
   return Array.prototype.slice.call(document.querySelectorAll('#calOnboardModal input[data-body]'));
 }
-function updateCalPlan(){
-  const vals = {};
+let bodySex = 'male';
+document.querySelectorAll('#calOnboardModal .sex-btn').forEach(function(btn){
+  btn.onclick = function(){
+    bodySex = btn.dataset.sex;
+    document.querySelectorAll('#calOnboardModal .sex-btn').forEach(function(b){ b.classList.toggle('on', b === btn); });
+    updateCalPlan();
+  };
+});
+// Mifflin-St Jeor：BMR = 10W + 6.25H - 5A + (男 +5 / 女 -161)
+function calcBmr(w, h, age, male){
+  if (!w || !h || !age) return 0;
+  return Math.round(10 * w + 6.25 * h - 5 * age + (male ? 5 : -161));
+}
+// 目标摄入 = BMR×1.2（久坐）− 每月减重的日均缺口，下限 1200
+function calcTarget(bmr, now, goal, months){
+  if (!bmr) return 0;
+  const tdee = bmr * 1.2;
+  const diff = Math.max(0, now - goal);
+  const deficit = (months > 0) ? (diff * 7700 / (months * 30)) : 0;
+  return Math.max(1200, Math.round(tdee - deficit));
+}
+function bodyValues(){
+  const vals = { sex: bodySex };
   bodyInputs().forEach(function(el){ vals[el.dataset.body] = parseFloat(el.value) || 0; });
+  return vals;
+}
+function updateCalPlan(){
+  const v = bodyValues();
   const hint = document.getElementById('calPlanHint');
   if (!hint) return;
-  const diff = Math.max(0, vals.now - vals.goal);
-  if (!diff || !vals.months) { hint.textContent = '登记后自动计算'; return; }
-  const kgPerMonth = diff / vals.months;
-  const tdee = Math.round(24 * 24 * 0.9);  // 演示：按 110kg 估算
-  hint.textContent = Math.round(tdee - kgPerMonth * 7700 / 30) + ' kcal / 天';
+  const bmr = calcBmr(v.now, v.height, v.age, v.sex === 'male');
+  if (!bmr) { hint.textContent = '登记后自动计算'; return; }
+  const target = calcTarget(bmr, v.now, v.goal, v.months);
+  hint.textContent = 'BMR ' + bmr + ' · 目标 ' + target + ' kcal/天';
 }
 document.addEventListener('input', function(e){
   if (e.target && e.target.matches && e.target.matches('#calOnboardModal input[data-body]')) updateCalPlan();
 });
 function saveBodyProfile(){
-  const vals = {};
-  bodyInputs().forEach(function(el){ vals[el.dataset.body] = parseFloat(el.value) || 0; });
+  const vals = bodyValues();
+  const bmr = calcBmr(vals.now, vals.height, vals.age, vals.sex === 'male');
+  const target = calcTarget(bmr, vals.now, vals.goal, vals.months);
   try { localStorage.setItem('nao.bodyProfile', JSON.stringify(vals)); } catch (e) {}
-  const line = document.querySelector('[data-view="calories"] .cal-goal-line');
+  const view = document.querySelector('[data-view="calories"]');
+  const line = view.querySelector('.cal-goal-line');
   if (line && vals.now && vals.goal) {
     line.innerHTML = '当前 <b>' + vals.now + ' kg</b> → 目标 <b>' + vals.goal + ' kg</b> · <b>' + (vals.months || 0) + ' 个月</b>';
   }
+  const stats = view.querySelectorAll('.cal-stat-grid .stat b');
+  if (stats.length >= 5) {
+    stats[0].textContent = bmr + ' kcal';
+    stats[1].textContent = target + ' kcal';
+    stats[4].textContent = target + ' kcal';
+  }
+  const heroP = view.querySelector('.cal-top p');
+  if (heroP) heroP.textContent = '今日摄入 kcal · 目标 ' + target.toLocaleString('en-US') + ' · 剩余 ' + target.toLocaleString('en-US');
   window.__CAL_EMPTY = false;
   dismissCalOnboard();
 }
