@@ -88,6 +88,8 @@ data class SavingsData(
 
 data class TodoItem(val text: String, val meta: String, val done: Boolean)
 
+data class ExamItem(val title: String, val meta: String, val days: String)
+
 object Api {
 
     private fun request(path: String, method: String = "GET", body: String? = null): JSONObject {
@@ -388,6 +390,49 @@ object Api {
             out.add(TodoItem(text, meta, done))
         }
         out
+    }
+
+    /** 首页考试卡：/api/weekly-plan 里的 exams，没有就返回 null。 */
+    suspend fun fetchExam(): ExamItem? = withContext(Dispatchers.IO) {
+        val obj = runCatching { request("/api/weekly-plan") }.getOrNull() ?: return@withContext null
+        val arr = obj.optJSONArray("exams")
+            ?: obj.optJSONArray("upcoming_exams")
+            ?: obj.optJSONArray("exam")
+            ?: return@withContext null
+        if (arr.length() == 0) return@withContext null
+        val item = arr.optJSONObject(0) ?: return@withContext null
+        val title = item.optString("title")
+            .ifBlank { item.optString("name") }
+            .ifBlank { item.optString("course") }
+            .ifBlank { "考试" }
+        val rawDate = item.optString("time")
+            .ifBlank { item.optString("starts_at") }
+            .ifBlank { item.optString("date") }
+        val room = item.optString("room")
+            .ifBlank { item.optString("location") }
+        val dateText = if (rawDate.length >= 16) {
+            val month = rawDate.substring(5, 7).trimStart('0')
+            val day = rawDate.substring(8, 10).trimStart('0')
+            "$month 月 $day 日 ${rawDate.substring(11, 16)}"
+        } else rawDate
+        val meta = listOf(dateText, room).filter { it.isNotBlank() }.joinToString(" · ")
+        val days = daysUntil(rawDate)
+        ExamItem(title, meta.ifBlank { "时间待定" }, days)
+    }
+
+    private fun daysUntil(raw: String): String {
+        if (raw.length < 10) return ""
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+        }
+        val day = runCatching { fmt.parse(raw.take(10)) }.getOrNull() ?: return ""
+        val diff = (day.time - System.currentTimeMillis()) / 86_400_000L
+        return when {
+            diff > 1 -> "$diff 天后"
+            diff == 1L -> "明天"
+            diff == 0L -> "今天"
+            else -> "已结束"
+        }
     }
 
     /** 健康检查（登录前试连）。 */

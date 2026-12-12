@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoshinoumi.app.data.Demo
+import dev.hoshinoumi.app.data.ExamItem
 import dev.hoshinoumi.app.data.TodoItem
 import dev.hoshinoumi.app.ui.components.HeroCard
 import dev.hoshinoumi.app.ui.components.NaoAvatar
@@ -39,7 +40,7 @@ import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 
 @Composable
-fun HomeScreen(todos: List<TodoItem>, todosLoading: Boolean, onOpen: (String) -> Unit) {
+fun HomeScreen(todos: List<TodoItem>, todosLoading: Boolean, exam: ExamItem?, onOpen: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -77,8 +78,12 @@ fun HomeScreen(todos: List<TodoItem>, todosLoading: Boolean, onOpen: (String) ->
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Box(Modifier.then(rememberStagger(6))) { ExamCard { onOpen("weekly") } }
+        if (exam != null) {
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.then(rememberStagger(6))) {
+                ExamCard(exam.title, exam.meta, exam.days) { onOpen("weekly") }
+            }
+        }
 
         Spacer(Modifier.height(18.dp))
         Text(
@@ -251,7 +256,7 @@ private fun TodoCard(todos: List<TodoItem>, loading: Boolean) {
 }
 
 @Composable
-private fun ExamCard(onClick: () -> Unit) {
+private fun ExamCard(title: String, meta: String, days: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
