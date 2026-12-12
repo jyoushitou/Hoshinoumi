@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -38,21 +37,23 @@ import androidx.compose.ui.unit.sp
 import dev.hoshinoumi.app.data.BodyProfile
 import dev.hoshinoumi.app.data.BodyStore
 import dev.hoshinoumi.app.ui.components.NaoField
-import dev.hoshinoumi.app.ui.components.NaoPrimaryButton
 import dev.hoshinoumi.app.ui.components.PageTitle
 import dev.hoshinoumi.app.ui.components.rememberStagger
 import dev.hoshinoumi.app.ui.theme.Nao
 import java.util.Locale
+import kotlin.math.max
+import kotlin.math.roundToInt
 
-/** 健康 / 热量：后端没有身体数据时先登记（现体重 / 目标体重 / 时长）。 */
+/** 健康 / 热量：BMR 按 Mifflin-St Jeor 公式从身体数据算，不再写死。 */
 @Composable
 fun CaloriesScreen(onBack: () -> Unit) {
     var profile by remember { mutableStateOf(BodyStore.profile) }
     var showDialog by remember { mutableStateOf(BodyStore.profile == null) }
 
-    val nowKg = profile?.nowKg ?: 0.0
-    val goalKg = profile?.goalKg ?: 0.0
-    val months = profile?.months ?: 0
+    val bmr = profile?.let { calcBmr(it) } ?: 0
+    val target = profile?.let { calcTarget(it) } ?: 0
+    val intake = 0
+    val remain = max(0, target - intake)
 
     Column(
         Modifier
@@ -69,7 +70,6 @@ fun CaloriesScreen(onBack: () -> Unit) {
         )
         PageTitle("健康 / 热量", "基础代谢 / 目标 / 摄入 / 运动")
 
-        // 橙色 hero
         Box(
             Modifier
                 .fillMaxWidth()
@@ -81,29 +81,32 @@ fun CaloriesScreen(onBack: () -> Unit) {
             Column {
                 Text("TODAY · 11/19", fontSize = 8.sp, color = Color(0xFFFFE3CF))
                 Spacer(Modifier.height(4.dp))
-                Text("0", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("今日摄入 kcal · 目标 1,992 · 剩余 1,992", fontSize = 8.sp, color = Color(0xFFFFE3CF))
+                Text("$intake", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(
+                    if (target == 0) "今日摄入 kcal · 目标 — · 剩余 —"
+                    else "今日摄入 kcal · 目标 ${fmtInt(target)} · 剩余 ${fmtInt(remain)}",
+                    fontSize = 8.sp,
+                    color = Color(0xFFFFE3CF),
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     if (profile == null) "当前 — kg → 目标 — kg · — 个月"
-                    else "当前 ${fmt(nowKg)} kg → 目标 ${fmt(goalKg)} kg · $months 个月",
+                    else "当前 ${fmt(profile!!.nowKg)} kg → 目标 ${fmt(profile!!.goalKg)} kg · ${profile!!.months} 个月",
                     fontSize = 8.5.sp,
                     color = Color.White,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { showDialog = true },
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { showDialog = true },
                 )
             }
         }
 
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().then(rememberStagger(1)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("基础代谢", "2420 kcal", "BMR", Modifier.weight(1f))
-            StatCard("每日目标", "1992 kcal", "目标摄入", Modifier.weight(1f))
+            StatCard("基础代谢", if (bmr == 0) "— kcal" else "$bmr kcal", "BMR", Modifier.weight(1f))
+            StatCard("每日目标", if (target == 0) "— kcal" else "$target kcal", "目标摄入", Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().then(rememberStagger(2)), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatCard("今日摄入", "0 kcal", "饮食记录", Modifier.weight(1f))
+            StatCard("今日摄入", "$intake kcal", "饮食记录", Modifier.weight(1f))
             StatCard("运动消耗", "0 kcal", "今日运动", Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
@@ -113,7 +116,7 @@ fun CaloriesScreen(onBack: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("剩余", fontSize = 8.sp, color = Nao.Sub, modifier = Modifier.weight(1f))
-                Text("1992 kcal", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
+                Text(if (remain == 0) "— kcal" else "$remain kcal", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Nao.Text)
                 Spacer(Modifier.width(8.dp))
                 Text("还可摄入", fontSize = 7.5.sp, color = Nao.Sub)
             }
@@ -128,6 +131,7 @@ fun CaloriesScreen(onBack: () -> Unit) {
 
     if (showDialog) {
         BodyDialog(
+            initial = BodyStore.profile,
             onDismiss = { showDialog = false },
             onSave = { p ->
                 BodyStore.profile = p
@@ -138,11 +142,44 @@ fun CaloriesScreen(onBack: () -> Unit) {
     }
 }
 
+/** Mifflin-St Jeor：10W + 6.25H − 5A + (男 +5 / 女 −161)。 */
+fun calcBmr(p: BodyProfile): Int {
+    if (p.nowKg <= 0 || p.heightCm <= 0 || p.age <= 0) return 0
+    return (10 * p.nowKg + 6.25 * p.heightCm - 5 * p.age + if (p.male) 5 else -161).roundToInt()
+}
+
+/** 每日目标 = BMR×1.2 − 减重日均缺口，下限 1200。 */
+fun calcTarget(p: BodyProfile): Int {
+    val bmr = calcBmr(p)
+    if (bmr == 0) return 0
+    val tdee = bmr * 1.2
+    val diff = max(0.0, p.nowKg - p.goalKg)
+    val deficit = if (p.months > 0) diff * 7700 / (p.months * 30.0) else 0.0
+    return max(1200.0, tdee - deficit).roundToInt()
+}
+
 @Composable
-private fun BodyDialog(onDismiss: () -> Unit, onSave: (BodyProfile) -> Unit) {
-    var now by remember { mutableStateOf("") }
-    var goal by remember { mutableStateOf("") }
-    var months by remember { mutableStateOf("") }
+private fun BodyDialog(initial: BodyProfile?, onDismiss: () -> Unit, onSave: (BodyProfile) -> Unit) {
+    var now by remember { mutableStateOf(initial?.nowKg?.takeIf { it > 0 }?.let { fmt(it) } ?: "") }
+    var goal by remember { mutableStateOf(initial?.goalKg?.takeIf { it > 0 }?.let { fmt(it) } ?: "") }
+    var height by remember { mutableStateOf(initial?.heightCm?.takeIf { it > 0 }?.toString() ?: "") }
+    var age by remember { mutableStateOf(initial?.age?.takeIf { it > 0 }?.toString() ?: "") }
+    var months by remember { mutableStateOf(initial?.months?.takeIf { it > 0 }?.toString() ?: "") }
+    var male by remember { mutableStateOf(initial?.male ?: true) }
+
+    fun preview(): Pair<Int, Int> {
+        val p = BodyProfile(
+            nowKg = now.toDoubleOrNull() ?: 0.0,
+            goalKg = goal.toDoubleOrNull() ?: 0.0,
+            months = months.toIntOrNull() ?: 0,
+            heightCm = height.toIntOrNull() ?: 0,
+            age = age.toIntOrNull() ?: 0,
+            male = male,
+        )
+        return calcBmr(p) to calcTarget(p)
+    }
+
+    val (bmrPreview, targetPreview) = preview()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -150,15 +187,50 @@ private fun BodyDialog(onDismiss: () -> Unit, onSave: (BodyProfile) -> Unit) {
         text = {
             Column {
                 Text(
-                    "热量目标基于体重和计划时长。登记一次，之后所有端都从这里同步。",
+                    "BMR 由体重、身高、年龄、性别算出；目标再按减重速度和时长折算。",
                     fontSize = 9.sp, color = Nao.Sub, lineHeight = 14.sp,
                 )
                 Spacer(Modifier.height(10.dp))
-                NaoField("现体重（kg）", now, { now = it }, placeholder = "60", keyboard = KeyboardType.Decimal)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        NaoField("现体重（kg）", now, { now = it }, placeholder = "110", keyboard = KeyboardType.Decimal)
+                    }
+                    Box(Modifier.weight(1f)) {
+                        NaoField("目标体重（kg）", goal, { goal = it }, placeholder = "70", keyboard = KeyboardType.Decimal)
+                    }
+                }
                 Spacer(Modifier.height(7.dp))
-                NaoField("目标体重（kg）", goal, { goal = it }, placeholder = "55", keyboard = KeyboardType.Decimal)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        NaoField("身高（cm）", height, { height = it }, placeholder = "170", keyboard = KeyboardType.Number)
+                    }
+                    Box(Modifier.weight(1f)) {
+                        NaoField("年龄", age, { age = it }, placeholder = "20", keyboard = KeyboardType.Number)
+                    }
+                }
                 Spacer(Modifier.height(7.dp))
-                NaoField("计划时长（月）", months, { months = it }, placeholder = "6", keyboard = KeyboardType.Number)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        NaoField("计划时长（月）", months, { months = it }, placeholder = "24", keyboard = KeyboardType.Number)
+                    }
+                    Box(Modifier.weight(1f)) {
+                        Column {
+                            Text("性别", fontSize = 8.sp, color = Nao.Sub, modifier = Modifier.padding(bottom = 5.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SexChip("男", male) { male = true }
+                                SexChip("女", !male) { male = false }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("基础代谢", fontSize = 9.sp, color = Nao.Sub)
+                    Text(
+                        if (bmrPreview == 0) "登记后自动计算" else "BMR $bmrPreview · 目标 $targetPreview kcal/天",
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Nao.Text,
+                    )
+                }
             }
         },
         confirmButton = {
@@ -168,6 +240,9 @@ private fun BodyDialog(onDismiss: () -> Unit, onSave: (BodyProfile) -> Unit) {
                         nowKg = now.toDoubleOrNull() ?: 0.0,
                         goalKg = goal.toDoubleOrNull() ?: 0.0,
                         months = months.toIntOrNull() ?: 0,
+                        heightCm = height.toIntOrNull() ?: 0,
+                        age = age.toIntOrNull() ?: 0,
+                        male = male,
                     )
                 )
             }) { Text("保存并开始", fontSize = 11.sp) }
@@ -176,7 +251,25 @@ private fun BodyDialog(onDismiss: () -> Unit, onSave: (BodyProfile) -> Unit) {
     )
 }
 
-private fun fmt(v: Double): String = String.format(Locale.US, "%.0f", v)
+@Composable
+private fun SexChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Nao.Primary else Color.White)
+            .border(1.dp, if (selected) Nao.Primary else Nao.Line, RoundedCornerShape(10.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, fontSize = 9.sp, color = if (selected) Color.White else Nao.Text2)
+    }
+}
+
+private fun fmt(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toString() else String.format(Locale.US, "%.1f", v)
+
+private fun fmtInt(v: Int): String = String.format(Locale.US, "%,d", v)
 
 @Composable
 private fun StatCard(label: String, value: String, caption: String, modifier: Modifier = Modifier) {

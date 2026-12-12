@@ -33,7 +33,14 @@ object ChatStore {
 }
 
 /** 身体数据（热量页首次登记），后端接口就绪前先放本地。 */
-data class BodyProfile(val nowKg: Double, val goalKg: Double, val months: Int)
+data class BodyProfile(
+    val nowKg: Double,
+    val goalKg: Double,
+    val months: Int,
+    val heightCm: Int,
+    val age: Int,
+    val male: Boolean,
+)
 
 object BodyStore {
     @Volatile var profile: BodyProfile? = null
