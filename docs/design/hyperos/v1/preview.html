@@ -1388,9 +1388,9 @@ button{font:inherit;color:inherit}
             <div class="home-orb"><img src="assets/hoshinoumi-white.svg" alt="" style="width:40px;height:40px;display:block"></div>
           </div>
 
-          <button class="continue-card" data-go="chat" style="margin-top:10px">
-            <div class="avatar">友</div>
-            <div class="continue-copy"><b>友利奈绪</b><small>那很好啊。你上次说怕过不了，我还记着呢。</small></div>
+          <button class="continue-card" id="homeContinue" style="margin-top:10px">
+            <div class="avatar" id="hcAvatar">友</div>
+            <div class="continue-copy"><b id="hcName">友利奈绪</b><small id="hcMsg">今天也一起加油吧</small></div>
             <span class="continue-go">继续 ›</span>
           </button>
 
@@ -1555,33 +1555,7 @@ button{font:inherit;color:inherit}
           </div>
 
           <div class="section-head"><h3>QQ 会话</h3><span>同步中</span></div>
-          <div class="card" style="padding:3px 13px">
-            <div class="sess-row on" onclick="openChat('友利奈绪','私聊 · 记忆同步 · 在线','友')">
-              <div class="sess-ico">友</div>
-              <div class="sess-main"><b>友利奈绪</b><small>今天也一起加油吧</small></div>
-              <span class="sess-time">21:04</span>
-            </div>
-            <div class="sess-row" onclick="openChat('星之海学园','群聊 · 12 人','星','mint')">
-              <div class="sess-ico mint">星</div>
-              <div class="sess-main"><b>星之海学园</b><small>[图片] 晚上的教室</small></div>
-              <span class="sess-time">20:41</span>
-            </div>
-            <div class="sess-row" onclick="openChat('学生会室','群聊 · 5 人','学','amber')">
-              <div class="sess-ico amber">学</div>
-              <div class="sess-main"><b>学生会室</b><small>明天放学后开个短会</small></div>
-              <div class="sess-right"><span class="sess-time">19:58</span><span class="sess-badge">5</span></div>
-            </div>
-            <div class="sess-row" onclick="openChat('摄影部','群聊 · 8 人','摄','violet')">
-              <div class="sess-ico violet">摄</div>
-              <div class="sess-main"><b>摄影部</b><small>周末去海边拍吗</small></div>
-              <span class="sess-time">昨天</span>
-            </div>
-            <div class="sess-row" onclick="openChat('NapCat 测试群','群聊 · 3 人','测','amber')">
-              <div class="sess-ico amber">测</div>
-              <div class="sess-main"><b>NapCat 测试群</b><small>消息同步测试</small></div>
-              <span class="sess-time">昨天</span>
-            </div>
-          </div>
+          <div class="card" style="padding:3px 13px" id="sessList"></div>
 
           <div class="card sess-backend">
             <small>后端连接</small>
@@ -2726,6 +2700,44 @@ function openChat(name, meta, avatar, tone){
   }
   go('chat');
 }
+
+// 会话数据：首页「继续聊天」和会话列表同源
+const SESSIONS = [
+  { name:'友利奈绪', meta:'私聊 · 记忆同步 · 在线', short:'友', tone:'', last:'今天也一起加油吧', time:'21:04', unread:0, active:true },
+  { name:'星之海学园', meta:'群聊 · 12 人', short:'星', tone:'mint', last:'[图片] 晚上的教室', time:'20:41', unread:0 },
+  { name:'学生会室', meta:'群聊 · 5 人', short:'学', tone:'amber', last:'明天放学后开个短会', time:'19:58', unread:5 },
+  { name:'摄影部', meta:'群聊 · 8 人', short:'摄', tone:'violet', last:'周末去海边拍吗', time:'昨天', unread:0 },
+  { name:'NapCat 测试群', meta:'群聊 · 3 人', short:'测', tone:'amber', last:'消息同步测试', time:'昨天', unread:0 }
+];
+function renderSessions(){
+  const box = document.getElementById('sessList');
+  if (!box) return;
+  box.innerHTML = SESSIONS.map(function(s){
+    return '<div class="sess-row' + (s.active ? ' on' : '') + '" onclick="openChat(\'' + s.name + '\',\'' + s.meta + '\',\'' + s.short + '\',\'' + s.tone + '\')">'
+      + '<div class="sess-ico ' + s.tone + '">' + s.short + '</div>'
+      + '<div class="sess-main"><b>' + s.name + '</b><small>' + s.last + '</small></div>'
+      + (s.unread ? '<div class="sess-right"><span class="sess-time">' + s.time + '</span><span class="sess-badge">' + s.unread + '</span></div>'
+                 : '<span class="sess-time">' + s.time + '</span>')
+      + '</div>';
+  }).join('');
+  box.querySelectorAll('.sess-row').forEach(function(row, i){
+    row.onclick = function(){ openChat(SESSIONS[i].name, SESSIONS[i].meta, SESSIONS[i].short, SESSIONS[i].tone); };
+  });
+}
+function renderHomeContinue(){
+  const s = SESSIONS[0];
+  const card = document.getElementById('homeContinue');
+  if (!s || !card) return;
+  const av = document.getElementById('hcAvatar');
+  const name = document.getElementById('hcName');
+  const msg = document.getElementById('hcMsg');
+  if (av) { av.textContent = s.short; av.className = 'avatar ' + s.tone; }
+  if (name) name.textContent = s.name;
+  if (msg) msg.textContent = s.last;
+  card.onclick = function(){ openChat(s.name, s.meta, s.short, s.tone); };
+}
+renderSessions();
+renderHomeContinue();
 
 function go(name){
   if(!names[name]) return;
