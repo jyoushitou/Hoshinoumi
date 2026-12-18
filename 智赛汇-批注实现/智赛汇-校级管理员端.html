@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智赛汇 · 校级管理员端</title>
+<style>
+  :root{
+    --primary:#3a7cb8; --primary-deep:#0d4f8f; --primary-light:#5ba6dd;
+    --accent:#2fb8a6; --ink:#1b2a3a; --ink-2:#123a5c; --muted:#6b7a8c;
+    --line:#e6ecf3; --bg:#f5f8fc; --ok:#2fb870; --warn:#f0a020; --danger:#e05555;
+    --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+    --radius-sm:6px; --radius-lg:14px; --radius-xl:20px;
+    --header-height:60px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink); -webkit-font-smoothing:antialiased; background:var(--bg);
+  }
+  a{text-decoration:none; color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    padding:9px 18px; border-radius:9px; font-size:14px; transition:all .22s;
+  }
+  .btn:hover{border-color:var(--primary-light); color:var(--primary);}
+  .btn.primary{
+    border:none; color:#fff; font-weight:600; letter-spacing:1px;
+    background:linear-gradient(135deg,#5ba6dd,#3a7cb8); background-size:150% 150%;
+  }
+  .btn.primary:hover{background-position:100% 50%; box-shadow:0 6px 20px rgba(74,144,201,.4); transform:translateY(-2px); color:#fff;}
+  .btn.primary:active{transform:translateY(0) scale(.98);}
+  .btn.ghost{background:transparent;}
+  .tag{display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; border:1px solid var(--line); color:var(--muted);}
+  .tag.blue{color:var(--primary); border-color:#cfe0f2; background:#eef5fc;}
+  .tag.green{color:#1d8f79; border-color:#c9ece4; background:#edf8f5;}
+  .tag.red{color:var(--danger); border-color:#f5d5d5; background:#fdf0f0;}
+  .tag.orange{color:#b07800; border-color:#f0dfbe; background:#fdf6e7;}
+  .tag.purple{color:#7a55b8; border-color:#e4d8f5; background:#f6f0fd;}
+  .tag.cyan{color:#0e7c8a; border-color:#c8e6ec; background:#eef8fa;}
+
+  @keyframes rise-in{from{opacity:0; transform:translateY(22px);}to{opacity:1; transform:translateY(0);}}
+
+  /* ===== 登录页 ===== */
+  .auth-page{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden;
+    background:radial-gradient(1100px 560px at 12% 8%, rgba(180,220,255,.5), transparent 60%),
+      radial-gradient(900px 620px at 88% 88%, rgba(90,160,220,.35), transparent 60%),
+      radial-gradient(720px 460px at 80% 12%, rgba(160,215,250,.35), transparent 55%),
+      linear-gradient(160deg,#eaf4fd 0%,#cfe4f5 45%,#9ec8e8 100%);}
+  .auth-page canvas{position:absolute; inset:0; pointer-events:none; z-index:0;}
+  .auth-glow{position:absolute; top:0; left:0; width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.55), transparent 70%); pointer-events:none; z-index:0;
+    transition:transform .35s cubic-bezier(.22,1,.36,1);}
+  .auth-card{position:relative; z-index:1; width:100%; max-width:430px; transform-style:preserve-3d; will-change:transform;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(20px) saturate(120%);
+    border:1px solid rgba(90,160,220,.28); padding:32px; border-radius:20px;
+    box-shadow:0 8px 32px rgba(40,100,160,.16), inset 0 1px 0 rgba(255,255,255,.8); color:#1a3a5c;
+    transition:box-shadow .35s;}
+  .auth-card:hover{box-shadow:0 14px 40px rgba(40,110,180,.24), 0 0 28px rgba(90,160,220,.2), inset 0 1px 0 rgba(255,255,255,.9);}
+  .auth-brand{display:flex; align-items:center; gap:12px; margin-bottom:24px;}
+  .auth-logo{width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:700; color:#fff; background:linear-gradient(135deg,#6fb1e0,#3a7cb8);
+    box-shadow:0 6px 16px rgba(74,144,201,.35); flex-shrink:0;}
+  .auth-title{font-size:20px; margin:0; font-weight:700; letter-spacing:.5px; line-height:1.35;
+    background:linear-gradient(180deg,#08355f 0%,#0d4f8f 45%,#1d6fb4 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .auth-sub{color:#4a6b8a; margin:2px 0 0; font-size:13px;}
+  .auth-alert{display:none; background:#fef0f0; border:1px solid #f5c8c8; color:#c0392b; border-radius:9px;
+    padding:10px 14px; font-size:13px; margin-bottom:16px;}
+  .auth-alert.show{display:block; animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:14px; font-weight:600; color:#1a3a5c; margin-bottom:8px;}
+  .field input{width:100%; height:44px; border-radius:10px; border:1px solid rgba(120,175,220,.35);
+    background:rgba(255,255,255,.85); padding:0 14px; font-size:14px; color:#16314d; transition:all .25s; outline:none;}
+  .field input:focus{background:#fff; border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .field input::placeholder{color:rgba(100,135,165,.55);}
+  .field select, .field textarea{width:100%; border-radius:10px; border:1px solid rgba(120,175,220,.35);
+    background:rgba(255,255,255,.85); padding:0 14px; font-size:14px; color:#16314d; transition:all .25s; outline:none;
+    font-family:inherit; box-sizing:border-box;}
+  .field select{height:44px; appearance:auto; cursor:pointer;}
+  .field textarea{height:76px; padding:10px 14px; resize:vertical; line-height:1.6;}
+  .field select:focus, .field textarea:focus{background:#fff; border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .signup-head{margin-bottom:20px;}
+  .signup-team-type{display:flex; gap:14px; flex-wrap:wrap;}
+  .type-btn{flex:1; min-width:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:auto; padding:18px 16px; border-radius:12px; text-align:center; font-weight:600; cursor:pointer; transition:all .25s;}
+  .type-btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(58,124,184,.18);}
+  .type-icon{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:rgba(255,255,255,.3); color:#fff; margin-bottom:2px;}
+  .type-btn:not(.primary){background:#fff; color:#1a3a5c; border:1px dashed rgba(120,175,220,.5);}
+  .type-btn:not(.primary) .type-icon{background:rgba(58,124,184,.1); color:#3a7cb8;}
+  .type-main{font-size:15px;}
+  .type-sub{font-size:12px; font-weight:400; color:rgba(100,135,165,.9);}
+  .type-btn.primary .type-sub{color:rgba(255,255,255,.85);}
+  .team-filter-bar{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; margin-bottom:16px; background:linear-gradient(135deg,#eaf4fc,#f4f9fe); border:1px solid #d6e7f5; border-radius:12px; font-size:14px; color:#1a3a5c;}
+  .team-filter-bar strong{color:#3a7cb8;}
+  .signup-tip{margin-top:4px; padding:12px 14px; background:#fff8e6; border:1px solid #f5e3b8; border-radius:10px; font-size:13px; color:#8a6d1a; line-height:1.6;}
+  .signup-myteams{margin-bottom:20px; padding:16px; background:#f6fafe; border:1px solid #dcebf7; border-radius:12px;}
+  .signup-myteams-title{font-size:15px; font-weight:700; color:#1a3a5c; margin-bottom:12px;}
+  .signup-myteams-title .muted{font-size:12px; font-weight:400; color:#8a9bb0;}
+  .signup-myteams.empty p{margin:0; font-size:13px; color:#8a9bb0; line-height:1.6;}
+  .myteam-list{display:flex; flex-direction:column; gap:10px;}
+  .myteam-item{display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1px solid #e3eef7; border-radius:10px; cursor:pointer; transition:all .2s;}
+  .myteam-item:hover{border-color:#b8d6ec; box-shadow:0 2px 8px rgba(58,124,184,.1);}
+  .myteam-item.on{border-color:#3a7cb8; background:#f0f7fd; box-shadow:0 0 0 1px #3a7cb8 inset;}
+  .myteam-item .team-logo{width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; font-weight:700; flex-shrink:0;}
+  .myteam-info{flex:1; min-width:0;}
+  .myteam-name{font-size:14px; font-weight:600; color:#1a3a5c;}
+  .myteam-meta{font-size:12px; color:#8a9bb0; margin-top:3px;}
+  .myteam-check{width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; background:#cbdae6; flex-shrink:0; transition:all .2s;}
+  .myteam-item.on .myteam-check{background:#3a7cb8;}
+  .field .req{color:#e05050; margin-left:2px;}
+  .field-hint{font-size:12px; color:#8a9bb0; margin-top:6px;}
+  .radio-group{display:flex; gap:16px; flex-wrap:wrap;}
+  .radio{display:flex; align-items:center; gap:8px; font-size:14px; color:#1a3a5c; cursor:pointer; font-weight:500;}
+  .radio input{width:auto; height:auto; margin:0; accent-color:#3a7cb8; cursor:pointer;}
+  .auth-submit{width:100%; height:46px; border:none; border-radius:10px; color:#fff; font-size:16px; font-weight:600; letter-spacing:2px;
+    background:linear-gradient(135deg,#5ba6dd,#3a7cb8); background-size:150% 150%; transition:all .25s; margin-top:4px;}
+  .auth-submit:hover{background-position:100% 50%; box-shadow:0 6px 22px rgba(74,144,201,.5); transform:translateY(-2px);}
+  .auth-submit:active{transform:translateY(0) scale(.98);}
+  .auth-links{display:flex; justify-content:space-between; margin-top:16px; font-size:13px;}
+  .auth-links a{color:#2f7cb8; transition:color .2s;}
+  .auth-links a:hover{color:#14548c;}
+  .auth-demo{display:flex; gap:8px; margin-top:20px; padding-top:18px; border-top:1px dashed #cfe0f2;}
+  .auth-demo button{flex:1; font-size:12px; padding:8px 4px; border-radius:8px; border:1px solid #cfe0f2; background:#f4f9fd; color:#2f7cb8; transition:all .2s;}
+  .auth-demo button:hover{background:#e4f0fa; border-color:#9cc4e4;}
+  .auth-role-tip{margin-top:18px; padding-top:16px; border-top:1px dashed #cfe0f2; font-size:13px; color:#8a9bb0; text-align:center;}
+
+  /* ===== 前台布局 ===== */
+  .layout{display:flex; flex-direction:column; min-height:100vh;}
+  .header{background:linear-gradient(180deg,#fff 0%,#f2f8fd 100%); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:100; box-shadow:0 4px 18px rgba(60,120,180,.1); backdrop-filter:blur(12px);}
+  .header-inner{max-width:1200px; margin:0 auto; height:var(--header-height); padding:0 16px;
+    display:flex; align-items:center; gap:24px;}
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand .logo{background:var(--primary); color:#fff; font-weight:700; padding:3px 9px; border-radius:6px; font-size:14px;}
+  .brand .bt{font-weight:600; font-size:14px;}
+  .nav{display:flex; gap:16px; flex:1;}
+  .nav a{color:#4a5b6c; padding:4px 0; border-bottom:2px solid transparent; transition:all .2s; font-size:14px;}
+  .nav a:hover{color:var(--primary);}
+  .nav a.active{color:var(--primary); border-bottom-color:var(--primary);}
+  .actions{display:flex; align-items:center; gap:12px;}
+  .msg-badge{position:relative; padding:6px 10px; border:none; background:transparent; color:#4a5b6c; font-size:14px; display:flex; align-items:center; gap:5px; border-radius:8px;}
+  .msg-badge:hover{color:var(--primary);}
+  .msg-badge .bubble{position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--danger); color:#fff; font-size:10px; line-height:16px; text-align:center;}
+  .user-chip{display:flex; align-items:center; gap:8px; cursor:pointer; padding:5px 8px; border-radius:8px; color:#4a5b6c; position:relative;}
+  .user-chip:hover{background:#eef5fb;}
+  .avatar{width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6fb1e0,#3a7cb8); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600;}
+  .user-menu{position:absolute; top:44px; right:0; background:#fff; border:1px solid var(--line); border-radius:12px;
+    box-shadow:0 10px 30px rgba(20,60,110,.15); min-width:170px; padding:6px; display:none; z-index:200;}
+  .user-menu.show{display:block; animation:menuIn .18s ease;}
+  @keyframes menuIn{from{opacity:0; transform:translateY(-6px);}to{opacity:1; transform:translateY(0);}}
+  .user-menu a,.user-menu div{display:block; padding:9px 14px; font-size:13px; color:var(--ink); border-radius:8px; transition:background .15s;}
+  .user-menu a:hover,.user-menu div:hover{background:#f2f7fc; color:var(--primary);}
+  .user-menu .divider{border-top:1px solid var(--line); margin:4px 0;}
+  main{flex:1;}
+  .footer{border-top:1px solid var(--line); padding:20px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); font-size:12px;}
+  .footer .tiny{opacity:.85;}
+
+  /* ===== 首页 ===== */
+  .hero{position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+    min-height:340px; padding:40px 16px; background:linear-gradient(160deg,#eaf4fd 0%,#cfe4f5 40%,#4a90c9 100%); isolation:isolate;}
+  .hero .grid-bg{position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px); background-size:44px 44px; -webkit-mask-image:radial-gradient(ellipse at center,#000 40%,transparent 78%); mask-image:radial-gradient(ellipse at center,#000 40%,transparent 78%); pointer-events:none;}
+  .hero .glow{position:absolute; border-radius:50%; filter:blur(60px); pointer-events:none;}
+  .hero .glow.g1{width:360px; height:360px; top:-80px; left:-60px; background:rgba(180,220,255,.55);}
+  .hero .glow.g2{width:420px; height:420px; bottom:-140px; right:-80px; background:rgba(90,160,220,.4);}
+  .hero .band{position:absolute; top:20%; left:-30%; width:60%; height:120px; transform:rotate(-12deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); animation:band-flow 9s ease-in-out infinite; pointer-events:none;}
+  @keyframes band-flow{0%{transform:translateX(-60%) rotate(-12deg);}100%{transform:translateX(320%) rotate(-12deg);}}
+  .hero canvas{position:absolute; inset:0; pointer-events:none; z-index:1;}
+  .hero-inner{position:relative; z-index:2; max-width:1200px; margin:0 auto; text-align:center;}
+  .hero-title{margin:0; font-size:44px; font-weight:800; letter-spacing:2px; line-height:1.3;
+    background:linear-gradient(180deg,#08355f 0%,#0d4f8f 40%,#1d6fb4 70%,#3d92d6 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(255,255,255,.55)) drop-shadow(0 6px 22px rgba(50,130,200,.5)); animation:rise-in .7s ease both;}
+  .hero-slogan{margin:16px 0 0; font-size:17px; letter-spacing:1px; font-weight:500; color:rgba(14,58,104,.9); animation:rise-in .7s ease .15s both;}
+  .page-wrap{max-width:1480px; width:100%; margin:0 auto; padding:24px 16px 16px; display:flex; flex-direction:column; flex:1;}
+  .features{display:grid; grid-template-columns:572px 572px 286px; gap:24px; margin-bottom:24px;}
+  .feature-card{position:relative; padding:24px; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,.72); backdrop-filter:blur(14px); border:1px solid rgba(90,160,220,.28);
+    box-shadow:0 6px 20px rgba(40,100,160,.1); display:flex; flex-direction:column; gap:12px;
+    transition:transform .28s, box-shadow .28s, border-color .28s; animation:rise-in .6s ease both;}
+  .feature-card:nth-child(1){animation-delay:.25s;}
+  .feature-card:nth-child(2){animation-delay:.38s;}
+  .feature-card:hover{transform:translateY(-8px); box-shadow:0 18px 38px rgba(40,110,180,.22); border-color:rgba(80,160,230,.65);}
+  .feature-icon{width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(135deg,#6fb1e0,#3a7cb8); box-shadow:0 6px 16px rgba(74,144,201,.32);}
+  .feature-icon svg{width:28px; height:28px;}
+  .feature-title{margin:0; font-size:17px; font-weight:700; color:#123a5c;}
+  .feature-desc{margin:0; font-size:14px; line-height:1.7; color:var(--muted);}
+  .feature-arrow{margin-top:auto; display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:#2f7cb8; transition:gap .2s, color .2s;}
+  .feature-card:hover .feature-arrow{gap:8px; color:#14548c;}
+  .hot-sidebar{align-self:start; display:flex; flex-direction:column; min-width:0; overflow:hidden; padding:24px;
+    border-radius:14px; background:rgba(255,255,255,.72); backdrop-filter:blur(14px); border:1px solid rgba(90,160,220,.28);
+    box-shadow:0 6px 20px rgba(40,100,160,.1); animation:rise-in .6s ease .51s both;}
+  .hot-sidebar h3{display:flex; align-items:center; justify-content:space-between; font-size:17px; font-weight:700; color:#123a5c; margin:0;}
+  .hot-sidebar h3 button{border:none; background:transparent; color:#2f7cb8; font-size:13px; cursor:pointer;}
+  .hot-list{margin:16px 0 0; padding:0; list-style:none;}
+  .hot-list li{display:flex; align-items:flex-start; gap:8px; padding:12px 0; cursor:pointer; border-bottom:1px solid #c3d9ee;}
+  .hot-list li:last-child{border-bottom:none;}
+  .hot-list li:hover .ht{color:#2f7cb8;}
+  .hot-list .dot{flex-shrink:0; width:6px; height:6px; border-radius:50%; background:#4a90c9; margin-top:7px;}
+  .hot-list .ht{flex:1; min-width:0; font-size:14px; color:#123a5c; line-height:1.5; transition:color .2s;}
+  .hot-list .hd{flex-shrink:0; font-size:12px; color:var(--muted);}
+  .about-text{margin:0; font-size:14px; line-height:1.9; color:#4a5b6c; text-align:center;}
+  .home-foot{display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:12px; color:var(--muted); font-size:12px;}
+
+  /* ===== 页面通用 ===== */
+  .page{max-width:1200px; margin:0 auto; padding:28px 16px 40px;}
+  .page-title{font-size:24px; font-weight:700; color:var(--ink-2); margin-bottom:4px;}
+  .page-sub{font-size:14px; color:var(--muted); margin-bottom:20px;}
+  .search-bar{display:flex; gap:12px; margin-bottom:16px; align-items:center;}
+  .search-bar input{flex:1; height:42px; border-radius:10px; border:1px solid #cfe0f2; background:#fff; padding:0 16px; font-size:14px; outline:none; transition:all .2s;}
+  .search-bar input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .search-bar select{height:42px; border-radius:10px; border:1px solid #cfe0f2; background:#fff; padding:0 12px; font-size:14px; color:var(--ink); outline:none; cursor:pointer;}
+  .filter-chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+  .filter-chips .chip{padding:7px 14px; border-radius:20px; border:1px solid var(--line); background:#fff; font-size:13px; color:var(--muted); cursor:pointer; transition:all .2s;}
+  .filter-chips .chip:hover{border-color:var(--primary-light); color:var(--primary);}
+  .filter-chips .chip.on{background:linear-gradient(135deg,#5ba6dd,#3a7cb8); color:#fff; border-color:transparent;}
+
+  .card-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .comp-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; cursor:pointer;
+    transition:transform .28s, box-shadow .28s, border-color .28s; display:flex; flex-direction:column; gap:10px; animation:rise-in .5s ease both;}
+  .comp-card:hover{transform:translateY(-6px); box-shadow:0 14px 30px rgba(40,100,160,.16); border-color:rgba(80,160,230,.5);}
+  .comp-card .top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .comp-card h3{font-size:16px; font-weight:700; color:var(--ink-2); line-height:1.4; flex:1;}
+  .comp-card .sum{font-size:13px; color:var(--muted); line-height:1.6;}
+  .comp-card .meta{display:flex; gap:6px; flex-wrap:wrap;}
+  .comp-card .foot{display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); padding-top:10px; border-top:1px solid #f0f4f9;}
+
+  .team-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .team-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; cursor:pointer;
+    transition:transform .28s, box-shadow .28s, border-color .28s; display:flex; flex-direction:column; gap:10px; animation:rise-in .5s ease both;}
+  .team-card:hover{transform:translateY(-6px); box-shadow:0 14px 30px rgba(40,100,160,.16); border-color:rgba(80,160,230,.5);}
+  .team-card .head{display:flex; align-items:center; gap:12px;}
+  .team-logo{width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#fff; flex-shrink:0;}
+  .team-card h3{font-size:16px; font-weight:700; color:var(--ink-2);}
+  .team-card .slogan{font-size:13px; color:var(--muted);}
+  .team-card .needs{font-size:13px; color:var(--ink); line-height:1.6;}
+  .team-card .comp-line{font-size:12px; color:var(--muted); margin:6px 0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .team-card .foot{display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid #f0f4f9;}
+  .team-card .need-badge{font-size:12px; color:var(--danger); background:#fdf0f0; border-radius:20px; padding:3px 10px;}
+
+  /* 详情 */
+  .detail-hero{background:linear-gradient(160deg,#eaf4fd,#cfe4f5 50%,#9ec8e8); border-radius:16px; padding:28px; margin-bottom:20px;}
+  .detail-hero h1{font-size:24px; font-weight:800; color:var(--ink-2); margin-bottom:10px;}
+  .detail-hero .tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .detail-hero .info{font-size:13px; color:#4a6b8a; line-height:1.8;}
+  .detail-hero .info.rule{margin-top:8px; padding:8px 12px; background:rgba(255,255,255,.55); border-radius:8px; color:#3a5c7e;}
+  .detail-hero .detail-subtitle{font-size:14px; color:#5a7a9c; margin:-6px 0 12px;}
+  .detail-hero .hero-actions{margin-top:16px; display:flex; gap:12px;}
+  .detail-hero .hero-actions .btn{padding:10px 28px; font-size:15px;}
+  .tabs{display:flex; gap:4px; border-bottom:2px solid var(--line); margin-bottom:20px;}
+  .tabs button{padding:12px 20px; font-size:15px; font-weight:600; color:var(--muted); border:none; background:transparent;
+    border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .2s; position:relative;}
+  .tabs button:hover{color:var(--primary);}
+  .tabs button.on{color:var(--primary); border-bottom-color:var(--primary);}
+  .tab-panel{animation:rise-in .3s ease;}
+  .tab-panel h4{font-size:16px; font-weight:700; color:var(--ink-2); margin:20px 0 10px;}
+  .tab-panel p{font-size:14px; line-height:1.9; color:#4a5b6c; margin-bottom:12px;}
+  .track-row{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:12px;}
+  .track-row .bar-wrap{height:8px; background:#eaf0f7; border-radius:20px; overflow:hidden; margin-top:10px;}
+  .track-row .bar{height:100%; border-radius:20px; background:linear-gradient(90deg,#5ba6dd,#3a7cb8); transition:width 1s cubic-bezier(.2,.7,.3,1);}
+  .link-item{display:flex; align-items:center; gap:10px; padding:14px 18px; background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; cursor:pointer; transition:all .2s;}
+  .link-item:hover{border-color:var(--primary-light); transform:translateX(4px); color:var(--primary);}
+
+  /* 消息中心 */
+  .notif-list{display:flex; flex-direction:column; gap:10px;}
+  .notif-item{display:flex; gap:14px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; transition:all .2s; cursor:pointer;}
+  .notif-item:hover{border-color:var(--primary-light); box-shadow:0 6px 16px rgba(40,100,160,.1);}
+  .notif-item.unread{background:#f4f9fe; border-color:#d5e8f7;}
+  .notif-item .dot{width:8px; height:8px; border-radius:50%; background:var(--primary); margin-top:7px; flex-shrink:0;}
+  .notif-item.read .dot{background:transparent;}
+  .notif-item .body{flex:1;}
+  .notif-item .body .t{font-size:14px; font-weight:600; color:var(--ink-2); margin-bottom:4px;}
+  .notif-item .body .d{font-size:13px; color:var(--muted); line-height:1.6;}
+  .notif-item .time{font-size:12px; color:#a9b6c4; white-space:nowrap;}
+  .notif-actions{display:flex; gap:8px; margin-top:10px;}
+  .notif-actions .mini{padding:5px 14px; font-size:12px; border-radius:7px; border:1px solid #cfe0f2; background:#fff; color:var(--primary); transition:all .2s;}
+  .notif-actions .mini:hover{background:var(--primary); color:#fff;}
+  .notif-actions .mini.ghost{color:var(--muted); border-color:var(--line);}
+  .notif-actions .mini.ghost:hover{background:#f2f5f9; color:var(--ink);}
+
+  /* 工作台 */
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+  .stat-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; transition:transform .25s, box-shadow .25s; cursor:pointer;}
+  .stat-card:hover{transform:translateY(-4px); box-shadow:0 10px 24px rgba(40,100,160,.12);}
+  .stat-card .lbl{font-size:13px; color:var(--muted); margin-bottom:8px;}
+  .stat-card .val{font-size:28px; font-weight:800; color:var(--primary-deep);}
+  .stat-card .val.g{color:#1d8f79;} .stat-card .val.o{color:#b07800;} .stat-card .val.r{color:var(--danger);}
+  .dash-row{display:grid; grid-template-columns:1.5fr 1fr; gap:20px;}
+  .dash-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px;}
+  .dash-card h3{font-size:15px; font-weight:700; color:var(--ink-2); margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;}
+  .chart{display:flex; align-items:flex-end; gap:12px; height:180px; padding-top:10px;}
+  .chart .col{flex:1; border-radius:6px 6px 0 0; background:linear-gradient(180deg,#5ba6dd,#3a7cb8); position:relative; transition:height .8s cubic-bezier(.2,.7,.3,1);}
+  .chart .col:hover{filter:brightness(1.08);}
+  .chart .col .cv{position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--muted); opacity:0; transition:opacity .2s;}
+  .chart .col:hover .cv{opacity:1;}
+  .chart-labels{display:flex; gap:12px; margin-top:8px;}
+  .chart-labels span{flex:1; text-align:center; font-size:11px; color:var(--muted);}
+
+  .toast{position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-80px); background:#fff; color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; padding:12px 20px; font-size:14px; box-shadow:0 10px 30px rgba(20,60,110,.18);
+    z-index:999; transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s; opacity:0; pointer-events:none;}
+  .toast.show{transform:translateX(-50%) translateY(0); opacity:1;}
+  .toast.success{border-left:3px solid var(--ok);}
+  .toast.info{border-left:3px solid var(--primary);}
+
+  .modal-mask{position:fixed; inset:0; background:rgba(20,40,70,.45); z-index:500; display:none; align-items:center; justify-content:center; backdrop-filter:blur(3px);}
+  .modal-mask.show{display:flex; animation:fadeIn .2s;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal{background:#fff; border-radius:16px; width:92%; max-width:460px; padding:28px; transform:translateY(20px) scale(.96); transition:all .3s cubic-bezier(.22,1,.36,1); box-shadow:0 20px 50px rgba(20,60,110,.3);}
+  .modal-mask.show .modal{transform:translateY(0) scale(1);}
+  .modal h3{font-size:18px; font-weight:700; color:var(--ink-2); margin-bottom:18px;}
+  .modal .field{margin-bottom:14px;}
+  .modal textarea{width:100%; min-height:80px; border-radius:10px; border:1px solid #cfe0f2; padding:12px; font-size:14px; outline:none; resize:vertical; font-family:inherit;}
+  .modal textarea:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .modal .modal-foot{display:flex; gap:10px; justify-content:flex-end; margin-top:20px;}
+  .invite-picker{min-height:44px; border:1px dashed #c9dcec; border-radius:10px; padding:8px 10px; background:#f8fbfe; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .invite-picker .invite-empty{font-size:13px; color:#9ab0c6;}
+  .invite-tags{display:flex; flex-wrap:wrap; gap:6px;}
+  .invite-tag{display:inline-flex; align-items:center; gap:6px; background:#eaf3fb; color:#2f6ea8; border:1px solid #cfe3f2; border-radius:16px; padding:4px 10px; font-size:13px; font-weight:500;}
+  .invite-tag .x{cursor:pointer; font-weight:700; color:#8ab0d0; line-height:1;}
+  .invite-tag .x:hover{color:#e05050;}
+  .invite-btn{margin-top:8px; padding:6px 14px; border:1px dashed #4a90c9; border-radius:16px; background:transparent; color:#2f7cb8; font-size:13px; cursor:pointer; transition:all .2s;}
+  .invite-btn:hover{background:#eef5fc;}
+  .advisor-fill{width:100%; min-height:44px; border-radius:10px; border:1px solid rgba(120,175,220,.35); background:#f4f8fc; padding:0 14px; display:flex; align-items:center; font-size:14px; color:#9ab0c6;}
+  .advisor-fill.filled{color:#1a3a5c; font-weight:600; background:#eef5fc; border-color:#cfe0f2;}
+  .invite-search{margin-bottom:12px;}
+  .invite-search input{width:100%; height:40px; border-radius:10px; border:1px solid rgba(120,175,220,.35); padding:0 12px; font-size:14px; outline:none;}
+  .invite-search input:focus{border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .invite-list{max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+  .invite-item{display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid #e6eef6; border-radius:10px; transition:all .15s;}
+  .invite-item:hover{background:#f4f9fd;}
+  .invite-item .ava{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:700; flex-shrink:0; background:linear-gradient(135deg,#5ba6dd,#3a7cb8);}
+  .invite-item .ava.t{background:linear-gradient(135deg,#7aa86a,#4f8a63);}
+  .invite-item .info{flex:1; min-width:0;}
+  .invite-item .nm{font-size:14px; font-weight:600; color:#1a3a5c;}
+  .invite-item .sb{font-size:12px; color:#8a9bb0; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .invite-item .pick-btn{padding:5px 12px; border-radius:14px; border:1px solid #4a90c9; background:#fff; color:#2f7cb8; font-size:12px; cursor:pointer; flex-shrink:0; transition:all .15s;}
+  .invite-item .pick-btn:hover{background:#eef5fc;}
+  .invite-item .pick-btn.on{background:linear-gradient(135deg,#5ba6dd,#3a7cb8); color:#fff; border-color:transparent;}
+
+  /* ===== 批注实现：跨端页面补充 ===== */
+  .top-team-link{display:inline-flex; align-items:center; padding:6px 10px; border-radius:8px; color:#4a5b6c; font-size:14px; transition:all .2s; white-space:nowrap;}
+  .top-team-link:hover,.top-team-link.active{background:#eef5fb; color:var(--primary);}
+  .clickable-row{cursor:pointer; transition:background .16s ease;}
+  .clickable-row:hover{background:#f7fbff;}
+  .profile-topbar{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:16px;}
+  .profile-tabs{display:inline-flex; padding:4px; gap:4px; background:#edf4fb; border-radius:10px;}
+  .profile-tabs button{border:none; background:transparent; padding:7px 18px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); transition:all .2s;}
+  .profile-tabs button:hover{color:var(--primary);}
+  .profile-tabs button.on{background:#fff; color:var(--primary); box-shadow:0 2px 8px rgba(40,100,160,.12);}
+  .profile-card{max-width:980px;}
+  .profile-field-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px;}
+  .profile-field{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .profile-field.full{grid-column:1/-1;}
+  .profile-field label{font-size:13px; font-weight:600; color:#1a3a5c;}
+  .profile-field input,.profile-field textarea,.profile-field select{width:100%; border:1px solid #cfe0f2; border-radius:9px; background:#fff; padding:10px 12px; font-size:14px; color:var(--ink); outline:none; font-family:inherit; transition:all .2s;}
+  .profile-field textarea{min-height:92px; resize:vertical; line-height:1.7;}
+  .profile-field input:focus,.profile-field textarea:focus,.profile-field select:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .profile-field input[readonly]{background:#f4f8fc; color:var(--muted);}
+  .profile-field small{font-size:12px; color:var(--muted);}
+  .profile-section-title{display:flex; align-items:center; gap:8px; margin:2px 0 14px; font-size:15px; font-weight:700; color:var(--ink-2);}
+  .profile-section-title:not(:first-child){margin-top:26px; padding-top:22px; border-top:1px solid #eef4fa;}
+  .profile-section-title .tag{font-weight:500;}
+  .profile-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:24px; padding-top:18px; border-top:1px solid #eef4fa;}
+  .profile-preview-head{display:flex; align-items:center; gap:16px; margin-bottom:20px;}
+  .profile-preview-head .avatar{width:64px; height:64px; font-size:28px;}
+  .profile-preview-name{font-size:20px; font-weight:700; color:var(--ink-2); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .profile-preview-meta{font-size:13px; color:var(--muted); margin-top:4px;}
+  .profile-info-list{display:flex; flex-direction:column;}
+  .profile-info-row{display:flex; justify-content:space-between; gap:18px; padding:13px 0; border-bottom:1px solid #f0f4f9; font-size:14px;}
+  .profile-info-row:last-child{border-bottom:none;}
+  .profile-info-row .k{color:var(--muted); flex-shrink:0;}
+  .profile-info-row .v{font-weight:600; color:var(--ink-2); text-align:right; line-height:1.6; word-break:break-word; white-space:pre-wrap;}
+  .profile-info-row.full{flex-direction:column; gap:6px;}
+  .profile-info-row.full .v{text-align:left; font-weight:400;}
+  .profile-tag-editor{display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-height:44px; border:1px solid #cfe0f2; border-radius:9px; padding:6px 8px; background:#fff;}
+  .profile-tag-editor:focus-within{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .profile-tag-editor input{border:none; outline:none; flex:1; min-width:160px; font-size:14px; padding:6px 4px; background:transparent; font-family:inherit; color:var(--ink);}
+  .profile-tag-chip{display:inline-flex; align-items:center; gap:4px; background:#eef5fc; border:1px solid #cfe0f2; color:var(--primary); border-radius:16px; padding:4px 8px 4px 10px; font-size:12px; font-weight:500;}
+  .profile-tag-chip button{border:none; background:transparent; color:#87a7c4; padding:0 2px; font-size:14px; line-height:1;}
+  .profile-tag-chip button:hover{color:var(--danger);}
+  .profile-tag-hint{font-size:12px; color:var(--muted); margin-top:6px;}
+  .profile-check-row{display:flex; align-items:center; gap:8px; font-size:14px; color:#1a3a5c; padding:10px 0;}
+  .profile-check-row input{width:16px; height:16px; accent-color:var(--primary);}
+  .public-profile-head{display:flex; align-items:center; gap:14px; margin-bottom:16px;}
+  .public-profile-head .team-logo{width:52px; height:52px; border-radius:14px; font-size:22px;}
+  .public-profile-name{font-size:19px; font-weight:700; color:var(--ink-2); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .public-profile-meta{font-size:13px; color:var(--muted); margin-top:4px;}
+  .public-profile-section{padding:14px 0; border-top:1px solid #eef4fa;}
+  .public-profile-section h4{font-size:13px; color:var(--muted); font-weight:600; margin-bottom:8px;}
+  .public-profile-section p{font-size:14px; color:var(--ink-2); line-height:1.8; white-space:pre-wrap; margin:0;}
+  .public-profile-contact{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink-2);}
+  .perm-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px;}
+  .perm-cat{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px;}
+  .perm-cat-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .perm-cat-icon{width:34px; height:34px; border-radius:10px; background:#eef5fc; color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; flex-shrink:0;}
+  .perm-cat-head h3{font-size:15px; color:var(--ink-2); flex:1;}
+  .perm-items{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px;}
+  .perm-item{display:flex; align-items:center; gap:8px; font-size:13px; color:#3f5266; cursor:pointer; line-height:1.5;}
+  .perm-item input{accent-color:var(--primary); width:15px; height:15px; cursor:pointer;}
+  .perm-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  .perm-role-head{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .perm-role-icon{width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#5ba6dd,#3a7cb8); color:#fff; font-size:22px; font-weight:700; flex-shrink:0;}
+  .perm-role-title{font-size:22px; font-weight:700; color:var(--ink-2); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .perm-role-desc{font-size:13px; color:var(--muted); margin-top:4px; line-height:1.7;}
+  .perm-note{margin-top:16px; padding:12px 14px; background:#f4f9fe; border:1px solid #d9e9f7; border-radius:10px; font-size:13px; color:#45647f; line-height:1.7;}
+  .square-head{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:4px;}
+  .square-head-left{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .square-mode{height:42px; border:1px solid #cfe0f2; border-radius:10px; background:#fff; padding:0 14px; font-size:14px; color:var(--ink-2); font-weight:600; outline:none; cursor:pointer;}
+  .square-mode:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .square-search{flex-wrap:wrap;}
+  .square-search input{min-width:220px;}
+  .square-count{font-size:13px; color:var(--muted); margin:4px 0 14px;}
+  .square-empty{padding:60px 20px; text-align:center; color:var(--muted); font-size:14px;}
+  .team-card.person-card .slogan{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .team-card.person-card .needs{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:42px;}
+  .donut-wrap{display:flex; align-items:center; gap:24px; flex-wrap:wrap;}
+  .donut{position:relative; width:168px; height:168px; border-radius:50%; flex-shrink:0;}
+  .donut-hole{position:absolute; inset:26px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:inset 0 0 0 1px #eef4fa;}
+  .donut-hole b{font-size:22px; color:var(--primary-deep); line-height:1.1;}
+  .donut-hole span{font-size:12px; color:var(--muted);}
+  .donut-legend{display:flex; flex-direction:column; gap:10px; flex:1; min-width:160px;}
+  .donut-legend-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink);}
+  .donut-dot{width:9px; height:9px; border-radius:3px; flex-shrink:0;}
+  .donut-legend-row .val{margin-left:auto; color:var(--muted);}
+  .event-detail-actions{display:flex; justify-content:flex-end; margin-bottom:14px;}
+  @media(max-width:900px){
+    .profile-field-grid{grid-template-columns:1fr;}
+    .perm-grid{grid-template-columns:1fr;}
+  }
+  @media(max-width:640px){
+    .perm-items{grid-template-columns:1fr;}
+    .profile-info-row{flex-direction:column; gap:4px;}
+    .profile-info-row .v{text-align:left;}
+  }
+  @media(max-width:1000px){.features{grid-template-columns:1fr 1fr;}.features .hot-sidebar{grid-column:span 2;}.card-grid,.team-grid{grid-template-columns:1fr 1fr;}.stat-grid{grid-template-columns:1fr 1fr;}.dash-row{grid-template-columns:1fr;}}
+  @media(max-width:640px){.card-grid,.team-grid{grid-template-columns:1fr;}.stat-grid{grid-template-columns:1fr 1fr;}.hero-title{font-size:30px;}}
+</style>
+</head>
+<body>
+
+<!-- ============ 登录页 ============ -->
+<div class="auth-page" id="authPage">
+  <canvas id="authCanvas"></canvas>
+  <div class="auth-glow" id="authGlow"></div>
+  <div class="auth-card" id="authCard">
+    <div class="auth-brand">
+      <div class="auth-logo">智</div>
+      <div>
+        <h1 class="auth-title">智赛汇 竞赛智能组队管理系统</h1>
+        <p class="auth-sub">登录以继续使用竞赛智能组队服务</p>
+      </div>
+    </div>
+    <div class="auth-alert" id="authAlert"></div>
+    <div class="field">
+      <label>账号 / 学号</label>
+      <input id="loginUser" placeholder="请输入账号或学号" value="school_admin" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password">
+    </div>
+    <button class="auth-submit" id="loginBtn">登录</button>
+    <div class="auth-links">
+      <a href="#" onclick="return false;">注册账号</a>
+      <a href="#" onclick="return false;">忘记密码</a>
+    </div>
+    <div class="auth-role-tip">当前为「校级管理员端」设计稿，账号已预填，输入密码后登录</div>
+  </div>
+</div>
+
+<!-- ============ 前台布局 ============ -->
+<div class="layout" id="app" style="display:none;">
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="goBrandHome()" style="cursor:pointer;">
+        <span class="logo">ZSH 智赛汇</span>
+        <span class="bt">竞赛智能组队</span>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#" data-route="home" class="active">首页</a>
+        <a href="#" data-route="competitions">赛事</a>
+        <a href="#" data-route="teams">组队</a>
+      </nav>
+      <div class="actions">
+        <a href="#" class="top-team-link" id="topTeams" onclick="nav('mine');return false;" style="display:none;">我的队伍</a>
+        <button class="msg-badge" onclick="nav('notifications')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          消息
+          <span class="bubble" id="msgBubble">3</span>
+        </button>
+        <div class="user-chip" id="userChip" onclick="toggleMenu()">
+          <div class="avatar" id="userAvatar">赖</div>
+          <span id="userName">赖同学</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          <div class="user-menu" id="userMenu">
+            <a href="#" onclick="nav('profile');return false;">个人档案</a>
+            <a href="#" id="menuTeams" onclick="nav('mine');return false;" style="display:none;">我的组队</a>
+            <a href="#" id="menuWorkbench" onclick="goWorkbench();return false;" style="display:none;">工作台</a>
+            <div class="divider"></div>
+            <a href="#" onclick="logout();return false;">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="footer">
+    <span>TZB 竞赛智能组队管理系统 · 前端 v1.0.0</span>
+    <span class="tiny">数据仅供参考，以教务处公告为准</span>
+  </footer>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 创建队伍弹窗 -->
+<div class="modal-mask" id="createTeamModal">
+  <div class="modal">
+    <h3>创建队伍</h3>
+    <div class="field"><label>队伍名称</label><input id="newTeamName" placeholder="给你的队伍起个名字"></div>
+    <div class="field"><label>选择赛事</label><select id="newTeamComp"></select></div>
+    <div class="field"><label>选择赛道</label><select id="newTeamTrack"></select></div>
+    <div class="field"><label>邀请队友</label>
+      <div class="invite-picker" id="inviteMemberBox">
+        <div class="invite-empty" id="inviteMemberEmpty">点击下方按钮，邀请同学加入你的队伍</div>
+        <div class="invite-tags" id="inviteMemberTags"></div>
+      </div>
+      <button type="button" class="invite-btn" onclick="openInvitePicker('member')">+ 邀请他人</button>
+    </div>
+    <div class="field"><label>指导老师</label>
+      <div class="invite-picker" id="inviteTeacherBox">
+        <div class="invite-empty" id="inviteTeacherEmpty">点击下方按钮，邀请指导老师</div>
+        <div class="invite-tags" id="inviteTeacherTags"></div>
+      </div>
+      <button type="button" class="invite-btn" onclick="openInvitePicker('teacher')">+ 邀请指导老师</button>
+    </div>
+    <div class="field"><label>队伍口号</label><input id="newTeamSlogan" placeholder="一句话介绍你的队伍"></div>
+    <div class="field"><label>招募需求</label><textarea id="newTeamNeeds" placeholder="例如：缺一名前端、一名数据分析"></textarea></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('createTeamModal')">取消</button>
+      <button class="btn primary" onclick="submitCreateTeam()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 邀请他人弹窗 -->
+<div class="modal-mask" id="inviteModal">
+  <div class="modal">
+    <h3 id="inviteModalTitle">邀请他人</h3>
+    <div class="invite-search"><input id="inviteSearch" placeholder="搜索姓名 / 学院 / 技能"></div>
+    <div class="invite-list" id="inviteList"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('inviteModal')">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 公开档案弹窗 -->
+<div class="modal-mask" id="publicProfileModal">
+  <div class="modal" style="max-width:540px;">
+    <h3 id="publicProfileTitle">个人档案</h3>
+    <div id="publicProfileBody"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('publicProfileModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const ACCOUNTS = {
+  // 4 个内置身份（身份与赛事级授权分离，赛事负责人是老师的授权）
+  student:{name:'赖同学', char:'赖', type:'STUDENT', college:'信息工程学院', major:'计算机科学与技术', email:'student@tzb.local', student_no:'2023001', degree_level:'本科', enrollment_year:2023, graduation_year:2027, class_name:'计科2301班', bio:'热爱算法与前端开发，参加过数学建模与蓝桥杯，期待与志同道合的同学一起冲击竞赛。', skill_tags:['Vue.js','Python','算法竞赛','数据分析']},
+  teacher:{name:'盛老师', char:'盛', type:'TEACHER', college:'信息工程学院', major:'软件工程', email:'teacher@tzb.local', teacher_no:'T1002', title:'副教授', research_fields:'人工智能、计算机视觉', bio:'主要研究方向为深度学习和图像识别，指导过多支学科竞赛队伍，欢迎有想法的同学加入团队。', accept_students:true, max_teams:5, skill_tags:['深度学习','计算机视觉','竞赛指导'],
+    // 赛事级授权：负责 / 评审
+    managed_events:[{event_id:'1', event_name:'挑战杯', role:'负责人', year:2026},{event_id:'2', event_name:'三创赛', role:'副负责人', year:2026}],
+    reviewed_events:[{event_id:'3', event_name:'蓝桥杯', role:'评委', group:'程序设计组'}],
+  },
+  college_admin:{name:'信息工程学院管理员', char:'院', type:'COLLEGE_ADMIN', college:'信息工程学院', major:'', email:'college@tzb.local', teacher_no:'C1001', title:'院级管理员', research_fields:'', bio:'负责本院用户、赛事、报名数据与授权管理。', accept_students:false, max_teams:0, skill_tags:[], scope:'COLLEGE'},
+  school_admin:{name:'校级管理员', char:'校', type:'SUPER_ADMIN', college:'教务处', major:'', email:'school@tzb.local', teacher_no:'S1001', title:'校级管理员', research_fields:'', bio:'负责全校用户、赛事、数据与赛事负责人授权的统筹管理。', accept_students:false, max_teams:0, skill_tags:[], scope:'ALL'},
+};
+const PHONE_DEFAULTS = {
+  student:'13800002046',
+  teacher:'13900003021',
+  college_admin:'13700008821',
+  school_admin:'010-88886001'
+};
+Object.keys(ACCOUNTS).forEach(key => {
+  if (ACCOUNTS[key].phone === undefined) ACCOUNTS[key].phone = PHONE_DEFAULTS[key] || '';
+});
+let current = null;
+
+// 可邀请的人员名录（学生 + 教师），用于"邀请他人"功能
+const DIRECTORY = [
+  {name:'王同学', type:'STUDENT', college:'机械工程学院', skill_tags:['SolidWorks','机械设计']},
+  {name:'李同学', type:'STUDENT', college:'经济管理学院', skill_tags:['市场分析','商业策划']},
+  {name:'陈同学', type:'STUDENT', college:'信息工程学院', skill_tags:['Java','后端开发']},
+  {name:'赵同学', type:'STUDENT', college:'信息工程学院', skill_tags:['前端','UI设计']},
+  {name:'刘同学', type:'STUDENT', college:'理学院', skill_tags:['数学建模','算法']},
+  {name:'盛老师', type:'TEACHER', college:'信息工程学院', skill_tags:['深度学习','计算机视觉','竞赛指导'], title:'副教授', research_fields:'人工智能、计算机视觉'},
+  {name:'周老师', type:'TEACHER', college:'经济管理学院', skill_tags:['电子商务','创新创业'], title:'教授', research_fields:'电子商务、数字营销'},
+  {name:'郑老师', type:'TEACHER', college:'机械工程学院', skill_tags:['智能制造','机器人'], title:'讲师', research_fields:'智能制造、机电一体化'},
+];
+
+const DIRECTORY_EXTRA = {
+  '王同学':{major:'机械设计制造及其自动化', grade:'大三', bio:'喜欢把机械结构做成可运行的原型，正在准备机械创新设计大赛。', email:'wang@tzb.local'},
+  '李同学':{major:'工商管理', grade:'大二', bio:'关注创新创业与市场运营，擅长商业计划书和路演。', email:'li@tzb.local'},
+  '陈同学':{major:'软件工程', grade:'大三', bio:'主攻 Java 后端与分布式系统，做过校园选课系统的后端重构。', email:'chen@tzb.local'},
+  '赵同学':{major:'计算机科学与技术', grade:'大二', bio:'喜欢前端与交互设计，正在学习 Vue 与数据可视化。', email:'zhao@tzb.local'},
+  '刘同学':{major:'数学与应用数学', grade:'大二', bio:'数学建模社成员，熟悉优化算法和 Python 数据分析。', email:'liu@tzb.local'},
+  '盛老师':{major:'软件工程', bio:'主要研究方向为深度学习和图像识别，指导过多支学科竞赛队伍，欢迎有想法的同学加入团队。', email:'sheng@tzb.local'},
+  '周老师':{bio:'长期从事电子商务与数字营销研究，指导多支创新创业团队。', email:'zhou@tzb.local'},
+  '郑老师':{bio:'研究方向为智能制造与机器人，擅长把工程问题转化为竞赛课题。', email:'zheng@tzb.local'}
+};
+DIRECTORY.forEach(person => {
+  if (DIRECTORY_EXTRA[person.name]) Object.assign(person, DIRECTORY_EXTRA[person.name]);
+});
+DIRECTORY.push(
+  {name:'孙同学', type:'STUDENT', college:'信息工程学院', major:'人工智能', grade:'大二', skill_tags:['Python','机器学习','数据分析'], bio:'对机器学习与数据分析感兴趣，做过校园二手交易的数据分析项目。', email:'sun@tzb.local'},
+  {name:'周同学', type:'STUDENT', college:'理学院', major:'统计学', grade:'大三', skill_tags:['数据可视化','R语言','统计建模'], bio:'喜欢统计建模和数据可视化，希望用数据讲清楚一个问题。', email:'zhou.x@tzb.local'},
+  {name:'吴同学', type:'STUDENT', college:'经济管理学院', major:'工商管理', grade:'大三', skill_tags:['市场营销','文案策划','商业分析'], bio:'擅长市场调研与文案策划，参与过两个校园创业项目。', email:'wu@tzb.local'},
+  {name:'冯同学', type:'STUDENT', college:'机械工程学院', major:'机器人工程', grade:'大四', skill_tags:['ROS','嵌入式','机械臂'], bio:'机器人队成员，熟悉 ROS 与嵌入式控制，喜欢做能动的作品。', email:'feng@tzb.local'},
+  {name:'刘教授', type:'TEACHER', college:'信息工程学院', title:'教授', research_fields:'人工智能、模式识别', skill_tags:['人工智能','深度学习','竞赛指导'], bio:'长期从事人工智能与模式识别研究，指导过多支学科竞赛队伍。', email:'liu.prof@tzb.local'},
+  {name:'陈老师', type:'TEACHER', college:'机械工程学院', title:'副教授', research_fields:'智慧农业、物联网', skill_tags:['物联网','嵌入式','竞赛指导'], bio:'研究方向为智慧农业与物联网，喜欢带学生做软硬件结合的项目。', email:'chen.t@tzb.local'},
+  {name:'孙老师', type:'TEACHER', college:'信息工程学院', title:'讲师', research_fields:'软件工程、算法竞赛', skill_tags:['Java','算法竞赛','后端'], bio:'主讲算法与程序设计课程，带过蓝桥杯校队。', email:'sun.t@tzb.local'}
+);
+
+const COMPETITIONS = [
+  {id:'1', title:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', short:'挑战杯', subtitle:'课外学术科技作品竞赛（校赛）', level:'国家级', category:'学科竞赛', organizer:'共青团中央、中国科协、教育部', college:'信息工程学院', year:2026, status:'PUBLISHED', summary:'聚焦科技创新与学术研究，鼓励学生开展课外学术科技活动，培养创新精神与实践能力。', track_count:3, team_count:66, register_end:'2026-12-20', register_start:'2026-09-01', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+  {id:'2', title:'全国大学生电子商务"创新、创意及创业"挑战赛', short:'三创赛', subtitle:'电子商务类创新创业竞赛', level:'国家级', category:'创新创业', organizer:'教育部高等学校电子商务类专业教学指导委员会', college:'创新创业学院', year:2026, status:'PUBLISHED', summary:'围绕电子商务领域的创新、创意与创业实践，鼓励学生组建团队，结合专业所学提出可落地的电商创业项目，重点考察项目的创新性、可行性与商业价值。', track_count:2, team_count:48, register_end:'2026-11-30', register_start:'2026-08-15', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+  {id:'3', title:'第十六届蓝桥杯全国软件和信息技术专业人才大赛', short:'蓝桥杯', subtitle:'个人赛 + 团队赛并行', level:'国家级', category:'学科竞赛', organizer:'工业和信息化部人才交流中心', college:'信息工程学院', year:2026, status:'PUBLISHED', summary:'面向全国高校的 IT 类学科竞赛，覆盖 C/C++、Java、Python 等多个程序设计组别。', track_count:3, team_count:105, register_end:'2026-10-25', register_start:'2026-07-01', min_team_size:1, max_team_size:3, teacher_required:false, max_teacher_count:1, allow_cross_college:false, max_teams:0},
+  {id:'4', title:'数学建模培训营', short:'数学建模', subtitle:'零基础入门·三人一队', level:'校级', category:'培训营', organizer:'理学院', college:'理学院', year:2026, status:'PUBLISHED', summary:'面向零基础同学的数学建模入门培训，三人一队，每周集中培训。', track_count:1, team_count:22, register_end:'2026-12-10', register_start:'2026-09-20', min_team_size:3, max_team_size:3, teacher_required:true, max_teacher_count:1, allow_cross_college:false, max_teams:30},
+  {id:'5', title:'2025 年互联网+大学生创新创业大赛（已归档）', short:'互联网+', subtitle:'2025 年度赛事', level:'国家级', category:'创新创业', organizer:'教育部', college:'创新创业学院', year:2025, status:'ARCHIVED', summary:'2025 年度赛事，已归档只读。', track_count:3, team_count:66, register_end:'2025-08-20', register_start:'2025-06-01', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+];
+
+const COMPETITION_EXTRA = {
+  '1':{signups:326, owner:'盛老师', coverage:18},
+  '2':{signups:248, owner:'周老师', coverage:16},
+  '3':{signups:512, owner:'郑老师', coverage:17},
+  '4':{signups:214, owner:'盛老师', coverage:12},
+  '5':{signups:186, owner:'周老师', coverage:9}
+};
+COMPETITIONS.forEach(comp => {
+  if (COMPETITION_EXTRA[comp.id]) Object.assign(comp, COMPETITION_EXTRA[comp.id]);
+});
+
+const TRACKS = {
+  '1':[{name:'自然科学类学术论文', quota:30, used:18},{name:'科技发明制作', quota:30, used:20},{name:'哲学社会科学调查报告', quota:20, used:4}],
+  '2':[{name:'实战赛道', quota:50, used:32},{name:'跨境电商赛道', quota:40, used:16}],
+  '3':[{name:'C/C++ 程序设计', quota:60, used:28},{name:'Java 软件开发', quota:60, used:35},{name:'Python 程序设计', quota:60, used:42}],
+};
+TRACKS['4'] = [{name:'建模培训营（三人组）', quota:30, used:22}];
+TRACKS['5'] = [{name:'高教主赛道', quota:40, used:26},{name:'青年红色筑梦之旅', quota:30, used:18},{name:'产业命题赛道', quota:30, used:22}];
+const LINKS = {
+  '1':[{title:'赛事官方网站', url:'https://www.tiaozhanbei.net'},{title:'作品提交入口', url:'https://tzb.jxau.edu.cn/submit'}],
+  '2':[{title:'大赛官方网站', url:'https://cy.ncss.cn'},{title:'校内报名入口', url:'https://tzb.jxau.edu.cn/innovation'},{title:'参赛指南（PDF）', url:'https://tzb.jxau.edu.cn/innovation/guide.pdf'}],
+  '3':[{title:'蓝桥杯官网', url:'https://dasai.lanqiao.cn'},{title:'校内赛报名入口', url:'https://tzb.jxau.edu.cn/lanqiao'}],
+};
+const AI_INTRO = {
+  '1':'"挑战杯"是由共青团中央、中国科协、教育部等部门共同主办的大学生课外学术科技竞赛，被誉为中国大学生学术科技的"奥林匹克"。本届校赛面向全体在校本科生、研究生，鼓励跨学科组队，围绕自然科学、科技发明、哲学社会科学三个方向开展原创性研究。\n\n参赛队伍需在报名截止前完成注册并提交选题方向，经初赛评审后进入决赛答辩。获奖作品将有机会推荐至省级乃至国家级赛事。',
+  '2':'全国大学生电子商务"创新、创意及创业"挑战赛（简称"三创赛"）是由教育部高等学校电子商务类专业教学指导委员会主办的全国性赛事，旨在激发大学生兴趣与潜能，培养创新意识、创意思维与创业能力。\n\n本届设实战赛道与跨境电商赛道，参赛团队需围绕电子商务领域提出创新性的创业项目，提交商业计划书并参加现场路演答辩，重点考察项目的创新性、可行性与商业价值。',
+  '3':'蓝桥杯全国软件和信息技术专业人才大赛由工业和信息化部人才交流中心主办，是国内规模领先的 IT 类学科竞赛。设 C/C++、Java、Python 等多个程序设计组别，考察算法与编程能力。\n\n适合有编程基础、希望以赛促学的同学参加，成绩优异者可获得知名企业实习内推机会。',
+};
+const STAGES = {
+  '1':[{name:'报名阶段', time:'2026-09-01 ~ 2026-12-20', current:true},{name:'作品提交', time:'2026-12-21 ~ 2027-01-10', current:false},{name:'初赛评审', time:'2027-01-11 ~ 2027-02-28', current:false},{name:'决赛答辩', time:'2027-03-01 ~ 2027-03-31', current:false}],
+  '2':[{name:'报名阶段', time:'2026-08-15 ~ 2026-11-30', current:true},{name:'作品提交', time:'2026-12-01 ~ 2026-12-20', current:false},{name:'初赛评审', time:'2026-12-21 ~ 2027-01-15', current:false},{name:'决赛路演', time:'2027-01-16 ~ 2027-02-10', current:false}],
+  '3':[{name:'报名阶段', time:'2026-07-01 ~ 2026-10-25', current:true},{name:'省赛', time:'2026-11-01 ~ 2026-11-30', current:false},{name:'国赛', time:'2026-12-15 ~ 2026-12-31', current:false}],
+};
+
+const TEAMS = [
+  {id:'101', name:'星火队', slogan:'让代码点亮农业', comp:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', comp_id:'1', track:'自然科学类学术论文', track_id:'1-1', leader:'赖同学', member_count:3, member_limit:5, vacancy:2, advisor:'刘教授', needs:'缺一名前端 / 一名数据分析', color:'#3a7cb8', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+  {id:'102', name:'智农先锋', slogan:'用 AI 做智慧农业', comp:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', comp_id:'1', track:'科技发明制作', track_id:'1-2', leader:'王同学', member_count:4, member_limit:5, vacancy:1, advisor:'陈老师', needs:'缺一名后端', color:'#2fb8a6', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+  {id:'103', name:'乘风破浪', slogan:'数据驱动决策', comp:'全国大学生电子商务"创新、创意及创业"挑战赛', comp_id:'2', track:'实战赛道', track_id:'2-1', leader:'李同学', member_count:5, member_limit:5, vacancy:0, advisor:'周老师', needs:'已满员', color:'#9a6ddb', applied:false, status:'LOCKED', recruiting:false, locked:true},
+  {id:'104', name:'极客联盟', slogan:'竞赛从零到一', comp:'第十六届蓝桥杯全国软件和信息技术专业人才大赛', comp_id:'3', track:'Python 程序设计', track_id:'3-3', leader:'赵同学', member_count:2, member_limit:3, vacancy:1, advisor:'孙老师', needs:'缺一名算法', color:'#f0a020', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+];
+
+const TEAM_EXTRA = {
+  '101':{college:'信息工程学院'},
+  '102':{college:'机械工程学院'},
+  '103':{college:'经济管理学院'},
+  '104':{college:'信息工程学院'}
+};
+TEAMS.forEach(team => {
+  if (TEAM_EXTRA[team.id]) Object.assign(team, TEAM_EXTRA[team.id]);
+});
+
+const ADMIN_SIGNUPS = [
+  {student:'赖同学', college:'信息工程学院', comp_id:'1', team:'星火队', time:'2026-09-22 10:18', status:'已通过'},
+  {student:'王同学', college:'机械工程学院', comp_id:'1', team:'智农先锋', time:'2026-09-23 09:32', status:'已通过'},
+  {student:'陈同学', college:'信息工程学院', comp_id:'1', team:'星火队', time:'2026-09-24 14:05', status:'已通过'},
+  {student:'赵同学', college:'信息工程学院', comp_id:'3', team:'极客联盟', time:'2026-08-30 16:40', status:'已通过'},
+  {student:'李同学', college:'经济管理学院', comp_id:'2', team:'乘风破浪', time:'2026-09-12 11:20', status:'待审核'},
+  {student:'刘同学', college:'理学院', comp_id:'4', team:'数模小队', time:'2026-10-02 08:50', status:'已通过'},
+  {student:'孙同学', college:'信息工程学院', comp_id:'3', team:'极客联盟', time:'2026-09-05 13:15', status:'已通过'},
+  {student:'周同学', college:'理学院', comp_id:'4', team:'数模小队', time:'2026-10-03 10:22', status:'待审核'},
+  {student:'吴同学', college:'经济管理学院', comp_id:'2', team:'乘风破浪', time:'2026-09-15 17:30', status:'已通过'},
+  {student:'冯同学', college:'机械工程学院', comp_id:'1', team:'智农先锋', time:'2026-09-25 19:08', status:'已驳回'}
+];
+
+const NOTIFS = [
+  {id:'n1', type:'INVITATION', typeLabel:'邀请', title:'入队邀请', desc:'"星火队"邀请你加入队伍，担任前端开发。', time:'10 分钟前', unread:true, actionable:true},
+  {id:'n2', type:'SYSTEM', typeLabel:'系统', title:'报名提醒', desc:'"蓝桥杯"报名将于 10 月 25 日截止，请尽快完成报名。', time:'2 小时前', unread:true, actionable:false},
+  {id:'n3', type:'TEAM', typeLabel:'队伍', title:'审核通过', desc:'你提交的学生认证已通过审核。', time:'昨天', unread:true, actionable:false},
+  {id:'n4', type:'SYSTEM', typeLabel:'系统', title:'欢迎使用', desc:'欢迎使用智赛汇竞赛智能组队管理系统。', time:'3 天前', unread:false, actionable:false},
+];
+
+const ROLE_META = {
+  STUDENT:{name:'学生', code:'STUDENT', desc:'浏览赛事、组队、校内报名、晋级查询', count:'12800', color:'green'},
+  TEACHER:{name:'教师', code:'TEACHER', desc:'带队指导、招募成员、可被授予赛事负责人/评委授权', count:'820', color:'green'},
+  COLLEGE_ADMIN:{name:'院级管理员', code:'COLLEGE_ADMIN', desc:'本院用户/赛事/数据管理，授权本院赛事负责人', count:'18', color:'green'},
+  SUPER_ADMIN:{name:'校级管理员', code:'SUPER_ADMIN', desc:'全校管理，授权全校赛事负责人，建自定义角色', count:'6', color:'purple'}
+};
+const PERMISSION_GROUPS = {
+  STUDENT: [
+    {cat:'基础访问', items:['访问首页','浏览赛事广场','进入组队广场','查看消息中心']},
+    {cat:'赛事与报名', items:['查看赛事详情','报名赛事','查看我的报名','晋级结果查询']},
+    {cat:'组队协作', items:['创建队伍','邀请队友','申请加入队伍','查看我的队伍']},
+    {cat:'个人中心', items:['查看与编辑个人档案','技能标签管理','学生身份认证']}
+  ],
+  TEACHER: [
+    {cat:'基础访问', items:['访问首页','浏览赛事广场','进入组队广场','查看消息中心']},
+    {cat:'赛事与组队', items:['查看赛事详情','查看我的队伍','接收学生组队','指导参赛队伍']},
+    {cat:'指导与评审', items:['发布队伍招募','审核入队申请','作品评审','现场评分']},
+    {cat:'个人中心', items:['查看与编辑个人档案','教师身份认证']}
+  ],
+  COLLEGE_ADMIN: [
+    {cat:'本院管理', items:['本院总览','本院赛事','本院用户','授权管理']},
+    {cat:'数据与审核', items:['查看本院报名数据','导出本院数据','审核本院赛事负责人']},
+    {cat:'个人中心', items:['查看与编辑个人档案']}
+  ],
+  SUPER_ADMIN: [
+    {cat:'全局管理', items:['全校总览','全校赛事','全校用户','授权管理','角色权限']},
+    {cat:'角色与系统配置', items:['查看角色权限','配置角色权限','新建自定义角色','配置赛事字典']},
+    {cat:'数据与审计', items:['查看全校数据','导出全校数据','查看操作日志']},
+    {cat:'个人中心', items:['查看与编辑个人档案']}
+  ]
+};
+const PERMISSION_STATE = {};
+Object.keys(PERMISSION_GROUPS).forEach(role => {
+  PERMISSION_STATE[role] = PERMISSION_GROUPS[role].map(group => ({
+    cat: group.cat,
+    items: group.items.map(name => ({name, on: true}))
+  }));
+});
+const PERMISSION_DEFAULTS = JSON.parse(JSON.stringify(PERMISSION_STATE));
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const escHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function downloadCSV(filename, rows){
+  const csv = rows.map(row => row.map(value => {
+    const text = String(value ?? '');
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+  toast('已导出 ' + filename, 'success');
+}
+document.addEventListener('click', e=>{
+  const a = e.target.closest('#nav a');
+  if(a){ e.preventDefault(); nav(a.dataset.route); }
+});
+function toast(msg, type='info'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+function toggleMenu(){
+  $('#userMenu').classList.toggle('show');
+  if($('#userMenu').classList.contains('show')) syncRoleChrome();
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#userChip')) $('#userMenu').classList.remove('show');
+});
+function openModal(id, presetCompId){ $('#'+id).classList.add('show'); if(id==='createTeamModal'){ if(presetCompId===undefined) createTeamFromSignup = false; initCreateTeamModal(presetCompId); } }
+function closeModal(id){ $('#'+id).classList.remove('show'); }
+function initCreateTeamModal(presetCompId){
+  const sel = $('#newTeamComp');
+  sel.innerHTML = COMPETITIONS.filter(c=>c.status==='PUBLISHED').map(c=>`<option value="${c.id}">${c.title}</option>`).join('');
+  if(presetCompId) sel.value = presetCompId;
+  // 重置邀请选择
+  invitedMembers = [];
+  invitedTeacher = null;
+  renderInviteTags();
+  updateTrackSelect();
+}
+function updateTrackSelect(){
+  const compId = $('#newTeamComp').value;
+  const tracks = TRACKS[compId] || [];
+  const tsel = $('#newTeamTrack');
+  tsel.innerHTML = tracks.map((t,i)=>`<option value="${compId}-${i+1}">${t.name}</option>`).join('') || '<option value="">待定</option>';
+}
+document.addEventListener('change', e=>{ if(e.target && e.target.id==='newTeamComp') updateTrackSelect(); });
+
+/* ================= 邀请他人 ================= */
+let invitedMembers = [];   // 已邀请的队友（学生）
+let invitedTeacher = null; // 已邀请的指导老师
+let inviteMode = 'member'; // member | teacher
+
+function renderInviteTags(){
+  // 队友标签
+  const mEmpty = $('#inviteMemberEmpty');
+  const mTags = $('#inviteMemberTags');
+  if(mTags){
+    if(invitedMembers.length){
+      if(mEmpty) mEmpty.style.display = 'none';
+      mTags.innerHTML = invitedMembers.map(m=>`<span class="invite-tag">${m.name}<span class="x" onclick="removeInvite('member','${m.name}')">×</span></span>`).join('');
+    } else {
+      if(mEmpty) mEmpty.style.display = '';
+      mTags.innerHTML = '';
+    }
+  }
+  // 指导老师标签
+  const tEmpty = $('#inviteTeacherEmpty');
+  const tTags = $('#inviteTeacherTags');
+  if(tTags){
+    if(invitedTeacher){
+      if(tEmpty) tEmpty.style.display = 'none';
+      tTags.innerHTML = `<span class="invite-tag">${invitedTeacher.name}<span class="x" onclick="removeInvite('teacher')">×</span></span>`;
+    } else {
+      if(tEmpty) tEmpty.style.display = '';
+      tTags.innerHTML = '';
+    }
+  }
+}
+function removeInvite(mode, name){
+  if(mode==='member'){ invitedMembers = invitedMembers.filter(m=>m.name!==name); }
+  else { invitedTeacher = null; }
+  renderInviteTags();
+  if($('#inviteModal').classList.contains('show')) renderInviteList();
+}
+function openInvitePicker(mode){
+  inviteMode = mode;
+  const title = $('#inviteModalTitle');
+  if(title) title.textContent = mode==='teacher' ? '邀请指导老师' : '邀请他人';
+  const box = $('#inviteSearch');
+  if(box) box.value = '';
+  renderInviteList();
+  openModal('inviteModal');
+}
+function renderInviteList(){
+  const list = $('#inviteList');
+  if(!list) return;
+  const kw = ($('#inviteSearch')? $('#inviteSearch').value.trim() : '').toLowerCase();
+  const people = DIRECTORY.filter(p=>{
+    if(inviteMode==='teacher' && p.type!=='TEACHER') return false;
+    if(inviteMode==='member' && p.type!=='STUDENT') return false;
+    if(kw && !(p.name+p.college+(p.skill_tags||[]).join('')).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  const isPicked = name => inviteMode==='teacher' ? (invitedTeacher && invitedTeacher.name===name) : invitedMembers.some(m=>m.name===name);
+  list.innerHTML = people.length ? people.map(p=>{
+    const picked = isPicked(p.name);
+    const sub = p.type==='TEACHER' ? `${p.title} · ${p.college} · ${(p.research_fields||'')}` : `${p.college} · ${(p.skill_tags||[]).join(' / ')}`;
+    return `<div class="invite-item">
+      <div class="ava ${p.type==='TEACHER'?'t':''}">${p.name.slice(0,1)}</div>
+      <div class="info"><div class="nm">${p.name}</div><div class="sb">${sub}</div></div>
+      <button class="pick-btn ${picked?'on':''}" onclick="pickInvite('${p.type}','${p.name}')">${picked?'已邀请':'邀请'}</button>
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:30px;color:#9ab0c6;font-size:13px;">没有符合条件的人</div>';
+}
+function pickInvite(type, name){
+  const p = DIRECTORY.find(d=>d.name===name);
+  if(!p) return;
+  if(type==='TEACHER'){
+    invitedTeacher = p;
+  } else {
+    if(!invitedMembers.some(m=>m.name===name)) invitedMembers.push(p);
+  }
+  renderInviteTags();
+  renderInviteList();
+}
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='inviteSearch') renderInviteList(); });
+
+/* ================= 登录 ================= */
+// 角色主导航配置
+const ROLE_NAV = {
+  STUDENT:  [['home','首页'],['competitions','赛事'],['teams','组队']],
+  TEACHER:  [['home','首页'],['competitions','赛事'],['teams','组队']],
+  COLLEGE_ADMIN: [['collegeDash','本院总览'],['collegeComp','本院赛事'],['collegeUser','本院用户'],['collegeGrant','授权管理']],
+  SUPER_ADMIN: [['schoolDash','全校总览'],['schoolComp','全校赛事'],['schoolUser','全校用户'],['schoolGrant','授权管理'],['superRole','角色权限']],
+};
+function renderNav(){
+  const nav = $('#nav');
+  const items = ROLE_NAV[current.type] || ROLE_NAV.STUDENT;
+  nav.innerHTML = items.map(([route,label],i)=>`<a href="#" data-route="${route}" class="${i===0?'active':''}">${label}</a>`).join('');
+  syncRoleChrome();
+}
+function goMyDash(){
+  const route = current.type==='SUPER_ADMIN' ? 'schoolDash' : (current.type==='COLLEGE_ADMIN' ? 'collegeDash' : 'home');
+  nav(route);
+}
+function goBrandHome(){
+  if(!current) return;
+  if(current.type==='SUPER_ADMIN') nav('schoolDash');
+  else if(current.type==='COLLEGE_ADMIN') nav('collegeDash');
+  else nav('home');
+}
+function goWorkbench(){
+  if(!current) return;
+  if(current.type==='SUPER_ADMIN') nav('schoolDash');
+  else if(current.type==='COLLEGE_ADMIN') nav('collegeDash');
+  else if(current.type==='TEACHER') nav('eventManage');
+  else nav('home');
+}
+function syncRoleChrome(){
+  if(!current) return;
+  const isStudent = current.type==='STUDENT';
+  const canSeeTeams = isStudent || current.type==='TEACHER';
+  const topTeams = $('#topTeams');
+  if(topTeams) topTeams.style.display = canSeeTeams ? 'inline-flex' : 'none';
+  const menuTeams = $('#menuTeams');
+  if(menuTeams) menuTeams.style.display = isStudent ? 'block' : 'none';
+  const menuWorkbench = $('#menuWorkbench');
+  if(menuWorkbench) menuWorkbench.style.display = isStudent ? 'none' : 'block';
+}
+function doLogin(acc){
+  const key = acc;
+  if(!ACCOUNTS[key]) return;
+  current = {...ACCOUNTS[key], key};
+  $('#authPage').style.display = 'none';
+  $('#app').style.display = 'flex';
+  $('#userName').textContent = current.name;
+  $('#userAvatar').textContent = current.char;
+  profileDraft = null;
+  profileTab = 'edit';
+  teamCompFilter = null;
+  squareView = {mode:'team', keyword:'', college:'', second:'', tag:''};
+  renderNav();
+  stopAuthAnim();
+  const homeRoute = ROLE_NAV[current.type] ? ROLE_NAV[current.type][0][0] : 'home';
+  nav(homeRoute);
+  toast('登录成功', 'success');
+}
+$('#loginBtn').addEventListener('click', ()=>{
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value.trim();
+  if(!u || !p){ showAuthError('请输入账号和密码'); return; }
+  const map = {student:'student', teacher:'teacher', college_admin:'college_admin', school_admin:'school_admin'};
+  if(!map[u] || p!=='123456'){ showAuthError('账号或密码错误'); return; }
+  doLogin(map[u]);
+});
+function showAuthError(msg){
+  const a = $('#authAlert');
+  a.textContent = msg; a.classList.add('show');
+  setTimeout(()=> a.classList.remove('show'), 2200);
+}
+function logout(){
+  $('#userMenu').classList.remove('show');
+  $('#app').style.display = 'none';
+  $('#authPage').style.display = 'flex';
+  current = null;
+  profileDraft = null;
+  teamCompFilter = null;
+  squareView = {mode:'team', keyword:'', college:'', second:'', tag:''};
+  initAuthAnim();
+}
+
+/* ================= 登录页动画（粒子吸附 + 3D 视差 + 光斑） ================= */
+let authRaf=0, cardRaf=0;
+let particles=[], mouseX=-9999, mouseY=-9999;
+const cardTarget={x:0,y:0}, cardCurrent={x:0,y:0};
+function initAuthAnim(){
+  const canvas = $('#authCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = canvas.offsetWidth, H = canvas.height = canvas.offsetHeight;
+  particles = Array.from({length:40}, ()=>({
+    x:Math.random()*W, y:Math.random()*H, baseX:Math.random()*W, baseY:Math.random()*H,
+    r:Math.random()*1.6+0.6, alpha:Math.random()*0.5+0.2, vx:0, vy:0
+  }));
+  let last=0;
+  function draw(now){
+    if(now-last < 22){ authRaf=requestAnimationFrame(draw); return; }
+    last=now;
+    ctx.clearRect(0,0,W,H);
+    for(const p of particles){
+      const dx=mouseX-p.x, dy=mouseY-p.y, dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<160){ const f=(1-dist/160)*0.06; p.vx+=(dx/dist)*f; p.vy+=(dy/dist)*f; }
+      p.vx+=(p.baseX-p.x)*0.02; p.vy+=(p.baseY-p.y)*0.02;
+      p.vx*=0.92; p.vy*=0.92; p.x+=p.vx; p.y+=p.vy;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(140,190,255,${p.alpha})`; ctx.fill();
+    }
+    authRaf=requestAnimationFrame(draw);
+  }
+  authRaf=requestAnimationFrame(draw);
+  function animateCard(){
+    cardCurrent.x += (cardTarget.x-cardCurrent.x)*0.12;
+    cardCurrent.y += (cardTarget.y-cardCurrent.y)*0.12;
+    $('#authCard').style.transform = `perspective(900px) rotateX(${cardCurrent.x}deg) rotateY(${cardCurrent.y}deg)`;
+    cardRaf=requestAnimationFrame(animateCard);
+  }
+  cardRaf=requestAnimationFrame(animateCard);
+}
+function stopAuthAnim(){ cancelAnimationFrame(authRaf); cancelAnimationFrame(cardRaf); }
+$('#authPage').addEventListener('pointermove', e=>{
+  const r = $('#authCanvas').getBoundingClientRect();
+  mouseX = e.clientX-r.left; mouseY = e.clientY-r.top;
+});
+$('#authPage').addEventListener('pointerleave', ()=>{ mouseX=-9999; mouseY=-9999; });
+$('#authCard').addEventListener('mousemove', e=>{
+  const r = $('#authCard').getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width-0.5, py=(e.clientY-r.top)/r.height-0.5;
+  cardTarget.x=-py*4; cardTarget.y=px*4;
+});
+$('#authCard').addEventListener('mouseleave', ()=>{ cardTarget.x=0; cardTarget.y=0; });
+$('#authPage').addEventListener('mousemove', e=>{
+  const g=$('#authGlow'); const p=$('#authPage').getBoundingClientRect();
+  g.style.transform = `translate(${e.clientX-p.left-150}px, ${e.clientY-p.top-150}px)`;
+});
+
+/* ================= 路由 ================= */
+const routes = {home, competitions, teams, mine, notifications, profile, verification, compDetail, signup, eventManage, collegeDash, collegeComp, collegeUser, collegeGrant, schoolDash, schoolComp, schoolUser, schoolGrant, superRole, superRoleDetail, schoolCompDetail, schoolSignups, schoolTeams};
+function nav(route, param){
+  const links = $$('#nav a');
+  const activeRoute = (route==='compDetail'||route==='signup') ? 'competitions' : (route==='schoolCompDetail' ? 'schoolComp' : (route==='superRoleDetail' ? 'superRole' : route));
+  links.forEach(a=> a.classList.toggle('active', a.dataset.route===activeRoute));
+  const topTeamsLink = $('#topTeams');
+  if(topTeamsLink) topTeamsLink.classList.toggle('active', route==='mine');
+  if(route === 'profile'){
+    if(profileDraft === null){ profileDraft = snapshotProfile(); profileTab = 'edit'; }
+  } else {
+    profileDraft = null;
+  }
+  $('#main').innerHTML = routes[route](param);
+  $('#userMenu').classList.remove('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(route==='home') initHeroParticles();
+  if(['collegeDash','schoolDash','schoolComp','schoolCompDetail','schoolSignups','schoolTeams'].includes(route)) animateStats();
+  if(route==='competitions') initList();
+  if(route==='compDetail') initDetail(param);
+  if(route==='signup') initSignup(param);
+}
+
+/* ================= 首页 ================= */
+function home(){
+  return `
+  <div class="hero" id="hero">
+    <div class="grid-bg"></div><div class="glow g1"></div><div class="glow g2"></div><div class="band"></div>
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-inner">
+      <h1 class="hero-title">智赛汇 竞赛智能组队管理系统</h1>
+      <p class="hero-slogan">汇聚赛事信息，连接志同道合队友，让每一次组队都更加高效</p>
+    </div>
+  </div>
+  <section class="page-wrap">
+    <div class="features">
+      <article class="feature-card" onclick="nav('competitions')">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg></div>
+        <h2 class="feature-title">浏览赛事广场</h2>
+        <p class="feature-desc">浏览各类科创赛事，查看报名时间、赛道与主办单位，一键报名。</p>
+        <span class="feature-arrow">进入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </article>
+      <article class="feature-card" onclick="nav('teams')">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5"/></svg></div>
+        <h2 class="feature-title">寻找队友组队</h2>
+        <p class="feature-desc">发布组队需求或申请加入心仪队伍，找到志同道合的队友。</p>
+        <span class="feature-arrow">进入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </article>
+      <aside class="hot-sidebar">
+        <h3>最近赛事<button onclick="nav('competitions')">更多</button></h3>
+        <ul class="hot-list">
+          ${COMPETITIONS.filter(c=>c.status!=='ARCHIVED').slice(0,4).map(c=>`<li onclick="nav('compDetail','${c.id}')"><span class="dot"></span><span class="ht">${c.short||c.title}</span><span class="hd">${c.register_end.slice(5)}</span></li>`).join('')}
+        </ul>
+      </aside>
+    </div>
+    <div style="margin-top:auto;">
+      <p class="about-text">智赛汇是面向在校学生的竞赛智能组队管理平台，集成赛事发布、队伍招募、成员申请、消息通知等核心功能，为学生提供便捷的赛事信息获取与组队协作服务。</p>
+      <div class="home-foot"><span>TZB 竞赛智能组队管理系统 · 前端 v1.0.0</span><span class="tiny">数据仅供参考，以教务处公告为准</span></div>
+    </div>
+  </section>`;
+}
+let heroRaf=0;
+function initHeroParticles(){
+  const canvas = $('#heroCanvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const parent = $('#hero');
+  const W = canvas.width = parent.offsetWidth, H = canvas.height = parent.offsetHeight;
+  const ps = Array.from({length:36}, ()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.35,vy:(Math.random()-0.5)*0.35}));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of ps){ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1; }
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
+      const a=ps[i],b=ps[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<120){ ctx.strokeStyle=`rgba(120,185,240,${(1-d/120)*0.28})`; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    for(const p of ps){ ctx.fillStyle='rgba(160,210,250,0.55)'; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,Math.PI*2); ctx.fill(); }
+    heroRaf=requestAnimationFrame(draw);
+  }
+  cancelAnimationFrame(heroRaf); heroRaf=requestAnimationFrame(draw);
+}
+
+/* ================= 赛事广场 ================= */
+let listFilter = {level:'', status:'', keyword:''};
+function initList(){
+  $('#listSearch').addEventListener('input', e=>{ listFilter.keyword=e.target.value.trim(); renderList(); });
+  $('#listLevel').addEventListener('change', e=>{ listFilter.level=e.target.value; renderList(); });
+  $('#listStatus').addEventListener('change', e=>{ listFilter.status=e.target.value; renderList(); });
+  $$('.filter-chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    c.classList.toggle('on');
+    const kw = c.textContent.trim();
+    listFilter.keyword = c.classList.contains('on') ? kw : '';
+    $('#listSearch').value = listFilter.keyword;
+    renderList();
+  }));
+  renderList();
+}
+function competitions(){
+  listFilter = {level:'', status:'', keyword:''};
+  return `
+  <div class="page">
+    <h1 class="page-title">赛事广场</h1>
+    <p class="page-sub">浏览各类科创赛事，找到适合你的竞赛机会</p>
+    <div class="search-bar">
+      <input id="listSearch" placeholder="搜索赛事名称、主办单位...">
+      <select id="listLevel"><option value="">全部级别</option><option value="国家级">国家级</option><option value="校级">校级</option></select>
+      <select id="listStatus"><option value="">全部状态</option><option value="PUBLISHED">报名中</option><option value="ARCHIVED">已归档</option></select>
+    </div>
+    <div class="filter-chips">
+      <span class="chip">科创</span><span class="chip">程序设计</span><span class="chip">数学建模</span><span class="chip">创新创业</span>
+    </div>
+    <div class="card-grid" id="compGrid"></div>
+  </div>`;
+}
+function renderList(){
+  const kw = listFilter.keyword;
+  let items = COMPETITIONS.filter(c=>{
+    if(listFilter.level && c.level!==listFilter.level) return false;
+    if(listFilter.status && c.status!==listFilter.status) return false;
+    if(kw && !(c.title.includes(kw)||c.college.includes(kw)||c.summary.includes(kw)||(c.organizer||'').includes(kw)||(c.category||'').includes(kw))) return false;
+    return true;
+  });
+  const grid = $('#compGrid'); if(!grid) return;
+  if(!items.length){ grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">未找到符合条件的赛事</div>'; return; }
+  grid.innerHTML = items.map((c,i)=>`
+    <div class="comp-card" style="animation-delay:${i*60}ms" onclick="nav('compDetail','${c.id}')">
+      <div class="top"><h3>${c.short||c.title}</h3></div>
+      <div class="meta">
+        <span class="tag blue">${c.level}</span>
+        ${c.status==='PUBLISHED'?'<span class="tag green">报名中</span>':'<span class="tag orange">已归档</span>'}
+        <span class="tag purple">${c.college}</span>
+      </div>
+      <p class="sum">${c.summary}</p>
+      <div class="foot"><span>报名截止 ${c.register_end}</span><span>${c.track_count} 个赛道 · ${c.team_count} 支队伍</span></div>
+    </div>`).join('');
+}
+
+/* ================= 赛事详情 ================= */
+let activeTab='intro';
+let currentComp=null;
+function compDetail(id){
+  const c = COMPETITIONS.find(x=>x.id===id) || COMPETITIONS[0];
+  currentComp = c;
+  activeTab='intro';
+  return `
+  <div class="page">
+    <div class="detail-hero">
+      <div class="tags">
+        <span class="tag blue">${c.level}</span>
+        ${c.status==='PUBLISHED'?'<span class="tag green">报名中</span>':'<span class="tag orange">已归档</span>'}
+        <span class="tag purple">${c.college}</span>
+        <span class="tag cyan">${c.category}</span>
+      </div>
+      <h1>${c.title}</h1>
+      ${c.subtitle?`<div class="detail-subtitle">${c.subtitle}</div>`:''}
+      <div class="info">主办单位：${c.organizer}<br>报名时间：${c.register_start} ~ ${c.register_end}<br>赛道数量：${c.track_count} 个 · 已报名队伍：${c.team_count} 支</div>
+      <div class="info rule">组队规则：${c.min_team_size}~${c.max_team_size} 人一队${c.teacher_required?` · 需指导教师（最多 ${c.max_teacher_count} 名）`:' · 无需指导教师'}${c.allow_cross_college?' · 支持跨学院组队':' · 不支持跨学院组队'}${c.max_teams?` · 队伍上限 ${c.max_teams} 支`:' · 队伍数不限'}</div>
+      ${c.status==='PUBLISHED'?`<div class="hero-actions"><button class="btn primary" id="signupBtn" onclick="signupCompetition('${c.id}')">报名赛事</button></div>`:''}
+    </div>
+    <div class="tabs" id="detailTabs">
+      <button class="on" data-tab="intro">赛事介绍</button>
+      <button data-tab="stage">赛事阶段</button>
+      <button data-tab="track">赛道设置</button>
+      <button data-tab="link">相关链接</button>
+    </div>
+    <div id="tabContent"></div>
+  </div>`;
+}
+function signupCompetition(id){
+  nav('signup', id);
+}
+function switchTab(tab){
+  activeTab = tab;
+  $$('#detailTabs button').forEach(b=> b.classList.toggle('on', b.dataset.tab===tab));
+  const c = currentComp || COMPETITIONS[0];
+  const el = $('#tabContent');
+  if(tab==='intro'){
+    el.innerHTML = `<div class="tab-panel">
+      <h4>赛事概述</h4>
+      <p>${c.summary}</p>
+      <h4>AI 赛事介绍</h4>
+      <p style="white-space:pre-line;background:#f4f9fe;border-left:3px solid var(--primary);padding:14px 18px;border-radius:0 10px 10px 0;">${AI_INTRO[c.id]||AI_INTRO['1']}</p>
+      <h4>参赛要求</h4>
+      <p>1. 组队人数：${c.min_team_size}~${c.max_team_size} 人一队${c.max_teams?`，全场队伍上限 ${c.max_teams} 支`:'，队伍数不限'}；<br>2. 指导老师：${c.teacher_required?`需配置指导教师，每队最多 ${c.max_teacher_count} 名`:'无需指导教师'}；<br>3. 跨学院组队：${c.allow_cross_college?'支持':'不支持'}；<br>4. 参赛作品须为原创，严禁抄袭，违规取消参赛资格。</p>
+      <h4>参赛规则</h4>
+      <p>1. 报名截止前完成注册并提交选题方向；<br>2. 初赛为材料评审，决赛为现场答辩；<br>3. 每位学生最多同时参与 2 个赛事；<br>4. 违规者取消参赛资格并通报学院。</p>
+    </div>`;
+  } else if(tab==='stage'){
+    const stages = STAGES[c.id]||STAGES['1'];
+    el.innerHTML = `<div class="tab-panel">${stages.map((s,i)=>`
+      <div style="display:flex;gap:16px;margin-bottom:16px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:30px;height:30px;border-radius:50%;background:${s.current?'linear-gradient(135deg,#5ba6dd,#3a7cb8)':'#e5edf5'};color:${s.current?'#fff':'#8a9bb0'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;">${i+1}</div>
+          ${i<stages.length-1?'<div style="width:2px;height:28px;background:#e5edf5;"></div>':''}
+        </div>
+        <div><div style="font-size:15px;font-weight:600;color:${s.current?'var(--primary)':'#8a9bb0'};">${s.name}${s.current?' <span style="font-size:11px;" class="tag green">进行中</span>':''}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${s.time}</div></div>
+      </div>`).join('')}</div>`;
+  } else if(tab==='track'){
+    const tracks = TRACKS[c.id]||TRACKS['1'];
+    el.innerHTML = `<div class="tab-panel">${tracks.map(t=>`
+      <div class="track-row">
+        <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="font-weight:600;color:var(--ink-2);">${t.name}</span><span style="color:var(--muted);">${t.used}/${t.quota} 人</span></div>
+        <div class="bar-wrap"><div class="bar" data-pct="${Math.round(t.used/t.quota*100)}" style="width:0;"></div></div>
+      </div>`).join('')}</div>`;
+    requestAnimationFrame(()=> setTimeout(()=> $$('.track-row .bar').forEach(b=> b.style.width=b.dataset.pct+'%'), 50));
+  } else if(tab==='link'){
+    const links = LINKS[c.id]||LINKS['1'];
+    el.innerHTML = `<div class="tab-panel">${links.map(l=>`<div class="link-item" onclick="toast('即将跳转：${l.url}','info')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>${l.title}</div>`).join('')}</div>`;
+  }
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('#detailTabs button');
+  if(t) switchTab(t.dataset.tab);
+});
+function initDetail(id){ switchTab('intro'); }
+
+/* ================= 报名页面 ================= */
+let currentSignupComp = null;
+let createTeamFromSignup = false;
+function signup(id){
+  const c = COMPETITIONS.find(x=>x.id===id) || COMPETITIONS[0];
+  currentSignupComp = c;
+  const tracks = TRACKS[c.id] || [];
+  const opts = tracks.map((t,i)=>`<option value="${c.id}-${i+1}">${t.name}（剩余 ${t.quota-t.used} 人）</option>`).join('') || '<option value="">暂无赛道</option>';
+  // 我参与的队伍（我是队长，或已申请加入），且关联当前赛事
+  const myTeams = TEAMS.filter(t=> t.comp_id===c.id && (t.leader===current.name || t.applied));
+  const myTeamsHtml = myTeams.length ? `
+    <div class="signup-myteams">
+      <div class="signup-myteams-title">我的参赛队伍 <span class="muted">（选择一支队伍参加本赛事）</span></div>
+      <div class="myteam-list">
+        ${myTeams.map((t,i)=>`
+          <div class="myteam-item ${i===0?'on':''}" data-team-id="${t.id}" onclick="selectSignupTeam('${t.id}', this)">
+            <div class="team-logo" style="background:linear-gradient(135deg,${t.color},${t.color}cc);">${t.name.slice(0,1)}</div>
+            <div class="myteam-info">
+              <div class="myteam-name">${t.name}</div>
+              <div class="myteam-meta">${t.leader===current.name?'我是队长':'已申请加入'} · ${t.track} · ${t.member_count}/${t.member_limit} 人</div>
+            </div>
+            <span class="myteam-check">✓</span>
+          </div>`).join('')}
+      </div>
+    </div>` : `
+    <div class="signup-myteams empty">
+      <div class="signup-myteams-title">我的参赛队伍</div>
+      <p class="muted">你还没有加入本赛事的队伍，可先通过下方「组建新队伍」或「加入已有队伍」完成组队。</p>
+    </div>`;
+  return `
+  <div class="page">
+    <div class="signup-head" style="max-width:640px;margin:0 auto 20px;">
+      <button class="btn ghost" onclick="nav('compDetail','${c.id}')">← 返回赛事详情</button>
+      <h1 class="page-title" style="margin:12px 0 0;">报名赛事</h1>
+      <p class="page-sub" style="margin-top:8px;">${c.title}</p>
+    </div>
+    <div class="dash-card" style="max-width:640px;margin:0 auto;">
+      ${myTeamsHtml}
+      <div class="field">
+        <label>参赛赛道 <span class="req">*</span></label>
+        <select id="signupTrack">${opts}</select>
+      </div>
+      <div class="field">
+        <label>队伍类型 <span class="req">*</span></label>
+        <div class="signup-team-type">
+          <button class="btn primary type-btn" onclick="goCreateTeam('${c.id}')">
+            <span class="type-icon">＋</span>
+            <span class="type-main">组建新队伍</span>
+            <span class="type-sub">创建一个新队伍并担任队长</span>
+          </button>
+          <button class="btn type-btn" onclick="goJoinTeam('${c.id}')">
+            <span class="type-icon">→</span>
+            <span class="type-main">加入已有队伍</span>
+            <span class="type-sub">查看该赛事的招募队伍并申请加入</span>
+          </button>
+        </div>
+      </div>
+      ${c.teacher_required?`<div class="field">
+        <label>指导教师 <span class="req">*</span></label>
+        <div class="advisor-fill" id="signupAdvisor">选择上方参赛队伍后自动填充</div>
+        <div class="field-hint">指导教师由所选队伍的指导老师自动带出</div>
+      </div>`:''}
+      <div class="field">
+        <label>个人说明</label>
+        <textarea id="signupNote" placeholder="简述你在队伍中的分工、擅长方向或参赛经历（选填）"></textarea>
+      </div>
+      <div class="signup-tip">
+        <span>💡 组队提示：可先通过上方「组建新队伍」或「加入已有队伍」完成组队，再回到本页提交报名。</span>
+      </div>
+      <div class="field" style="display:flex;gap:12px;margin-top:20px;">
+        <button class="btn primary" style="flex:1;height:46px;font-size:16px;" onclick="submitSignup()">提交报名</button>
+        <button class="btn ghost" onclick="nav('compDetail','${c.id}')">取消</button>
+      </div>
+    </div>
+  </div>`;
+}
+function initSignup(id){
+  selectedSignupTeam = null;
+  // 默认选中第一支队伍，并自动填充其指导老师
+  const first = document.querySelector('.myteam-item');
+  if(first){
+    selectedSignupTeam = first.getAttribute('data-team-id');
+    const team = TEAMS.find(t=>t.id===selectedSignupTeam);
+    const box = $('#signupAdvisor');
+    if(box && team){
+      if(team.advisor){ box.textContent = team.advisor; box.classList.add('filled'); }
+      else { box.textContent = '该队伍尚未配置指导教师'; box.classList.remove('filled'); }
+    }
+  }
+}
+let selectedSignupTeam = null;
+function selectSignupTeam(teamId, el){
+  selectedSignupTeam = teamId;
+  $$('.myteam-item').forEach(item=> item.classList.remove('on'));
+  el.classList.add('on');
+  // 选择队伍后，自动填充指导老师
+  const team = TEAMS.find(t=>t.id===teamId);
+  const box = $('#signupAdvisor');
+  if(box){
+    if(team && team.advisor){ box.textContent = team.advisor; box.classList.add('filled'); }
+    else { box.textContent = '该队伍尚未配置指导教师'; box.classList.remove('filled'); }
+  }
+}
+function goCreateTeam(compId){
+  // 在报名页内直接打开创建队伍弹窗（预选当前赛事），不跳转离开报名页
+  createTeamFromSignup = true;
+  openModal('createTeamModal', compId);
+}
+function goJoinTeam(compId){
+  // 跳转到组队广场，并筛选出该赛事相关的队伍
+  teamCompFilter = compId;
+  squareView.mode = 'team';
+  squareView.keyword = '';
+  squareView.college = '';
+  squareView.second = '';
+  squareView.tag = '';
+  nav('teams');
+  toast('已为你筛选「'+ (COMPETITIONS.find(x=>x.id===compId)?.short || '该赛事') +'」的相关队伍', 'info');
+}
+function submitSignup(){
+  const c = currentSignupComp;
+  if(!c) return;
+  const track = $('#signupTrack') ? $('#signupTrack').value : '';
+  if(!track || track===''){ toast('请先选择参赛赛道','info'); return; }
+  // 指导教师：由所选队伍自动带出
+  const team = selectedSignupTeam ? TEAMS.find(t=>t.id===selectedSignupTeam) : null;
+  const teacher = team ? (team.advisor||'') : '';
+  if(c.teacher_required && !teacher){ toast('请先选择已配置指导教师的参赛队伍','info'); return; }
+  // 若已选择队伍，则用该队伍报名
+  if(team){
+    team.applied = true;
+    toast('以「'+team.name+'」成功报名「'+(c.short||c.title)+'」', 'success');
+  } else {
+    toast('报名申请已提交，等待审核', 'success');
+  }
+  setTimeout(()=> nav('compDetail', c.id), 900);
+}
+
+/* ================= 组队广场 ================= */
+let teamCompFilter = null;
+let squareView = {mode:'team', keyword:'', college:'', second:'', tag:''};
+const SQUARE_MODES = {
+  student:{label:'找学生', title:'学生人才库', unit:'位', hint:'按学院、专业与技能标签找到合适的队友'},
+  teacher:{label:'找老师', title:'教师人才库', unit:'位', hint:'寻找赛事指导老师与评审专家'},
+  team:{label:'找队伍', title:'队伍列表', unit:'支', hint:'查看正在招募成员的队伍，申请加入'}
+};
+function squarePeopleType(mode){ return mode === 'student' ? 'STUDENT' : 'TEACHER'; }
+function squarePeople(mode){
+  return DIRECTORY.filter(person => person.type === squarePeopleType(mode) && person.name !== current.name);
+}
+function squareCollegeOptions(mode){
+  if(mode === 'team') return [...new Set(TEAMS.map(team => team.college).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+  return [...new Set(squarePeople(mode).map(person => person.college).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+}
+function squareSecondOptions(mode){
+  if(mode === 'student'){
+    return [...new Set(squarePeople(mode).filter(person => !squareView.college || person.college === squareView.college).map(person => person.major).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+  }
+  if(mode === 'teacher'){
+    return [...new Set(squarePeople(mode).filter(person => !squareView.college || person.college === squareView.college).map(person => person.title).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));
+  }
+  return [];
+}
+function squareTagOptions(mode){
+  if(mode === 'team') return [];
+  const counts = {};
+  squarePeople(mode).forEach(person => (person.skill_tags || []).forEach(tag => { counts[tag] = (counts[tag] || 0) + 1; }));
+  return Object.keys(counts).sort((a,b) => counts[b] - counts[a] || a.localeCompare(b,'zh')).slice(0, 16);
+}
+function getSquareResults(){
+  const mode = squareView.mode;
+  const kw = squareView.keyword.trim().toLowerCase();
+  if(mode === 'team'){
+    return TEAMS.filter(team => {
+      if(teamCompFilter && team.comp_id !== teamCompFilter) return false;
+      if(squareView.college && team.college !== squareView.college) return false;
+      if(kw){
+        const text = [team.name, team.slogan, team.comp, team.track, team.leader, team.advisor, team.needs, team.college].filter(Boolean).join(' ').toLowerCase();
+        if(!text.includes(kw)) return false;
+      }
+      return true;
+    });
+  }
+  return squarePeople(mode).filter(person => {
+    if(squareView.college && person.college !== squareView.college) return false;
+    const secondValue = mode === 'student' ? person.major : person.title;
+    if(squareView.second && secondValue !== squareView.second) return false;
+    if(squareView.tag && !(person.skill_tags || []).includes(squareView.tag)) return false;
+    if(kw){
+      const text = [person.name, person.college, person.major, person.title, person.grade, person.research_fields, person.bio, ...(person.skill_tags || [])].filter(Boolean).join(' ').toLowerCase();
+      if(!text.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+function squareResultsHtml(){
+  const mode = squareView.mode;
+  const meta = SQUARE_MODES[mode];
+  const items = getSquareResults();
+  let grid = '<div class="square-empty">没有找到匹配的结果，可以调整搜索词或筛选条件。</div>';
+  if(items.length && mode === 'team'){
+    grid = `<div class="team-grid">${items.map((team, index) => `
+      <div class="team-card" style="animation-delay:${index * 60}ms">
+        <div class="head">
+          <div class="team-logo" style="background:linear-gradient(135deg,${team.color},${team.color}cc);">${escHtml(team.name.slice(0,1))}</div>
+          <div><h3>${escHtml(team.name)}</h3><div class="slogan">${escHtml(team.slogan)}</div></div>
+        </div>
+        <div class="meta">
+          <span class="tag blue">${escHtml(team.track)}</span>
+          <span class="tag cyan">${escHtml(team.college || '学院未填')}</span>
+          ${team.vacancy > 0 ? `<span class="tag red">缺 ${team.vacancy} 人</span>` : '<span class="tag orange">已满员</span>'}
+          ${team.locked ? '<span class="tag orange">已锁定</span>' : (team.recruiting ? '<span class="tag green">招募中</span>' : '')}
+        </div>
+        <p class="needs">${escHtml(team.needs)}</p>
+        <p class="comp-line">${escHtml(team.comp || '未关联赛事')}</p>
+        <div class="foot">
+          <span style="color:var(--muted);">${team.member_count}/${team.member_limit} 人${team.advisor ? ' · 指导教师 ' + escHtml(team.advisor) : ''}</span>
+          <button class="btn" id="apply-${team.id}" style="padding:6px 16px; font-size:13px;" ${team.vacancy === 0 || team.applied ? 'disabled' : ''} onclick="applyTeam('${team.id}')">${team.vacancy === 0 ? '已满员' : (team.applied ? '已申请' : '申请加入')}</button>
+        </div>
+      </div>`).join('')}</div>`;
+  } else if(items.length){
+    const colors = ['#3a7cb8','#2fb8a6','#9a6ddb','#f0a020','#e05555'];
+    grid = `<div class="team-grid">${items.map((person, index) => {
+      const isTeacher = person.type === 'TEACHER';
+      const roleLabel = isTeacher ? '教师' : '学生';
+      const sub = isTeacher
+        ? `${escHtml(person.college)}${person.title ? ' · ' + escHtml(person.title) : ''}`
+        : `${escHtml(person.college)}${person.major ? ' · ' + escHtml(person.major) : ''}`;
+      const tags = (person.skill_tags || []).slice(0, 4).map(tag => `<span class="tag blue">${escHtml(tag)}</span>`).join('');
+      return `<div class="team-card person-card" style="animation-delay:${index * 60}ms" onclick="openPublicProfile('${person.type}','${escHtml(person.name)}')">
+        <div class="head">
+          <div class="team-logo" style="background:linear-gradient(135deg,${colors[index % colors.length]},${colors[index % colors.length]}cc);">${escHtml(person.name.slice(0,1))}</div>
+          <div><h3>${escHtml(person.name)}</h3><div class="slogan">${roleLabel} · ${sub}</div></div>
+        </div>
+        <div class="meta"><span class="tag ${isTeacher ? 'green' : 'blue'}">${roleLabel}</span>${tags}</div>
+        <p class="needs">${escHtml(person.bio || (isTeacher ? '这位老师还没有填写个人介绍。' : '这位同学还没有填写个人介绍。'))}</p>
+        <div class="foot">
+          <span style="color:var(--muted);">${person.email ? '公开联系方式：' + escHtml(person.email) : '暂未公开联系方式'}</span>
+          <button class="btn" style="padding:6px 16px; font-size:13px;" onclick="event.stopPropagation();openPublicProfile('${person.type}','${escHtml(person.name)}')">查看档案</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+  return `<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 14px;">
+    <span style="font-size:16px; font-weight:700; color:var(--ink-2);">${meta.title}</span>
+    <span class="square-count" style="margin:0;">共 ${items.length} ${meta.unit}</span>
+  </div>${grid}`;
+}
+function refreshSquareResults(){
+  const box = $('#squareResults');
+  if(box) box.innerHTML = squareResultsHtml();
+}
+function refreshSquare(){
+  const main = $('#main');
+  if(main) main.innerHTML = teams();
+}
+function setSquareMode(value){
+  if(!SQUARE_MODES[value]) return;
+  squareView.mode = value;
+  squareView.keyword = '';
+  squareView.college = '';
+  squareView.second = '';
+  squareView.tag = '';
+  refreshSquare();
+}
+function setSquareKeyword(value){
+  squareView.keyword = value;
+  refreshSquareResults();
+}
+function setSquareCollege(value){
+  squareView.college = value || '';
+  if(squareView.second && !squareSecondOptions(squareView.mode).includes(squareView.second)) squareView.second = '';
+  refreshSquare();
+}
+function setSquareSecond(value){
+  squareView.second = value || '';
+  refreshSquare();
+}
+function setSquareTag(value){
+  squareView.tag = value || '';
+  refreshSquare();
+}
+function openPublicProfile(type, name){
+  const person = DIRECTORY.find(item => item.type === type && item.name === name);
+  if(!person) return;
+  const isTeacher = type === 'TEACHER';
+  const title = $('#publicProfileTitle');
+  if(title) title.textContent = isTeacher ? '教师档案' : '学生档案';
+  const roleLabel = isTeacher ? '教师' : '学生';
+  const meta = isTeacher
+    ? `${person.college}${person.title ? ' · ' + person.title : ''}`
+    : `${person.college}${person.major ? ' · ' + person.major : ''}`;
+  const dept = isTeacher
+    ? `${escHtml(person.college)}${person.title ? ' · ' + escHtml(person.title) : ''}${person.research_fields ? ' · ' + escHtml(person.research_fields) : ''}`
+    : `${escHtml(person.college)}${person.major ? ' · ' + escHtml(person.major) : ''}${person.grade ? ' · ' + escHtml(person.grade) : ''}`;
+  const tags = (person.skill_tags || []).length
+    ? person.skill_tags.map(tag => `<span class="tag blue">${escHtml(tag)}</span>`).join('')
+    : '<span style="font-size:13px; color:#9ab0c6;">暂无技能标签</span>';
+  const body = $('#publicProfileBody');
+  body.innerHTML = `
+    <div class="public-profile-head">
+      <div class="team-logo" style="background:linear-gradient(135deg,${isTeacher ? '#2fb8a6,#1d8f79' : '#5ba6dd,#3a7cb8'});">${escHtml(person.name.slice(0,1))}</div>
+      <div><div class="public-profile-name">${escHtml(person.name)} <span class="tag blue">${roleLabel}</span></div><div class="public-profile-meta">${escHtml(meta)}</div></div>
+    </div>
+    <div class="public-profile-section"><h4>院系${isTeacher ? ' / 研究方向' : ''}</h4><p>${dept}</p></div>
+    <div class="public-profile-section"><h4>个人介绍</h4><p>${escHtml(person.bio || (isTeacher ? '这位老师还没有填写个人介绍。' : '这位同学还没有填写个人介绍。'))}</p></div>
+    <div class="public-profile-section"><h4>联系方式</h4><div class="public-profile-contact">${person.email ? escHtml(person.email) : '暂未公开联系方式'}</div><div style="font-size:12px; color:var(--muted); margin-top:6px;">仅展示公开联系方式，手机号等私有字段不对外公开。</div></div>
+    <div class="public-profile-section"><h4>技能标签</h4><div style="display:flex; flex-wrap:wrap; gap:6px;">${tags}</div></div>`;
+  openModal('publicProfileModal');
+}
+function teams(){
+  const mode = squareView.mode;
+  const meta = SQUARE_MODES[mode];
+  const filterComp = teamCompFilter ? COMPETITIONS.find(x=>x.id===teamCompFilter) : null;
+  const colleges = squareCollegeOptions(mode);
+  const secondOptions = squareSecondOptions(mode);
+  const tags = squareTagOptions(mode);
+  const placeholder = mode === 'team'
+    ? '搜索队伍名称 / 赛事 / 队长 / 指导教师...'
+    : mode === 'teacher'
+      ? '搜索老师姓名 / 学院 / 职称 / 研究方向...'
+      : '搜索姓名 / 学院 / 专业 / 技能标签...';
+  const secondLabel = mode === 'student' ? '专业' : '职称';
+  return `
+  <div class="page">
+    <div class="square-head">
+      <div class="square-head-left">
+        <select class="square-mode" id="squareMode" onchange="setSquareMode(this.value)" aria-label="切换人才库">
+          ${['student','teacher','team'].map(key=>`<option value="${key}" ${mode===key?'selected':''}>${SQUARE_MODES[key].label}</option>`).join('')}
+        </select>
+        <h1 class="page-title" style="margin:0;">组队广场</h1>
+      </div>
+      <button class="btn primary" onclick="openModal('createTeamModal')">+ 创建队伍</button>
+    </div>
+    <p class="page-sub" style="margin-top:8px;">${meta.hint}，支持搜索与筛选。</p>
+    ${mode === 'team' && filterComp ? `<div class="team-filter-bar">
+      <span>当前筛选：<strong>${filterComp.short||filterComp.title}</strong> 的相关队伍</span>
+      <div style="display:flex;gap:10px;">
+        ${currentSignupComp && currentSignupComp.id===teamCompFilter ? `<button class="btn primary" style="padding:6px 16px;font-size:13px;" onclick="nav('signup','${currentSignupComp.id}')">返回报名</button>`:''}
+        <button class="btn ghost" style="padding:6px 16px;font-size:13px;" onclick="clearTeamFilter()">清除筛选</button>
+      </div>
+    </div>`:''}
+    <div class="search-bar square-search">
+      <input id="squareSearch" value="${escHtml(squareView.keyword)}" placeholder="${placeholder}" oninput="setSquareKeyword(this.value)">
+      ${colleges.length ? `<select id="squareCollege" onchange="setSquareCollege(this.value)" aria-label="按学院筛选"><option value="">全部学院</option>${colleges.map(college=>`<option value="${escHtml(college)}" ${squareView.college === college ? 'selected' : ''}>${escHtml(college)}</option>`).join('')}</select>` : ''}
+      ${mode !== 'team' && secondOptions.length ? `<select id="squareSecond" onchange="setSquareSecond(this.value)" aria-label="按${secondLabel}筛选"><option value="">全部${secondLabel}</option>${secondOptions.map(item=>`<option value="${escHtml(item)}" ${squareView.second === item ? 'selected' : ''}>${escHtml(item)}</option>`).join('')}</select>` : ''}
+    </div>
+    ${mode !== 'team' ? `<div class="filter-chips">
+      <span class="chip ${squareView.tag === '' ? 'on' : ''}" data-tag="" onclick="setSquareTag(this.dataset.tag)">全部标签</span>
+      ${tags.map(tag=>`<span class="chip ${squareView.tag === tag ? 'on' : ''}" data-tag="${escHtml(tag)}" onclick="setSquareTag(this.dataset.tag)">${escHtml(tag)}</span>`).join('')}
+    </div>` : ''}
+    <div id="squareResults">${squareResultsHtml()}</div>
+  </div>`;
+}
+function clearTeamFilter(){ teamCompFilter = null; refreshSquare(); }
+function applyTeam(id){
+  const t = TEAMS.find(x=>x.id===id);
+  if(!t || t.vacancy===0 || t.applied) return;
+  t.applied = true;
+  const btn = $('#apply-'+id);
+  btn.textContent = '已申请'; btn.style.background='#e8f6ef'; btn.style.color='#1d8f79'; btn.style.borderColor='#bfe7d5';
+  toast('已向「'+t.name+'」提交入队申请', 'success');
+}
+function submitCreateTeam(){
+  const name = $('#newTeamName').value.trim();
+  if(!name){ toast('请输入队伍名称','info'); return; }
+  const compId = $('#newTeamComp').value;
+  const comp = COMPETITIONS.find(x=>x.id===compId);
+  const trackSel = $('#newTeamTrack');
+  const trackName = trackSel.options[trackSel.selectedIndex] ? trackSel.options[trackSel.selectedIndex].text : '待定';
+  const memberCount = 1 + invitedMembers.length; // 队长 + 已邀请队友
+  const memberLimit = Math.max(memberCount, Math.max(comp?comp.min_team_size:3, memberCount));
+  const advisor = invitedTeacher ? invitedTeacher.name : '';
+  closeModal('createTeamModal');
+  TEAMS.unshift({id:'9'+Math.random().toString().slice(2,5), name, slogan:$('#newTeamSlogan').value.trim()||'一起冲', comp:comp?comp.title:'', comp_id:compId, track:trackName, track_id:trackSel.value, leader:current.name, college:current.college||'', member_count:memberCount, member_limit:memberLimit, vacancy:Math.max(0, memberLimit-memberCount), advisor, needs:$('#newTeamNeeds').value.trim()||'招募队友中', color:'#3a7cb8', applied:false, status:'RECRUITING', recruiting:true, locked:false});
+  if(createTeamFromSignup && currentSignupComp){
+    // 从报名页发起的创建队伍：回到报名页，并提示继续提交报名
+    createTeamFromSignup = false;
+    nav('signup', currentSignupComp.id);
+    toast('队伍「'+name+'」创建成功，请继续提交报名', 'success');
+  } else {
+    // 从组队广场发起的创建队伍：回到组队广场
+    teamCompFilter = null;
+    squareView.mode = 'team';
+    squareView.keyword = '';
+    squareView.college = '';
+    squareView.second = '';
+    squareView.tag = '';
+    nav('teams');
+    toast('队伍创建成功','success');
+  }
+}
+
+/* ================= 我的队伍 ================= */
+function mine(){
+  let myTeams, subtitle, emptyText;
+  if(current.type === 'STUDENT'){
+    myTeams = TEAMS.filter(t=>t.leader===current.name || t.applied);
+    subtitle = '你参与或申请中的队伍与招募进度';
+    emptyText = '你还没有创建或申请加入队伍，去组队广场看看吧';
+  } else if(current.type === 'TEACHER'){
+    const managedIds = (current.managed_events || []).map(item => String(item.event_id));
+    myTeams = TEAMS.filter(t=>managedIds.includes(String(t.comp_id)) || t.advisor===current.name);
+    subtitle = '你负责或指导的赛事队伍';
+    emptyText = '你暂时没有指导中的队伍';
+  } else {
+    myTeams = TEAMS;
+    subtitle = '全校参赛队伍（示例）';
+    emptyText = '暂无队伍数据';
+  }
+  return `
+  <div class="page">
+    <h1 class="page-title">我的队伍</h1>
+    <p class="page-sub">${subtitle}</p>
+    <div class="team-grid">
+      ${myTeams.length ? myTeams.map(t=>`
+        <div class="team-card">
+          <div class="head"><div class="team-logo" style="background:linear-gradient(135deg,${t.color},${t.color}cc);">${t.name.slice(0,1)}</div><div><h3>${t.name}</h3><div class="slogan">${t.slogan}</div></div></div>
+          <div class="meta">
+            <span class="tag blue">${t.track}</span>
+            <span class="tag green">${current.type==='STUDENT' ? (t.leader===current.name?'我是队长':'已申请') : (current.type==='TEACHER' ? (t.advisor===current.name?'我指导的队伍':'我负责的赛事') : '参赛队伍')}</span>
+            ${t.college ? `<span class="tag cyan">${t.college}</span>` : ''}
+            ${t.locked?'<span class="tag orange">已锁定</span>':''}
+          </div>
+          <p class="needs">${t.needs}</p>
+          <p class="comp-line">${t.comp||'未关联赛事'}</p>
+          <div class="foot"><span style="color:var(--muted);">${t.member_count}/${t.member_limit} 人 · 指导教师 ${t.advisor||'待定'}</span></div>
+        </div>`).join('') : `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">${emptyText}</div>`}
+    </div>
+  </div>`;
+}
+
+/* ================= 消息中心 ================= */
+let notifFilter='all';
+function notifications(){
+  notifFilter='all';
+  return `
+  <div class="page">
+    <h1 class="page-title">消息中心</h1>
+    <p class="page-sub">接收队伍邀请、报名提醒与系统通知</p>
+    <div class="tabs" id="notifTabs">
+      <button class="on" data-f="all">全部</button>
+      <button data-f="unread">未读</button>
+      <button data-f="invite">邀请</button>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>`;
+}
+function renderNotifs(){
+  const list = $('#notifList'); if(!list) return;
+  let items = NOTIFS.filter(n=>{
+    if(notifFilter==='unread') return n.unread;
+    if(notifFilter==='invite') return n.type==='INVITATION';
+    return true;
+  });
+  list.innerHTML = items.map(n=>`
+    <div class="notif-item ${n.unread?'unread':'read'}" onclick="markRead('${n.id}')">
+      <span class="dot"></span>
+      <div class="body">
+        <div class="t">${n.title} <span class="tag ${n.type==='INVITATION'?'blue':n.type==='TEAM'?'purple':'green'}" style="margin-left:6px;">${n.typeLabel}</span></div>
+        <div class="d">${n.desc}</div>
+        ${n.actionable && n.type==='INVITATION' ? `<div class="notif-actions">
+          <button class="mini" onclick="event.stopPropagation();respondInvite('${n.id}',true)">接受</button>
+          <button class="mini ghost" onclick="event.stopPropagation();respondInvite('${n.id}',false)">拒绝</button>
+        </div>`:''}
+      </div>
+      <span class="time">${n.time}</span>
+    </div>`).join('');
+  updateBubble();
+}
+function markRead(id){
+  const n = NOTIFS.find(x=>x.id===id); if(n) n.unread=false;
+  renderNotifs();
+}
+function respondInvite(id, accept){
+  const n = NOTIFS.find(x=>x.id===id);
+  if(n){ n.unread=false; n.desc = accept ? '已接受邀请，欢迎加入队伍！' : '已拒绝邀请。'; n.actionable=false; }
+  renderNotifs();
+  toast(accept?'已接受邀请':'已拒绝邀请', accept?'success':'info');
+}
+function updateBubble(){
+  const unread = NOTIFS.filter(n=>n.unread).length;
+  const b = $('#msgBubble');
+  b.textContent = unread; b.style.display = unread? 'block':'none';
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('#notifTabs button');
+  if(t){ notifFilter = t.dataset.f; $$('#notifTabs button').forEach(b=> b.classList.toggle('on', b===t)); renderNotifs(); }
+});
+
+/* ================= 个人档案 ================= */
+let profileDraft = null;
+let profileTab = 'edit';
+function snapshotProfile(){
+  return JSON.parse(JSON.stringify(current));
+}
+function getProfileConfig(){
+  const type = current.type;
+  if(type === 'STUDENT'){
+    return {
+      publicFields:[
+        {key:'name', label:'姓名'},
+        {key:'college', label:'学院'},
+        {key:'major', label:'专业'},
+        {key:'class_name', label:'班级'},
+        {key:'degree_level', label:'学历层次'},
+        {key:'enrollment_year', label:'入学年份', type:'number'},
+        {key:'graduation_year', label:'毕业年份', type:'number'},
+        {key:'email', label:'邮箱'},
+        {key:'bio', label:'个人简介', type:'textarea', full:true},
+        {key:'skill_tags', label:'技能标签', type:'tags', full:true}
+      ],
+      privateFields:[
+        {key:'student_no', label:'学号', readonly:true},
+        {key:'phone', label:'电话'}
+      ]
+    };
+  }
+  if(type === 'TEACHER'){
+    return {
+      publicFields:[
+        {key:'name', label:'姓名'},
+        {key:'college', label:'学院'},
+        {key:'title', label:'职称'},
+        {key:'research_fields', label:'研究方向', full:true},
+        {key:'email', label:'邮箱'},
+        {key:'accept_students', label:'接收学生组队', type:'checkbox', hint:'开启后，学生可以在组队广场邀请你担任指导教师'},
+        {key:'max_teams', label:'最多指导队伍数', type:'number'},
+        {key:'bio', label:'个人简介', type:'textarea', full:true},
+        {key:'skill_tags', label:'技能标签', type:'tags', full:true}
+      ],
+      privateFields:[
+        {key:'teacher_no', label:'工号', readonly:true},
+        {key:'phone', label:'电话'}
+      ]
+    };
+  }
+  if(type === 'COLLEGE_ADMIN'){
+    return {
+      publicFields:[
+        {key:'name', label:'姓名'},
+        {key:'college', label:'所属部门'},
+        {key:'title', label:'身份', readonly:true},
+        {key:'email', label:'邮箱'},
+        {key:'bio', label:'个人简介', type:'textarea', full:true},
+        {key:'skill_tags', label:'技能标签', type:'tags', full:true}
+      ],
+      privateFields:[
+        {key:'teacher_no', label:'工号', readonly:true},
+        {key:'phone', label:'电话'}
+      ]
+    };
+  }
+  return {
+    publicFields:[
+      {key:'name', label:'姓名'},
+      {key:'college', label:'所属部门'},
+      {key:'title', label:'身份', readonly:true},
+      {key:'skill_tags', label:'技能标签', type:'tags', full:true}
+    ],
+    privateFields:[
+      {key:'teacher_no', label:'超管号', readonly:true},
+      {key:'phone', label:'电话'}
+    ]
+  };
+}
+function renderProfileField(field){
+  const value = profileDraft[field.key];
+  if(field.type === 'tags'){
+    const tags = Array.isArray(value) ? value : [];
+    const chips = tags.map(tag => `<span class="profile-tag-chip">${escHtml(tag)}<button type="button" data-tag="${escHtml(tag)}" onclick="removeProfileTag('${field.key}', this.dataset.tag)" aria-label="移除标签">×</button></span>`).join('');
+    return `<div class="profile-field full">
+      <label>${escHtml(field.label)}</label>
+      <div class="profile-tag-editor">
+        ${chips || '<span style="font-size:12px;color:#9ab0c6;">还没有标签</span>'}
+        <input id="profileTagInput" placeholder="输入标签后按回车创建自定义 tag" onkeydown="handleProfileTagKey(event)">
+      </div>
+      <div class="profile-tag-hint">输入标签后按 Enter 创建自定义 tag，点击标签上的 × 可移除</div>
+    </div>`;
+  }
+  if(field.type === 'checkbox'){
+    return `<div class="profile-field">
+      <label class="profile-check-row"><input type="checkbox" ${value ? 'checked' : ''} onchange="profileDraft['${field.key}']=this.checked"> ${escHtml(field.label)}</label>
+      ${field.hint ? `<small>${escHtml(field.hint)}</small>` : ''}
+    </div>`;
+  }
+  if(field.type === 'textarea'){
+    return `<div class="profile-field ${field.full ? 'full' : ''}">
+      <label>${escHtml(field.label)}</label>
+      <textarea oninput="profileDraft['${field.key}']=this.value" placeholder="介绍一下自己">${escHtml(value ?? '')}</textarea>
+    </div>`;
+  }
+  return `<div class="profile-field ${field.full ? 'full' : ''}">
+    <label>${escHtml(field.label)}</label>
+    <input ${field.type === 'number' ? 'type="number"' : ''} ${field.readonly ? 'readonly' : ''} value="${escHtml(value ?? '')}" oninput="profileDraft['${field.key}']=this.value">
+    ${field.readonly ? '<small>只读字段，不可修改</small>' : ''}
+  </div>`;
+}
+function renderProfileEdit(){
+  const config = getProfileConfig();
+  return `<div class="dash-card profile-card">
+    <div class="profile-section-title">公开字段 <span class="tag green">其他用户可见</span></div>
+    <div class="profile-field-grid">${config.publicFields.map(renderProfileField).join('')}</div>
+    <div class="profile-section-title">私有字段 <span class="tag orange">仅自己可见</span></div>
+    <div class="profile-field-grid">${config.privateFields.map(renderProfileField).join('')}</div>
+    <div class="profile-actions"><button class="btn primary" onclick="saveProfile()">保存修改</button></div>
+  </div>`;
+}
+function renderProfilePreview(){
+  const config = getProfileConfig();
+  const roleName = ROLE_META[current.type].name;
+  const meta = current.type === 'STUDENT'
+    ? `${profileDraft.college || ''} · ${profileDraft.major || ''}`
+    : `${profileDraft.college || ''} · ${profileDraft.title || roleName}`;
+  const publicRows = config.publicFields.map(field => {
+    const value = profileDraft[field.key];
+    if(field.type === 'tags'){
+      const tags = Array.isArray(value) ? value : [];
+      return `<div class="profile-info-row full">
+        <span class="k">${escHtml(field.label)}</span>
+        <div class="v" style="display:flex;flex-wrap:wrap;gap:6px;font-weight:500;margin-top:4px;">${tags.length ? tags.map(tag => `<span class="tag blue">${escHtml(tag)}</span>`).join('') : '<span style="color:#9ab0c6;font-weight:400;">暂无</span>'}</div>
+      </div>`;
+    }
+    let display = value;
+    if(field.type === 'checkbox') display = value ? '是' : '否';
+    if(display === undefined || display === null || display === '') display = '—';
+    return `<div class="profile-info-row ${field.type === 'textarea' ? 'full' : ''}">
+      <span class="k">${escHtml(field.label)}</span>
+      <span class="v">${escHtml(display)}</span>
+    </div>`;
+  }).join('');
+  return `<div class="dash-card profile-card">
+    <div class="profile-preview-head">
+      <div class="avatar">${escHtml(current.char)}</div>
+      <div>
+        <div class="profile-preview-name">${escHtml(profileDraft.name)} <span class="tag blue">${escHtml(roleName)}</span></div>
+        <div class="profile-preview-meta">${escHtml(meta)}</div>
+      </div>
+    </div>
+    <div class="profile-info-list">${publicRows}</div>
+    <div class="profile-section-title" style="margin-top:22px; padding-top:18px; border-top:1px solid #eef4fa;">私有字段 <span class="tag orange">仅自己可见</span></div>
+    <div style="font-size:12px; color:var(--muted); line-height:1.7;">这些字段不会展示给其他用户：${config.privateFields.map(field => escHtml(field.label)).join('、')}。</div>
+  </div>`;
+}
+function profile(){
+  if(profileDraft === null) profileDraft = snapshotProfile();
+  const roleName = ROLE_META[current.type].name;
+  const meta = current.type === 'STUDENT'
+    ? `${profileDraft.college || ''} · ${profileDraft.major || ''}`
+    : `${profileDraft.college || ''} · ${profileDraft.title || roleName}`;
+  return `
+  <div class="page">
+    <h1 class="page-title">我的档案</h1>
+    <p class="page-sub">管理你的个人信息。公开字段会展示在组队广场与人才库，私有字段仅自己可见，可切换「编辑 / 预览」查看。</p>
+    <div class="profile-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="avatar" style="width:44px; height:44px; font-size:20px;">${escHtml(current.char)}</div>
+        <div>
+          <div style="font-size:16px; font-weight:700; color:var(--ink-2);">${escHtml(profileDraft.name)} <span class="tag blue" style="vertical-align:middle;">${escHtml(roleName)}</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escHtml(meta)}</div>
+        </div>
+      </div>
+      <div class="profile-tabs">
+        <button class="${profileTab === 'edit' ? 'on' : ''}" onclick="switchProfileTab('edit')">编辑</button>
+        <button class="${profileTab === 'preview' ? 'on' : ''}" onclick="switchProfileTab('preview')">预览</button>
+      </div>
+    </div>
+    ${profileTab === 'edit' ? renderProfileEdit() : renderProfilePreview()}
+  </div>`;
+}
+function refreshProfile(){
+  const main = $('#main');
+  if(main) main.innerHTML = profile();
+}
+function switchProfileTab(tab){
+  profileTab = tab === 'preview' ? 'preview' : 'edit';
+  refreshProfile();
+}
+function handleProfileTagKey(event){
+  if(event.isComposing) return;
+  if(event.key === 'Enter'){
+    event.preventDefault();
+    addProfileTag();
+  }
+}
+function addProfileTag(){
+  const input = $('#profileTagInput');
+  if(!input) return;
+  const tag = input.value.trim().replace(/^#+/, '');
+  if(!tag) return;
+  if(!Array.isArray(profileDraft.skill_tags)) profileDraft.skill_tags = [];
+  if(profileDraft.skill_tags.includes(tag)){
+    toast('该标签已存在', 'info');
+    return;
+  }
+  if(profileDraft.skill_tags.length >= 12){
+    toast('最多添加 12 个标签', 'info');
+    return;
+  }
+  profileDraft.skill_tags.push(tag);
+  refreshProfile();
+  setTimeout(() => {
+    const box = $('#profileTagInput');
+    if(box) box.focus();
+  }, 30);
+}
+function removeProfileTag(key, tag){
+  if(key !== 'skill_tags') return;
+  profileDraft.skill_tags = (profileDraft.skill_tags || []).filter(item => item !== tag);
+  refreshProfile();
+}
+function saveProfile(){
+  if(!profileDraft || !String(profileDraft.name || '').trim()){
+    toast('请填写姓名', 'info');
+    return;
+  }
+  if(current.type !== 'SUPER_ADMIN' && profileDraft.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileDraft.email)){
+    toast('邮箱格式不太对', 'info');
+    return;
+  }
+  const keys = ['name','college','major','class_name','degree_level','enrollment_year','graduation_year','title','research_fields','email','bio','phone','accept_students','max_teams','skill_tags'];
+  const snapshot = {};
+  keys.forEach(key => {
+    if(profileDraft[key] !== undefined) snapshot[key] = JSON.parse(JSON.stringify(profileDraft[key]));
+  });
+  Object.assign(current, snapshot);
+  if(current.key && ACCOUNTS[current.key]) Object.assign(ACCOUNTS[current.key], JSON.parse(JSON.stringify(snapshot)));
+  $('#userName').textContent = current.name;
+  profileDraft = snapshotProfile();
+  refreshProfile();
+  toast('档案已保存', 'success');
+}
+function verification(){
+  return `
+  <div class="page">
+    <h1 class="page-title">认证中心</h1>
+    <p class="page-sub">完成学生/教师身份认证，解锁更多功能</p>
+    <div class="dash-card" style="max-width:560px;text-align:center;padding:40px;">
+      <div style="width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#5ba6dd,#3a7cb8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;">✓</div>
+      <div style="font-size:17px;font-weight:700;color:var(--ink-2);margin-bottom:8px;">认证状态：已通过</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">学生身份认证已审核通过</div>
+      <button class="btn" onclick="toast('已是最新认证状态','info')">查看认证详情</button>
+    </div>
+  </div>`;
+}
+
+/* ================= 工作台 ================= */
+function animateStats(){
+  $$('.stat-card .val').forEach(el=>{
+    const t = parseInt(el.dataset.n); const start=performance.now(), dur=1000;
+    function step(now){ const p=Math.min((now-start)/dur,1); el.textContent=Math.round(t*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{ $$('.chart .col').forEach(c=> c.style.height=c.dataset.h); $$('.dist-bar').forEach(b=> b.style.width=b.dataset.pct); }, 100);
+  });
+}
+
+/* ================= 管理后台 ================= */
+function _statCards(items){
+  return `<div class="stat-grid">${items.map(s=>`<div class="stat-card" ${s[3] ? `onclick="nav('${s[3]}')"` : ''}><div class="lbl">${s[0]}${s[3] ? ' <span style="float:right;font-size:12px;font-weight:600;color:var(--primary);">查看 →</span>' : ''}</div><div class="val ${s[2]||''}" data-n="${s[1]}">0</div></div>`).join('')}</div>`;
+}
+/* ================= 教师端：我负责的赛事（赛事级授权） ================= */
+function eventManage(){
+  const managed = (current.managed_events || []);
+  const reviewed = (current.reviewed_events || []);
+  return `
+  <div class="page">
+    <h1 class="page-title">我负责的赛事</h1>
+    <p class="page-sub">一个账号可同时负责多场赛事、担任多场评委（赛事级授权，不另开账号）</p>
+    ${_statCards([['我负责的赛事',managed.length],['报名队伍',156],['待处理报名',12],['我评审的赛事',reviewed.length]])}
+    <div class="dash-row">
+      <div class="dash-card">
+        <h3>我负责的赛事 <span class="tag blue" style="margin-left:6px;">赛事级授权</span></h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${managed.length ? managed.map(m=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #e6eef6;border-radius:10px;">
+              <div>
+                <div style="font-weight:600;color:#1a3a5c;font-size:14px;">${m.event_name} <span style="font-size:12px;color:var(--muted);font-weight:400;">· ${m.year} 年度</span></div>
+                <div style="font-size:12px;color:#8a9bb0;margin-top:2px;">${m.role} · 授权自院级管理员</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('进入 ${m.event_name} 报名管理','info')">报名管理</button>
+                <button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('进入 ${m.event_name} 晋级贯通','info')">晋级贯通</button>
+              </div>
+            </div>`).join('') : '<div style="color:var(--muted);padding:20px;text-align:center;">你暂未负责任何赛事，可联系院级/校级管理员授予赛事负责人权限</div>'}
+        </div>
+      </div>
+      <div class="dash-card">
+        <h3>我评审的赛事 <span class="tag purple" style="margin-left:6px;">临时授权</span></h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${reviewed.length ? reviewed.map(r=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #e6eef6;border-radius:10px;">
+              <div>
+                <div style="font-weight:600;color:#1a3a5c;font-size:14px;">${r.event_name}</div>
+                <div style="font-size:12px;color:#8a9bb0;margin-top:2px;">${r.group} · 评委</div>
+              </div>
+              <button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('进入 ${r.event_name} 现场评分','info')">现场评分</button>
+            </div>`).join('') : '<div style="color:var(--muted);padding:20px;text-align:center;">暂未担任评委</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="dash-card" style="margin-top:16px;">
+      <h3>授权说明</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.8;margin:0;">老师只有一个账号，赛事负责人与评委都是挂在账号上的「授权」，不是独立角色。能否管理某场赛事，取决于院级/校级管理员是否授予该赛事权限；授权按年度继承，赛事归档后自动转只读。</p>
+    </div>
+  </div>`;
+}
+function collegeDash(){
+  return `
+  <div class="page">
+    <h1 class="page-title">本院总览</h1>
+    <p class="page-sub">信息工程学院数据总览</p>
+    ${_statCards([['本院赛事',12],['本院参赛队伍',86],['本院学生',1420],['待处理申请',7]])}
+    <div class="dash-card">
+      <h3>本院赛事报名趋势</h3>
+      <div class="chart">
+        ${[38,52,44,68,60,82,75].map(h=>`<div class="col" data-h="${h}%" style="height:0;"><span class="cv">${h*5}</span></div>`).join('')}
+      </div>
+      <div class="chart-labels"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+    </div>
+  </div>`;
+}
+function collegeComp(){
+  return `
+  <div class="page">
+    <h1 class="page-title">本院赛事</h1>
+    <p class="page-sub">信息工程学院承办的赛事</p>
+    <div class="dash-card">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${COMPETITIONS.map(c=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #e6eef6;border-radius:10px;">
+            <div><div style="font-weight:600;color:#1a3a5c;font-size:14px;">${c.short||c.title}</div><div style="font-size:12px;color:#8a9bb0;margin-top:2px;">${c.college||'信息工程学院'} · ${c.team_count} 支队伍</div></div>
+            <span class="tag ${c.status==='PUBLISHED'?'green':'orange'}">${c.status==='PUBLISHED'?'进行中':'未发布'}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function collegeUser(){
+  const users = [
+    ['赖同学','2023001','计科2301班','已认证','green'],
+    ['王同学','2023015','机械2302班','已认证','green'],
+    ['李同学','2023028','计科2301班','待审核','orange'],
+    ['陈同学','2023031','软件2301班','已锁定','red'],
+  ];
+  return `
+  <div class="page">
+    <h1 class="page-title">本院用户</h1>
+    <p class="page-sub">信息工程学院学生与教师账号</p>
+    <div class="dash-card">
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">姓名</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学号</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">班级</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">认证状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${users.map(u=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;font-weight:600;color:#1a3a5c;">${u[0]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${u[1]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${u[2]}</td>
+              <td style="padding:12px 16px;"><span class="tag ${u[4]}">${u[3]}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('查看详情','info')">详情</button></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+/* ================= 院级超管：授权管理 ================= */
+function collegeGrant(){
+  const rows = [
+    ['挑战杯','2026','盛老师','负责人','沿用','green'],
+    ['三创赛','2026','周老师','负责人','变更','orange'],
+    ['蓝桥杯','2026','郑老师','副负责人','沿用','green'],
+    ['数学建模','2026','—','负责人','待指定','red'],
+  ];
+  return `
+  <div class="page">
+    <h1 class="page-title">授权管理</h1>
+    <p class="page-sub">本院赛事负责人授权 · 年度确认（只审变更，默认沿用上年）</p>
+    <div class="dash-card">
+      <h3>2026 年度赛事负责人确认 <span class="tag orange" style="margin-left:6px;">待确认</span></h3>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">按上年度授权生成清单，无变更时一键确认；有变更时点「变更」从教师名录选人（按工号+学院，防重名错授）。</p>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">年度</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">负责人</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">角色</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">来源</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${rows.map(r=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;font-weight:600;color:#1a3a5c;">${r[0]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${r[1]}</td>
+              <td style="padding:12px 16px;">${r[2]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${r[3]}</td>
+              <td style="padding:12px 16px;"><span class="tag ${r[4]==='沿用'?'blue':'orange'}">${r[4]}</span></td>
+              <td style="padding:12px 16px;"><span class="tag ${r[5]}">${r[5]==='green'?'已确认':'待确认'}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('变更 ${r[0]} 负责人','info')">变更</button></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;">
+        <button class="btn primary" onclick="toast('已一键确认本年度授权','success')">一键确认全部沿用</button>
+        <button class="btn ghost" onclick="toast('批量导入负责人名单','info')">批量导入</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 管理角色：校级超管 ================= */
+function schoolDash(){
+  return `
+  <div class="page">
+    <h1 class="page-title">全校总览</h1>
+    <p class="page-sub">全校赛事与参赛数据总览 · 点击数据卡片可进入对应页面</p>
+    ${_statCards([
+      ['全校赛事',128,'','schoolComp'],
+      ['报名人数',3421,'g','schoolSignups'],
+      ['参赛队伍',307,'','schoolTeams'],
+      ['覆盖学院',18,'o','schoolUser']
+    ])}
+    <div class="dash-row">
+      <div class="dash-card">
+        <h3>近 7 天全校报名趋势</h3>
+        <div class="chart">
+          ${[42,65,38,80,56,92,73].map(h=>`<div class="col" data-h="${h}%" style="height:0;"><span class="cv">${h*8}</span></div>`).join('')}
+        </div>
+        <div class="chart-labels"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+      </div>
+      <div class="dash-card">
+        <h3>学院报名分布</h3>
+        ${[['信息工程学院',620,'#3a7cb8'],['机械工程学院',410,'#5ba6dd'],['经济管理学院',380,'#2fb8a6'],['理学院',290,'#9a6ddb']].map(([n,p,c])=>`
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--ink);">${n}</span><span style="color:var(--muted);">${p}人</span></div>
+            <div style="height:8px;background:#eaf0f7;border-radius:20px;overflow:hidden;"><div style="height:100%;width:${Math.round(p/650*100)}%;background:${c};border-radius:20px;"></div></div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function compStatusMeta(comp){
+  if(comp.status === 'ARCHIVED') return {label:'已归档', cls:'orange'};
+  return new Date(comp.register_end) >= new Date() ? {label:'报名中', cls:'green'} : {label:'已截止', cls:'orange'};
+}
+function schoolComp(){
+  return `
+  <div class="page">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h1 class="page-title">全校赛事</h1>
+        <p class="page-sub" style="margin-bottom:0;">全校赛事清单与进度 · 点击赛事行查看赛道占比、参赛队伍与导出</p>
+      </div>
+      <span class="tag blue">数据示例</span>
+    </div>
+    <div class="dash-card" style="margin-top:20px;">
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px; min-width:960px;">
+          <thead><tr style="background:#f4f8fc; color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">类别</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">承办学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">报名人数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">参赛队伍</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">负责人</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${COMPETITIONS.map(c=>{
+            const st = compStatusMeta(c);
+            return `<tr class="clickable-row" style="border-top:1px solid #f0f4f9;" onclick="nav('schoolCompDetail','${c.id}')">
+              <td style="padding:12px 16px;">
+                <div style="font-weight:600; color:#1a3a5c;">${escHtml(c.short||c.title)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escHtml(c.subtitle||'')}</div>
+              </td>
+              <td style="padding:12px 16px;"><span class="tag purple">${escHtml(c.category)}</span></td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(c.college)}</td>
+              <td style="padding:12px 16px;">${c.signups}</td>
+              <td style="padding:12px 16px;">${c.team_count}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(c.owner||'—')}</td>
+              <td style="padding:12px 16px;"><span class="tag ${st.cls}">${st.label}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px; font-size:12px;" onclick="event.stopPropagation();nav('schoolCompDetail','${c.id}')">查看详情</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+function schoolCompDetail(id){
+  const c = COMPETITIONS.find(x=>x.id===id) || COMPETITIONS[0];
+  const tracks = TRACKS[c.id] || [];
+  const teams = TEAMS.filter(t=>t.comp_id===c.id);
+  const totalTrackUsed = tracks.reduce((sum,t)=>sum+t.used,0) || 1;
+  const colors = ['#3a7cb8','#5ba6dd','#9a6ddb','#f0a020','#2fb8a6','#e05555'];
+  let cumulative = 0;
+  const segments = tracks.map((track,index)=>{
+    const start = cumulative / totalTrackUsed * 100;
+    cumulative += track.used;
+    const end = cumulative / totalTrackUsed * 100;
+    return {name:track.name, used:track.used, start, end, color:colors[index % colors.length]};
+  });
+  const gradient = segments.length ? segments.map(segment => `${segment.color} ${segment.start}% ${segment.end}%`).join(',') : '#e5edf5 0% 100%';
+  const st = compStatusMeta(c);
+  return `
+  <div class="page">
+    <button class="btn ghost" onclick="nav('schoolComp')" style="margin-bottom:14px;">← 返回全校赛事</button>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h1 class="page-title">${escHtml(c.short||c.title)}</h1>
+        <p class="page-sub" style="margin-bottom:12px;">${escHtml(c.title)}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <span class="tag blue">${escHtml(c.level)}</span>
+          <span class="tag ${st.cls}">${st.label}</span>
+          <span class="tag purple">${escHtml(c.category)}</span>
+          <span class="tag cyan">${escHtml(c.college)}</span>
+        </div>
+      </div>
+      <button class="btn primary" onclick="exportEventTeams('${c.id}')">导出参赛名单</button>
+    </div>
+    ${_statCards([
+      ['总报名人数', c.signups, ''],
+      ['参赛队伍', c.team_count, ''],
+      ['赛道数量', c.track_count, ''],
+      ['覆盖学院', c.coverage, 'g']
+    ])}
+    <div class="dash-row">
+      <div class="dash-card">
+        <h3>赛道占比</h3>
+        <div class="donut-wrap">
+          <div class="donut" style="background:conic-gradient(${gradient});">
+            <div class="donut-hole"><b>${c.signups}</b><span>总报名人数</span></div>
+          </div>
+          <div class="donut-legend">
+            ${segments.length ? segments.map(segment => `<div class="donut-legend-row"><span class="donut-dot" style="background:${segment.color};"></span><span>${escHtml(segment.name)}</span><span class="val">${Math.round(segment.used / totalTrackUsed * 100)}% · ${segment.used} 人</span></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">暂无赛道数据</div>'}
+          </div>
+        </div>
+      </div>
+      <div class="dash-card">
+        <h3>赛事信息</h3>
+        <div class="profile-info-list">
+          <div class="profile-info-row"><span class="k">报名时间</span><span class="v" style="font-weight:500;">${c.register_start} ~ ${c.register_end}</span></div>
+          <div class="profile-info-row"><span class="k">负责人</span><span class="v" style="font-weight:500;">${escHtml(c.owner||'—')}</span></div>
+          <div class="profile-info-row"><span class="k">主办单位</span><span class="v" style="font-weight:500;">${escHtml(c.organizer)}</span></div>
+          <div class="profile-info-row"><span class="k">覆盖学院</span><span class="v" style="font-weight:500;">${c.coverage} 个</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-card" style="margin-top:20px;">
+      <h3>参赛队伍 <span style="font-size:12px; font-weight:400; color:var(--muted);">共 ${c.team_count} 支报名，以下展示 ${teams.length} 支示例队伍</span></h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px; min-width:820px;">
+          <thead><tr style="background:#f4f8fc; color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队伍名称</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队长</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队员数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">所属学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">指导教师</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">参赛赛道</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+          </tr></thead>
+          <tbody>${teams.length ? teams.map(t=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px; font-weight:600; color:#1a3a5c;">${escHtml(t.name)}</td>
+              <td style="padding:12px 16px;">${escHtml(t.leader)}</td>
+              <td style="padding:12px 16px;">${t.member_count} 人</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(t.college||'—')}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(t.advisor||'—')}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(t.track)}</td>
+              <td style="padding:12px 16px;"><span class="tag ${t.vacancy>0?'green':'orange'}">${t.vacancy>0?'招募中':'已满员'}</span></td>
+            </tr>`).join('') : '<tr><td colspan="7" style="padding:34px; text-align:center; color:var(--muted);">暂无参赛队伍示例数据</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+function exportEventTeams(id){
+  const c = COMPETITIONS.find(x=>x.id===id);
+  if(!c) return;
+  const teams = TEAMS.filter(t=>t.comp_id===id);
+  const rows = [['队伍名称','队长','队员数','所属学院','指导教师','参赛赛道','状态']];
+  teams.forEach(t=>{
+    rows.push([t.name, t.leader, t.member_count, t.college || '', t.advisor || '', t.track, t.vacancy>0 ? '招募中' : '已满员']);
+  });
+  const safeShort = (c.short || c.title || '赛事').replace(/[\\/:*?"<>|]/g, '_');
+  downloadCSV(safeShort + '-参赛名单.csv', rows);
+}
+function schoolSignups(){
+  return `
+  <div class="page">
+    <h1 class="page-title">报名名单</h1>
+    <p class="page-sub">全校报名记录（示例数据）· 可查看各赛事报名状态并导出名单</p>
+    ${_statCards([['累计报名',3421,''],['已通过',2986,'g'],['待审核',315,'o'],['已驳回',120,'r']])}
+    <div class="dash-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <h3 style="margin:0;">近期报名记录</h3>
+        <button class="btn" onclick="exportSchoolSignups()">导出名单</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px; min-width:800px;">
+          <thead><tr style="background:#f4f8fc; color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学生</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队伍</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">提交时间</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+          </tr></thead>
+          <tbody>${ADMIN_SIGNUPS.map(row=>{
+            const comp = COMPETITIONS.find(c=>c.id===row.comp_id);
+            const cls = row.status === '已通过' ? 'green' : (row.status === '待审核' ? 'orange' : 'red');
+            return `<tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px; font-weight:600; color:#1a3a5c;">${escHtml(row.student)}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(row.college)}</td>
+              <td style="padding:12px 16px;">${comp ? `<a href="#" onclick="nav('schoolCompDetail','${comp.id}');return false;" style="color:var(--primary);">${escHtml(comp.short||comp.title)}</a>` : '—'}</td>
+              <td style="padding:12px 16px;">${escHtml(row.team)}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(row.time)}</td>
+              <td style="padding:12px 16px;"><span class="tag ${cls}">${escHtml(row.status)}</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+function exportSchoolSignups(){
+  const rows = [['学生','学院','赛事','队伍','提交时间','状态']];
+  ADMIN_SIGNUPS.forEach(row=>{
+    const comp = COMPETITIONS.find(c=>c.id===row.comp_id);
+    rows.push([row.student, row.college, comp ? (comp.short||comp.title) : '', row.team, row.time, row.status]);
+  });
+  downloadCSV('报名名单.csv', rows);
+}
+function schoolTeams(){
+  return `
+  <div class="page">
+    <h1 class="page-title">参赛队伍</h1>
+    <p class="page-sub">全校赛事参赛队伍（示例数据）· 可查看队长、人数与指导教师</p>
+    <div class="dash-card">
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px; min-width:900px;">
+          <thead><tr style="background:#f4f8fc; color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队伍</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">队长</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">人数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">所属学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">指导教师</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${TEAMS.map(team=>{
+            const comp = COMPETITIONS.find(c=>c.id===team.comp_id);
+            return `<tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;"><div style="display:flex; align-items:center; gap:10px;"><span style="width:30px; height:30px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:${team.color}; color:#fff; font-weight:700;">${escHtml(team.name.slice(0,1))}</span><span style="font-weight:600; color:#1a3a5c;">${escHtml(team.name)}</span></div></td>
+              <td style="padding:12px 16px;">${comp ? escHtml(comp.short||comp.title) : escHtml(team.comp||'—')}</td>
+              <td style="padding:12px 16px;">${escHtml(team.leader)}</td>
+              <td style="padding:12px 16px;">${team.member_count} 人</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(team.college||'—')}</td>
+              <td style="padding:12px 16px; color:var(--muted);">${escHtml(team.advisor||'—')}</td>
+              <td style="padding:12px 16px;"><span class="tag ${team.vacancy>0?'green':'orange'}">${team.vacancy>0?'招募中':'已满员'}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px; font-size:12px;" onclick="nav('schoolCompDetail','${team.comp_id}')">查看赛事</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+function schoolUser(){
+  const rows = [
+    ['信息工程学院','1420','86','12','green'],
+    ['机械工程学院','1180','64','8','green'],
+    ['经济管理学院','1350','71','10','green'],
+    ['理学院','960','48','6','orange'],
+  ];
+  return `
+  <div class="page">
+    <h1 class="page-title">全校用户</h1>
+    <p class="page-sub">各学院用户统计</p>
+    <div class="dash-card">
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学生数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">参赛队伍</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+          </tr></thead>
+          <tbody>${rows.map(r=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;font-weight:600;color:#1a3a5c;">${r[0]}</td>
+              <td style="padding:12px 16px;">${r[1]}</td>
+              <td style="padding:12px 16px;">${r[2]}</td>
+              <td style="padding:12px 16px;">${r[3]}</td>
+              <td style="padding:12px 16px;"><span class="tag ${r[4]}">正常</span></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+/* ================= 校级超管：授权管理 ================= */
+function schoolGrant(){
+  const rows = [
+    ['挑战杯','信息工程学院','盛老师','负责人','校级授予','已生效','green'],
+    ['三创赛','经济管理学院','周老师','负责人','校级授予','已生效','green'],
+    ['蓝桥杯','信息工程学院','郑老师','副负责人','院级授予','待确认','orange'],
+    ['数学建模','理学院','—','负责人','校级授予','待指定','red'],
+  ];
+  return `
+  <div class="page">
+    <h1 class="page-title">授权管理</h1>
+    <p class="page-sub">全校赛事负责人授权 · 所有超管账号均可授予（校级授全校、院级仅本院）</p>
+    <div class="dash-card">
+      <h3>赛事负责人授权一览</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">赛事</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">承办学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">负责人</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">角色</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">授予来源</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${rows.map(r=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;font-weight:600;color:#1a3a5c;">${r[0]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${r[1]}</td>
+              <td style="padding:12px 16px;">${r[2]}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${r[3]}</td>
+              <td style="padding:12px 16px;"><span class="tag blue">${r[4]}</span></td>
+              <td style="padding:12px 16px;"><span class="tag ${r[5]}">${r[5]==='green'?'已生效':(r[5]==='orange'?'待确认':'待指定')}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('调整 ${r[0]} 授权','info')">调整</button></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 校级超管：角色权限 ================= */
+function superRole(){
+  const order = ['STUDENT','TEACHER','COLLEGE_ADMIN','SUPER_ADMIN'];
+  return `
+  <div class="page">
+    <h1 class="page-title">角色权限</h1>
+    <p class="page-sub">4 个内置身份 · 身份与赛事级授权分离</p>
+    <div class="dash-card">
+      <h3>内置角色列表<span class="tag blue" style="margin-left:6px;">4 个内置身份</span></h3>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">赛事负责人、评委、志愿者均为「赛事级授权」，挂在老师或学生账号上，不另设角色；点击「查看权限」进入对应角色，权限按类别分组。</p>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">角色</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">编码</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">权限说明</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">人数</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${order.map(code => {
+            const role = ROLE_META[code];
+            return `<tr class="clickable-row" style="border-top:1px solid #f0f4f9;" onclick="nav('superRoleDetail','${code}')">
+              <td style="padding:12px 16px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="width:32px; height:32px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; background:linear-gradient(135deg,#5ba6dd,#3a7cb8);">${escHtml(role.name.slice(0,1))}</span>
+                  <span style="font-weight:600; color:#1a3a5c;">${escHtml(role.name)}</span>
+                </div>
+              </td>
+              <td style="padding:12px 16px;color:var(--muted);font-size:12px;">${escHtml(role.code)}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${escHtml(role.desc)}</td>
+              <td style="padding:12px 16px;">${role.count}</td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="event.stopPropagation();nav('superRoleDetail','${code}')">查看权限</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+function superRoleDetail(roleType){
+  const role = ROLE_META[roleType];
+  if(!role){
+    return `<div class="page">
+      <button class="btn ghost" onclick="nav('superRole')" style="margin-bottom:16px;">← 返回角色权限</button>
+      <div class="dash-card">没有找到这个角色。</div>
+    </div>`;
+  }
+  const groups = PERMISSION_STATE[roleType] || [];
+  return `
+  <div class="page">
+    <button class="btn ghost" onclick="nav('superRole')" style="margin-bottom:16px;">← 返回角色权限</button>
+    <h1 class="page-title">${escHtml(role.name)} · 权限</h1>
+    <p class="page-sub">权限按类别分组展示；内置角色不可删除，权限点可按需调整；赛事负责人、评委为赛事级授权。</p>
+    <div class="dash-card">
+      <div class="perm-role-head">
+        <div class="perm-role-icon">${escHtml(role.name.slice(0,1))}</div>
+        <div style="flex:1; min-width:220px;">
+          <div class="perm-role-title">${escHtml(role.name)} <span class="tag ${role.color}">${escHtml(role.code)}</span></div>
+          <div class="perm-role-desc">${escHtml(role.desc)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; color:var(--muted);">角色人数</div>
+          <div style="font-size:24px; font-weight:700; color:var(--ink-2);">${role.count}</div>
+        </div>
+      </div>
+      <div class="perm-actions">
+        <button class="btn primary" onclick="saveRolePermissions('${roleType}')">保存权限</button>
+        <button class="btn ghost" onclick="resetRolePermissions('${roleType}')">恢复默认</button>
+      </div>
+      <div class="perm-note">下面是「${escHtml(role.name)}」的固定权限点，已按类别分类。赛事负责人、赛事评委、晋级审核等属于「赛事级授权」，在「授权管理」中按赛事单独授予，不随角色写死。</div>
+    </div>
+    <div class="perm-grid">
+      ${groups.map((group, ci) => `
+        <div class="perm-cat">
+          <div class="perm-cat-head">
+            <div class="perm-cat-icon">${ci + 1}</div>
+            <h3>${escHtml(group.cat)}</h3>
+            <span class="tag" style="margin-left:auto;">${group.items.length} 项</span>
+          </div>
+          <div class="perm-items">
+            ${group.items.map((item, ii) => `
+              <label class="perm-item">
+                <input type="checkbox" ${item.on ? 'checked' : ''} onchange="setRolePermission('${roleType}',${ci},${ii},this.checked)">
+                <span>${escHtml(item.name)}</span>
+              </label>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+function setRolePermission(roleType, ci, ii, checked){
+  if(!PERMISSION_STATE[roleType] || !PERMISSION_STATE[roleType][ci] || !PERMISSION_STATE[roleType][ci].items[ii]) return;
+  PERMISSION_STATE[roleType][ci].items[ii].on = checked;
+}
+function saveRolePermissions(roleType){
+  const role = ROLE_META[roleType];
+  if(!role) return;
+  toast('已保存「' + role.name + '」的权限配置', 'success');
+}
+function resetRolePermissions(roleType){
+  if(!ROLE_META[roleType]) return;
+  PERMISSION_STATE[roleType] = JSON.parse(JSON.stringify(PERMISSION_DEFAULTS[roleType]));
+  nav('superRoleDetail', roleType);
+  toast('已恢复默认权限点', 'info');
+}
+/* ================= 启动 ================= */
+initAuthAnim();
+</script>
+</body>
+</html>

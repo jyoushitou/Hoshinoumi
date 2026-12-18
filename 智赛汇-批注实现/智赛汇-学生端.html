@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智赛汇 竞赛智能组队管理系统</title>
+<style>
+  :root{
+    --primary:#3a7cb8; --primary-deep:#0d4f8f; --primary-light:#5ba6dd;
+    --accent:#2fb8a6; --ink:#1b2a3a; --ink-2:#123a5c; --muted:#6b7a8c;
+    --line:#e6ecf3; --bg:#f5f8fc; --ok:#2fb870; --warn:#f0a020; --danger:#e05555;
+    --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+    --radius-sm:6px; --radius-lg:14px; --radius-xl:20px;
+    --header-height:60px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink); -webkit-font-smoothing:antialiased; background:var(--bg);
+  }
+  a{text-decoration:none; color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    padding:9px 18px; border-radius:9px; font-size:14px; transition:all .22s;
+  }
+  .btn:hover{border-color:var(--primary-light); color:var(--primary);}
+  .btn.primary{
+    border:none; color:#fff; font-weight:600; letter-spacing:1px;
+    background:linear-gradient(135deg,#5ba6dd,#3a7cb8); background-size:150% 150%;
+  }
+  .btn.primary:hover{background-position:100% 50%; box-shadow:0 6px 20px rgba(74,144,201,.4); transform:translateY(-2px); color:#fff;}
+  .btn.primary:active{transform:translateY(0) scale(.98);}
+  .btn.ghost{background:transparent;}
+  .tag{display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; border:1px solid var(--line); color:var(--muted);}
+  .tag.blue{color:var(--primary); border-color:#cfe0f2; background:#eef5fc;}
+  .tag.green{color:#1d8f79; border-color:#c9ece4; background:#edf8f5;}
+  .tag.red{color:var(--danger); border-color:#f5d5d5; background:#fdf0f0;}
+  .tag.orange{color:#b07800; border-color:#f0dfbe; background:#fdf6e7;}
+  .tag.purple{color:#7a55b8; border-color:#e4d8f5; background:#f6f0fd;}
+  .tag.cyan{color:#0e7c8a; border-color:#c8e6ec; background:#eef8fa;}
+
+  @keyframes rise-in{from{opacity:0; transform:translateY(22px);}to{opacity:1; transform:translateY(0);}}
+
+  /* ===== 登录页 ===== */
+  .auth-page{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden;
+    background:radial-gradient(1100px 560px at 12% 8%, rgba(180,220,255,.5), transparent 60%),
+      radial-gradient(900px 620px at 88% 88%, rgba(90,160,220,.35), transparent 60%),
+      radial-gradient(720px 460px at 80% 12%, rgba(160,215,250,.35), transparent 55%),
+      linear-gradient(160deg,#eaf4fd 0%,#cfe4f5 45%,#9ec8e8 100%);}
+  .auth-page canvas{position:absolute; inset:0; pointer-events:none; z-index:0;}
+  .auth-glow{position:absolute; top:0; left:0; width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.55), transparent 70%); pointer-events:none; z-index:0;
+    transition:transform .35s cubic-bezier(.22,1,.36,1);}
+  .auth-card{position:relative; z-index:1; width:100%; max-width:430px; transform-style:preserve-3d; will-change:transform;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(20px) saturate(120%);
+    border:1px solid rgba(90,160,220,.28); padding:32px; border-radius:20px;
+    box-shadow:0 8px 32px rgba(40,100,160,.16), inset 0 1px 0 rgba(255,255,255,.8); color:#1a3a5c;
+    transition:box-shadow .35s;}
+  .auth-card:hover{box-shadow:0 14px 40px rgba(40,110,180,.24), 0 0 28px rgba(90,160,220,.2), inset 0 1px 0 rgba(255,255,255,.9);}
+  .auth-brand{display:flex; align-items:center; gap:12px; margin-bottom:24px;}
+  .auth-logo{width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:700; color:#fff; background:linear-gradient(135deg,#6fb1e0,#3a7cb8);
+    box-shadow:0 6px 16px rgba(74,144,201,.35); flex-shrink:0;}
+  .auth-title{font-size:20px; margin:0; font-weight:700; letter-spacing:.5px; line-height:1.35;
+    background:linear-gradient(180deg,#08355f 0%,#0d4f8f 45%,#1d6fb4 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .auth-sub{color:#4a6b8a; margin:2px 0 0; font-size:13px;}
+  .auth-alert{display:none; background:#fef0f0; border:1px solid #f5c8c8; color:#c0392b; border-radius:9px;
+    padding:10px 14px; font-size:13px; margin-bottom:16px;}
+  .auth-alert.show{display:block; animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+  .field{margin-bottom:18px;}
+  .field label{display:block; font-size:14px; font-weight:600; color:#1a3a5c; margin-bottom:8px;}
+  .field input{width:100%; height:44px; border-radius:10px; border:1px solid rgba(120,175,220,.35);
+    background:rgba(255,255,255,.85); padding:0 14px; font-size:14px; color:#16314d; transition:all .25s; outline:none;}
+  .field input:focus{background:#fff; border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .field input::placeholder{color:rgba(100,135,165,.55);}
+  .field select, .field textarea{width:100%; border-radius:10px; border:1px solid rgba(120,175,220,.35);
+    background:rgba(255,255,255,.85); padding:0 14px; font-size:14px; color:#16314d; transition:all .25s; outline:none;
+    font-family:inherit; box-sizing:border-box;}
+  .field select{height:44px; appearance:auto; cursor:pointer;}
+  .field textarea{height:76px; padding:10px 14px; resize:vertical; line-height:1.6;}
+  .field select:focus, .field textarea:focus{background:#fff; border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .signup-head{margin-bottom:20px;}
+  .signup-team-type{display:flex; gap:14px; flex-wrap:wrap;}
+  .type-btn{flex:1; min-width:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:auto; padding:18px 16px; border-radius:12px; text-align:center; font-weight:600; cursor:pointer; transition:all .25s;}
+  .type-btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(58,124,184,.18);}
+  .type-icon{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:rgba(255,255,255,.3); color:#fff; margin-bottom:2px;}
+  .type-btn:not(.primary){background:#fff; color:#1a3a5c; border:1px dashed rgba(120,175,220,.5);}
+  .type-btn:not(.primary) .type-icon{background:rgba(58,124,184,.1); color:#3a7cb8;}
+  .type-main{font-size:15px;}
+  .type-sub{font-size:12px; font-weight:400; color:rgba(100,135,165,.9);}
+  .type-btn.primary .type-sub{color:rgba(255,255,255,.85);}
+  .team-filter-bar{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; margin-bottom:16px; background:linear-gradient(135deg,#eaf4fc,#f4f9fe); border:1px solid #d6e7f5; border-radius:12px; font-size:14px; color:#1a3a5c;}
+  .team-filter-bar strong{color:#3a7cb8;}
+  .signup-tip{margin-top:4px; padding:12px 14px; background:#fff8e6; border:1px solid #f5e3b8; border-radius:10px; font-size:13px; color:#8a6d1a; line-height:1.6;}
+  .signup-myteams{margin-bottom:20px; padding:16px; background:#f6fafe; border:1px solid #dcebf7; border-radius:12px;}
+  .signup-myteams-title{font-size:15px; font-weight:700; color:#1a3a5c; margin-bottom:12px;}
+  .signup-myteams-title .muted{font-size:12px; font-weight:400; color:#8a9bb0;}
+  .signup-myteams.empty p{margin:0; font-size:13px; color:#8a9bb0; line-height:1.6;}
+  .myteam-list{display:flex; flex-direction:column; gap:10px;}
+  .myteam-item{display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1px solid #e3eef7; border-radius:10px; cursor:pointer; transition:all .2s;}
+  .myteam-item:hover{border-color:#b8d6ec; box-shadow:0 2px 8px rgba(58,124,184,.1);}
+  .myteam-item.on{border-color:#3a7cb8; background:#f0f7fd; box-shadow:0 0 0 1px #3a7cb8 inset;}
+  .myteam-item .team-logo{width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; font-weight:700; flex-shrink:0;}
+  .myteam-info{flex:1; min-width:0;}
+  .myteam-name{font-size:14px; font-weight:600; color:#1a3a5c;}
+  .myteam-meta{font-size:12px; color:#8a9bb0; margin-top:3px;}
+  .myteam-check{width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; background:#cbdae6; flex-shrink:0; transition:all .2s;}
+  .myteam-item.on .myteam-check{background:#3a7cb8;}
+  .field .req{color:#e05050; margin-left:2px;}
+  .field-hint{font-size:12px; color:#8a9bb0; margin-top:6px;}
+  .radio-group{display:flex; gap:16px; flex-wrap:wrap;}
+  .radio{display:flex; align-items:center; gap:8px; font-size:14px; color:#1a3a5c; cursor:pointer; font-weight:500;}
+  .radio input{width:auto; height:auto; margin:0; accent-color:#3a7cb8; cursor:pointer;}
+  .auth-submit{width:100%; height:46px; border:none; border-radius:10px; color:#fff; font-size:16px; font-weight:600; letter-spacing:2px;
+    background:linear-gradient(135deg,#5ba6dd,#3a7cb8); background-size:150% 150%; transition:all .25s; margin-top:4px;}
+  .auth-submit:hover{background-position:100% 50%; box-shadow:0 6px 22px rgba(74,144,201,.5); transform:translateY(-2px);}
+  .auth-submit:active{transform:translateY(0) scale(.98);}
+  .auth-links{display:flex; justify-content:space-between; margin-top:16px; font-size:13px;}
+  .auth-links a{color:#2f7cb8; transition:color .2s;}
+  .auth-links a:hover{color:#14548c;}
+  .auth-demo{display:flex; gap:8px; margin-top:20px; padding-top:18px; border-top:1px dashed #cfe0f2;}
+  .auth-demo button{flex:1; font-size:12px; padding:8px 4px; border-radius:8px; border:1px solid #cfe0f2; background:#f4f9fd; color:#2f7cb8; transition:all .2s;}
+  .auth-demo button:hover{background:#e4f0fa; border-color:#9cc4e4;}
+  .auth-role-tip{margin-top:18px; padding-top:16px; border-top:1px dashed #cfe0f2; font-size:13px; color:#8a9bb0; text-align:center;}
+
+  /* ===== 前台布局 ===== */
+  .layout{display:flex; flex-direction:column; min-height:100vh;}
+  .header{background:linear-gradient(180deg,#fff 0%,#f2f8fd 100%); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:100; box-shadow:0 4px 18px rgba(60,120,180,.1); backdrop-filter:blur(12px);}
+  .header-inner{max-width:1200px; margin:0 auto; height:var(--header-height); padding:0 16px;
+    display:flex; align-items:center; gap:24px;}
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand .logo{background:var(--primary); color:#fff; font-weight:700; padding:3px 9px; border-radius:6px; font-size:14px;}
+  .brand .bt{font-weight:600; font-size:14px;}
+  .nav{display:flex; gap:16px; flex:1;}
+  .nav a{color:#4a5b6c; padding:4px 0; border-bottom:2px solid transparent; transition:all .2s; font-size:14px;}
+  .nav a:hover{color:var(--primary);}
+  .nav a.active{color:var(--primary); border-bottom-color:var(--primary);}
+  .actions{display:flex; align-items:center; gap:12px;}
+  .msg-badge{position:relative; padding:6px 10px; border:none; background:transparent; color:#4a5b6c; font-size:14px; display:flex; align-items:center; gap:5px; border-radius:8px;}
+  .msg-badge:hover{color:var(--primary);}
+  .msg-badge .bubble{position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--danger); color:#fff; font-size:10px; line-height:16px; text-align:center;}
+  .user-chip{display:flex; align-items:center; gap:8px; cursor:pointer; padding:5px 8px; border-radius:8px; color:#4a5b6c; position:relative;}
+  .user-chip:hover{background:#eef5fb;}
+  .avatar{width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6fb1e0,#3a7cb8); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600;}
+  .user-menu{position:absolute; top:44px; right:0; background:#fff; border:1px solid var(--line); border-radius:12px;
+    box-shadow:0 10px 30px rgba(20,60,110,.15); min-width:170px; padding:6px; display:none; z-index:200;}
+  .user-menu.show{display:block; animation:menuIn .18s ease;}
+  @keyframes menuIn{from{opacity:0; transform:translateY(-6px);}to{opacity:1; transform:translateY(0);}}
+  .user-menu a,.user-menu div{display:block; padding:9px 14px; font-size:13px; color:var(--ink); border-radius:8px; transition:background .15s;}
+  .user-menu a:hover,.user-menu div:hover{background:#f2f7fc; color:var(--primary);}
+  .user-menu .divider{border-top:1px solid var(--line); margin:4px 0;}
+  main{flex:1;}
+  .footer{border-top:1px solid var(--line); padding:20px 16px; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); font-size:12px;}
+  .footer .tiny{opacity:.85;}
+
+  /* ===== 首页 ===== */
+  .hero{position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+    min-height:340px; padding:40px 16px; background:linear-gradient(160deg,#eaf4fd 0%,#cfe4f5 40%,#4a90c9 100%); isolation:isolate;}
+  .hero .grid-bg{position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px); background-size:44px 44px; -webkit-mask-image:radial-gradient(ellipse at center,#000 40%,transparent 78%); mask-image:radial-gradient(ellipse at center,#000 40%,transparent 78%); pointer-events:none;}
+  .hero .glow{position:absolute; border-radius:50%; filter:blur(60px); pointer-events:none;}
+  .hero .glow.g1{width:360px; height:360px; top:-80px; left:-60px; background:rgba(180,220,255,.55);}
+  .hero .glow.g2{width:420px; height:420px; bottom:-140px; right:-80px; background:rgba(90,160,220,.4);}
+  .hero .band{position:absolute; top:20%; left:-30%; width:60%; height:120px; transform:rotate(-12deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); animation:band-flow 9s ease-in-out infinite; pointer-events:none;}
+  @keyframes band-flow{0%{transform:translateX(-60%) rotate(-12deg);}100%{transform:translateX(320%) rotate(-12deg);}}
+  .hero canvas{position:absolute; inset:0; pointer-events:none; z-index:1;}
+  .hero-inner{position:relative; z-index:2; max-width:1200px; margin:0 auto; text-align:center;}
+  .hero-title{margin:0; font-size:44px; font-weight:800; letter-spacing:2px; line-height:1.3;
+    background:linear-gradient(180deg,#08355f 0%,#0d4f8f 40%,#1d6fb4 70%,#3d92d6 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(255,255,255,.55)) drop-shadow(0 6px 22px rgba(50,130,200,.5)); animation:rise-in .7s ease both;}
+  .hero-slogan{margin:16px 0 0; font-size:17px; letter-spacing:1px; font-weight:500; color:rgba(14,58,104,.9); animation:rise-in .7s ease .15s both;}
+  .page-wrap{max-width:1480px; width:100%; margin:0 auto; padding:24px 16px 16px; display:flex; flex-direction:column; flex:1;}
+  .features{display:grid; grid-template-columns:572px 572px 286px; gap:24px; margin-bottom:24px;}
+  .feature-card{position:relative; padding:24px; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,.72); backdrop-filter:blur(14px); border:1px solid rgba(90,160,220,.28);
+    box-shadow:0 6px 20px rgba(40,100,160,.1); display:flex; flex-direction:column; gap:12px;
+    transition:transform .28s, box-shadow .28s, border-color .28s; animation:rise-in .6s ease both;}
+  .feature-card:nth-child(1){animation-delay:.25s;}
+  .feature-card:nth-child(2){animation-delay:.38s;}
+  .feature-card:hover{transform:translateY(-8px); box-shadow:0 18px 38px rgba(40,110,180,.22); border-color:rgba(80,160,230,.65);}
+  .feature-icon{width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(135deg,#6fb1e0,#3a7cb8); box-shadow:0 6px 16px rgba(74,144,201,.32);}
+  .feature-icon svg{width:28px; height:28px;}
+  .feature-title{margin:0; font-size:17px; font-weight:700; color:#123a5c;}
+  .feature-desc{margin:0; font-size:14px; line-height:1.7; color:var(--muted);}
+  .feature-arrow{margin-top:auto; display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:#2f7cb8; transition:gap .2s, color .2s;}
+  .feature-card:hover .feature-arrow{gap:8px; color:#14548c;}
+  .hot-sidebar{align-self:start; display:flex; flex-direction:column; min-width:0; overflow:hidden; padding:24px;
+    border-radius:14px; background:rgba(255,255,255,.72); backdrop-filter:blur(14px); border:1px solid rgba(90,160,220,.28);
+    box-shadow:0 6px 20px rgba(40,100,160,.1); animation:rise-in .6s ease .51s both;}
+  .hot-sidebar h3{display:flex; align-items:center; justify-content:space-between; font-size:17px; font-weight:700; color:#123a5c; margin:0;}
+  .hot-sidebar h3 button{border:none; background:transparent; color:#2f7cb8; font-size:13px; cursor:pointer;}
+  .hot-list{margin:16px 0 0; padding:0; list-style:none;}
+  .hot-list li{display:flex; align-items:flex-start; gap:8px; padding:12px 0; cursor:pointer; border-bottom:1px solid #c3d9ee;}
+  .hot-list li:last-child{border-bottom:none;}
+  .hot-list li:hover .ht{color:#2f7cb8;}
+  .hot-list .dot{flex-shrink:0; width:6px; height:6px; border-radius:50%; background:#4a90c9; margin-top:7px;}
+  .hot-list .ht{flex:1; min-width:0; font-size:14px; color:#123a5c; line-height:1.5; transition:color .2s;}
+  .hot-list .hd{flex-shrink:0; font-size:12px; color:var(--muted);}
+  .about-text{margin:0; font-size:14px; line-height:1.9; color:#4a5b6c; text-align:center;}
+  .home-foot{display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:12px; color:var(--muted); font-size:12px;}
+
+  /* ===== 页面通用 ===== */
+  .page{max-width:1200px; margin:0 auto; padding:28px 16px 40px;}
+  .page-title{font-size:24px; font-weight:700; color:var(--ink-2); margin-bottom:4px;}
+  .page-sub{font-size:14px; color:var(--muted); margin-bottom:20px;}
+  .search-bar{display:flex; gap:12px; margin-bottom:16px; align-items:center;}
+  .search-bar input{flex:1; height:42px; border-radius:10px; border:1px solid #cfe0f2; background:#fff; padding:0 16px; font-size:14px; outline:none; transition:all .2s;}
+  .search-bar input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .search-bar select{height:42px; border-radius:10px; border:1px solid #cfe0f2; background:#fff; padding:0 12px; font-size:14px; color:var(--ink); outline:none; cursor:pointer;}
+  .filter-chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+  .filter-chips .chip{padding:7px 14px; border-radius:20px; border:1px solid var(--line); background:#fff; font-size:13px; color:var(--muted); cursor:pointer; transition:all .2s;}
+  .filter-chips .chip:hover{border-color:var(--primary-light); color:var(--primary);}
+  .filter-chips .chip.on{background:linear-gradient(135deg,#5ba6dd,#3a7cb8); color:#fff; border-color:transparent;}
+
+  .card-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .comp-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; cursor:pointer;
+    transition:transform .28s, box-shadow .28s, border-color .28s; display:flex; flex-direction:column; gap:10px; animation:rise-in .5s ease both;}
+  .comp-card:hover{transform:translateY(-6px); box-shadow:0 14px 30px rgba(40,100,160,.16); border-color:rgba(80,160,230,.5);}
+  .comp-card .top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .comp-card h3{font-size:16px; font-weight:700; color:var(--ink-2); line-height:1.4; flex:1;}
+  .comp-card .sum{font-size:13px; color:var(--muted); line-height:1.6;}
+  .comp-card .meta{display:flex; gap:6px; flex-wrap:wrap;}
+  .comp-card .foot{display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); padding-top:10px; border-top:1px solid #f0f4f9;}
+
+  .team-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .team-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; cursor:pointer;
+    transition:transform .28s, box-shadow .28s, border-color .28s; display:flex; flex-direction:column; gap:10px; animation:rise-in .5s ease both;}
+  .team-card:hover{transform:translateY(-6px); box-shadow:0 14px 30px rgba(40,100,160,.16); border-color:rgba(80,160,230,.5);}
+  .team-card .head{display:flex; align-items:center; gap:12px;}
+  .team-logo{width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#fff; flex-shrink:0;}
+  .team-card h3{font-size:16px; font-weight:700; color:var(--ink-2);}
+  .team-card .slogan{font-size:13px; color:var(--muted);}
+  .team-card .needs{font-size:13px; color:var(--ink); line-height:1.6;}
+  .team-card .comp-line{font-size:12px; color:var(--muted); margin:6px 0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .team-card .foot{display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid #f0f4f9;}
+  .team-card .need-badge{font-size:12px; color:var(--danger); background:#fdf0f0; border-radius:20px; padding:3px 10px;}
+
+  /* 详情 */
+  .detail-hero{background:linear-gradient(160deg,#eaf4fd,#cfe4f5 50%,#9ec8e8); border-radius:16px; padding:28px; margin-bottom:20px;}
+  .detail-hero h1{font-size:24px; font-weight:800; color:var(--ink-2); margin-bottom:10px;}
+  .detail-hero .tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .detail-hero .info{font-size:13px; color:#4a6b8a; line-height:1.8;}
+  .detail-hero .info.rule{margin-top:8px; padding:8px 12px; background:rgba(255,255,255,.55); border-radius:8px; color:#3a5c7e;}
+  .detail-hero .detail-subtitle{font-size:14px; color:#5a7a9c; margin:-6px 0 12px;}
+  .detail-hero .hero-actions{margin-top:16px; display:flex; gap:12px;}
+  .detail-hero .hero-actions .btn{padding:10px 28px; font-size:15px;}
+  .tabs{display:flex; gap:4px; border-bottom:2px solid var(--line); margin-bottom:20px;}
+  .tabs button{padding:12px 20px; font-size:15px; font-weight:600; color:var(--muted); border:none; background:transparent;
+    border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .2s; position:relative;}
+  .tabs button:hover{color:var(--primary);}
+  .tabs button.on{color:var(--primary); border-bottom-color:var(--primary);}
+  .tab-panel{animation:rise-in .3s ease;}
+  .tab-panel h4{font-size:16px; font-weight:700; color:var(--ink-2); margin:20px 0 10px;}
+  .tab-panel p{font-size:14px; line-height:1.9; color:#4a5b6c; margin-bottom:12px;}
+  .track-row{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:12px;}
+  .track-row .bar-wrap{height:8px; background:#eaf0f7; border-radius:20px; overflow:hidden; margin-top:10px;}
+  .track-row .bar{height:100%; border-radius:20px; background:linear-gradient(90deg,#5ba6dd,#3a7cb8); transition:width 1s cubic-bezier(.2,.7,.3,1);}
+  .link-item{display:flex; align-items:center; gap:10px; padding:14px 18px; background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; cursor:pointer; transition:all .2s;}
+  .link-item:hover{border-color:var(--primary-light); transform:translateX(4px); color:var(--primary);}
+
+  /* 消息中心 */
+  .notif-list{display:flex; flex-direction:column; gap:10px;}
+  .notif-item{display:flex; gap:14px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; transition:all .2s; cursor:pointer;}
+  .notif-item:hover{border-color:var(--primary-light); box-shadow:0 6px 16px rgba(40,100,160,.1);}
+  .notif-item.unread{background:#f4f9fe; border-color:#d5e8f7;}
+  .notif-item .dot{width:8px; height:8px; border-radius:50%; background:var(--primary); margin-top:7px; flex-shrink:0;}
+  .notif-item.read .dot{background:transparent;}
+  .notif-item .body{flex:1;}
+  .notif-item .body .t{font-size:14px; font-weight:600; color:var(--ink-2); margin-bottom:4px;}
+  .notif-item .body .d{font-size:13px; color:var(--muted); line-height:1.6;}
+  .notif-item .time{font-size:12px; color:#a9b6c4; white-space:nowrap;}
+  .notif-actions{display:flex; gap:8px; margin-top:10px;}
+  .notif-actions .mini{padding:5px 14px; font-size:12px; border-radius:7px; border:1px solid #cfe0f2; background:#fff; color:var(--primary); transition:all .2s;}
+  .notif-actions .mini:hover{background:var(--primary); color:#fff;}
+  .notif-actions .mini.ghost{color:var(--muted); border-color:var(--line);}
+  .notif-actions .mini.ghost:hover{background:#f2f5f9; color:var(--ink);}
+
+  /* 工作台 */
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+  .stat-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; transition:transform .25s, box-shadow .25s; cursor:pointer;}
+  .stat-card:hover{transform:translateY(-4px); box-shadow:0 10px 24px rgba(40,100,160,.12);}
+  .stat-card .lbl{font-size:13px; color:var(--muted); margin-bottom:8px;}
+  .stat-card .val{font-size:28px; font-weight:800; color:var(--primary-deep);}
+  .stat-card .val.g{color:#1d8f79;} .stat-card .val.o{color:#b07800;} .stat-card .val.r{color:var(--danger);}
+  .dash-row{display:grid; grid-template-columns:1.5fr 1fr; gap:20px;}
+  .dash-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px;}
+  .dash-card h3{font-size:15px; font-weight:700; color:var(--ink-2); margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;}
+  .chart{display:flex; align-items:flex-end; gap:12px; height:180px; padding-top:10px;}
+  .chart .col{flex:1; border-radius:6px 6px 0 0; background:linear-gradient(180deg,#5ba6dd,#3a7cb8); position:relative; transition:height .8s cubic-bezier(.2,.7,.3,1);}
+  .chart .col:hover{filter:brightness(1.08);}
+  .chart .col .cv{position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--muted); opacity:0; transition:opacity .2s;}
+  .chart .col:hover .cv{opacity:1;}
+  .chart-labels{display:flex; gap:12px; margin-top:8px;}
+  .chart-labels span{flex:1; text-align:center; font-size:11px; color:var(--muted);}
+
+  .toast{position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-80px); background:#fff; color:var(--ink);
+    border:1px solid var(--line); border-radius:10px; padding:12px 20px; font-size:14px; box-shadow:0 10px 30px rgba(20,60,110,.18);
+    z-index:999; transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s; opacity:0; pointer-events:none;}
+  .toast.show{transform:translateX(-50%) translateY(0); opacity:1;}
+  .toast.success{border-left:3px solid var(--ok);}
+  .toast.info{border-left:3px solid var(--primary);}
+
+  .modal-mask{position:fixed; inset:0; background:rgba(20,40,70,.45); z-index:500; display:none; align-items:center; justify-content:center; backdrop-filter:blur(3px);}
+  .modal-mask.show{display:flex; animation:fadeIn .2s;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal{background:#fff; border-radius:16px; width:92%; max-width:460px; padding:28px; transform:translateY(20px) scale(.96); transition:all .3s cubic-bezier(.22,1,.36,1); box-shadow:0 20px 50px rgba(20,60,110,.3);}
+  .modal-mask.show .modal{transform:translateY(0) scale(1);}
+  .modal h3{font-size:18px; font-weight:700; color:var(--ink-2); margin-bottom:18px;}
+  .modal .field{margin-bottom:14px;}
+  .modal textarea{width:100%; min-height:80px; border-radius:10px; border:1px solid #cfe0f2; padding:12px; font-size:14px; outline:none; resize:vertical; font-family:inherit;}
+  .modal textarea:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(74,144,201,.12);}
+  .modal .modal-foot{display:flex; gap:10px; justify-content:flex-end; margin-top:20px;}
+  .invite-picker{min-height:44px; border:1px dashed #c9dcec; border-radius:10px; padding:8px 10px; background:#f8fbfe; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .invite-picker .invite-empty{font-size:13px; color:#9ab0c6;}
+  .invite-tags{display:flex; flex-wrap:wrap; gap:6px;}
+  .invite-tag{display:inline-flex; align-items:center; gap:6px; background:#eaf3fb; color:#2f6ea8; border:1px solid #cfe3f2; border-radius:16px; padding:4px 10px; font-size:13px; font-weight:500;}
+  .invite-tag .x{cursor:pointer; font-weight:700; color:#8ab0d0; line-height:1;}
+  .invite-tag .x:hover{color:#e05050;}
+  .invite-btn{margin-top:8px; padding:6px 14px; border:1px dashed #4a90c9; border-radius:16px; background:transparent; color:#2f7cb8; font-size:13px; cursor:pointer; transition:all .2s;}
+  .invite-btn:hover{background:#eef5fc;}
+  .advisor-fill{width:100%; min-height:44px; border-radius:10px; border:1px solid rgba(120,175,220,.35); background:#f4f8fc; padding:0 14px; display:flex; align-items:center; font-size:14px; color:#9ab0c6;}
+  .advisor-fill.filled{color:#1a3a5c; font-weight:600; background:#eef5fc; border-color:#cfe0f2;}
+  .invite-search{margin-bottom:12px;}
+  .invite-search input{width:100%; height:40px; border-radius:10px; border:1px solid rgba(120,175,220,.35); padding:0 12px; font-size:14px; outline:none;}
+  .invite-search input:focus{border-color:#4a90c9; box-shadow:0 0 0 1px #4a90c9 inset, 0 0 14px rgba(74,144,201,.3);}
+  .invite-list{max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+  .invite-item{display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid #e6eef6; border-radius:10px; transition:all .15s;}
+  .invite-item:hover{background:#f4f9fd;}
+  .invite-item .ava{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:700; flex-shrink:0; background:linear-gradient(135deg,#5ba6dd,#3a7cb8);}
+  .invite-item .ava.t{background:linear-gradient(135deg,#7aa86a,#4f8a63);}
+  .invite-item .info{flex:1; min-width:0;}
+  .invite-item .nm{font-size:14px; font-weight:600; color:#1a3a5c;}
+  .invite-item .sb{font-size:12px; color:#8a9bb0; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .invite-item .pick-btn{padding:5px 12px; border-radius:14px; border:1px solid #4a90c9; background:#fff; color:#2f7cb8; font-size:12px; cursor:pointer; flex-shrink:0; transition:all .15s;}
+  .invite-item .pick-btn:hover{background:#eef5fc;}
+  .invite-item .pick-btn.on{background:linear-gradient(135deg,#5ba6dd,#3a7cb8); color:#fff; border-color:transparent;}
+
+  @media(max-width:1000px){.features{grid-template-columns:1fr 1fr;}.features .hot-sidebar{grid-column:span 2;}.card-grid,.team-grid{grid-template-columns:1fr 1fr;}.stat-grid{grid-template-columns:1fr 1fr;}.dash-row{grid-template-columns:1fr;}}
+  @media(max-width:640px){.card-grid,.team-grid{grid-template-columns:1fr;}.stat-grid{grid-template-columns:1fr 1fr;}.hero-title{font-size:30px;}}
+</style>
+</head>
+<body>
+
+<!-- ============ 登录页 ============ -->
+<div class="auth-page" id="authPage">
+  <canvas id="authCanvas"></canvas>
+  <div class="auth-glow" id="authGlow"></div>
+  <div class="auth-card" id="authCard">
+    <div class="auth-brand">
+      <div class="auth-logo">智</div>
+      <div>
+        <h1 class="auth-title">智赛汇 竞赛智能组队管理系统</h1>
+        <p class="auth-sub">登录以继续使用竞赛智能组队服务</p>
+      </div>
+    </div>
+    <div class="auth-alert" id="authAlert"></div>
+    <div class="field">
+      <label>账号 / 学号</label>
+      <input id="loginUser" placeholder="请输入账号或学号" value="student" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password">
+    </div>
+    <button class="auth-submit" id="loginBtn">登录</button>
+    <div class="auth-links">
+      <a href="#" onclick="return false;">注册账号</a>
+      <a href="#" onclick="return false;">忘记密码</a>
+    </div>
+    <div class="auth-role-tip">当前为「学生端」设计稿，账号已预填，输入密码后登录</div>
+  </div>
+</div>
+
+<!-- ============ 前台布局 ============ -->
+<div class="layout" id="app" style="display:none;">
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="nav('home')" style="cursor:pointer;">
+        <span class="logo">ZSH 智赛汇</span>
+        <span class="bt">竞赛智能组队</span>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#" data-route="home" class="active">首页</a>
+        <a href="#" data-route="competitions">赛事广场</a>
+        <a href="#" data-route="teams">组队广场</a>
+        <a href="#" data-route="mine" id="navMine">我的队伍</a>
+      </nav>
+      <div class="actions">
+        <button class="msg-badge" onclick="nav('notifications')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          消息
+          <span class="bubble" id="msgBubble">3</span>
+        </button>
+        <div class="user-chip" id="userChip" onclick="toggleMenu()">
+          <div class="avatar" id="userAvatar">赖</div>
+          <span id="userName">赖同学</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          <div class="user-menu" id="userMenu">
+            <a href="#" onclick="nav('profile');return false;">我的档案</a>
+            <a href="#" onclick="nav('verification');return false;">认证中心</a>
+            <a href="#" onclick="nav('dashboard');return false;" id="menuDash" style="display:none;">负责人工作台</a>
+            <a href="#" onclick="nav('admin');return false;" id="menuAdmin" style="display:none;">管理后台</a>
+            <div class="divider"></div>
+            <a href="#" onclick="logout();return false;">退出登录</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer class="footer">
+    <span>TZB 竞赛智能组队管理系统 · 前端 v1.0.0</span>
+    <span class="tiny">数据仅供参考，以教务处公告为准</span>
+  </footer>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 创建队伍弹窗 -->
+<div class="modal-mask" id="createTeamModal">
+  <div class="modal">
+    <h3>创建队伍</h3>
+    <div class="field"><label>队伍名称</label><input id="newTeamName" placeholder="给你的队伍起个名字"></div>
+    <div class="field"><label>选择赛事</label><select id="newTeamComp"></select></div>
+    <div class="field"><label>选择赛道</label><select id="newTeamTrack"></select></div>
+    <div class="field"><label>邀请队友</label>
+      <div class="invite-picker" id="inviteMemberBox">
+        <div class="invite-empty" id="inviteMemberEmpty">点击下方按钮，邀请同学加入你的队伍</div>
+        <div class="invite-tags" id="inviteMemberTags"></div>
+      </div>
+      <button type="button" class="invite-btn" onclick="openInvitePicker('member')">+ 邀请他人</button>
+    </div>
+    <div class="field"><label>指导老师</label>
+      <div class="invite-picker" id="inviteTeacherBox">
+        <div class="invite-empty" id="inviteTeacherEmpty">点击下方按钮，邀请指导老师</div>
+        <div class="invite-tags" id="inviteTeacherTags"></div>
+      </div>
+      <button type="button" class="invite-btn" onclick="openInvitePicker('teacher')">+ 邀请指导老师</button>
+    </div>
+    <div class="field"><label>队伍口号</label><input id="newTeamSlogan" placeholder="一句话介绍你的队伍"></div>
+    <div class="field"><label>招募需求</label><textarea id="newTeamNeeds" placeholder="例如：缺一名前端、一名数据分析"></textarea></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('createTeamModal')">取消</button>
+      <button class="btn primary" onclick="submitCreateTeam()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 邀请他人弹窗 -->
+<div class="modal-mask" id="inviteModal">
+  <div class="modal">
+    <h3 id="inviteModalTitle">邀请他人</h3>
+    <div class="invite-search"><input id="inviteSearch" placeholder="搜索姓名 / 学院 / 技能"></div>
+    <div class="invite-list" id="inviteList"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('inviteModal')">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const ACCOUNTS = {
+  student:{name:'赖同学', char:'赖', type:'STUDENT', college:'信息工程学院', major:'计算机科学与技术', email:'student@tzb.local', student_no:'2023001', degree_level:'本科', enrollment_year:2023, graduation_year:2027, class_name:'计科2301班', bio:'热爱算法与前端开发，参加过数学建模与蓝桥杯，期待与志同道合的同学一起冲击竞赛。', skill_tags:['Vue.js','Python','算法竞赛','数据分析']},
+  teacher:{name:'盛老师', char:'盛', type:'TEACHER', college:'信息工程学院', major:'软件工程', email:'teacher@tzb.local', teacher_no:'T1002', title:'副教授', research_fields:'人工智能、计算机视觉', bio:'主要研究方向为深度学习和图像识别，指导过多支学科竞赛队伍，欢迎有想法的同学加入团队。', accept_students:true, max_teams:5, skill_tags:['深度学习','计算机视觉','竞赛指导']},
+  admin:{name:'系统管理员', char:'管', type:'ADMIN', college:'教务处', major:'', email:'admin@tzb.local', teacher_no:'A0001', title:'管理员', research_fields:'', bio:'系统管理员账号。', accept_students:false, max_teams:0, skill_tags:[]},
+};
+let current = null;
+
+// 可邀请的人员名录（学生 + 教师），用于"邀请他人"功能
+const DIRECTORY = [
+  {name:'王同学', type:'STUDENT', college:'机械工程学院', skill_tags:['SolidWorks','机械设计']},
+  {name:'李同学', type:'STUDENT', college:'经济管理学院', skill_tags:['市场分析','商业策划']},
+  {name:'陈同学', type:'STUDENT', college:'信息工程学院', skill_tags:['Java','后端开发']},
+  {name:'赵同学', type:'STUDENT', college:'信息工程学院', skill_tags:['前端','UI设计']},
+  {name:'刘同学', type:'STUDENT', college:'理学院', skill_tags:['数学建模','算法']},
+  {name:'盛老师', type:'TEACHER', college:'信息工程学院', skill_tags:['深度学习','计算机视觉','竞赛指导'], title:'副教授', research_fields:'人工智能、计算机视觉'},
+  {name:'周老师', type:'TEACHER', college:'经济管理学院', skill_tags:['电子商务','创新创业'], title:'教授', research_fields:'电子商务、数字营销'},
+  {name:'郑老师', type:'TEACHER', college:'机械工程学院', skill_tags:['智能制造','机器人'], title:'讲师', research_fields:'智能制造、机电一体化'},
+];
+
+const COMPETITIONS = [
+  {id:'1', title:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', short:'挑战杯', subtitle:'课外学术科技作品竞赛（校赛）', level:'国家级', category:'学科竞赛', organizer:'共青团中央、中国科协、教育部', college:'信息工程学院', year:2026, status:'PUBLISHED', summary:'聚焦科技创新与学术研究，鼓励学生开展课外学术科技活动，培养创新精神与实践能力。', track_count:3, team_count:66, register_end:'2026-12-20', register_start:'2026-09-01', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+  {id:'2', title:'全国大学生电子商务"创新、创意及创业"挑战赛', short:'三创赛', subtitle:'电子商务类创新创业竞赛', level:'国家级', category:'创新创业', organizer:'教育部高等学校电子商务类专业教学指导委员会', college:'创新创业学院', year:2026, status:'PUBLISHED', summary:'围绕电子商务领域的创新、创意与创业实践，鼓励学生组建团队，结合专业所学提出可落地的电商创业项目，重点考察项目的创新性、可行性与商业价值。', track_count:2, team_count:48, register_end:'2026-11-30', register_start:'2026-08-15', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+  {id:'3', title:'第十六届蓝桥杯全国软件和信息技术专业人才大赛', short:'蓝桥杯', subtitle:'个人赛 + 团队赛并行', level:'国家级', category:'学科竞赛', organizer:'工业和信息化部人才交流中心', college:'信息工程学院', year:2026, status:'PUBLISHED', summary:'面向全国高校的 IT 类学科竞赛，覆盖 C/C++、Java、Python 等多个程序设计组别。', track_count:3, team_count:105, register_end:'2026-10-25', register_start:'2026-07-01', min_team_size:1, max_team_size:3, teacher_required:false, max_teacher_count:1, allow_cross_college:false, max_teams:0},
+  {id:'4', title:'数学建模培训营', short:'数学建模', subtitle:'零基础入门·三人一队', level:'校级', category:'培训营', organizer:'理学院', college:'理学院', year:2026, status:'PUBLISHED', summary:'面向零基础同学的数学建模入门培训，三人一队，每周集中培训。', track_count:1, team_count:22, register_end:'2026-12-10', register_start:'2026-09-20', min_team_size:3, max_team_size:3, teacher_required:true, max_teacher_count:1, allow_cross_college:false, max_teams:30},
+  {id:'5', title:'2025 年互联网+大学生创新创业大赛（已归档）', short:'互联网+', subtitle:'2025 年度赛事', level:'国家级', category:'创新创业', organizer:'教育部', college:'创新创业学院', year:2025, status:'ARCHIVED', summary:'2025 年度赛事，已归档只读。', track_count:3, team_count:66, register_end:'2025-08-20', register_start:'2025-06-01', min_team_size:3, max_team_size:5, teacher_required:true, max_teacher_count:2, allow_cross_college:true, max_teams:0},
+];
+
+const TRACKS = {
+  '1':[{name:'自然科学类学术论文', quota:30, used:18},{name:'科技发明制作', quota:30, used:20},{name:'哲学社会科学调查报告', quota:20, used:4}],
+  '2':[{name:'实战赛道', quota:50, used:32},{name:'跨境电商赛道', quota:40, used:16}],
+  '3':[{name:'C/C++ 程序设计', quota:60, used:28},{name:'Java 软件开发', quota:60, used:35},{name:'Python 程序设计', quota:60, used:42}],
+};
+const LINKS = {
+  '1':[{title:'赛事官方网站', url:'https://www.tiaozhanbei.net'},{title:'作品提交入口', url:'https://tzb.jxau.edu.cn/submit'}],
+  '2':[{title:'大赛官方网站', url:'https://cy.ncss.cn'},{title:'校内报名入口', url:'https://tzb.jxau.edu.cn/innovation'},{title:'参赛指南（PDF）', url:'https://tzb.jxau.edu.cn/innovation/guide.pdf'}],
+  '3':[{title:'蓝桥杯官网', url:'https://dasai.lanqiao.cn'},{title:'校内赛报名入口', url:'https://tzb.jxau.edu.cn/lanqiao'}],
+};
+const AI_INTRO = {
+  '1':'"挑战杯"是由共青团中央、中国科协、教育部等部门共同主办的大学生课外学术科技竞赛，被誉为中国大学生学术科技的"奥林匹克"。本届校赛面向全体在校本科生、研究生，鼓励跨学科组队，围绕自然科学、科技发明、哲学社会科学三个方向开展原创性研究。\n\n参赛队伍需在报名截止前完成注册并提交选题方向，经初赛评审后进入决赛答辩。获奖作品将有机会推荐至省级乃至国家级赛事。',
+  '2':'全国大学生电子商务"创新、创意及创业"挑战赛（简称"三创赛"）是由教育部高等学校电子商务类专业教学指导委员会主办的全国性赛事，旨在激发大学生兴趣与潜能，培养创新意识、创意思维与创业能力。\n\n本届设实战赛道与跨境电商赛道，参赛团队需围绕电子商务领域提出创新性的创业项目，提交商业计划书并参加现场路演答辩，重点考察项目的创新性、可行性与商业价值。',
+  '3':'蓝桥杯全国软件和信息技术专业人才大赛由工业和信息化部人才交流中心主办，是国内规模领先的 IT 类学科竞赛。设 C/C++、Java、Python 等多个程序设计组别，考察算法与编程能力。\n\n适合有编程基础、希望以赛促学的同学参加，成绩优异者可获得知名企业实习内推机会。',
+};
+const STAGES = {
+  '1':[{name:'报名阶段', time:'2026-09-01 ~ 2026-12-20', current:true},{name:'作品提交', time:'2026-12-21 ~ 2027-01-10', current:false},{name:'初赛评审', time:'2027-01-11 ~ 2027-02-28', current:false},{name:'决赛答辩', time:'2027-03-01 ~ 2027-03-31', current:false}],
+  '2':[{name:'报名阶段', time:'2026-08-15 ~ 2026-11-30', current:true},{name:'作品提交', time:'2026-12-01 ~ 2026-12-20', current:false},{name:'初赛评审', time:'2026-12-21 ~ 2027-01-15', current:false},{name:'决赛路演', time:'2027-01-16 ~ 2027-02-10', current:false}],
+  '3':[{name:'报名阶段', time:'2026-07-01 ~ 2026-10-25', current:true},{name:'省赛', time:'2026-11-01 ~ 2026-11-30', current:false},{name:'国赛', time:'2026-12-15 ~ 2026-12-31', current:false}],
+};
+
+const TEAMS = [
+  {id:'101', name:'星火队', slogan:'让代码点亮农业', comp:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', comp_id:'1', track:'自然科学类学术论文', track_id:'1-1', leader:'赖同学', member_count:3, member_limit:5, vacancy:2, advisor:'刘教授', needs:'缺一名前端 / 一名数据分析', color:'#3a7cb8', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+  {id:'102', name:'智农先锋', slogan:'用 AI 做智慧农业', comp:'第十八届"挑战杯"全国大学生课外学术科技作品竞赛', comp_id:'1', track:'科技发明制作', track_id:'1-2', leader:'王同学', member_count:4, member_limit:5, vacancy:1, advisor:'陈老师', needs:'缺一名后端', color:'#2fb8a6', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+  {id:'103', name:'乘风破浪', slogan:'数据驱动决策', comp:'全国大学生电子商务"创新、创意及创业"挑战赛', comp_id:'2', track:'实战赛道', track_id:'2-1', leader:'李同学', member_count:5, member_limit:5, vacancy:0, advisor:'周老师', needs:'已满员', color:'#9a6ddb', applied:false, status:'LOCKED', recruiting:false, locked:true},
+  {id:'104', name:'极客联盟', slogan:'竞赛从零到一', comp:'第十六届蓝桥杯全国软件和信息技术专业人才大赛', comp_id:'3', track:'Python 程序设计', track_id:'3-3', leader:'赵同学', member_count:2, member_limit:3, vacancy:1, advisor:'孙老师', needs:'缺一名算法', color:'#f0a020', applied:false, status:'RECRUITING', recruiting:true, locked:false},
+];
+
+const NOTIFS = [
+  {id:'n1', type:'INVITATION', typeLabel:'邀请', title:'入队邀请', desc:'"星火队"邀请你加入队伍，担任前端开发。', time:'10 分钟前', unread:true, actionable:true},
+  {id:'n2', type:'SYSTEM', typeLabel:'系统', title:'报名提醒', desc:'"蓝桥杯"报名将于 10 月 25 日截止，请尽快完成报名。', time:'2 小时前', unread:true, actionable:false},
+  {id:'n3', type:'TEAM', typeLabel:'队伍', title:'审核通过', desc:'你提交的学生认证已通过审核。', time:'昨天', unread:true, actionable:false},
+  {id:'n4', type:'SYSTEM', typeLabel:'系统', title:'欢迎使用', desc:'欢迎使用智赛汇竞赛智能组队管理系统。', time:'3 天前', unread:false, actionable:false},
+];
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+document.addEventListener('click', e=>{
+  const a = e.target.closest('#nav a');
+  if(a){ e.preventDefault(); nav(a.dataset.route); }
+});
+function toast(msg, type='info'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+function toggleMenu(){
+  $('#userMenu').classList.toggle('show');
+  if($('#userMenu').classList.contains('show')){
+    $('#menuDash').style.display = (current.type==='ADMIN'||current.type==='TEACHER') ? 'block':'none';
+    $('#menuAdmin').style.display = current.type==='ADMIN' ? 'block':'none';
+  }
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#userChip')) $('#userMenu').classList.remove('show');
+});
+function openModal(id, presetCompId){ $('#'+id).classList.add('show'); if(id==='createTeamModal'){ if(presetCompId===undefined) createTeamFromSignup = false; initCreateTeamModal(presetCompId); } }
+function closeModal(id){ $('#'+id).classList.remove('show'); }
+function initCreateTeamModal(presetCompId){
+  const sel = $('#newTeamComp');
+  sel.innerHTML = COMPETITIONS.filter(c=>c.status==='PUBLISHED').map(c=>`<option value="${c.id}">${c.title}</option>`).join('');
+  if(presetCompId) sel.value = presetCompId;
+  // 重置邀请选择
+  invitedMembers = [];
+  invitedTeacher = null;
+  renderInviteTags();
+  updateTrackSelect();
+}
+function updateTrackSelect(){
+  const compId = $('#newTeamComp').value;
+  const tracks = TRACKS[compId] || [];
+  const tsel = $('#newTeamTrack');
+  tsel.innerHTML = tracks.map((t,i)=>`<option value="${compId}-${i+1}">${t.name}</option>`).join('') || '<option value="">待定</option>';
+}
+document.addEventListener('change', e=>{ if(e.target && e.target.id==='newTeamComp') updateTrackSelect(); });
+
+/* ================= 邀请他人 ================= */
+let invitedMembers = [];   // 已邀请的队友（学生）
+let invitedTeacher = null; // 已邀请的指导老师
+let inviteMode = 'member'; // member | teacher
+
+function renderInviteTags(){
+  // 队友标签
+  const mEmpty = $('#inviteMemberEmpty');
+  const mTags = $('#inviteMemberTags');
+  if(mTags){
+    if(invitedMembers.length){
+      if(mEmpty) mEmpty.style.display = 'none';
+      mTags.innerHTML = invitedMembers.map(m=>`<span class="invite-tag">${m.name}<span class="x" onclick="removeInvite('member','${m.name}')">×</span></span>`).join('');
+    } else {
+      if(mEmpty) mEmpty.style.display = '';
+      mTags.innerHTML = '';
+    }
+  }
+  // 指导老师标签
+  const tEmpty = $('#inviteTeacherEmpty');
+  const tTags = $('#inviteTeacherTags');
+  if(tTags){
+    if(invitedTeacher){
+      if(tEmpty) tEmpty.style.display = 'none';
+      tTags.innerHTML = `<span class="invite-tag">${invitedTeacher.name}<span class="x" onclick="removeInvite('teacher')">×</span></span>`;
+    } else {
+      if(tEmpty) tEmpty.style.display = '';
+      tTags.innerHTML = '';
+    }
+  }
+}
+function removeInvite(mode, name){
+  if(mode==='member'){ invitedMembers = invitedMembers.filter(m=>m.name!==name); }
+  else { invitedTeacher = null; }
+  renderInviteTags();
+  if($('#inviteModal').classList.contains('show')) renderInviteList();
+}
+function openInvitePicker(mode){
+  inviteMode = mode;
+  const title = $('#inviteModalTitle');
+  if(title) title.textContent = mode==='teacher' ? '邀请指导老师' : '邀请他人';
+  const box = $('#inviteSearch');
+  if(box) box.value = '';
+  renderInviteList();
+  openModal('inviteModal');
+}
+function renderInviteList(){
+  const list = $('#inviteList');
+  if(!list) return;
+  const kw = ($('#inviteSearch')? $('#inviteSearch').value.trim() : '').toLowerCase();
+  const people = DIRECTORY.filter(p=>{
+    if(inviteMode==='teacher' && p.type!=='TEACHER') return false;
+    if(inviteMode==='member' && p.type!=='STUDENT') return false;
+    if(kw && !(p.name+p.college+(p.skill_tags||[]).join('')).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+  const isPicked = name => inviteMode==='teacher' ? (invitedTeacher && invitedTeacher.name===name) : invitedMembers.some(m=>m.name===name);
+  list.innerHTML = people.length ? people.map(p=>{
+    const picked = isPicked(p.name);
+    const sub = p.type==='TEACHER' ? `${p.title} · ${p.college} · ${(p.research_fields||'')}` : `${p.college} · ${(p.skill_tags||[]).join(' / ')}`;
+    return `<div class="invite-item">
+      <div class="ava ${p.type==='TEACHER'?'t':''}">${p.name.slice(0,1)}</div>
+      <div class="info"><div class="nm">${p.name}</div><div class="sb">${sub}</div></div>
+      <button class="pick-btn ${picked?'on':''}" onclick="pickInvite('${p.type}','${p.name}')">${picked?'已邀请':'邀请'}</button>
+    </div>`;
+  }).join('') : '<div style="text-align:center;padding:30px;color:#9ab0c6;font-size:13px;">没有符合条件的人</div>';
+}
+function pickInvite(type, name){
+  const p = DIRECTORY.find(d=>d.name===name);
+  if(!p) return;
+  if(type==='TEACHER'){
+    invitedTeacher = p;
+  } else {
+    if(!invitedMembers.some(m=>m.name===name)) invitedMembers.push(p);
+  }
+  renderInviteTags();
+  renderInviteList();
+}
+document.addEventListener('input', e=>{ if(e.target && e.target.id==='inviteSearch') renderInviteList(); });
+
+/* ================= 登录 ================= */
+function doLogin(acc){
+  const key = acc;
+  if(!ACCOUNTS[key]) return;
+  current = {...ACCOUNTS[key], key};
+  $('#authPage').style.display = 'none';
+  $('#app').style.display = 'flex';
+  $('#userName').textContent = current.name;
+  $('#userAvatar').textContent = current.char;
+  const isAdmin = current.type==='ADMIN';
+  const isTeacher = current.type==='TEACHER';
+  $('#navMine').style.display = 'inline';
+  $('#menuDash').style.display = (isAdmin||isTeacher) ? 'block':'none';
+  $('#menuAdmin').style.display = isAdmin ? 'block':'none';
+  stopAuthAnim();
+  nav('home');
+  toast('登录成功', 'success');
+}
+$('#loginBtn').addEventListener('click', ()=>{
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value.trim();
+  if(!u || !p){ showAuthError('请输入账号和密码'); return; }
+  const map = {student:'student', teacher:'teacher', admin:'admin'};
+  if(!map[u] || p!=='123456'){ showAuthError('账号或密码错误'); return; }
+  doLogin(map[u]);
+});
+function showAuthError(msg){
+  const a = $('#authAlert');
+  a.textContent = msg; a.classList.add('show');
+  setTimeout(()=> a.classList.remove('show'), 2200);
+}
+function logout(){
+  $('#userMenu').classList.remove('show');
+  $('#app').style.display = 'none';
+  $('#authPage').style.display = 'flex';
+  current = null;
+  initAuthAnim();
+}
+
+/* ================= 登录页动画（粒子吸附 + 3D 视差 + 光斑） ================= */
+let authRaf=0, cardRaf=0;
+let particles=[], mouseX=-9999, mouseY=-9999;
+const cardTarget={x:0,y:0}, cardCurrent={x:0,y:0};
+function initAuthAnim(){
+  const canvas = $('#authCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = canvas.offsetWidth, H = canvas.height = canvas.offsetHeight;
+  particles = Array.from({length:40}, ()=>({
+    x:Math.random()*W, y:Math.random()*H, baseX:Math.random()*W, baseY:Math.random()*H,
+    r:Math.random()*1.6+0.6, alpha:Math.random()*0.5+0.2, vx:0, vy:0
+  }));
+  let last=0;
+  function draw(now){
+    if(now-last < 22){ authRaf=requestAnimationFrame(draw); return; }
+    last=now;
+    ctx.clearRect(0,0,W,H);
+    for(const p of particles){
+      const dx=mouseX-p.x, dy=mouseY-p.y, dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<160){ const f=(1-dist/160)*0.06; p.vx+=(dx/dist)*f; p.vy+=(dy/dist)*f; }
+      p.vx+=(p.baseX-p.x)*0.02; p.vy+=(p.baseY-p.y)*0.02;
+      p.vx*=0.92; p.vy*=0.92; p.x+=p.vx; p.y+=p.vy;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(140,190,255,${p.alpha})`; ctx.fill();
+    }
+    authRaf=requestAnimationFrame(draw);
+  }
+  authRaf=requestAnimationFrame(draw);
+  function animateCard(){
+    cardCurrent.x += (cardTarget.x-cardCurrent.x)*0.12;
+    cardCurrent.y += (cardTarget.y-cardCurrent.y)*0.12;
+    $('#authCard').style.transform = `perspective(900px) rotateX(${cardCurrent.x}deg) rotateY(${cardCurrent.y}deg)`;
+    cardRaf=requestAnimationFrame(animateCard);
+  }
+  cardRaf=requestAnimationFrame(animateCard);
+}
+function stopAuthAnim(){ cancelAnimationFrame(authRaf); cancelAnimationFrame(cardRaf); }
+$('#authPage').addEventListener('pointermove', e=>{
+  const r = $('#authCanvas').getBoundingClientRect();
+  mouseX = e.clientX-r.left; mouseY = e.clientY-r.top;
+});
+$('#authPage').addEventListener('pointerleave', ()=>{ mouseX=-9999; mouseY=-9999; });
+$('#authCard').addEventListener('mousemove', e=>{
+  const r = $('#authCard').getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width-0.5, py=(e.clientY-r.top)/r.height-0.5;
+  cardTarget.x=-py*4; cardTarget.y=px*4;
+});
+$('#authCard').addEventListener('mouseleave', ()=>{ cardTarget.x=0; cardTarget.y=0; });
+$('#authPage').addEventListener('mousemove', e=>{
+  const g=$('#authGlow'); const p=$('#authPage').getBoundingClientRect();
+  g.style.transform = `translate(${e.clientX-p.left-150}px, ${e.clientY-p.top-150}px)`;
+});
+
+/* ================= 路由 ================= */
+const routes = {home, competitions, teams, mine, notifications, profile, verification, dashboard, admin, compDetail, signup};
+function nav(route, param){
+  const links = $$('#nav a');
+  const activeRoute = (route==='compDetail'||route==='signup') ? 'competitions' : route;
+  links.forEach(a=> a.classList.toggle('active', a.dataset.route===activeRoute));
+  $('#main').innerHTML = routes[route](param);
+  $('#userMenu').classList.remove('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(route==='home') initHeroParticles();
+  if(route==='dashboard') animateStats();
+  if(route==='competitions') initList();
+  if(route==='compDetail') initDetail(param);
+  if(route==='signup') initSignup(param);
+}
+
+/* ================= 首页 ================= */
+function home(){
+  return `
+  <div class="hero" id="hero">
+    <div class="grid-bg"></div><div class="glow g1"></div><div class="glow g2"></div><div class="band"></div>
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-inner">
+      <h1 class="hero-title">智赛汇 竞赛智能组队管理系统</h1>
+      <p class="hero-slogan">汇聚赛事信息，连接志同道合队友，让每一次组队都更加高效</p>
+    </div>
+  </div>
+  <section class="page-wrap">
+    <div class="features">
+      <article class="feature-card" onclick="nav('competitions')">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg></div>
+        <h2 class="feature-title">浏览赛事广场</h2>
+        <p class="feature-desc">浏览各类科创赛事，查看报名时间、赛道与主办单位，一键报名。</p>
+        <span class="feature-arrow">进入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </article>
+      <article class="feature-card" onclick="nav('teams')">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5"/></svg></div>
+        <h2 class="feature-title">寻找队友组队</h2>
+        <p class="feature-desc">发布组队需求或申请加入心仪队伍，找到志同道合的队友。</p>
+        <span class="feature-arrow">进入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </article>
+      <aside class="hot-sidebar">
+        <h3>最近赛事<button onclick="nav('competitions')">更多</button></h3>
+        <ul class="hot-list">
+          ${COMPETITIONS.filter(c=>c.status!=='ARCHIVED').slice(0,4).map(c=>`<li onclick="nav('compDetail','${c.id}')"><span class="dot"></span><span class="ht">${c.short||c.title}</span><span class="hd">${c.register_end.slice(5)}</span></li>`).join('')}
+        </ul>
+      </aside>
+    </div>
+    <div style="margin-top:auto;">
+      <p class="about-text">智赛汇是面向在校学生的竞赛智能组队管理平台，集成赛事发布、队伍招募、成员申请、消息通知等核心功能，为学生提供便捷的赛事信息获取与组队协作服务。</p>
+      <div class="home-foot"><span>TZB 竞赛智能组队管理系统 · 前端 v1.0.0</span><span class="tiny">数据仅供参考，以教务处公告为准</span></div>
+    </div>
+  </section>`;
+}
+let heroRaf=0;
+function initHeroParticles(){
+  const canvas = $('#heroCanvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const parent = $('#hero');
+  const W = canvas.width = parent.offsetWidth, H = canvas.height = parent.offsetHeight;
+  const ps = Array.from({length:36}, ()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.35,vy:(Math.random()-0.5)*0.35}));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const p of ps){ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1; }
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
+      const a=ps[i],b=ps[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<120){ ctx.strokeStyle=`rgba(120,185,240,${(1-d/120)*0.28})`; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    for(const p of ps){ ctx.fillStyle='rgba(160,210,250,0.55)'; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,Math.PI*2); ctx.fill(); }
+    heroRaf=requestAnimationFrame(draw);
+  }
+  cancelAnimationFrame(heroRaf); heroRaf=requestAnimationFrame(draw);
+}
+
+/* ================= 赛事广场 ================= */
+let listFilter = {level:'', status:'', keyword:''};
+function initList(){
+  $('#listSearch').addEventListener('input', e=>{ listFilter.keyword=e.target.value.trim(); renderList(); });
+  $('#listLevel').addEventListener('change', e=>{ listFilter.level=e.target.value; renderList(); });
+  $('#listStatus').addEventListener('change', e=>{ listFilter.status=e.target.value; renderList(); });
+  $$('.filter-chips .chip').forEach(c=> c.addEventListener('click', ()=>{
+    c.classList.toggle('on');
+    const kw = c.textContent.trim();
+    listFilter.keyword = c.classList.contains('on') ? kw : '';
+    $('#listSearch').value = listFilter.keyword;
+    renderList();
+  }));
+  renderList();
+}
+function competitions(){
+  listFilter = {level:'', status:'', keyword:''};
+  return `
+  <div class="page">
+    <h1 class="page-title">赛事广场</h1>
+    <p class="page-sub">浏览各类科创赛事，找到适合你的竞赛机会</p>
+    <div class="search-bar">
+      <input id="listSearch" placeholder="搜索赛事名称、主办单位...">
+      <select id="listLevel"><option value="">全部级别</option><option value="国家级">国家级</option><option value="校级">校级</option></select>
+      <select id="listStatus"><option value="">全部状态</option><option value="PUBLISHED">报名中</option><option value="ARCHIVED">已归档</option></select>
+    </div>
+    <div class="filter-chips">
+      <span class="chip">科创</span><span class="chip">程序设计</span><span class="chip">数学建模</span><span class="chip">创新创业</span>
+    </div>
+    <div class="card-grid" id="compGrid"></div>
+  </div>`;
+}
+function renderList(){
+  const kw = listFilter.keyword;
+  let items = COMPETITIONS.filter(c=>{
+    if(listFilter.level && c.level!==listFilter.level) return false;
+    if(listFilter.status && c.status!==listFilter.status) return false;
+    if(kw && !(c.title.includes(kw)||c.college.includes(kw)||c.summary.includes(kw)||(c.organizer||'').includes(kw)||(c.category||'').includes(kw))) return false;
+    return true;
+  });
+  const grid = $('#compGrid'); if(!grid) return;
+  if(!items.length){ grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">未找到符合条件的赛事</div>'; return; }
+  grid.innerHTML = items.map((c,i)=>`
+    <div class="comp-card" style="animation-delay:${i*60}ms" onclick="nav('compDetail','${c.id}')">
+      <div class="top"><h3>${c.short||c.title}</h3></div>
+      <div class="meta">
+        <span class="tag blue">${c.level}</span>
+        ${c.status==='PUBLISHED'?'<span class="tag green">报名中</span>':'<span class="tag orange">已归档</span>'}
+        <span class="tag purple">${c.college}</span>
+      </div>
+      <p class="sum">${c.summary}</p>
+      <div class="foot"><span>报名截止 ${c.register_end}</span><span>${c.track_count} 个赛道 · ${c.team_count} 支队伍</span></div>
+    </div>`).join('');
+}
+
+/* ================= 赛事详情 ================= */
+let activeTab='intro';
+let currentComp=null;
+function compDetail(id){
+  const c = COMPETITIONS.find(x=>x.id===id) || COMPETITIONS[0];
+  currentComp = c;
+  activeTab='intro';
+  return `
+  <div class="page">
+    <div class="detail-hero">
+      <div class="tags">
+        <span class="tag blue">${c.level}</span>
+        ${c.status==='PUBLISHED'?'<span class="tag green">报名中</span>':'<span class="tag orange">已归档</span>'}
+        <span class="tag purple">${c.college}</span>
+        <span class="tag cyan">${c.category}</span>
+      </div>
+      <h1>${c.title}</h1>
+      ${c.subtitle?`<div class="detail-subtitle">${c.subtitle}</div>`:''}
+      <div class="info">主办单位：${c.organizer}<br>报名时间：${c.register_start} ~ ${c.register_end}<br>赛道数量：${c.track_count} 个 · 已报名队伍：${c.team_count} 支</div>
+      <div class="info rule">组队规则：${c.min_team_size}~${c.max_team_size} 人一队${c.teacher_required?` · 需指导教师（最多 ${c.max_teacher_count} 名）`:' · 无需指导教师'}${c.allow_cross_college?' · 支持跨学院组队':' · 不支持跨学院组队'}${c.max_teams?` · 队伍上限 ${c.max_teams} 支`:' · 队伍数不限'}</div>
+      ${c.status==='PUBLISHED'?`<div class="hero-actions"><button class="btn primary" id="signupBtn" onclick="signupCompetition('${c.id}')">报名赛事</button></div>`:''}
+    </div>
+    <div class="tabs" id="detailTabs">
+      <button class="on" data-tab="intro">赛事介绍</button>
+      <button data-tab="stage">赛事阶段</button>
+      <button data-tab="track">赛道设置</button>
+      <button data-tab="link">相关链接</button>
+    </div>
+    <div id="tabContent"></div>
+  </div>`;
+}
+function signupCompetition(id){
+  nav('signup', id);
+}
+function switchTab(tab){
+  activeTab = tab;
+  $$('#detailTabs button').forEach(b=> b.classList.toggle('on', b.dataset.tab===tab));
+  const c = currentComp || COMPETITIONS[0];
+  const el = $('#tabContent');
+  if(tab==='intro'){
+    el.innerHTML = `<div class="tab-panel">
+      <h4>赛事概述</h4>
+      <p>${c.summary}</p>
+      <h4>AI 赛事介绍</h4>
+      <p style="white-space:pre-line;background:#f4f9fe;border-left:3px solid var(--primary);padding:14px 18px;border-radius:0 10px 10px 0;">${AI_INTRO[c.id]||AI_INTRO['1']}</p>
+      <h4>参赛要求</h4>
+      <p>1. 组队人数：${c.min_team_size}~${c.max_team_size} 人一队${c.max_teams?`，全场队伍上限 ${c.max_teams} 支`:'，队伍数不限'}；<br>2. 指导老师：${c.teacher_required?`需配置指导教师，每队最多 ${c.max_teacher_count} 名`:'无需指导教师'}；<br>3. 跨学院组队：${c.allow_cross_college?'支持':'不支持'}；<br>4. 参赛作品须为原创，严禁抄袭，违规取消参赛资格。</p>
+      <h4>参赛规则</h4>
+      <p>1. 报名截止前完成注册并提交选题方向；<br>2. 初赛为材料评审，决赛为现场答辩；<br>3. 每位学生最多同时参与 2 个赛事；<br>4. 违规者取消参赛资格并通报学院。</p>
+    </div>`;
+  } else if(tab==='stage'){
+    const stages = STAGES[c.id]||STAGES['1'];
+    el.innerHTML = `<div class="tab-panel">${stages.map((s,i)=>`
+      <div style="display:flex;gap:16px;margin-bottom:16px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:30px;height:30px;border-radius:50%;background:${s.current?'linear-gradient(135deg,#5ba6dd,#3a7cb8)':'#e5edf5'};color:${s.current?'#fff':'#8a9bb0'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;">${i+1}</div>
+          ${i<stages.length-1?'<div style="width:2px;height:28px;background:#e5edf5;"></div>':''}
+        </div>
+        <div><div style="font-size:15px;font-weight:600;color:${s.current?'var(--primary)':'#8a9bb0'};">${s.name}${s.current?' <span style="font-size:11px;" class="tag green">进行中</span>':''}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${s.time}</div></div>
+      </div>`).join('')}</div>`;
+  } else if(tab==='track'){
+    const tracks = TRACKS[c.id]||TRACKS['1'];
+    el.innerHTML = `<div class="tab-panel">${tracks.map(t=>`
+      <div class="track-row">
+        <div style="display:flex;justify-content:space-between;font-size:14px;"><span style="font-weight:600;color:var(--ink-2);">${t.name}</span><span style="color:var(--muted);">${t.used}/${t.quota} 人</span></div>
+        <div class="bar-wrap"><div class="bar" data-pct="${Math.round(t.used/t.quota*100)}" style="width:0;"></div></div>
+      </div>`).join('')}</div>`;
+    requestAnimationFrame(()=> setTimeout(()=> $$('.track-row .bar').forEach(b=> b.style.width=b.dataset.pct+'%'), 50));
+  } else if(tab==='link'){
+    const links = LINKS[c.id]||LINKS['1'];
+    el.innerHTML = `<div class="tab-panel">${links.map(l=>`<div class="link-item" onclick="toast('即将跳转：${l.url}','info')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>${l.title}</div>`).join('')}</div>`;
+  }
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('#detailTabs button');
+  if(t) switchTab(t.dataset.tab);
+});
+function initDetail(id){ switchTab('intro'); }
+
+/* ================= 报名页面 ================= */
+let currentSignupComp = null;
+let createTeamFromSignup = false;
+function signup(id){
+  const c = COMPETITIONS.find(x=>x.id===id) || COMPETITIONS[0];
+  currentSignupComp = c;
+  const tracks = TRACKS[c.id] || [];
+  const opts = tracks.map((t,i)=>`<option value="${c.id}-${i+1}">${t.name}（剩余 ${t.quota-t.used} 人）</option>`).join('') || '<option value="">暂无赛道</option>';
+  // 我参与的队伍（我是队长，或已申请加入），且关联当前赛事
+  const myTeams = TEAMS.filter(t=> t.comp_id===c.id && (t.leader===current.name || t.applied));
+  const myTeamsHtml = myTeams.length ? `
+    <div class="signup-myteams">
+      <div class="signup-myteams-title">我的参赛队伍 <span class="muted">（选择一支队伍参加本赛事）</span></div>
+      <div class="myteam-list">
+        ${myTeams.map((t,i)=>`
+          <div class="myteam-item ${i===0?'on':''}" data-team-id="${t.id}" onclick="selectSignupTeam('${t.id}', this)">
+            <div class="team-logo" style="background:linear-gradient(135deg,${t.color},${t.color}cc);">${t.name.slice(0,1)}</div>
+            <div class="myteam-info">
+              <div class="myteam-name">${t.name}</div>
+              <div class="myteam-meta">${t.leader===current.name?'我是队长':'已申请加入'} · ${t.track} · ${t.member_count}/${t.member_limit} 人</div>
+            </div>
+            <span class="myteam-check">✓</span>
+          </div>`).join('')}
+      </div>
+    </div>` : `
+    <div class="signup-myteams empty">
+      <div class="signup-myteams-title">我的参赛队伍</div>
+      <p class="muted">你还没有加入本赛事的队伍，可先通过下方「组建新队伍」或「加入已有队伍」完成组队。</p>
+    </div>`;
+  return `
+  <div class="page">
+    <div class="signup-head" style="max-width:640px;margin:0 auto 20px;">
+      <button class="btn ghost" onclick="nav('compDetail','${c.id}')">← 返回赛事详情</button>
+      <h1 class="page-title" style="margin:12px 0 0;">报名赛事</h1>
+      <p class="page-sub" style="margin-top:8px;">${c.title}</p>
+    </div>
+    <div class="dash-card" style="max-width:640px;margin:0 auto;">
+      ${myTeamsHtml}
+      <div class="field">
+        <label>参赛赛道 <span class="req">*</span></label>
+        <select id="signupTrack">${opts}</select>
+      </div>
+      <div class="field">
+        <label>队伍类型 <span class="req">*</span></label>
+        <div class="signup-team-type">
+          <button class="btn primary type-btn" onclick="goCreateTeam('${c.id}')">
+            <span class="type-icon">＋</span>
+            <span class="type-main">组建新队伍</span>
+            <span class="type-sub">创建一个新队伍并担任队长</span>
+          </button>
+          <button class="btn type-btn" onclick="goJoinTeam('${c.id}')">
+            <span class="type-icon">→</span>
+            <span class="type-main">加入已有队伍</span>
+            <span class="type-sub">查看该赛事的招募队伍并申请加入</span>
+          </button>
+        </div>
+      </div>
+      ${c.teacher_required?`<div class="field">
+        <label>指导教师 <span class="req">*</span></label>
+        <div class="advisor-fill" id="signupAdvisor">选择上方参赛队伍后自动填充</div>
+        <div class="field-hint">指导教师由所选队伍的指导老师自动带出</div>
+      </div>`:''}
+      <div class="field">
+        <label>个人说明</label>
+        <textarea id="signupNote" placeholder="简述你在队伍中的分工、擅长方向或参赛经历（选填）"></textarea>
+      </div>
+      <div class="signup-tip">
+        <span>💡 组队提示：可先通过上方「组建新队伍」或「加入已有队伍」完成组队，再回到本页提交报名。</span>
+      </div>
+      <div class="field" style="display:flex;gap:12px;margin-top:20px;">
+        <button class="btn primary" style="flex:1;height:46px;font-size:16px;" onclick="submitSignup()">提交报名</button>
+        <button class="btn ghost" onclick="nav('compDetail','${c.id}')">取消</button>
+      </div>
+    </div>
+  </div>`;
+}
+function initSignup(id){
+  selectedSignupTeam = null;
+  // 默认选中第一支队伍，并自动填充其指导老师
+  const first = document.querySelector('.myteam-item');
+  if(first){
+    selectedSignupTeam = first.getAttribute('data-team-id');
+    const team = TEAMS.find(t=>t.id===selectedSignupTeam);
+    const box = $('#signupAdvisor');
+    if(box && team){
+      if(team.advisor){ box.textContent = team.advisor; box.classList.add('filled'); }
+      else { box.textContent = '该队伍尚未配置指导教师'; box.classList.remove('filled'); }
+    }
+  }
+}
+let selectedSignupTeam = null;
+function selectSignupTeam(teamId, el){
+  selectedSignupTeam = teamId;
+  $$('.myteam-item').forEach(item=> item.classList.remove('on'));
+  el.classList.add('on');
+  // 选择队伍后，自动填充指导老师
+  const team = TEAMS.find(t=>t.id===teamId);
+  const box = $('#signupAdvisor');
+  if(box){
+    if(team && team.advisor){ box.textContent = team.advisor; box.classList.add('filled'); }
+    else { box.textContent = '该队伍尚未配置指导教师'; box.classList.remove('filled'); }
+  }
+}
+function goCreateTeam(compId){
+  // 在报名页内直接打开创建队伍弹窗（预选当前赛事），不跳转离开报名页
+  createTeamFromSignup = true;
+  openModal('createTeamModal', compId);
+}
+function goJoinTeam(compId){
+  // 跳转到组队广场，并筛选出该赛事相关的队伍
+  teamCompFilter = compId;
+  nav('teams');
+  toast('已为你筛选「'+ (COMPETITIONS.find(x=>x.id===compId)?.short || '该赛事') +'」的相关队伍', 'info');
+}
+function submitSignup(){
+  const c = currentSignupComp;
+  if(!c) return;
+  const track = $('#signupTrack') ? $('#signupTrack').value : '';
+  if(!track || track===''){ toast('请先选择参赛赛道','info'); return; }
+  // 指导教师：由所选队伍自动带出
+  const team = selectedSignupTeam ? TEAMS.find(t=>t.id===selectedSignupTeam) : null;
+  const teacher = team ? (team.advisor||'') : '';
+  if(c.teacher_required && !teacher){ toast('请先选择已配置指导教师的参赛队伍','info'); return; }
+  // 若已选择队伍，则用该队伍报名
+  if(team){
+    team.applied = true;
+    toast('以「'+team.name+'」成功报名「'+(c.short||c.title)+'」', 'success');
+  } else {
+    toast('报名申请已提交，等待审核', 'success');
+  }
+  setTimeout(()=> nav('compDetail', c.id), 900);
+}
+
+/* ================= 组队广场 ================= */
+let teamCompFilter = null;
+function teams(){
+  const filtered = teamCompFilter ? TEAMS.filter(t=>t.comp_id===teamCompFilter) : TEAMS;
+  const filterComp = teamCompFilter ? COMPETITIONS.find(x=>x.id===teamCompFilter) : null;
+  return `
+  <div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <h1 class="page-title" style="margin:0;">组队广场</h1>
+      <button class="btn primary" onclick="openModal('createTeamModal')">+ 创建队伍</button>
+    </div>
+    <p class="page-sub" style="margin-top:8px;">寻找志同道合的队友，一起冲击竞赛</p>
+    ${filterComp?`<div class="team-filter-bar">
+      <span>当前筛选：<strong>${filterComp.short||filterComp.title}</strong> 的相关队伍</span>
+      <div style="display:flex;gap:10px;">
+        ${currentSignupComp && currentSignupComp.id===teamCompFilter ? `<button class="btn primary" style="padding:6px 16px;font-size:13px;" onclick="nav('signup','${currentSignupComp.id}')">返回报名</button>`:''}
+        <button class="btn ghost" style="padding:6px 16px;font-size:13px;" onclick="clearTeamFilter()">清除筛选</button>
+      </div>
+    </div>`:''}
+    <div class="team-grid">
+      ${filtered.map((t,i)=>`
+        <div class="team-card" style="animation-delay:${i*60}ms">
+          <div class="head">
+            <div class="team-logo" style="background:linear-gradient(135deg,${t.color},${t.color}cc);">${t.name.slice(0,1)}</div>
+            <div><h3>${t.name}</h3><div class="slogan">${t.slogan}</div></div>
+          </div>
+          <div class="meta">
+            <span class="tag blue">${t.track}</span>
+            ${t.vacancy>0?`<span class="tag red">缺 ${t.vacancy} 人</span>`:'<span class="tag orange">已满员</span>'}
+            ${t.locked?'<span class="tag orange">已锁定</span>':(t.recruiting?'<span class="tag green">招募中</span>':'')}
+          </div>
+          <p class="needs">${t.needs}</p>
+          <p class="comp-line">${t.comp||'未关联赛事'}</p>
+          <div class="foot">
+            <span style="color:var(--muted);">${t.member_count}/${t.member_limit} 人${t.advisor?` · 指导教师 ${t.advisor}`:''}</span>
+            <button class="btn" id="apply-${t.id}" style="padding:6px 16px;font-size:13px;" ${t.vacancy===0?'disabled':''} onclick="applyTeam('${t.id}')">${t.vacancy===0?'已满员':'申请加入'}</button>
+          </div>
+        </div>`).join('') || '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">该赛事暂无招募中的队伍</div>'}
+    </div>
+  </div>`;
+}
+function clearTeamFilter(){ teamCompFilter = null; nav('teams'); }
+function applyTeam(id){
+  const t = TEAMS.find(x=>x.id===id);
+  if(!t || t.vacancy===0) return;
+  t.applied = true;
+  const btn = $('#apply-'+id);
+  btn.textContent = '已申请'; btn.style.background='#e8f6ef'; btn.style.color='#1d8f79'; btn.style.borderColor='#bfe7d5';
+  toast('已向「'+t.name+'」提交入队申请', 'success');
+}
+function submitCreateTeam(){
+  const name = $('#newTeamName').value.trim();
+  if(!name){ toast('请输入队伍名称','info'); return; }
+  const compId = $('#newTeamComp').value;
+  const comp = COMPETITIONS.find(x=>x.id===compId);
+  const trackSel = $('#newTeamTrack');
+  const trackName = trackSel.options[trackSel.selectedIndex] ? trackSel.options[trackSel.selectedIndex].text : '待定';
+  const memberCount = 1 + invitedMembers.length; // 队长 + 已邀请队友
+  const memberLimit = Math.max(memberCount, Math.max(comp?comp.min_team_size:3, memberCount));
+  const advisor = invitedTeacher ? invitedTeacher.name : '';
+  closeModal('createTeamModal');
+  TEAMS.unshift({id:'9'+Math.random().toString().slice(2,5), name, slogan:$('#newTeamSlogan').value.trim()||'一起冲', comp:comp?comp.title:'', comp_id:compId, track:trackName, track_id:trackSel.value, leader:current.name, member_count:memberCount, member_limit:memberLimit, vacancy:Math.max(0, memberLimit-memberCount), advisor, needs:$('#newTeamNeeds').value.trim()||'招募队友中', color:'#3a7cb8', applied:false, status:'RECRUITING', recruiting:true, locked:false});
+  if(createTeamFromSignup && currentSignupComp){
+    // 从报名页发起的创建队伍：回到报名页，并提示继续提交报名
+    createTeamFromSignup = false;
+    nav('signup', currentSignupComp.id);
+    toast('队伍「'+name+'」创建成功，请继续提交报名', 'success');
+  } else {
+    // 从组队广场发起的创建队伍：回到组队广场
+    nav('teams');
+    toast('队伍创建成功','success');
+  }
+}
+
+/* ================= 我的队伍 ================= */
+function mine(){
+  const myTeams = TEAMS.filter(t=>t.leader===current.name);
+  return `
+  <div class="page">
+    <h1 class="page-title">我的队伍</h1>
+    <p class="page-sub">你参与的队伍与招募进度</p>
+    <div class="team-grid">
+      ${myTeams.length ? myTeams.map(t=>`
+        <div class="team-card">
+          <div class="head"><div class="team-logo" style="background:linear-gradient(135deg,${t.color},${t.color}cc);">${t.name.slice(0,1)}</div><div><h3>${t.name}</h3><div class="slogan">${t.slogan}</div></div></div>
+          <div class="meta"><span class="tag blue">${t.track}</span><span class="tag green">我是队长</span>${t.locked?'<span class="tag orange">已锁定</span>':''}</div>
+          <p class="needs">${t.needs}</p>
+          <p class="comp-line">${t.comp||'未关联赛事'}</p>
+          <div class="foot"><span style="color:var(--muted);">${t.member_count}/${t.member_limit} 人 · 指导教师 ${t.advisor||'待定'}</span></div>
+        </div>`).join('') : '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">你还没有创建队伍，去组队广场看看吧</div>'}
+    </div>
+  </div>`;
+}
+
+/* ================= 消息中心 ================= */
+let notifFilter='all';
+function notifications(){
+  notifFilter='all';
+  return `
+  <div class="page">
+    <h1 class="page-title">消息中心</h1>
+    <p class="page-sub">接收队伍邀请、报名提醒与系统通知</p>
+    <div class="tabs" id="notifTabs">
+      <button class="on" data-f="all">全部</button>
+      <button data-f="unread">未读</button>
+      <button data-f="invite">邀请</button>
+    </div>
+    <div class="notif-list" id="notifList"></div>
+  </div>`;
+}
+function renderNotifs(){
+  const list = $('#notifList'); if(!list) return;
+  let items = NOTIFS.filter(n=>{
+    if(notifFilter==='unread') return n.unread;
+    if(notifFilter==='invite') return n.type==='INVITATION';
+    return true;
+  });
+  list.innerHTML = items.map(n=>`
+    <div class="notif-item ${n.unread?'unread':'read'}" onclick="markRead('${n.id}')">
+      <span class="dot"></span>
+      <div class="body">
+        <div class="t">${n.title} <span class="tag ${n.type==='INVITATION'?'blue':n.type==='TEAM'?'purple':'green'}" style="margin-left:6px;">${n.typeLabel}</span></div>
+        <div class="d">${n.desc}</div>
+        ${n.actionable && n.type==='INVITATION' ? `<div class="notif-actions">
+          <button class="mini" onclick="event.stopPropagation();respondInvite('${n.id}',true)">接受</button>
+          <button class="mini ghost" onclick="event.stopPropagation();respondInvite('${n.id}',false)">拒绝</button>
+        </div>`:''}
+      </div>
+      <span class="time">${n.time}</span>
+    </div>`).join('');
+  updateBubble();
+}
+function markRead(id){
+  const n = NOTIFS.find(x=>x.id===id); if(n) n.unread=false;
+  renderNotifs();
+}
+function respondInvite(id, accept){
+  const n = NOTIFS.find(x=>x.id===id);
+  if(n){ n.unread=false; n.desc = accept ? '已接受邀请，欢迎加入队伍！' : '已拒绝邀请。'; n.actionable=false; }
+  renderNotifs();
+  toast(accept?'已接受邀请':'已拒绝邀请', accept?'success':'info');
+}
+function updateBubble(){
+  const unread = NOTIFS.filter(n=>n.unread).length;
+  const b = $('#msgBubble');
+  b.textContent = unread; b.style.display = unread? 'block':'none';
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('#notifTabs button');
+  if(t){ notifFilter = t.dataset.f; $$('#notifTabs button').forEach(b=> b.classList.toggle('on', b===t)); renderNotifs(); }
+});
+
+/* ================= 个人档案 ================= */
+function profile(){
+  const isAdmin = current.type==='ADMIN';
+  const isTeacher = current.type==='TEACHER';
+  const isStudent = current.type==='STUDENT';
+  const rows = [];
+  if(isStudent){
+    rows.push(['学号', current.student_no], ['姓名', current.name], ['学院', current.college], ['专业', current.major], ['班级', current.class_name], ['学历层次', current.degree_level], ['入学年份', current.enrollment_year], ['毕业年份', current.graduation_year], ['邮箱', current.email]);
+  } else if(isTeacher){
+    rows.push(['工号', current.teacher_no], ['姓名', current.name], ['职称', current.title], ['学院', current.college], ['研究方向', current.research_fields], ['邮箱', current.email]);
+  } else {
+    rows.push(['工号', current.teacher_no], ['姓名', current.name], ['身份', '管理员'], ['所属部门', current.college], ['邮箱', current.email]);
+  }
+  const skillTags = (current.skill_tags||[]).map(s=>`<span class="tag blue">${s}</span>`).join(' ');
+  return `
+  <div class="page">
+    <h1 class="page-title">我的档案</h1>
+    <p class="page-sub">管理你的个人信息</p>
+    <div class="dash-card" style="max-width:620px;">
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:24px;">
+        <div class="avatar" style="width:64px;height:64px;font-size:28px;">${current.char}</div>
+        <div>
+          <div style="font-size:18px;font-weight:700;color:var(--ink-2);">${current.name}${isTeacher?` <span class="tag blue" style="vertical-align:middle;">${current.title}</span>`:''}</div>
+          <div style="font-size:13px;color:var(--muted);">${current.email}</div>
+        </div>
+      </div>
+      ${rows.map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f0f4f9;"><span style="color:var(--muted);">${k}</span><span style="font-weight:600;color:var(--ink-2);">${v}</span></div>`).join('')}
+      ${skillTags?`<div style="padding:14px 0;border-bottom:1px solid #f0f4f9;"><span style="color:var(--muted);">技能标签</span><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">${skillTags}</div></div>`:''}
+      ${current.bio?`<div style="padding:14px 0;border-bottom:1px solid #f0f4f9;"><span style="color:var(--muted);">个人简介</span><p style="margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.7;">${current.bio}</p></div>`:''}
+      ${isTeacher?`<div style="padding:14px 0;border-bottom:1px solid #f0f4f9;"><span style="color:var(--muted);">接收学生组队</span><span style="font-weight:600;color:var(--ink-2);">${current.accept_students?`是（最多 ${current.max_teams} 队）`:'否'}</span></div>`:''}
+      <div style="margin-top:20px;"><button class="btn primary" onclick="toast('资料已是最新','success')">保存修改</button></div>
+    </div>
+  </div>`;
+}
+function verification(){
+  return `
+  <div class="page">
+    <h1 class="page-title">认证中心</h1>
+    <p class="page-sub">完成学生/教师身份认证，解锁更多功能</p>
+    <div class="dash-card" style="max-width:560px;text-align:center;padding:40px;">
+      <div style="width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#5ba6dd,#3a7cb8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;">✓</div>
+      <div style="font-size:17px;font-weight:700;color:var(--ink-2);margin-bottom:8px;">认证状态：已通过</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">学生身份认证已审核通过</div>
+      <button class="btn" onclick="toast('已是最新认证状态','info')">查看认证详情</button>
+    </div>
+  </div>`;
+}
+
+/* ================= 工作台 ================= */
+function dashboard(){
+  if(current.type!=='ADMIN' && current.type!=='TEACHER'){ return '<div class="page"><p class="page-sub">无权限访问</p></div>'; }
+  return `
+  <div class="page">
+    <h1 class="page-title">负责人工作台</h1>
+    <p class="page-sub">赛事数据总览与报名趋势</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">赛事总数</div><div class="val" data-n="128">0</div></div>
+      <div class="stat-card"><div class="lbl">报名人数</div><div class="val g" data-n="3421">0</div></div>
+      <div class="stat-card"><div class="lbl">参赛队伍</div><div class="val o" data-n="307">0</div></div>
+      <div class="stat-card"><div class="lbl">待审核报名</div><div class="val r" data-n="23">0</div></div>
+    </div>
+    <div class="dash-row">
+      <div class="dash-card">
+        <h3>近 7 天报名趋势<button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('切换时间范围','info')">切换范围</button></h3>
+        <div class="chart">
+          ${[42,65,38,80,56,92,73].map((h,i)=>`<div class="col" data-h="${h}%" style="height:0;"><span class="cv">${h*8}</span></div>`).join('')}
+        </div>
+        <div class="chart-labels"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+      </div>
+      <div class="dash-card">
+        <h3>赛道报名分布</h3>
+        ${[['实战赛道',80,'#3a7cb8'],['科技发明',62,'#5ba6dd'],['跨境电商赛道',45,'#2fb8a6'],['程序设计',38,'#9a6ddb']].map(([n,p,c])=>`
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--ink);">${n}</span><span style="color:var(--muted);">${p}%</span></div>
+            <div style="height:8px;background:#eaf0f7;border-radius:20px;overflow:hidden;"><div class="dist-bar" style="height:100%;width:0;background:${c};border-radius:20px;transition:width 1s cubic-bezier(.2,.7,.3,1);" data-pct="${p}%"></div></div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function animateStats(){
+  $$('.stat-card .val').forEach(el=>{
+    const t = parseInt(el.dataset.n); const start=performance.now(), dur=1000;
+    function step(now){ const p=Math.min((now-start)/dur,1); el.textContent=Math.round(t*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{ $$('.chart .col').forEach(c=> c.style.height=c.dataset.h); $$('.dist-bar').forEach(b=> b.style.width=b.dataset.pct); }, 100);
+  });
+}
+
+/* ================= 管理后台 ================= */
+function admin(){
+  if(current.type!=='ADMIN'){ return '<div class="page"><p class="page-sub">无权限访问</p></div>'; }
+  const users = [
+    {name:'赖同学', id:'2023001', college:'信息工程学院', role:'学生', status:'正常'},
+    {name:'盛老师', id:'T1002', college:'信息工程学院', role:'教师', status:'正常'},
+    {name:'王同学', id:'2023015', college:'机械工程学院', role:'学生', status:'正常'},
+    {name:'李同学', id:'2023028', college:'经济管理学院', role:'学生', status:'已锁定'},
+  ];
+  return `
+  <div class="page">
+    <h1 class="page-title">管理后台</h1>
+    <p class="page-sub">用户、角色、字典与系统配置管理</p>
+    <div class="dash-card">
+      <h3>用户管理</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead><tr style="background:#f4f8fc;color:var(--muted);">
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">姓名</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学号/工号</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">学院</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">角色</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">状态</th>
+            <th style="padding:12px 16px;text-align:left;font-weight:600;">操作</th>
+          </tr></thead>
+          <tbody>${users.map((u,i)=>`
+            <tr style="border-top:1px solid #f0f4f9;">
+              <td style="padding:12px 16px;">${u.name}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${u.id}</td>
+              <td style="padding:12px 16px;color:var(--muted);">${u.college}</td>
+              <td style="padding:12px 16px;"><span class="tag blue">${u.role}</span></td>
+              <td style="padding:12px 16px;"><span class="tag ${u.status==='正常'?'green':'red'}">${u.status}</span></td>
+              <td style="padding:12px 16px;"><button class="btn" style="padding:4px 12px;font-size:12px;" onclick="toast('编辑用户 ${u.name}','info')">编辑</button></td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 启动 ================= */
+initAuthAnim();
+</script>
+</body>
+</html>
